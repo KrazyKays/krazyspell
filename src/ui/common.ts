@@ -54,7 +54,7 @@ export function openCommission(app: App, c: Commission) {
     onCast: (draft) => {
       const res = app.game.fulfillCommission(c.id, draft);
       app.toast(res.ok ? 'quete' : 'erreur', res.message);
-      if (res.ok) setTimeout(() => overlay.remove(), 700);
+      if (res.ok) setTimeout(() => close(), 700);
     },
   });
   wrap.append(editor.el);
@@ -66,11 +66,18 @@ export function openCommission(app: App, c: Commission) {
       { class: 'modal wide', role: 'dialog', 'aria-modal': 'true', 'aria-label': `Commission de ${clientName(c.client)}` },
       h('h2', null, `Commission de ${clientName(c.client)}`),
       wrap,
-      h('div', { class: 'modal-actions' }, h('button', { class: 'btn', type: 'button', onclick: () => overlay.remove() }, 'Fermer')),
+      h('div', { class: 'modal-actions' }, h('button', { class: 'btn', type: 'button', onclick: () => close() }, 'Fermer')),
     ),
   );
-  overlay.addEventListener('keydown', (e) => e.key === 'Escape' && overlay.remove());
+  // Accessibilité : le focus entre dans la boîte, et revient au bouton d’origine à la fermeture.
+  const opener = document.activeElement as HTMLElement | null;
+  const close = () => {
+    overlay.remove();
+    if (opener?.isConnected) opener.focus({ preventScroll: true });
+  };
+  overlay.addEventListener('keydown', (e) => e.key === 'Escape' && close());
   document.body.append(overlay);
+  overlay.querySelector<HTMLElement>('.palette-glyph, button')?.focus();
 }
 
 /** Suggestion contextuelle « que faire maintenant ? » — guide le joueur sans le contraindre. */

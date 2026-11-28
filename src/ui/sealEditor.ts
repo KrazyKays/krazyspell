@@ -57,6 +57,8 @@ export class SealEditor {
   private paletteEl = h('div', { class: 'palette' });
   private toolbar = h('div', { class: 'seal-toolbar' });
   private dragFrom: Slot | null = null;
+  /** Glyphe posé « pris en main » (clic, toucher ou clavier) en attente d’un emplacement. */
+  private picked: Slot | null = null;
 
   constructor(o: SealEditorOptions) {
     this.o = o;
@@ -245,6 +247,15 @@ export class SealEditor {
     return true;
   }
 
+  /** Échange le contenu de deux emplacements (le centre n’accepte qu’un cœur). */
+  private swap(from: Slot, to: Slot) {
+    const a = this.getSlot(from);
+    const b = this.getSlot(to);
+    const prev = structuredClone(this.draft);
+    if (!this.place(to, a) || !this.place(from, b)) this.draft = prev;
+    this.update();
+  }
+
   private getSlot(slot: Slot): string | null {
     return slot.kind === 'core' ? this.draft.core : this.draft.ring[slot.index];
   }
@@ -269,7 +280,8 @@ export class SealEditor {
     });
 
     // Cadre
-    const frame = s('g', { class: 'frame', stroke: ink.color });
+    const inkStroke = `var(--seal-ink-${ink.id}, ${ink.color})`;
+    const frame = s('g', { class: 'frame', style: `stroke:${inkStroke}` });
     frame.append(s('circle', { cx: C, cy: C, r: 178, class: 'frame-line' }));
     if (circle.id === 'double' || circle.id === 'etoile') frame.append(s('circle', { cx: C, cy: C, r: 166, class: 'frame-line thin' }));
     if (circle.id === 'etoile') {
@@ -320,10 +332,10 @@ export class SealEditor {
       const id = this.getSlot(slot);
       const g = id ? glyphById.get(id) : undefined;
       const group = s('g', {
-        class: `slot${id ? ' filled' : ''}${slot.kind === 'core' ? ' core' : ''}`,
+        class: `slot${id ? ' filled' : ''}${slot.kind === 'core' ? ' core' : ''}${this.picked && sameSlot(this.picked, slot) ? ' picked' : ''}`,
         tabindex: 0,
         role: 'button',
-        'aria-label': g ? `${g.name} — cliquer pour retirer` : slot.kind === 'core' ? 'Centre vide' : 'Emplacement vide',
+        'aria-label': g ? `${g.name} — activer pour le prendre, puis choisir un emplacement ; activer deux fois pour le retirer` : slot.kind === 'core' ? 'Centre vide' : 'Emplacement vide',
         transform: `translate(${x} ${y})`,
       });
       group.append(s('circle', { r, class: 'slot-bg' }));
@@ -334,7 +346,7 @@ export class SealEditor {
             d: g.path,
             transform: `scale(${scale}) translate(-50 -50)`,
             class: 'slot-glyph',
-            stroke: ink.color,
+            style: `stroke:${inkStroke}`,
             'stroke-width': 6 / scale / 1.6,
           }),
         );
@@ -342,15 +354,37 @@ export class SealEditor {
         group.append(s('text', { class: 'slot-hint', 'text-anchor': 'middle', dy: '0.35em' }, slot.kind === 'core' ? 'cœur' : '+'));
       }
       const remove = () => {
+        this.picked = null;
         if (!id) return;
         this.place(slot, null);
         this.update();
       };
-      group.addEventListener('click', remove);
+      // Prendre / poser / retirer : utilisable à la souris, au doigt et au clavier.
+      const activate = () => {
+        const from = this.picked;
+        if (from && sameSlot(from, slot)) return remove();
+        if (from) {
+          this.picked = null;
+          this.swap(from, slot);
+          return;
+        }
+        if (id) {
+          this.picked = slot;
+          this.renderSeal();
+          this.sealHost.querySelector<SVGGElement>('.slot.picked')?.focus();
+        }
+      };
+      group.addEventListener('click', activate);
       group.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' || e.key === ' ' || e.key === 'Delete' || e.key === 'Backspace') {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          activate();
+        } else if (e.key === 'Delete' || e.key === 'Backspace') {
           e.preventDefault();
           remove();
+        } else if (e.key === 'Escape' && this.picked) {
+          this.picked = null;
+          this.renderSeal();
         }
       });
       if (id) {
@@ -373,12 +407,9 @@ export class SealEditor {
       group.addEventListener('pointerup', () => {
         if (this.dragFrom && !sameSlot(this.dragFrom, slot)) {
           const from = this.dragFrom;
-          const a = this.getSlot(from);
-          const b = this.getSlot(slot);
           this.dragFrom = null;
-          const okA = this.place(slot, a);
-          if (okA && !this.place(from, b)) this.place(slot, b);
-          this.update();
+          this.picked = null;
+          this.swap(from, slot);
         }
       });
       return group;
@@ -391,6 +422,15 @@ export class SealEditor {
     svg.addEventListener('pointerup', () => setTimeout(() => (this.dragFrom = null), 0));
     this.sealHost.append(svg);
     this.sealHost.append(h('p', { class: `effect-line ${statusClass}` }, describeEffect(eff)));
+    this.sealHost.append(
+      h(
+        'p',
+        { class: 'seal-hint small muted' },
+        this.picked
+          ? 'Glyphe en main : choisis un autre emplacement pour l’y déplacer (échange), ou touche-le à nouveau pour le retirer.'
+          : 'Astuce : touche un glyphe posé pour le déplacer ; touche-le deux fois pour l’effacer.',
+      ),
+    );
   }
 
   // ─────────── Lecture ───────────

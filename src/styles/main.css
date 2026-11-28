@@ -9,7 +9,7 @@
   --card: #faf4e6;
   --ink: #2b2440;
   --ink-soft: #4d4560;
-  --muted: #7a6f63;
+  --muted: #6b6055; /* ≥ 4.5:1 sur --paper et --card (audit QA) */
   --line: #c9b48d;
   --line-soft: #d9c8a6;
   --accent: #8c3b2a;
@@ -23,6 +23,10 @@
   --c-modulateur: #6b4a8c;
   --shadow: 0 1px 0 rgba(255, 255, 255, 0.6) inset, 0 6px 18px -10px rgba(60, 40, 10, 0.45);
   --radius: 10px;
+  --glow: rgba(255, 250, 235, 0.55);
+  /* Couleur d’affichage des encres sur la table (doit rester lisible sur le fond). */
+  --seal-ink-commune: var(--ink);
+  --seal-ink-nocturne: #3b4f8c;
   --font-title: 'Cormorant Garamond', 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
   --font-body: 'EB Garamond', 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
   color-scheme: light;
@@ -49,6 +53,9 @@
     --c-vecteur: #8ccb8f;
     --c-modulateur: #b89ae0;
     --shadow: 0 8px 24px -14px rgba(0, 0, 0, 0.9);
+    --glow: rgba(150, 130, 210, 0.07);
+    --badge-fg: #1c1a24;
+    --seal-ink-nocturne: #94a7e6;
     color-scheme: dark;
   }
 }
@@ -59,7 +66,7 @@ body {
   margin: 0;
   background: var(--paper);
   background-image:
-    radial-gradient(ellipse at 20% 0%, rgba(255, 250, 235, 0.55), transparent 60%),
+    radial-gradient(ellipse at 20% 0%, var(--glow), transparent 60%),
     radial-gradient(ellipse at 100% 100%, rgba(140, 100, 50, 0.08), transparent 55%);
   background-attachment: fixed;
   color: var(--ink);
@@ -136,7 +143,7 @@ textarea.code { width: 100%; font-family: ui-monospace, monospace; font-size: 0.
 .navlink:hover { background: var(--paper-2); }
 .navlink.active { background: var(--ink); color: var(--paper); }
 .nav-icon { font-size: 1.05em; }
-.badge { background: var(--accent); color: #fff; border-radius: 999px; font-size: 0.68rem; padding: 0 0.45em; margin-left: 0.2em; font-family: system-ui, sans-serif; }
+.badge { background: var(--accent); color: var(--badge-fg, #fff); border-radius: 999px; font-size: 0.68rem; padding: 0 0.45em; margin-left: 0.2em; font-family: system-ui, sans-serif; }
 .screen { padding-top: 1.2rem; outline: none; animation: fadein 0.25s ease-out; }
 @keyframes fadein { from { opacity: 0; transform: translateY(4px); } }
 .screen-header { margin-bottom: 1rem; }
@@ -297,7 +304,7 @@ textarea.code { width: 100%; font-family: ui-monospace, monospace; font-size: 0.
 .lesson-glyphs.big { gap: 1.2rem; margin: 1rem 0; }
 .learned { display: flex; flex-direction: column; align-items: center; text-align: center; max-width: 220px; }
 .lesson-faite { opacity: 0.85; }
-.lesson-verrouillee { opacity: 0.55; }
+.lesson-verrouillee { opacity: 0.72; }
 .tracer { display: flex; flex-direction: column; align-items: center; }
 .trace-pad { position: relative; width: 280px; height: 280px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); touch-action: none; }
 .trace-guide { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -313,7 +320,7 @@ textarea.code { width: 100%; font-family: ui-monospace, monospace; font-size: 0.
 .tab.active { background: var(--card); color: var(--ink); font-weight: 600; }
 .glyph-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 0.8rem; }
 .glyph-card { display: grid; grid-template-columns: 64px 1fr; gap: 0.7rem; border: 1px solid var(--line-soft); border-radius: var(--radius); padding: 0.7rem; background: var(--paper); }
-.glyph-card.unknown { grid-template-columns: 64px 1fr; opacity: 0.6; align-items: center; }
+.glyph-card.unknown { grid-template-columns: 64px 1fr; opacity: 0.75; align-items: center; }
 .glyph-card.lvl-3 { border-color: var(--warn); }
 .gc-icon { display: grid; place-items: start center; }
 .props { padding-left: 1.1rem; font-size: 0.88rem; margin: 0.3rem 0; }
@@ -358,7 +365,7 @@ textarea.code { width: 100%; font-family: ui-monospace, monospace; font-size: 0.
 .scene-title { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted); margin-bottom: 0.4rem; }
 .dialogue .line { min-height: 3.2em; }
 .dialogue-actions { display: flex; justify-content: space-between; align-items: center; gap: 0.6rem; margin-top: 0.6rem; }
-.toasts { position: fixed; right: 1rem; bottom: 1rem; display: flex; flex-direction: column; gap: 0.4rem; z-index: 60; max-width: 360px; }
+.toasts { position: fixed; right: 1rem; bottom: 1rem; display: flex; flex-direction: column; gap: 0.4rem; z-index: 60; max-width: 360px; pointer-events: none; }
 .toast { background: var(--ink); color: var(--paper); padding: 0.55rem 0.9rem; border-radius: 10px; font-size: 0.9rem; box-shadow: 0 8px 20px -10px rgba(0, 0, 0, 0.6); animation: rise 0.25s ease-out; transition: opacity 0.5s, transform 0.5s; border-left: 4px solid var(--line); }
 .toast.out { opacity: 0; transform: translateX(20px); }
 .toast-erreur { border-left-color: var(--ko); }
@@ -390,10 +397,29 @@ textarea.code { width: 100%; font-family: ui-monospace, monospace; font-size: 0.
   html { font-size: 16px; }
   .grid-2, .scene, .seal-main, .seal-editor.compact .seal-main { grid-template-columns: 1fr; }
   .observe { grid-template-columns: 1fr; justify-items: center; }
-  .player { min-width: 0; }
+  /* En-tête : marque + ressources sur la première ligne, rang et jauge de savoir sur la seconde. */
+  .brand { font-size: 1.2rem; }
+  .resources { order: 2; margin-left: auto; }
+  .player { order: 3; min-width: 0; flex-basis: 100%; }
+  /* Table à dessin : palette en bandeau horizontal pour garder le sceau à l’écran. */
+  .palette { display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 0.8rem; padding-bottom: 0.4rem; -webkit-overflow-scrolling: touch; }
+  .palette-group { flex: 0 0 auto; margin-bottom: 0; }
+  .palette-items { display: flex; gap: 0.3rem; }
+  .palette-items .palette-glyph { flex: 0 0 74px; }
   .nav-label { display: none; }
   .navlink.active .nav-label { display: inline; }
   .discoveries { columns: 1; }
   .recipe { grid-template-columns: 1fr; }
   .map { aspect-ratio: 3 / 4; }
 }
+
+/* Couleur propre à un personnage (--who), éclaircie en mode sombre pour rester lisible. */
+.speaker, .who { color: var(--who, var(--ink)); }
+@media (prefers-color-scheme: dark) {
+  .speaker, .who { color: color-mix(in srgb, var(--who, var(--ink)) 35%, var(--ink)); }
+}
+
+/* Glyphe pris en main (déplacement au clic, au doigt ou au clavier) */
+.slot.picked .slot-bg { fill: var(--paper-2); stroke: var(--accent); stroke-width: 3; stroke-dasharray: none; }
+.slot.picked { filter: drop-shadow(0 0 6px var(--accent)); }
+.seal-hint { text-align: center; margin: 0; }

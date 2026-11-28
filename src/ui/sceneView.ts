@@ -22,6 +22,19 @@ export const TAG_LABELS: Record<string, string> = {
   'gele-mecanisme': 'mécanisme gelé', mecanisme: 'mécanisme', 'sceau-gris': 'sceau gris',
 };
 
+/**
+ * Si la cible choisie est hors d’atteinte du sceau, renvoie l’explication à afficher
+ * (le lancer est alors bloqué par l’interface : on ne dépense pas d’encre pour rien).
+ */
+export function outOfReach(scene: SceneState, effect: SpellEffect, target?: string): string | null {
+  if (!target || effect.status === 'incomplet' || effect.status === 'echec' || effect.self || effect.form === 'sphere') return null;
+  if (reachable(scene, effect).some((e) => e.id === target)) return null;
+  const name = scene.entities.find((e) => e.id === target)?.name ?? 'Cette cible';
+  return effect.form === 'contact'
+    ? `${name} est hors de portée : un sceau sans forme n’agit qu’au contact. Ajoute une forme (Rayon…) ou choisis une cible à portée de main.`
+    : `${name} n’est pas atteignable par ce sceau.`;
+}
+
 export interface SceneViewOptions {
   scene: SceneState;
   selected?: string;

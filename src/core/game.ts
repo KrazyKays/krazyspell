@@ -245,6 +245,9 @@ export class Game {
     const g = glyphById.get(id);
     if (!g || this.knows(id)) return;
     this.state.glyphs[id] = 1;
+    // Premier glyphe : les commissions du jour 1 (vides faute de glyphe connu) sont tirées
+    // tout de suite, plutôt que d’annoncer « toutes honorées » jusqu’au lendemain.
+    if (this.knownGlyphs().length === 1 && this.state.commissions.length === 0 && this.state.commissionsDone === 0) this.generateCommissions();
     this.notify('glyphe', `Glyphe appris : ${g.name} (${g.runeName}).`);
     this.emit({ type: 'learnGlyph', id });
   }

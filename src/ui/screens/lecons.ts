@@ -88,7 +88,7 @@ export const leconScreen: Screen = {
           const narr = step.speaker === 'narrateur';
           put(
             stepHost,
-            !narr ? h('p', { class: 'speaker', style: ch ? `color:${ch.color}` : '' }, step.speaker === 'joueur' ? g.state.playerName : ch?.name ?? '') : null,
+            !narr ? h('p', { class: 'speaker', style: ch ? `--who:${ch.color}` : '' }, step.speaker === 'joueur' ? g.state.playerName : ch?.name ?? '') : null,
             h('p', { class: `line${narr ? ' narration' : ''}` }, rich(app.fill(step.text))),
             h('div', { class: 'row end' }, nextBtn()),
           );

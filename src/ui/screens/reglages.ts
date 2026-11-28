@@ -40,14 +40,21 @@ export const reglagesScreen: Screen = {
               class: 'btn',
               type: 'button',
               onclick: () => {
+                let st: ReturnType<typeof importState>;
                 try {
-                  const st = importState((importArea as HTMLTextAreaElement).value);
-                  saveState(st);
-                  location.hash = '';
-                  location.reload();
+                  st = importState((importArea as HTMLTextAreaElement).value);
                 } catch {
                   app.toast('erreur', 'Ce code de sauvegarde est illisible.');
+                  return;
                 }
+                app.modal(
+                  'Remplacer la partie ?',
+                  h('p', null, `La partie en cours (${s.playerName}, jour ${s.day}) sera remplacée par celle de ${st.playerName}, jour ${st.day}.`),
+                  [
+                    { label: 'Annuler', primary: true },
+                    { label: 'Importer', onClick: () => { saveState(st); location.hash = ''; location.reload(); } },
+                  ],
+                );
               },
             },
             'Importer',

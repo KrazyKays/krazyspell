@@ -4,7 +4,7 @@
  */
 import { h, s } from './dom';
 import { glyphById } from '../data/glyphs';
-import { scoreTrace, MIN_COVERAGE, type Pt, type TraceScore } from '../core/trace';
+import { scoreTrace, MIN_COVERAGE, MAX_INK_RATIO, type Pt, type TraceScore } from '../core/trace';
 
 export function sampleGlyph(id: string, step = 2): Pt[] {
   const g = glyphById.get(id);
@@ -81,7 +81,9 @@ export function tracer(glyphId: string, onResult: (r: TraceScore) => void): HTML
       const r = scoreTrace(model, strokes);
       feedback.textContent = r.passed
         ? `Tracé juste (${Math.round(r.score * 100)} %).`
-        : r.coverage < MIN_COVERAGE
+        : r.inkRatio > MAX_INK_RATIO
+          ? 'Trop d’encre : on dirait un gribouillis. Efface et trace le glyphe une seule fois, en suivant le modèle.'
+          : r.coverage < MIN_COVERAGE
           ? `Il manque des traits (couverture ${Math.round(r.coverage * 100)} %). Suis tout le modèle.`
           : `Trop de traits à côté du modèle (précision ${Math.round(r.precision * 100)} %). Sois plus soigneux.`;
       feedback.className = `trace-feedback ${r.passed ? 'ok' : 'ko'}`;

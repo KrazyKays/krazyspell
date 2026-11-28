@@ -50,7 +50,7 @@ function glyphs(app: App) {
           ...GLYPHS.filter((x) => x.family === fam).map((gl) => {
             const lvl = g.state.glyphs[gl.id] ?? 0;
             if (!lvl)
-              return h('article', { class: 'glyph-card unknown' }, h('div', { class: 'gc-icon' }, glyphIcon(gl.id, 56, 'var(--line-soft)')), h('strong', null, '???'), h('p', { class: 'small muted' }, `Rang ${gl.rank}. Un glyphe que tu n’as pas encore appris.`));
+              return h('article', { class: 'glyph-card unknown' }, h('div', { class: 'gc-icon' }, glyphIcon(gl.id, 56, 'var(--line-soft)')), h('div', { class: 'gc-body' }, h('strong', null, '???'), h('p', { class: 'small muted' }, `Rang ${gl.rank}. Un glyphe que tu n’as pas encore appris.`)));
             const uses = g.state.glyphUses[gl.id] ?? 0;
             const next = LEVEL_THRESHOLDS[lvl + 1];
             return h(

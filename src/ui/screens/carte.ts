@@ -67,7 +67,7 @@ export const lieuScreen: Screen = {
           section(
             'Le lieu',
             h('p', null, l.description),
-            npc ? h('p', { class: 'npc' }, h('strong', { style: `color:${npc.color}` }, npc.name), ` — ${npc.title}`) : null,
+            npc ? h('p', { class: 'npc' }, h('strong', { class: 'who', style: `--who:${npc.color}` }, npc.name), ` — ${npc.title}`) : null,
             h(
               'div',
               { class: 'row' },

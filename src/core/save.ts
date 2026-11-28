@@ -32,7 +32,17 @@ export function exportState(s: GameState): string {
   return btoa(unescape(encodeURIComponent(JSON.stringify(s))));
 }
 
+/** Un objet ressemble-t-il à une sauvegarde de l’Atelier ? (évite d’écraser la partie avec n’importe quel JSON) */
+export function looksLikeSave(raw: unknown): boolean {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return false;
+  const r = raw as Record<string, unknown>;
+  return typeof r.playerName === 'string' && typeof r.day === 'number' && !!r.glyphs && typeof r.glyphs === 'object';
+}
+
+/** Décode un code de sauvegarde. Lève une erreur si le code n’est pas une sauvegarde valide. */
 export function importState(code: string): GameState {
   const json = decodeURIComponent(escape(atob(code.trim())));
-  return migrate(JSON.parse(json));
+  const raw: unknown = JSON.parse(json);
+  if (!looksLikeSave(raw)) throw new Error('Ce code ne contient pas une sauvegarde de L’Atelier des Sceaux.');
+  return migrate(raw);
 }

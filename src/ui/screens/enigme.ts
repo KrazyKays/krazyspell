@@ -3,7 +3,7 @@ import type { PuzzleDef } from '../../core/types';
 import { h, clear, rich } from '../dom';
 import { describeReward, screenHeader, section } from '../common';
 import { SealEditor } from '../sealEditor';
-import { sceneView } from '../sceneView';
+import { outOfReach, sceneView } from '../sceneView';
 import { castInScene, createScene, goalMet, needsTarget, puzzleSolved, starsFor, type SceneState } from '../../core/world';
 import { PUZZLES } from '../../data/puzzles';
 import { locationById } from '../../data/world';
@@ -73,6 +73,11 @@ export const enigmeScreen: Screen = {
         if (run.solved) return;
         if (effect.status !== 'echec' && needsTarget(effect) && !run.target) {
           app.toast('erreur', 'Choisis une cible dans la scène.');
+          return;
+        }
+        const far = outOfReach(run.scene, effect, run.target);
+        if (far) {
+          app.toast('erreur', far);
           return;
         }
         if (effect.inkCost > run.scene.inkLeft) {

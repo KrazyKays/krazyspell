@@ -163,7 +163,7 @@ export class App {
     this.toasts.append(t);
     setTimeout(() => t.classList.add('out'), 3800);
     setTimeout(() => t.remove(), 4400);
-    while (this.toasts.children.length > 5) this.toasts.firstElementChild?.remove();
+    while (this.toasts.children.length > 4) this.toasts.firstElementChild?.remove();
   }
 
   private scheduleSave() {
@@ -201,7 +201,7 @@ export class App {
       put(
         box,
         h('p', { class: 'scene-title' }, sc.title),
-        !narr ? h('p', { class: 'speaker', style: ch ? `color:${ch.color}` : '' }, name) : null,
+        !narr ? h('p', { class: 'speaker', style: ch ? `--who:${ch.color}` : '' }, name) : null,
         h('p', { class: `line${narr ? ' narration' : ''}` }, rich(this.fill(line.text))),
         h(
           'div',
@@ -229,7 +229,11 @@ export class App {
 
   /** Boîte modale générique. */
   modal(title: string, content: Node, actions: { label: string; primary?: boolean; onClick?: () => void }[] = [{ label: 'Fermer', primary: true }]) {
-    const close = () => overlay.remove();
+    const opener = document.activeElement as HTMLElement | null;
+    const close = () => {
+      overlay.remove();
+      if (opener?.isConnected) opener.focus({ preventScroll: true });
+    };
     const overlay = h(
       'div',
       { class: 'overlay', onclick: (e: Event) => e.target === overlay && close() },

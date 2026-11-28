@@ -14,6 +14,8 @@ Le conseil a découpé le projet en jalons jouables. Chaque jalon livre un jeu c
 
 ## Jalon 0.2 — Approfondir l’artisanat
 
+- **Finitions UX issues de la QA** : retour du lancer près du bouton sur mobile, raisons explicites sur les boutons désactivés, piège à focus des modales, regroupement des notifications.
+
 - **Ordre des glyphes dans l’anneau** : un « sens de lecture » (premier glyphe après le nord) qui modifie la priorité des vecteurs.
 - **Glyphes composés** : le joueur peut nommer et réutiliser un sous-sceau (macro) comme un glyphe, en payant sa complexité.
 - **Encres vivantes** : encres qui vieillissent, encres d’humeur (selon le jour, la météo).

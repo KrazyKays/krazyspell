@@ -2,7 +2,7 @@ import type { App, Screen } from '../app';
 import { h, clear } from '../dom';
 import { screenHeader, section } from '../common';
 import { SealEditor } from '../sealEditor';
-import { sceneView } from '../sceneView';
+import { outOfReach, sceneView } from '../sceneView';
 import { createScene, castInScene, needsTarget, type SceneState } from '../../core/world';
 import { BENCH_ENTITIES } from '../../data/bench';
 import type { SealDraft } from '../../core/types';
@@ -55,6 +55,11 @@ export const tableScreen: Screen = {
         lastDraft = draft;
         if (effect.status !== 'echec' && needsTarget(effect) && !target) {
           app.toast('erreur', 'Choisis d’abord une cible sur le banc d’essai.');
+          return;
+        }
+        const far = outOfReach(bench, effect, target);
+        if (far) {
+          app.toast('erreur', far);
           return;
         }
         const res = g.cast(draft);
