@@ -1,0 +1,258 @@
+/**
+ * Coquille de l’application : en-tête, navigation, routage, notifications, scènes.
+ */
+import { Game, type Notice } from '../core/game';
+import { saveState } from '../core/save';
+import { h, clear, rich, put } from './dom';
+import { CHARACTERS } from '../data/characters';
+import type { StoryScene } from '../core/types';
+
+export interface Screen {
+  render(app: App, param?: string): HTMLElement;
+  /** Re-rendu automatique à chaque changement d’état (écrans sans état local). */
+  live?: boolean;
+}
+
+export type Route =
+  | 'atelier'
+  | 'table'
+  | 'grimoire'
+  | 'lecons'
+  | 'carte'
+  | 'journal'
+  | 'reglages'
+  | 'lecon'
+  | 'lieu'
+  | 'enigme';
+
+const NAV: { route: Route; label: string; icon: string }[] = [
+  { route: 'atelier', label: 'Atelier', icon: '⌂' },
+  { route: 'lecons', label: 'Leçons', icon: '✎' },
+  { route: 'table', label: 'Table à dessin', icon: '◎' },
+  { route: 'grimoire', label: 'Grimoire', icon: '❦' },
+  { route: 'carte', label: 'Carte', icon: '✧' },
+  { route: 'journal', label: 'Journal', icon: '☰' },
+];
+
+const charById = new Map(CHARACTERS.map((c) => [c.id, c]));
+
+export class App {
+  game: Game;
+  root: HTMLElement;
+  route: Route = 'atelier';
+  param?: string;
+  private screens: Partial<Record<Route, Screen>> = {};
+  private header = h('header', { class: 'topbar' });
+  private nav = h('nav', { class: 'mainnav', 'aria-label': 'Navigation principale' });
+  private main = h('main', { class: 'screen', id: 'screen', tabindex: -1 });
+  private toasts = h('div', { class: 'toasts', 'aria-live': 'polite' });
+  private overlay: HTMLElement | null = null;
+  private saveTimer = 0;
+
+  constructor(root: HTMLElement, game: Game) {
+    this.root = root;
+    this.game = game;
+    clear(root);
+    root.append(this.header, this.nav, this.main, this.toasts);
+    game.subscribe(() => {
+      this.renderHeader();
+      this.renderNav();
+      if (this.screens[this.route]?.live) this.renderScreen();
+      this.scheduleSave();
+      this.playPendingScene();
+    });
+    game.onNotice((n) => this.toast(n.kind, n.text));
+    window.addEventListener('hashchange', () => this.fromHash());
+  }
+
+  register(route: Route, screen: Screen) {
+    this.screens[route] = screen;
+  }
+
+  start() {
+    this.game.boot();
+    this.fromHash();
+    this.playPendingScene();
+  }
+
+  private fromHash() {
+    const [r, p] = location.hash.replace(/^#\/?/, '').split('/');
+    const route = (r || 'atelier') as Route;
+    this.route = this.screens[route] ? route : 'atelier';
+    this.param = p ? decodeURIComponent(p) : undefined;
+    this.renderAll();
+  }
+
+  go(route: Route, param?: string) {
+    const hash = `#/${route}${param ? '/' + encodeURIComponent(param) : ''}`;
+    if (location.hash === hash) this.renderAll();
+    else location.hash = hash;
+  }
+
+  renderAll() {
+    this.renderHeader();
+    this.renderNav();
+    this.renderScreen();
+  }
+
+  renderScreen() {
+    const screen = this.screens[this.route];
+    if (!screen) return;
+    const y = window.scrollY;
+    clear(this.main);
+    this.main.append(screen.render(this, this.param));
+    this.main.dataset.route = this.route;
+    if (screen.live) window.scrollTo(0, y);
+  }
+
+  private renderHeader() {
+    const s = this.game.state;
+    const rank = this.game.rankDef();
+    const next = this.game.nextRank();
+    const pct = next ? Math.min(100, ((s.savoir - rank.savoir) / (next.savoir - rank.savoir)) * 100) : 100;
+    const specials = Object.entries(s.specialInks).filter(([, n]) => n > 0);
+    clear(this.header);
+    this.header.append(
+      h('a', { class: 'brand', href: '#/atelier' }, h('span', { class: 'brand-mark' }, '✒'), h('span', null, 'L’Atelier des Sceaux')),
+      h(
+        'div',
+        { class: 'player' },
+        h('span', { class: 'pname' }, s.playerName),
+        h('span', { class: 'prank' }, rank.title),
+        h(
+          'div',
+          { class: 'xp', title: next ? `${s.savoir} / ${next.savoir} savoir pour devenir ${next.title}` : `${s.savoir} savoir` },
+          h('div', { class: 'xp-fill', style: `width:${pct}%` }),
+          h('span', { class: 'xp-label' }, next ? `${s.savoir} / ${next.savoir} savoir` : `${s.savoir} savoir`),
+        ),
+      ),
+      h(
+        'div',
+        { class: 'resources' },
+        h('span', { class: 'res', title: 'Jour' }, `☼ Jour ${s.day}`),
+        h('span', { class: 'res ink', title: 'Encre commune en réserve' }, `✒ ${s.ink}`),
+        ...specials.map(([id, n]) => h('span', { class: `res ink-${id}`, title: `Flacons d’encre ${id}` }, `⚱ ${n}`)),
+        h('a', { class: 'res settings', href: '#/reglages', title: 'Réglages', 'aria-label': 'Réglages' }, '⚙'),
+      ),
+    );
+  }
+
+  private renderNav() {
+    clear(this.nav);
+    const active = this.route === 'lecon' ? 'lecons' : this.route === 'lieu' || this.route === 'enigme' ? 'carte' : this.route;
+    const s = this.game.state;
+    const badges: Partial<Record<Route, number>> = {
+      lecons: this.game.state.lessonsDone.length < 14 ? countAvailableLessons(this) : 0,
+      journal: s.questsActive.length,
+    };
+    for (const n of NAV) {
+      this.nav.append(
+        h(
+          'a',
+          { href: `#/${n.route}`, class: `navlink${active === n.route ? ' active' : ''}`, 'aria-current': active === n.route ? 'page' : null },
+          h('span', { class: 'nav-icon', 'aria-hidden': 'true' }, n.icon),
+          h('span', { class: 'nav-label' }, n.label),
+          badges[n.route] ? h('span', { class: 'badge' }, String(badges[n.route])) : null,
+        ),
+      );
+    }
+  }
+
+  toast(kind: Notice['kind'] | string, text: string) {
+    const t = h('div', { class: `toast toast-${kind}`, role: 'status' }, text);
+    this.toasts.append(t);
+    setTimeout(() => t.classList.add('out'), 3800);
+    setTimeout(() => t.remove(), 4400);
+    while (this.toasts.children.length > 5) this.toasts.firstElementChild?.remove();
+  }
+
+  private scheduleSave() {
+    clearTimeout(this.saveTimer);
+    this.saveTimer = window.setTimeout(() => saveState(this.game.state), 300);
+  }
+
+  // ─────────── Scènes narratives ───────────
+  playPendingScene() {
+    if (this.overlay) return;
+    const sc = this.game.nextScene();
+    if (sc) this.playScene(sc);
+  }
+
+  playScene(sc: StoryScene, onEnd?: () => void) {
+    let i = 0;
+    const box = h('div', { class: 'dialogue', role: 'dialog', 'aria-modal': 'true', 'aria-label': sc.title });
+    const overlay = h('div', { class: 'overlay scene-overlay' }, box);
+    this.overlay = overlay;
+    document.body.append(overlay);
+    const finish = () => {
+      overlay.remove();
+      this.overlay = null;
+      this.game.finishScene(sc.id);
+      onEnd?.();
+      this.playPendingScene();
+    };
+    const show = () => {
+      const line = sc.lines[i];
+      if (!line) return finish();
+      clear(box);
+      const ch = charById.get(line.speaker);
+      const name = line.speaker === 'joueur' ? this.game.state.playerName : ch?.name ?? '';
+      const narr = line.speaker === 'narrateur';
+      put(
+        box,
+        h('p', { class: 'scene-title' }, sc.title),
+        !narr ? h('p', { class: 'speaker', style: ch ? `color:${ch.color}` : '' }, name) : null,
+        h('p', { class: `line${narr ? ' narration' : ''}` }, rich(this.fill(line.text))),
+        h(
+          'div',
+          { class: 'dialogue-actions' },
+          h('button', { class: 'btn ghost small', type: 'button', onclick: finish }, 'Passer'),
+          h('span', { class: 'muted' }, `${i + 1} / ${sc.lines.length}`),
+          h(
+            'button',
+            { class: 'btn primary', type: 'button', autofocus: true, onclick: () => { i++; show(); } },
+            i + 1 < sc.lines.length ? 'Continuer' : 'Fermer',
+          ),
+        ),
+      );
+      (box.querySelector('.btn.primary') as HTMLElement | null)?.focus();
+    };
+    overlay.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') finish();
+    });
+    show();
+  }
+
+  fill(text: string) {
+    return text.replaceAll('{player}', this.game.state.playerName);
+  }
+
+  /** Boîte modale générique. */
+  modal(title: string, content: Node, actions: { label: string; primary?: boolean; onClick?: () => void }[] = [{ label: 'Fermer', primary: true }]) {
+    const close = () => overlay.remove();
+    const overlay = h(
+      'div',
+      { class: 'overlay', onclick: (e: Event) => e.target === overlay && close() },
+      h(
+        'div',
+        { class: 'modal', role: 'dialog', 'aria-modal': 'true', 'aria-label': title },
+        h('h2', null, title),
+        h('div', { class: 'modal-body' }, content),
+        h(
+          'div',
+          { class: 'modal-actions' },
+          ...actions.map((a) =>
+            h('button', { class: `btn${a.primary ? ' primary' : ''}`, type: 'button', onclick: () => { close(); a.onClick?.(); } }, a.label),
+          ),
+        ),
+      ),
+    );
+    overlay.addEventListener('keydown', (e) => e.key === 'Escape' && close());
+    document.body.append(overlay);
+    (overlay.querySelector('.btn.primary') as HTMLElement | null)?.focus();
+  }
+}
+
+function countAvailableLessons(app: App): number {
+  return app.game.lessonCount();
+}

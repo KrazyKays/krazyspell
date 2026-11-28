@@ -1,0 +1,512 @@
+/**
+ * Table à dessin : composant réutilisable d’édition de sceau.
+ * Utilisé en mode libre (atelier), dans les défis de leçon, les énigmes et les commissions.
+ *
+ * Interactions :
+ *  - clic sur un glyphe de la palette → placé au premier emplacement pertinent ;
+ *  - glisser-déposer depuis la palette vers un emplacement précis ;
+ *  - glisser un glyphe posé vers un autre emplacement → échange ;
+ *  - clic sur un glyphe posé → retiré.
+ * La lecture du sceau (stabilité, puissance, notes) est recalculée à chaque modification.
+ */
+import type { App } from './app';
+import type { SealDraft, SpellEffect, SpellRequirement } from '../core/types';
+import { h, s, clear, put } from './dom';
+import { glyphIcon, FAMILY_COLORS, FAMILY_NAMES } from './glyph';
+import { GLYPHS, circleById, glyphById, inkById } from '../data/glyphs';
+import { ELEMENTS } from '../data/elements';
+import {
+  describeEffect,
+  durationName,
+  emptyDraft,
+  formName,
+  related,
+  unmetRequirements,
+  vectorName,
+  STABLE_THRESHOLD,
+  FAIL_THRESHOLD,
+} from '../core/spell';
+
+export interface SealEditorOptions {
+  app: App;
+  draft?: SealDraft;
+  requirement?: SpellRequirement;
+  castLabel?: string;
+  /** Appelé quand le joueur lance le sceau. Renvoyer false pour ne pas animer. */
+  onCast?: (draft: SealDraft, effect: SpellEffect) => void;
+  allowSave?: boolean;
+  /** Afficher le bouton de lancer (sinon esquisse seule). */
+  castable?: boolean;
+  compact?: boolean;
+  /** Le lancer ne coûte rien (défis de leçon : on présente le sceau au mentor). */
+  free?: boolean;
+}
+
+type Slot = { kind: 'core' } | { kind: 'ring'; index: number };
+
+const VB = 400;
+const C = VB / 2;
+const RING_R = 118;
+
+export class SealEditor {
+  el: HTMLElement;
+  draft: SealDraft;
+  private o: SealEditorOptions;
+  private sealHost = h('div', { class: 'seal-host' });
+  private reading = h('div', { class: 'reading' });
+  private paletteEl = h('div', { class: 'palette' });
+  private toolbar = h('div', { class: 'seal-toolbar' });
+  private dragFrom: Slot | null = null;
+
+  constructor(o: SealEditorOptions) {
+    this.o = o;
+    const circles = o.app.game.availableCircles();
+    this.draft = o.draft ? structuredClone(o.draft) : emptyDraft(circles[circles.length - 1]?.id ?? 'simple');
+    if (!o.app.game.availableCircles().some((c) => c.id === this.draft.circle)) this.setCircle('simple');
+    if (!o.app.game.availableInks().some((i) => i.id === this.draft.ink)) this.draft.ink = 'commune';
+    this.el = h(
+      'div',
+      { class: `seal-editor${o.compact ? ' compact' : ''}` },
+      this.toolbar,
+      h('div', { class: 'seal-main' }, this.paletteEl, h('div', { class: 'seal-center' }, this.sealHost), this.reading),
+    );
+    this.renderAll();
+  }
+
+  load(draft: SealDraft) {
+    this.draft = structuredClone(draft);
+    if (!this.o.app.game.availableCircles().some((c) => c.id === this.draft.circle)) this.setCircle('simple');
+    if (!this.o.app.game.availableInks().some((i) => i.id === this.draft.ink)) this.draft.ink = 'commune';
+    this.renderAll();
+  }
+
+  effect(): SpellEffect {
+    return this.o.app.game.read(this.draft);
+  }
+
+  private setCircle(id: string) {
+    const c = circleById.get(id)!;
+    const kept = this.draft.ring.filter(Boolean) as string[];
+    const ring: (string | null)[] = Array(c.slots).fill(null);
+    kept.slice(0, c.slots).forEach((g, i) => (ring[i] = g));
+    this.draft = { ...this.draft, circle: id, ring };
+  }
+
+  renderAll() {
+    this.renderToolbar();
+    this.renderPalette();
+    this.renderSeal();
+    this.renderReading();
+  }
+
+  private update() {
+    this.renderSeal();
+    this.renderReading();
+  }
+
+  // ─────────── Barre d’outils ───────────
+  private renderToolbar() {
+    const game = this.o.app.game;
+    clear(this.toolbar);
+    const circleSel = h(
+      'select',
+      {
+        'aria-label': 'Cercle',
+        onchange: (e: Event) => {
+          this.setCircle((e.target as HTMLSelectElement).value);
+          this.update();
+        },
+      },
+      ...game.availableCircles().map((c) =>
+        h('option', { value: c.id, selected: c.id === this.draft.circle }, `${c.name} (${c.slots})`),
+      ),
+    );
+    const inkSel = h(
+      'select',
+      {
+        'aria-label': 'Encre',
+        onchange: (e: Event) => {
+          this.draft.ink = (e.target as HTMLSelectElement).value;
+          this.update();
+        },
+      },
+      ...game.availableInks().map((i) =>
+        h(
+          'option',
+          { value: i.id, selected: i.id === this.draft.ink },
+          i.id === 'commune' ? i.name : `${i.name} (${game.state.specialInks[i.id] ?? 0} flacons)`,
+        ),
+      ),
+    );
+    const savedSel =
+      game.state.spells.length > 0
+        ? h(
+            'select',
+            {
+              'aria-label': 'Charger un sort du grimoire',
+              onchange: (e: Event) => {
+                const sp = game.state.spells.find((x) => x.id === (e.target as HTMLSelectElement).value);
+                if (sp) this.load(sp.draft);
+              },
+            },
+            h('option', { value: '' }, '— Charger un sort du grimoire —'),
+            ...game.state.spells.map((sp) => h('option', { value: sp.id }, sp.name)),
+          )
+        : null;
+    put(
+      this.toolbar,
+      h('label', { class: 'field' }, h('span', null, 'Cercle'), circleSel),
+      h('label', { class: 'field' }, h('span', null, 'Encre'), inkSel),
+      savedSel ? h('label', { class: 'field grow' }, h('span', null, 'Grimoire'), savedSel) : null,
+      h(
+        'button',
+        {
+          class: 'btn ghost',
+          type: 'button',
+          title: 'Effacer le sceau',
+          onclick: () => {
+            this.draft = emptyDraft(this.draft.circle, this.draft.ink);
+            this.update();
+          },
+        },
+        'Effacer',
+      ),
+    );
+  }
+
+  // ─────────── Palette ───────────
+  private renderPalette() {
+    const game = this.o.app.game;
+    clear(this.paletteEl);
+    const known = GLYPHS.filter((g) => game.knows(g.id));
+    if (!known.length) {
+      this.paletteEl.append(h('p', { class: 'muted' }, 'Tu ne connais encore aucun glyphe. Commence par la première leçon.'));
+      return;
+    }
+    for (const fam of ['coeur', 'forme', 'vecteur', 'modulateur'] as const) {
+      const list = known.filter((g) => g.family === fam);
+      if (!list.length) continue;
+      this.paletteEl.append(
+        h('div', { class: 'palette-group' }, h('h4', { style: `color:${FAMILY_COLORS[fam]}` }, FAMILY_NAMES[fam]),
+          h(
+            'div',
+            { class: 'palette-items' },
+            ...list.map((g) => {
+              const lvl = game.state.glyphs[g.id] ?? 1;
+              const btn = h(
+                'button',
+                {
+                  type: 'button',
+                  class: 'palette-glyph',
+                  draggable: 'true',
+                  title: `${g.name} (${g.runeName}) — ${g.summary}\nEncre ${g.ink} · Stabilité ${g.stability >= 0 ? '+' : ''}${g.stability}${g.power ? ` · Puissance ${g.power > 0 ? '+' : ''}${g.power}` : ''}`,
+                  'aria-label': `Placer ${g.name}`,
+                  onclick: () => this.autoPlace(g.id),
+                  ondragstart: (e: DragEvent) => {
+                    this.dragFrom = null;
+                    e.dataTransfer?.setData('text/glyph', g.id);
+                    e.dataTransfer!.effectAllowed = 'copyMove';
+                  },
+                },
+                glyphIcon(g.id, 34),
+                h('span', { class: 'pg-name' }, g.name),
+                h('span', { class: `pg-level lvl-${lvl}`, title: ['', 'appris', 'étudié', 'maîtrisé'][lvl] }, '•'.repeat(lvl)),
+              );
+              return btn;
+            }),
+          ),
+        ),
+      );
+    }
+  }
+
+  private autoPlace(id: string) {
+    const g = glyphById.get(id)!;
+    if (g.family === 'coeur' && !this.draft.core) this.draft.core = id;
+    else {
+      const idx = this.draft.ring.indexOf(null);
+      if (idx === -1) {
+        this.o.app.toast('erreur', 'L’anneau est plein : retire un glyphe ou choisis un cercle plus grand.');
+        return;
+      }
+      this.draft.ring[idx] = id;
+    }
+    this.update();
+  }
+
+  private place(slot: Slot, id: string | null) {
+    if (slot.kind === 'core') {
+      if (id && glyphById.get(id)?.family !== 'coeur') {
+        this.o.app.toast('erreur', 'Seul un glyphe-cœur peut occuper le centre du sceau.');
+        return false;
+      }
+      this.draft.core = id;
+    } else this.draft.ring[slot.index] = id;
+    return true;
+  }
+
+  private getSlot(slot: Slot): string | null {
+    return slot.kind === 'core' ? this.draft.core : this.draft.ring[slot.index];
+  }
+
+  // ─────────── Sceau (SVG) ───────────
+  private renderSeal(animate = false) {
+    clear(this.sealHost);
+    const circle = circleById.get(this.draft.circle)!;
+    const ink = inkById.get(this.draft.ink)!;
+    const eff = this.effect();
+    const n = circle.slots;
+    const pos = (i: number) => {
+      const a = (-90 + (i * 360) / n) * (Math.PI / 180);
+      return { x: C + RING_R * Math.cos(a), y: C + RING_R * Math.sin(a) };
+    };
+    const statusClass = `st-${eff.status}`;
+    const svg = s('svg', {
+      viewBox: `0 0 ${VB} ${VB}`,
+      class: `seal-svg ${statusClass}${animate ? ' casting' : ''}`,
+      role: 'img',
+      'aria-label': `Sceau : ${describeEffect(eff)}`,
+    });
+
+    // Cadre
+    const frame = s('g', { class: 'frame', stroke: ink.color });
+    frame.append(s('circle', { cx: C, cy: C, r: 178, class: 'frame-line' }));
+    if (circle.id === 'double' || circle.id === 'etoile') frame.append(s('circle', { cx: C, cy: C, r: 166, class: 'frame-line thin' }));
+    if (circle.id === 'etoile') {
+      const pts = Array.from({ length: 7 }, (_, i) => {
+        const a = (-90 + ((i * 3) % 7) * (360 / 7)) * (Math.PI / 180);
+        return `${C + 166 * Math.cos(a)},${C + 166 * Math.sin(a)}`;
+      }).join(' ');
+      frame.append(s('polygon', { points: pts, class: 'frame-line thin star' }));
+    }
+    frame.append(s('circle', { cx: C, cy: C, r: RING_R, class: 'frame-line guide' }));
+    svg.append(frame);
+
+    // Relations d’adjacence
+    const rel = s('g', { class: 'relations' });
+    for (let i = 0; i < n; i++) {
+      const j = (i + 1) % n;
+      if (n === 2 && i === 1) break;
+      const a = this.draft.ring[i] ? glyphById.get(this.draft.ring[i]!) : undefined;
+      const b = this.draft.ring[j] ? glyphById.get(this.draft.ring[j]!) : undefined;
+      if (!a || !b) continue;
+      const kind = related(a, b, 'harmonies') ? 'harmonie' : related(a, b, 'conflicts') ? 'conflit' : null;
+      if (!kind) continue;
+      const p = pos(i);
+      const q = pos(j);
+      const sweep = 1;
+      rel.append(
+        s('path', {
+          d: `M${p.x} ${p.y} A${RING_R} ${RING_R} 0 0 ${sweep} ${q.x} ${q.y}`,
+          class: `rel rel-${kind}`,
+        }),
+      );
+    }
+    const core = this.draft.core ? glyphById.get(this.draft.core) : undefined;
+    if (core) {
+      this.draft.ring.forEach((id, i) => {
+        if (!id) return;
+        const g = glyphById.get(id)!;
+        const kind = related(core, g, 'harmonies') ? 'harmonie' : related(core, g, 'conflicts') ? 'conflit' : null;
+        if (!kind) return;
+        const p = pos(i);
+        rel.append(s('line', { x1: C, y1: C, x2: p.x, y2: p.y, class: `rel-core rel-${kind}` }));
+      });
+    }
+    svg.append(rel);
+
+    // Emplacements
+    const mkSlot = (slot: Slot, x: number, y: number, r: number) => {
+      const id = this.getSlot(slot);
+      const g = id ? glyphById.get(id) : undefined;
+      const group = s('g', {
+        class: `slot${id ? ' filled' : ''}${slot.kind === 'core' ? ' core' : ''}`,
+        tabindex: 0,
+        role: 'button',
+        'aria-label': g ? `${g.name} — cliquer pour retirer` : slot.kind === 'core' ? 'Centre vide' : 'Emplacement vide',
+        transform: `translate(${x} ${y})`,
+      });
+      group.append(s('circle', { r, class: 'slot-bg' }));
+      if (g) {
+        const scale = (r * 1.45) / 100;
+        group.append(
+          s('path', {
+            d: g.path,
+            transform: `scale(${scale}) translate(-50 -50)`,
+            class: 'slot-glyph',
+            stroke: ink.color,
+            'stroke-width': 6 / scale / 1.6,
+          }),
+        );
+      } else {
+        group.append(s('text', { class: 'slot-hint', 'text-anchor': 'middle', dy: '0.35em' }, slot.kind === 'core' ? 'cœur' : '+'));
+      }
+      const remove = () => {
+        if (!id) return;
+        this.place(slot, null);
+        this.update();
+      };
+      group.addEventListener('click', remove);
+      group.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ' || e.key === 'Delete' || e.key === 'Backspace') {
+          e.preventDefault();
+          remove();
+        }
+      });
+      if (id) {
+        group.setAttribute('draggable', 'true');
+        group.addEventListener('mousedown', () => (this.dragFrom = slot));
+      }
+      // Glisser-déposer (pointer events pour les glyphes posés, HTML5 pour la palette)
+      group.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        group.classList.add('drop');
+      });
+      group.addEventListener('dragleave', () => group.classList.remove('drop'));
+      group.addEventListener('drop', (e) => {
+        e.preventDefault();
+        const gid = (e as DragEvent).dataTransfer?.getData('text/glyph');
+        if (gid) {
+          if (this.place(slot, gid)) this.update();
+        }
+      });
+      group.addEventListener('pointerup', () => {
+        if (this.dragFrom && !sameSlot(this.dragFrom, slot)) {
+          const from = this.dragFrom;
+          const a = this.getSlot(from);
+          const b = this.getSlot(slot);
+          this.dragFrom = null;
+          const okA = this.place(slot, a);
+          if (okA && !this.place(from, b)) this.place(slot, b);
+          this.update();
+        }
+      });
+      return group;
+    };
+    svg.append(mkSlot({ kind: 'core' }, C, C, 48));
+    for (let i = 0; i < n; i++) {
+      const p = pos(i);
+      svg.append(mkSlot({ kind: 'ring', index: i }, p.x, p.y, 36));
+    }
+    svg.addEventListener('pointerup', () => setTimeout(() => (this.dragFrom = null), 0));
+    this.sealHost.append(svg);
+    this.sealHost.append(h('p', { class: `effect-line ${statusClass}` }, describeEffect(eff)));
+  }
+
+  // ─────────── Lecture ───────────
+  private renderReading() {
+    const game = this.o.app.game;
+    clear(this.reading);
+    const eff = this.effect();
+    const stab = eff.stability;
+    const label = { stable: 'Stable', instable: 'Instable', echec: 'Rupture', incomplet: 'Incomplet' }[eff.status];
+    this.reading.append(
+      h('h3', null, 'Lecture du sceau'),
+      h(
+        'div',
+        { class: 'gauge', role: 'meter', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': stab, 'aria-label': 'Stabilité' },
+        h('div', { class: `gauge-fill st-${eff.status}`, style: `width:${stab}%` }),
+        h('div', { class: 'gauge-mark', style: `left:${FAIL_THRESHOLD}%` }),
+        h('div', { class: 'gauge-mark', style: `left:${STABLE_THRESHOLD}%` }),
+      ),
+      h('p', { class: `status st-${eff.status}` }, `${label} — stabilité ${stab}`),
+      h(
+        'dl',
+        { class: 'stats' },
+        h('dt', null, 'Élément'),
+        h('dd', null, eff.elements.length ? eff.elements.map((e) => ELEMENTS[e].name).join(' + ') : '—'),
+        h('dt', null, 'Forme'),
+        h('dd', null, eff.status === 'incomplet' ? '—' : formName(eff.form)),
+        h('dt', null, 'Vecteurs'),
+        h('dd', null, eff.vectors.length ? eff.vectors.map(vectorName).join(', ') : '—'),
+        h('dt', null, 'Puissance'),
+        h('dd', null, eff.status === 'incomplet' ? '—' : String(eff.power)),
+        h('dt', null, 'Durée'),
+        h('dd', null, eff.status === 'incomplet' ? '—' : durationName(eff.duration)),
+        h('dt', null, 'Encre'),
+        h('dd', { class: eff.inkCost > game.state.ink ? 'warn' : '' }, `${eff.inkCost} / ${game.state.ink}`),
+      ),
+    );
+    if (eff.notes.length) {
+      this.reading.append(
+        h(
+          'ul',
+          { class: 'notes' },
+          ...eff.notes.map((n) =>
+            h(
+              'li',
+              { class: `note note-${n.kind}` },
+              h('span', null, n.text),
+              n.delta ? h('span', { class: 'delta' }, `${n.delta > 0 ? '+' : ''}${n.delta}`) : null,
+            ),
+          ),
+        ),
+      );
+    }
+    if (this.o.requirement) {
+      const unmet = unmetRequirements(eff, this.o.requirement);
+      this.reading.append(
+        h(
+          'div',
+          { class: `requirement ${unmet.length ? '' : 'ok'}` },
+          h('strong', null, unmet.length ? 'Exigences :' : 'Toutes les exigences sont remplies.'),
+          unmet.length ? h('ul', null, ...unmet.map((u) => h('li', null, u))) : null,
+        ),
+      );
+    }
+    const actions = h('div', { class: 'reading-actions' });
+    if (this.o.castable !== false && this.o.onCast) {
+      const err = this.o.free ? null : game.cannotPay(this.draft, eff);
+      actions.append(
+        h(
+          'button',
+          {
+            class: 'btn primary',
+            type: 'button',
+            disabled: eff.status === 'incomplet' || !!err,
+            title: err ?? '',
+            onclick: () => {
+              const d = structuredClone(this.draft);
+              const e = this.effect();
+              this.renderSeal(true);
+              this.o.onCast!(d, e);
+              setTimeout(() => this.renderAll(), 900);
+            },
+          },
+          this.o.free ? this.o.castLabel ?? 'Présenter' : `${this.o.castLabel ?? 'Lancer'} (${eff.inkCost} encre)`,
+        ),
+      );
+    }
+    if (this.o.allowSave && eff.status !== 'incomplet') {
+      actions.append(
+        h(
+          'button',
+          {
+            class: 'btn',
+            type: 'button',
+            onclick: () => {
+              const name = window.prompt('Nom du sort à consigner au grimoire :', suggestName(eff));
+              if (name !== null) {
+                game.saveSpell(name, this.draft);
+                this.renderToolbar();
+              }
+            },
+          },
+          'Consigner au grimoire',
+        ),
+      );
+    }
+    this.reading.append(actions);
+  }
+}
+
+function sameSlot(a: Slot, b: Slot) {
+  return a.kind === b.kind && (a.kind === 'core' || (b.kind === 'ring' && a.index === b.index));
+}
+
+export function suggestName(e: SpellEffect): string {
+  if (!e.elements.length) return 'Sort';
+  const el = ELEMENTS[e.elements[0]].name;
+  const f = { contact: 'de contact', rayon: 'en rayon', sphere: 'en sphère', rempart: 'en rempart', courant: 'en courant' }[e.form];
+  return `${el} ${f}${e.vectors.length ? ' ' + e.vectors.map(vectorName).join('-').toLowerCase() : ''}`;
+}

@@ -1,0 +1,96 @@
+import type { App } from './app';
+import type { Commission, Reward } from '../core/types';
+import { h } from './dom';
+import { materialById, locationById } from '../data/world';
+import { glyphById } from '../data/glyphs';
+import { describeRequirement } from '../core/spell';
+import { SealEditor } from './sealEditor';
+import { LESSONS } from '../data/lessons';
+
+export function describeReward(r: Reward): string {
+  const parts: string[] = [];
+  if (r.savoir) parts.push(`${r.savoir} savoir`);
+  if (r.ink) parts.push(`${r.ink} encre`);
+  for (const [m, n] of Object.entries(r.materials ?? {})) parts.push(`${n} ${materialById.get(m)?.name ?? m}`);
+  for (const g of r.glyphs ?? []) parts.push(`glyphe ${glyphById.get(g)?.name ?? g}`);
+  for (const l of r.locations ?? []) parts.push(`lieu : ${locationById.get(l)?.name ?? l}`);
+  if (r.lore?.length) parts.push(`${r.lore.length} page${r.lore.length > 1 ? 's' : ''} de codex`);
+  return parts.join(' · ');
+}
+
+export function section(title: string, ...children: (Node | string | null | false)[]) {
+  return h('section', { class: 'panel' }, h('h2', null, title), ...children);
+}
+
+export function screenHeader(title: string, subtitle?: string) {
+  return h('div', { class: 'screen-header' }, h('h1', null, title), subtitle ? h('p', { class: 'subtitle' }, subtitle) : null);
+}
+
+/** Fiche de commission, avec bouton pour l’honorer via la table à dessin. */
+export function commissionCard(app: App, c: Commission) {
+  const loc = locationById.get(c.location);
+  return h(
+    'article',
+    { class: 'card commission' },
+    h('header', null, h('strong', null, c.client), h('span', { class: 'muted' }, loc?.name ?? '')),
+    h('p', null, c.text),
+    h('p', { class: 'req' }, '✦ ', describeRequirement(c.requirement)),
+    h('p', { class: 'reward' }, 'Récompense : ', describeReward(c.reward)),
+    h('button', { class: 'btn primary small', type: 'button', onclick: () => openCommission(app, c) }, 'Préparer le sceau'),
+  );
+}
+
+export function openCommission(app: App, c: Commission) {
+  const wrap = h('div', { class: 'commission-editor' }, h('p', { class: 'muted' }, c.text));
+  let overlay: HTMLElement;
+  const editor = new SealEditor({
+    app,
+    requirement: c.requirement,
+    castLabel: 'Remettre le sceau',
+    onCast: (draft) => {
+      const res = app.game.fulfillCommission(c.id, draft);
+      app.toast(res.ok ? 'quete' : 'erreur', res.message);
+      if (res.ok) setTimeout(() => overlay.remove(), 700);
+    },
+  });
+  wrap.append(editor.el);
+  overlay = h(
+    'div',
+    { class: 'overlay' },
+    h(
+      'div',
+      { class: 'modal wide', role: 'dialog', 'aria-modal': 'true', 'aria-label': `Commission de ${c.client}` },
+      h('h2', null, `Commission de ${c.client}`),
+      wrap,
+      h('div', { class: 'modal-actions' }, h('button', { class: 'btn', type: 'button', onclick: () => overlay.remove() }, 'Fermer')),
+    ),
+  );
+  overlay.addEventListener('keydown', (e) => e.key === 'Escape' && overlay.remove());
+  document.body.append(overlay);
+}
+
+/** Suggestion contextuelle « que faire maintenant ? » — guide le joueur sans le contraindre. */
+export function nextSteps(app: App): { text: string; route: string; param?: string }[] {
+  const g = app.game;
+  const s = g.state;
+  const out: { text: string; route: string; param?: string }[] = [];
+  const avail = LESSONS.filter((l) => g.lessonStatus(l) === 'disponible');
+  for (const id of s.questsActive) {
+    const q = g.questDef(id);
+    if (!q) continue;
+    const i = q.objectives.findIndex((_, k) => !g.objectiveDone(q, k));
+    if (i < 0) continue;
+    const o = q.objectives[i];
+    const target =
+      o.type === 'lesson' ? { route: 'lecon', param: o.lesson }
+      : o.type === 'puzzle' ? { route: 'enigme', param: o.puzzle }
+      : o.type === 'visit' ? { route: 'lieu', param: o.location }
+      : o.type === 'cast' || o.type === 'saveSpell' || o.type === 'discover' ? { route: 'table' }
+      : o.type === 'commissions' || o.type === 'craft' ? { route: 'atelier' }
+      : { route: 'journal' };
+    out.push({ text: `${q.title} — ${o.text}`, ...target });
+    if (out.length >= 3) break;
+  }
+  if (avail.length && !out.some((o) => o.route === 'lecon')) out.push({ text: `Leçon disponible : ${avail[0].title}`, route: 'lecon', param: avail[0].id });
+  return out;
+}
