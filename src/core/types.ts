@@ -65,7 +65,7 @@ export interface GlyphDef {
   vector?: VectorId;
   /** Glyphes en harmonie lorsqu'ils sont adjacents dans l'anneau (+stabilité). */
   harmonies?: string[];
-  /** Glyphes en conflit lorsqu'ils sont adjacents ou co-présents (–stabilité). */
+  /** Glyphes en conflit lorsqu'ils sont adjacents dans l'anneau, ou avec le cœur (–stabilité). */
   conflicts?: string[];
   /** Description pédagogique courte, toujours visible. */
   summary: string;
@@ -199,6 +199,10 @@ export interface ReactionRule {
   /** Aucun de ces tags ne doit être présent. */
   forbids?: string[];
   minPower?: number;
+  maxPower?: number;
+  /** L'effet doit (ou ne doit pas) être ancré / à Seuil. */
+  anchored?: boolean;
+  triggered?: boolean;
   /** Puissance comparée au poids de l'entité (pour les vecteurs). */
   powerVsWeight?: boolean;
   form?: FormId[];

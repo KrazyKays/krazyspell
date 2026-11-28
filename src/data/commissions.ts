@@ -1,4 +1,282 @@
 import type { CommissionTemplate } from '../core/types';
 
-// Contenu en cours de rédaction par le conseil (voir docs/COUNCIL.md).
-export const COMMISSION_TEMPLATES: CommissionTemplate[] = [];
+/**
+ * Modèles de commandes des villageois (rejouabilité).
+ *
+ * Chaque jour, 3 commandes sont tirées parmi les modèles dont le joueur connaît
+ * tous les `requiresGlyphs`. `{power}` est remplacé par la puissance tirée dans
+ * `powerRange`, injectée comme `requirement.minPower`.
+ *
+ * `client` : id de personnage de la bible (docs/COUNCIL.md) quand il s'agit d'un
+ * personnage principal, sinon nom du villageois tel qu'il s'affiche.
+ *
+ * Les commandes de rang 0 se passent à l'atelier et à Brumeval (lieux de départ) ;
+ * les autres lieux n'apparaissent qu'avec des glyphes qui supposent de les avoir
+ * débloqués à ce stade de l'histoire.
+ */
+export const COMMISSION_TEMPLATES: CommissionTemplate[] = [
+  // ─────────── Rang 0 : Flamme, Rayon, Onde, Souffle, Amplification ───────────
+  {
+    id: 'c-four-de-firmin',
+    client: 'Firmin, boulanger',
+    location: 'brumeval',
+    text: 'Mon four a refroidi pendant la nuit. Une Flamme d’au moins {power} de puissance, et je te garde la première fournée.',
+    requirement: { element: 'feu' },
+    powerRange: [2, 3],
+    requiresGlyphs: ['flamme'],
+    reward: { savoir: 6, ink: 3 },
+  },
+  {
+    id: 'c-lanterne-du-clocher',
+    client: 'Aubin, veilleur de nuit',
+    location: 'brumeval',
+    text: 'La lanterne du clocher est trop haute pour mon échelle. Il me faut une Flamme portée par un Rayon.',
+    requirement: { element: 'feu', form: 'rayon' },
+    requiresGlyphs: ['flamme', 'rayon'],
+    reward: { savoir: 7, ink: 3 },
+  },
+  {
+    id: 'c-farine-humide',
+    client: 'galoche',
+    location: 'brumeval',
+    text: 'Ma farine a pris l’humidité. Un Souffle pour la sécher — doucement, hein : pas plus de 2 de puissance, ou j’en aurai jusqu’au plafond.',
+    requirement: { element: 'vent', maxPower: 2 },
+    requiresGlyphs: ['souffle'],
+    reward: { savoir: 6, materials: { 'noix-galle': 2 } },
+  },
+  {
+    id: 'c-abreuvoir',
+    client: 'galoche',
+    location: 'brumeval',
+    text: 'L’abreuvoir des bêtes est presque vide, et le puits baisse. Une Onde d’au moins {power}, s’il te plaît.',
+    requirement: { element: 'eau' },
+    powerRange: [2, 4],
+    requiresGlyphs: ['onde', 'amplification'],
+    reward: { savoir: 8, ink: 4 },
+  },
+  {
+    id: 'c-cheminee-de-tibo',
+    client: 'tibo',
+    location: 'atelier',
+    text: 'Je dois rallumer la cheminée de l’atelier, mais la dernière fois j’ai… enfin, le chat. Tu me montres une Flamme bien tenue ? Stabilité 80 au moins.',
+    requirement: { element: 'feu', minStability: 80 },
+    requiresGlyphs: ['flamme'],
+    reward: { savoir: 6, ink: 2, materials: { suie: 1 } },
+  },
+  {
+    id: 'c-brume-du-marche',
+    client: 'Lénaïg, lavandière',
+    location: 'brumeval',
+    text: 'On ne voit pas les étals à trois pas. Chasse la brume de la place, de loin : un Souffle en Rayon d’au moins {power}.',
+    requirement: { element: 'vent', form: 'rayon' },
+    powerRange: [2, 4],
+    requiresGlyphs: ['souffle', 'rayon', 'amplification'],
+    reward: { savoir: 8, ink: 3 },
+  },
+  {
+    id: 'c-feu-de-la-saint-jean',
+    client: 'Les enfants de Brumeval',
+    location: 'brumeval',
+    text: 'Pour le feu de la Saint-Jean, on veut une flamme ÉNORME, puissance {power} ! Mais Maîtresse Ysaline a dit : stabilité 75, pas moins.',
+    requirement: { element: 'feu', minStability: 75 },
+    powerRange: [4, 5],
+    requiresGlyphs: ['flamme', 'amplification'],
+    reward: { savoir: 9, ink: 4 },
+  },
+  {
+    id: 'c-defi-d-oriane',
+    client: 'oriane',
+    location: 'atelier',
+    text: 'Défi : un sceau de puissance {power} pour 4 d’encre au plus. N’importe quel élément. Je parie que tu n’y arrives pas.',
+    requirement: { maxInk: 4 },
+    powerRange: [3, 5],
+    requiresGlyphs: ['flamme', 'amplification'],
+    reward: { savoir: 10, ink: 4 },
+  },
+
+  // ─────────── Rang 1 : Roche, Lueur, Sève, Persistance, Ascension, Élan, Sphère, Atténuation ───────────
+  {
+    id: 'c-muret-de-l-enclos',
+    client: 'Mathurin, berger',
+    location: 'lisiere',
+    text: 'Mon muret s’écroule à chaque orage. Une Roche qui dure, que je n’aie plus à y revenir.',
+    requirement: { element: 'pierre', duration: ['durable', 'permanent'] },
+    requiresGlyphs: ['roche', 'persistance'],
+    reward: { savoir: 8, materials: { resine: 1 } },
+  },
+  {
+    id: 'c-semis-de-jessamine',
+    client: 'jessamine',
+    location: 'lisiere',
+    text: 'Mes semis de lierre-lune sont paresseux cette année. Une Sève d’au moins {power}, pour leur donner du cœur.',
+    requirement: { element: 'seve' },
+    powerRange: [2, 4],
+    requiresGlyphs: ['seve', 'amplification'],
+    reward: { savoir: 8, materials: { graines: 2 } },
+  },
+  {
+    id: 'c-veilleuse-d-odile',
+    client: 'Grand-mère Odile',
+    location: 'brumeval',
+    text: 'Mon petit-fils a peur du noir. Une Lueur douce qui dure toute la nuit — pas plus de 2 de puissance, qu’il puisse dormir.',
+    requirement: { element: 'lumiere', duration: 'durable', maxPower: 2 },
+    requiresGlyphs: ['lueur', 'persistance'],
+    reward: { savoir: 8, ink: 4 },
+  },
+  {
+    id: 'c-barque-au-large',
+    client: 'Gaspard, passeur',
+    location: 'etang',
+    text: 'Ma barque s’est échouée dans la vase. Pousse-la au large d’un Élan d’au moins {power}.',
+    requirement: { vector: 'elan' },
+    powerRange: [2, 4],
+    requiresGlyphs: ['souffle', 'elan', 'amplification'],
+    reward: { savoir: 8, materials: { 'plume-heron': 1 } },
+  },
+  {
+    id: 'c-malle-du-grenier',
+    client: 'tibo',
+    location: 'atelier',
+    text: 'La malle aux vieux sceaux est coincée sous le toit. Un Souffle avec Ascension, puissance {power}, et on l’ouvre ensemble !',
+    requirement: { element: 'vent', vector: 'ascension' },
+    powerRange: [2, 4],
+    requiresGlyphs: ['souffle', 'ascension', 'amplification'],
+    reward: { savoir: 8, ink: 4 },
+  },
+  {
+    id: 'c-potager-de-clemence',
+    client: 'Clémence, maraîchère',
+    location: 'brumeval',
+    text: 'Arroser rang par rang, ça me prend la matinée. Tu pourrais tout arroser d’un coup ? Une Onde en Sphère.',
+    requirement: { element: 'eau', form: 'sphere' },
+    requiresGlyphs: ['onde', 'sphere'],
+    reward: { savoir: 7, materials: { graines: 1 } },
+  },
+  {
+    id: 'c-vitraux-de-la-chapelle',
+    client: 'Frère Anselme',
+    location: 'brumeval',
+    text: 'Je nettoie les vitraux : il me faut de la lumière partout autour de moi, mais si douce qu’elle ne fende pas un verre. Une Lueur en Sphère, d’une stabilité de 100.',
+    requirement: { element: 'lumiere', form: 'sphere', minStability: 100 },
+    requiresGlyphs: ['lueur', 'sphere', 'attenuation'],
+    reward: { savoir: 10, ink: 5 },
+  },
+
+  // ─────────── Rang 2 : Givre, Éphémère, Rempart, Courant, Liaison, Équilibre, Miroir, Attraction ───────────
+  {
+    id: 'c-etal-du-poissonnier',
+    client: 'Ernest, poissonnier',
+    location: 'brumeval',
+    text: 'Mes poissons ne tiennent pas jusqu’au soir. Un Givre durable sur l’étal, et je te réserve les plus belles truites.',
+    requirement: { element: 'givre', duration: ['durable', 'permanent'] },
+    requiresGlyphs: ['givre', 'persistance'],
+    reward: { savoir: 9, ink: 5 },
+  },
+  {
+    id: 'c-ailes-du-moulin',
+    client: 'galoche',
+    location: 'moulin',
+    text: 'Pas de vent aujourd’hui, et du grain plein le grenier. Un Courant de vent d’au moins {power} pour les ailes.',
+    requirement: { element: 'vent', form: 'courant' },
+    powerRange: [1, 3],
+    requiresGlyphs: ['souffle', 'courant', 'amplification'],
+    reward: { savoir: 10, materials: { 'noix-galle': 2, suie: 1 } },
+  },
+  {
+    id: 'c-passerelle-de-glace',
+    client: 'Gaspard, passeur',
+    location: 'etang',
+    text: 'La crue a emporté la passerelle des pêcheurs. Un Rempart de Givre ou de Glace, puissance 3 au moins, et on passera à pied sec.',
+    requirement: { element: ['givre', 'glace'], form: 'rempart', minPower: 3 },
+    requiresGlyphs: ['givre', 'rempart'],
+    reward: { savoir: 10, materials: { 'plume-heron': 2 } },
+  },
+  {
+    id: 'c-forge-d-hector',
+    client: 'Hector, forgeron',
+    location: 'brumeval',
+    text: 'Mes étaux sont grippés de rouille. Il paraît que la Vapeur fait des miracles. Montre-moi ça — et pas un sceau tremblant : stabilité 80.',
+    requirement: { element: 'vapeur', minStability: 80 },
+    requiresGlyphs: ['onde', 'flamme', 'liaison', 'equilibre'],
+    reward: { savoir: 11, ink: 6 },
+  },
+  {
+    id: 'c-clefs-de-basile',
+    client: 'basile',
+    location: 'phare',
+    text: 'J’ai fait tomber mes clefs dans l’eau, au pied du phare. Je ne les vois pas, toi non plus. Une Attraction en Rayon devrait les ramener.',
+    requirement: { vector: 'attraction', form: 'rayon' },
+    requiresGlyphs: ['onde', 'rayon', 'attraction'],
+    reward: { savoir: 9, materials: { 'pierre-lune': 1 } },
+  },
+  {
+    id: 'c-escalier-du-phare',
+    client: 'basile',
+    location: 'phare',
+    text: 'Descends à la cave du phare chercher l’huile. Il n’y a pas de lampe : porte ta propre lumière, sur toi.',
+    requirement: { element: 'lumiere', self: true },
+    requiresGlyphs: ['lueur', 'miroir'],
+    reward: { savoir: 8, ink: 5 },
+  },
+  {
+    id: 'c-pepiniere',
+    client: 'jessamine',
+    location: 'lisiere',
+    text: 'Mes boutures de saule ont souffert du sceau gris. Il leur faut de la Croissance : Sève et Onde liées.',
+    requirement: { element: 'croissance' },
+    requiresGlyphs: ['seve', 'onde', 'liaison'],
+    reward: { savoir: 10, materials: { resine: 2, graines: 1 } },
+  },
+  {
+    id: 'c-allumettes-d-oriane',
+    client: 'oriane',
+    location: 'atelier',
+    text: 'Exercice de précision : une Flamme instantanée — Éphémère — qui ne laisse aucune braise. Puissance {power}, stabilité 85.',
+    requirement: { element: 'feu', duration: 'instant', minStability: 85 },
+    powerRange: [3, 3],
+    requiresGlyphs: ['flamme', 'ephemere'],
+    reward: { savoir: 10, ink: 4 },
+  },
+
+  // ─────────── Rang 3 : Inversion, Spirale, Ancrage, Seuil ───────────
+  {
+    id: 'c-cave-inondee',
+    client: 'galoche',
+    location: 'moulin',
+    text: 'La cave du moulin est encore inondée. Une Sécheresse d’au moins {power}, et je te nourris une semaine.',
+    requirement: { element: 'secheresse' },
+    powerRange: [2, 3],
+    requiresGlyphs: ['onde', 'inversion'],
+    reward: { savoir: 11, ink: 6, materials: { 'noix-galle': 2 } },
+  },
+  {
+    id: 'c-balise-du-confluent',
+    client: 'basile',
+    location: 'phare',
+    text: 'Une balise pour le confluent, qui brille sans gardien : une Lueur ancrée, permanente. Dans la pierre de la balise, évidemment.',
+    requirement: { element: 'lumiere', duration: 'permanent', anchored: true },
+    requiresGlyphs: ['lueur', 'persistance', 'ancrage'],
+    reward: { savoir: 12, materials: { 'pierre-lune': 1, 'poussiere-argent': 1 } },
+  },
+  {
+    id: 'c-lampes-du-seuil',
+    client: 'Frère Anselme',
+    location: 'brumeval',
+    text: 'J’aimerais que les lampes de la chapelle s’allument d’elles-mêmes quand on pousse la porte. Une Lueur à Seuil.',
+    requirement: { element: 'lumiere', triggered: true },
+    requiresGlyphs: ['lueur', 'seuil'],
+    reward: { savoir: 11, ink: 6 },
+  },
+  {
+    id: 'c-tourbillon-des-carriers',
+    client: 'Les carriers de Tharn',
+    location: 'carriere',
+    text: 'La poussière d’argent colle aux parois. Un tourbillon pour la décrocher : Souffle et Spirale, puissance {power}.',
+    requirement: { element: 'vent', vector: 'spirale' },
+    powerRange: [3, 3],
+    requiresGlyphs: ['souffle', 'spirale'],
+    reward: { savoir: 11, materials: { 'poussiere-argent': 2 } },
+  },
+];
+
+export const commissionTemplateById = new Map(COMMISSION_TEMPLATES.map((c) => [c.id, c]));

@@ -91,3 +91,16 @@ describe('simulation des scènes', () => {
     expect(new Set(REACTIONS.map((r) => r.id)).size).toBe(REACTIONS.length);
   });
 });
+
+describe('ce qui est caché', () => {
+  it('une Lueur en Sphère révèle une entité cachée à portée', () => {
+    const s = createScene({
+      inkBudget: 20,
+      entities: [{ id: 'niche', name: 'Niche', description: '', zone: 'proche', tags: ['cache', 'sombre'] }],
+    });
+    const eff = readSeal({ circle: 'simple', core: 'lueur', ring: ['sphere', null, null], ink: 'commune' });
+    expect(reachable(s, readSeal({ circle: 'simple', core: 'lueur', ring: [null, null, null], ink: 'commune' }))).toHaveLength(0);
+    castInScene(s, eff, undefined);
+    expect(s.entities[0].tags.has('revele')).toBe(true);
+  });
+});

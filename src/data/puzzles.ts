@@ -245,8 +245,7 @@ export const PUZZLES: PuzzleDef[] = [
     goals: [
       { entity: 'tronc', zone: 'loin', text: 'Dégager le tronc du canal.' },
       { entity: 'digue', hasTags: ['colmate'], text: 'Colmater la digue.' },
-      { entity: 'roue', lacksTags: ['sceau-gris'], text: 'Effacer le trait gris de l’axe.' },
-      { entity: 'roue', hasTags: ['tourne'], text: 'Relancer la roue.' },
+      { entity: 'roue', hasTags: ['tourne'], lacksTags: ['sceau-gris'], text: 'Effacer le trait gris de l’axe et relancer la roue.' },
     ],
     rules: [
       ...grisRules('p-bief-detourne'),
@@ -299,8 +298,7 @@ export const PUZZLES: PuzzleDef[] = [
       { id: 'poutre', name: 'Poutre maîtresse', description: 'Une poutre de chêne posée sur des corbeaux de pierre fendus, là-haut.', zone: 'loin', tags: ['fissure'], icon: '═' },
     ],
     goals: [
-      { entity: 'meule', lacksTags: ['sceau-gris'], text: 'Faire taire le sceau gris de la meule.' },
-      { entity: 'meule', hasTags: ['consolide'], text: 'Consolider la meule.' },
+      { entity: 'meule', hasTags: ['consolide'], lacksTags: ['sceau-gris'], text: 'Faire taire le sceau gris de la meule et la consolider.' },
       { entity: 'mur', hasTags: ['consolide'], text: 'Consolider le mur.' },
       { entity: 'poutre', hasTags: ['consolide'], text: 'Consolider les appuis de la poutre.' },
     ],
@@ -324,17 +322,15 @@ export const PUZZLES: PuzzleDef[] = [
     title: 'La volière de papier',
     location: 'atelier',
     intro:
-      'Tibo a plié trois oiseaux de papier et veut les voir voler « tous en même temps ». Deux sont sur la table, le troisième sur la plus haute étagère. Entre eux, la fiole d’encre préférée d’Ysaline.',
+      'Tibo a plié deux oiseaux de papier et veut les voir voler « en même temps, d’un seul sceau ». Entre eux, sur la table, trône la fiole d’encre préférée d’Ysaline.',
     entities: [
       { id: 'oiseau-1', name: 'Oiseau bleu', description: 'Papier fin, poids 1.', zone: 'proche', tags: ['lourd'], weight: 1, icon: '🕊' },
       { id: 'oiseau-2', name: 'Oiseau rouge', description: 'Papier fin, poids 1.', zone: 'proche', tags: ['lourd'], weight: 1, icon: '🕊' },
-      { id: 'oiseau-3', name: 'Oiseau doré', description: 'Plié dans du carton, poids 2. Il trône sur l’étagère.', zone: 'loin', tags: ['lourd'], weight: 2, icon: '🕊' },
       { id: 'fiole', name: 'Fiole d’encre d’Ysaline', description: 'Verre soufflé, mince comme une bulle.', zone: 'proche', tags: ['fragile'], icon: '⚗' },
     ],
     goals: [
       { entity: 'oiseau-1', hasTags: ['souleve'], text: 'Faire voler l’oiseau bleu.' },
       { entity: 'oiseau-2', hasTags: ['souleve'], text: 'Faire voler l’oiseau rouge.' },
-      { entity: 'oiseau-3', hasTags: ['souleve'], text: 'Faire voler l’oiseau doré.' },
       { entity: 'fiole', lacksTags: ['brise'], text: 'Ne pas briser la fiole.' },
     ],
     rules: [
@@ -357,17 +353,14 @@ export const PUZZLES: PuzzleDef[] = [
         text: '{name} tinte doucement dans la Sphère, mais tient bon : l’effet était assez doux.',
       },
     ],
-    inkBudget: 16,
-    parInk: 9,
-    // Piège : amplifier la Sphère (ou y mettre une Flamme) brise la fiole. Autre voie : deux sorts de contact (3 + 3).
-    solution: [
-      { draft: seal('souffle', ['sphere', 'ascension']) },
-      { draft: seal('souffle', ['rayon', 'ascension']), target: 'oiseau-3' },
-    ],
-    requiresGlyphs: ['souffle', 'sphere', 'ascension', 'rayon'],
+    inkBudget: 12,
+    parInk: 5,
+    // Piège : amplifier la Sphère brise la fiole. Autre voie, moins élégante : deux sorts de contact (3 + 3).
+    solution: [{ draft: seal('souffle', ['sphere', 'ascension']) }],
+    requiresGlyphs: ['souffle', 'sphere', 'ascension'],
     rewards: { savoir: 20, ink: 6 },
     conclusion:
-      'Les trois oiseaux tournoient sous la charpente. Tibo applaudit, puis se fige : « Si tu avais amplifié… la fiole… » Ysaline, sur le seuil : « La prudence est un glyphe aussi. On ne le trace pas, on le pense. »',
+      'Les deux oiseaux tournoient sous la charpente. Tibo applaudit, puis se fige : « Si tu avais amplifié… la fiole… » Ysaline, sur le seuil : « La prudence est un glyphe aussi. On ne le trace pas, on le pense. »',
     hint: 'La Sphère abaisse la puissance de 1 : juste assez pour des oiseaux de papier, et assez doux pour le verre.',
   },
   {

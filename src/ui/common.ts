@@ -6,6 +6,10 @@ import { glyphById } from '../data/glyphs';
 import { describeRequirement } from '../core/spell';
 import { SealEditor } from './sealEditor';
 import { LESSONS } from '../data/lessons';
+import { CHARACTERS } from '../data/characters';
+
+/** Le client d’une commission est un id de personnage ou un nom libre. */
+export const clientName = (c: string) => CHARACTERS.find((x) => x.id === c)?.name ?? c;
 
 export function describeReward(r: Reward): string {
   const parts: string[] = [];
@@ -32,7 +36,7 @@ export function commissionCard(app: App, c: Commission) {
   return h(
     'article',
     { class: 'card commission' },
-    h('header', null, h('strong', null, c.client), h('span', { class: 'muted' }, loc?.name ?? '')),
+    h('header', null, h('strong', null, clientName(c.client)), h('span', { class: 'muted' }, loc?.name ?? '')),
     h('p', null, c.text),
     h('p', { class: 'req' }, '✦ ', describeRequirement(c.requirement)),
     h('p', { class: 'reward' }, 'Récompense : ', describeReward(c.reward)),
@@ -59,8 +63,8 @@ export function openCommission(app: App, c: Commission) {
     { class: 'overlay' },
     h(
       'div',
-      { class: 'modal wide', role: 'dialog', 'aria-modal': 'true', 'aria-label': `Commission de ${c.client}` },
-      h('h2', null, `Commission de ${c.client}`),
+      { class: 'modal wide', role: 'dialog', 'aria-modal': 'true', 'aria-label': `Commission de ${clientName(c.client)}` },
+      h('h2', null, `Commission de ${clientName(c.client)}`),
       wrap,
       h('div', { class: 'modal-actions' }, h('button', { class: 'btn', type: 'button', onclick: () => overlay.remove() }, 'Fermer')),
     ),

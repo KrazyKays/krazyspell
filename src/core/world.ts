@@ -77,7 +77,9 @@ export function reachable(scene: SceneState, effect: SpellEffect): EntityState[]
   const visible = scene.entities.filter((e) => !e.tags.has('cache') || e.tags.has('revele'));
   if (effect.self) return visible.filter((e) => e.tags.has('joueur'));
   if (effect.form === 'contact') return visible.filter((e) => e.zone === 'proche' && !e.tags.has('joueur'));
-  if (effect.form === 'sphere') return visible.filter((e) => e.zone === 'proche' && !e.tags.has('joueur'));
+  // La Sphère baigne toute la zone proche, y compris ce qu'on ne voit pas encore :
+  // c'est ainsi qu'une Lueur en Sphère révèle ce qui est caché.
+  if (effect.form === 'sphere') return scene.entities.filter((e) => e.zone === 'proche' && !e.tags.has('joueur'));
   return visible.filter((e) => !e.tags.has('joueur'));
 }
 
@@ -92,6 +94,9 @@ export function ruleMatches(rule: ReactionRule, effect: SpellEffect, ent: Entity
   if (!rule.requires.every((t) => ent.tags.has(t))) return false;
   if (rule.forbids?.some((t) => ent.tags.has(t))) return false;
   if (rule.minPower !== undefined && effect.power < rule.minPower) return false;
+  if (rule.maxPower !== undefined && effect.power > rule.maxPower) return false;
+  if (rule.anchored !== undefined && effect.anchored !== rule.anchored) return false;
+  if (rule.triggered !== undefined && effect.triggered !== rule.triggered) return false;
   if (rule.powerVsWeight && effect.power < ent.weight) return false;
   if (rule.form && !rule.form.includes(effect.form)) return false;
   if (rule.vector && !effect.vectors.includes(rule.vector)) return false;

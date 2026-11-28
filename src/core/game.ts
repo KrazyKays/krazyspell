@@ -459,10 +459,10 @@ export class Game {
     if (res.error) return { ok: false, message: res.error, effect: res.effect };
     this.state.commissions = this.state.commissions.filter((x) => x.id !== id);
     this.state.commissionsDone += 1;
-    this.grant(c.reward, `Commission de ${c.client}`);
+    this.grant(c.reward, 'Commission');
     this.emit({ type: 'commission' });
     this.changed();
-    return { ok: true, message: `${c.client} te remercie chaleureusement.`, effect: res.effect };
+    return { ok: true, message: 'Commande honorée : on te remercie chaleureusement.', effect: res.effect };
   }
 
   // ─────────── Quêtes ───────────

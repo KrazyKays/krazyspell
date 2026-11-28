@@ -68,10 +68,10 @@ Encres : `commune` (réserve en unités), `argentee`, `ambree`, `nocturne` (flac
 | niveau | titre | savoir | débloque |
 |---|---|---|---|
 | 0 | Novice | 0 | cercle simple |
-| 1 | Apprenti·e | 40 | leçons de rang 1 |
-| 2 | Compagnon·ne | 120 | cercle double, leçons de rang 2 |
-| 3 | Scribe | 240 | leçons de rang 3 |
-| 4 | Maître·sse d’encre | 420 | cercle étoilé, la Cime |
+| 1 | Apprenti·e | 100 | leçons de rang 1 |
+| 2 | Compagnon·ne | 320 | cercle double, leçons de rang 2 |
+| 3 | Scribe | 650 | leçons de rang 3 |
+| 4 | Maître·sse d’encre | 1600 | cercle étoilé, la Cime |
 
 ## Leçons (`src/data/lessons.ts`, ids contractuels)
 
