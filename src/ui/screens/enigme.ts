@@ -69,6 +69,12 @@ export const enigmeScreen: Screen = {
     editor = new SealEditor({
       app,
       castLabel: 'Lancer',
+      blocker: (eff) =>
+        run.solved
+          ? 'Énigme résolue.'
+          : eff.inkCost > run.scene.inkLeft
+            ? `L’encre allouée à l’énigme ne suffit plus (${run.scene.inkLeft} restante) : recommence ou économise.`
+            : null,
       onCast: (draft, effect) => {
         if (run.solved) return;
         if (effect.status !== 'echec' && needsTarget(effect) && !run.target) {
@@ -91,7 +97,8 @@ export const enigmeScreen: Screen = {
         }
         const out = castInScene(run.scene, res.effect, run.target, p.rules);
         if (!out.ok || res.effect.status === 'echec') run.failed += 1;
-        run.log.unshift(...out.lines.reverse());
+        editor.showResult(out.lines, out.ok);
+        run.log.unshift(...[...out.lines].reverse());
         for (const d of out.discoveries) g.discover(d);
         if (puzzleSolved(run.scene, p)) {
           run.solved = true;

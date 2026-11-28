@@ -423,3 +423,33 @@ textarea.code { width: 100%; font-family: ui-monospace, monospace; font-size: 0.
 .slot.picked .slot-bg { fill: var(--paper-2); stroke: var(--accent); stroke-width: 3; stroke-dasharray: none; }
 .slot.picked { filter: drop-shadow(0 0 6px var(--accent)); }
 .seal-hint { text-align: center; margin: 0; }
+
+/* ───────── Jalon 0.2 ───────── */
+.head-mark path { fill: var(--accent); opacity: 0.75; }
+.lig-tie { fill: none; stroke-width: 2; opacity: 0.7; }
+.palette-glyph.ligature { grid-column: span 2; flex-direction: row; justify-content: center; gap: 0.4rem; }
+.lig-icons { display: inline-flex; gap: 1px; }
+.cast-reason { color: var(--ko); margin: 0; }
+.cast-result { border-radius: 8px; padding: 0.4rem 0.6rem; font-size: 0.86rem; border-left: 3px solid var(--ok); background: var(--paper-2); animation: rise 0.25s ease-out; }
+.cast-result.ko { border-left-color: var(--ko); }
+.cast-result ul { margin: 0; padding-left: 1rem; }
+.toast-line + .toast-line { margin-top: 0.2rem; padding-top: 0.2rem; border-top: 1px solid color-mix(in srgb, var(--paper) 25%, transparent); }
+.weather-card { display: flex; gap: 0.7rem; align-items: flex-start; padding: 0.6rem 0.7rem; border-radius: 8px; background: var(--paper-2); margin-bottom: 0.4rem; }
+.weather-icon { font-size: 1.8rem; line-height: 1; }
+.weather-card p { margin: 0.1rem 0 0; }
+.tools { display: grid; gap: 0.5rem; }
+.tool { display: grid; grid-template-columns: 2rem 1fr auto; gap: 0.6rem; align-items: center; padding: 0.5rem 0.6rem; border: 1px solid var(--line-soft); border-radius: 8px; background: var(--paper); }
+.tool p { margin: 0; }
+.tool.on { border-color: var(--ok); box-shadow: inset 3px 0 0 var(--ok); }
+.tool.unbuilt { opacity: 0.85; }
+.tool-icon { font-size: 1.4rem; text-align: center; }
+.mastery { margin-top: 0.4rem; padding: 0.4rem 0.6rem; border-radius: 8px; border: 1px dashed var(--warn); }
+.mastery.done { border-style: solid; color: var(--warn); }
+.mastery p { margin: 0.2rem 0; }
+.glyph-card.lvl-4 { border-color: var(--warn); box-shadow: 0 0 0 1px var(--warn), var(--shadow); }
+.hint { color: var(--ink-soft); font-style: italic; }
+.ok-text { color: var(--ok); }
+@media (max-width: 760px) {
+  .tool { grid-template-columns: 2rem 1fr; }
+  .tool .btn { grid-column: 2; justify-self: start; }
+}

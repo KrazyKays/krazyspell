@@ -68,9 +68,23 @@ export const atelierScreen: Screen = {
         : null,
     );
 
+    const w = g.weather();
+    const ELN: Record<string, string> = { feu: 'Flamme', eau: 'Onde', vent: 'Souffle', pierre: 'Roche', lumiere: 'Lueur', seve: 'Sève', givre: 'Givre' };
     const day = section(
       'La journée',
       h('p', null, here.description),
+      h(
+        'div',
+        { class: 'weather-card' },
+        h('span', { class: 'weather-icon', 'aria-hidden': 'true' }, w.icon),
+        h(
+          'div',
+          null,
+          h('strong', null, w.name),
+          h('p', { class: 'small' }, w.text),
+          h('p', { class: 'small muted' }, `Humeur de l’encre : ${w.favored.map((e) => ELN[e]).join(' et ')} au cœur d’un sceau → +10 stabilité, −1 encre (hors leçons).`),
+        ),
+      ),
       h(
         'div',
         { class: 'row' },
@@ -88,6 +102,29 @@ export const atelierScreen: Screen = {
           },
           'Se reposer jusqu’à demain',
         ),
+      ),
+    );
+
+    const slots = g.toolSlots();
+    const pupitre = section(
+      `Le pupitre (${s.equipped.length} / ${slots} outils posés)`,
+      h('p', { class: 'muted small' }, 'Fabrique des outils avec tes matériaux, puis choisis ceux que tu poses sur ton pupitre : ils orientent ton style de tracé.'),
+      h(
+        'div',
+        { class: 'tools' },
+        ...g.availableTools().map((t) => {
+          const owned = s.tools.includes(t.id);
+          const on = s.equipped.includes(t.id);
+          return h(
+            'div',
+            { class: `tool${on ? ' on' : ''}${owned ? '' : ' unbuilt'}` },
+            h('span', { class: 'tool-icon', 'aria-hidden': 'true' }, t.icon),
+            h('div', null, h('strong', null, t.name), h('p', { class: 'small' }, t.effectText), h('p', { class: 'small muted' }, owned ? t.description : `Matériaux : ${Object.entries(t.inputs).map(([m, n]) => `${n} ${MATERIALS.find((x) => x.id === m)?.name ?? m}`).join(' + ')}`)),
+            owned
+              ? h('button', { class: `btn small${on ? ' primary' : ''}`, type: 'button', 'aria-pressed': on ? 'true' : 'false', onclick: () => { const err = g.toggleTool(t.id); if (err) app.toast('erreur', err); } }, on ? 'Posé' : 'Poser')
+              : h('button', { class: 'btn small', type: 'button', disabled: !g.canBuild(t.id), onclick: () => g.buildTool(t.id) }, 'Fabriquer'),
+          );
+        }),
       ),
     );
 
@@ -115,7 +152,7 @@ export const atelierScreen: Screen = {
       'div',
       { class: 'atelier' },
       screenHeader('Atelier de la Plume Haute', `Jour ${s.day} — ${g.rankDef().title}`),
-      h('div', { class: 'grid-2' }, h('div', null, guide, quests, day), h('div', null, commissions, encrier, log)),
+      h('div', { class: 'grid-2' }, h('div', null, guide, quests, day, pupitre), h('div', null, commissions, encrier, log)),
     );
   },
 };

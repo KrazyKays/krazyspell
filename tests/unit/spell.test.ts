@@ -21,8 +21,8 @@ describe('lecture des sceaux', () => {
   });
   it('les harmonies adjacentes et avec le cœur sont comptées', () => {
     const e = readSeal(d('flamme', ['rayon', 'amplification']));
-    // 90 −5 (flamme) −5 (rayon) −15 (ampli) +8 (rayon⟷ampli) +5 +5 (cœur)
-    expect(e.stability).toBe(83);
+    // 90 −5 (flamme) −5 (rayon) −15 (ampli) +8 (rayon⟷ampli) +5 +5 (cœur) +2 (Rayon en tête : −5/2)
+    expect(e.stability).toBe(85);
     expect(e.power).toBe(5);
     expect(e.form).toBe('rayon');
   });

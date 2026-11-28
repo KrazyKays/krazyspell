@@ -19,7 +19,7 @@ npm install
 npm run dev
 ```
 
-## Ce que contient la version jouable (acte 1)
+## Ce que contient la version jouable (acte 1, jalon 0.2)
 
 | Système | Contenu |
 |---|---|
@@ -32,6 +32,7 @@ npm run dev
 | **Progression** | 5 rangs, savoir, compréhension des glyphes (appris → étudié → maîtrisé), cercles double et étoilé, déblocage de lieux |
 | **Économie** | Encre (réserve + ration quotidienne de la Source), 7 matériaux récoltés par lieu, 5 recettes d’encre dont 3 encres spéciales aux effets distincts |
 | **Rejouabilité** | Commissions quotidiennes tirées de façon reproductible, étoiles d’énigmes, solutions multiples, carnet de découvertes, signatures de sorts |
+| **Artisanat (0.2)** | Tête du sceau (l’ordre compte), ligatures (deux glyphes par emplacement), météo qui favorise certains éléments, 6 outils de pupitre, 25 défis de virtuosité |
 | **Narration** | 9 personnages, 3 chapitres, scènes dialoguées, codex de 36 pages, Trois Interdits inscrits dans les règles mêmes du moteur |
 
 ## Développement

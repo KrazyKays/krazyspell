@@ -2,7 +2,7 @@
 
 Le conseil a découpé le projet en jalons jouables. Chaque jalon livre un jeu complet et testé, jamais une maquette.
 
-## ✅ Jalon 0.1 — « Le Premier Trait » (cette version)
+## ✅ Jalon 0.1 — « Le Premier Trait »
 
 - Moteur de sceaux déterministe et expliqué : 25 glyphes, 3 cercles, 4 encres, fusions, inversions, contradictions, compréhension par l’usage.
 - Monde systémique à tags et règles de réaction, banc d’essai bac-à-sable.
@@ -12,17 +12,22 @@ Le conseil a découpé le projet en jalons jouables. Chaque jalon livre un jeu c
 - Sauvegarde locale, export/import.
 - CI GitHub Actions : types, tests, build, déploiement GitHub Pages ; test de fumée Playwright.
 
-## Jalon 0.2 — Approfondir l’artisanat
+## ✅ Jalon 0.2 — « L’Artisanat »
 
-- **Finitions UX issues de la QA** : retour du lancer près du bouton sur mobile, raisons explicites sur les boutons désactivés, piège à focus des modales, regroupement des notifications.
+Principe : chaque nouvelle règle ne peut qu’**aider** (bonus de stabilité, réductions d’encre), si bien qu’aucune énigme, aucun défi ni aucune commande existants ne deviennent infaisables — les tests de contenu le vérifient.
 
-- **Ordre des glyphes dans l’anneau** : un « sens de lecture » (premier glyphe après le nord) qui modifie la priorité des vecteurs.
-- **Glyphes composés** : le joueur peut nommer et réutiliser un sous-sceau (macro) comme un glyphe, en payant sa complexité.
-- **Encres vivantes** : encres qui vieillissent, encres d’humeur (selon le jour, la météo).
-- **Atelier personnalisable** : pupitres, bocaux et outils qui donnent des bonus (calame de héron : −1 encre sur les formes, etc.).
-- **Défis de maîtrise** par glyphe (niveau 4 « virtuose ») avec contraintes extrêmes.
+- **Tête du sceau** (ordre des glyphes) : l’emplacement nord est lu en premier ; la pénalité de stabilité du glyphe qui s’y trouve est divisée par deux, et un vecteur en tête l’emporte sur son contraire. L’ordre de l’anneau devient une décision (ex. la Spirale en tête suffit à arracher les pieux gris).
+- **Ligatures** (glyphes composés) : au rang Compagnon·ne, deux glyphes étudiés se forgent en une ligature qui occupe un seul emplacement (+1 encre, −5 stabilité). Un cercle simple peut ainsi porter jusqu’à six glyphes.
+- **Humeur de l’encre** (météo) : 7 temps tirés de façon reproductible ; les cœurs favorisés gagnent +10 stabilité et −1 encre ; certaines récoltes sont plus riches. Les leçons, à l’abri, n’en dépendent pas.
+- **Pupitre d’atelier** : 6 outils à fabriquer (bocal à résine, calame de héron, loupe à graines de lumen, compas d’argent, pierre à encre de lune, diapason de cristal), 2 posés à la fois (3 au rang Scribe).
+- **Virtuosité** : 25 défis (un par glyphe), proposés au niveau « maîtrisé » ; réussis, ils font passer le glyphe au niveau 4 (+3 stabilité). Tous sont vérifiés réalisables par un solveur.
+- **Finitions UX** (issues de la QA) : résultat du lancer affiché sous le bouton, raisons explicites des boutons désactivés, piège à focus des modales, notifications regroupées.
+
+Reporté au jalon 0.3 : le **vieillissement des encres** (lots datés de flacons spéciaux), qui demande de revoir l’inventaire.
 
 ## Jalon 0.3 — Acte 2 : « La Cime des Vents »
+
+- Encres qui vieillissent : lots datés de flacons spéciaux (l’ambrée mûrit, l’argentée se ternit).
 
 - Lieux : la Cime, le Col des Échos, le Monastère des Copistes.
 - Nouveaux glyphes : Écho (son), Mémoire (enregistrer un effet), Voile (illusion), Temps (retarder).

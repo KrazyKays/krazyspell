@@ -1,5 +1,11 @@
 import type { App, Screen } from '../app';
-import { h, rich } from '../dom';
+import { h, rich, trapFocus } from '../dom';
+import { SealEditor } from '../sealEditor';
+import { TAG_LABELS } from '../sceneView';
+import { masteryByGlyph } from '../../data/mastery';
+import { glyphById } from '../../data/glyphs';
+import { LIGATURE_FORGE_INK, LIGATURE_RANK, RANKS } from '../../core/game';
+import type { ReactionRule } from '../../core/types';
 import { screenHeader, section } from '../common';
 import { glyphIcon, FAMILY_NAMES } from '../glyph';
 import { openInTable } from './table';
@@ -9,18 +15,19 @@ import { LORE } from '../../data/lore';
 import { REACTIONS } from '../../data/reactions';
 import { PUZZLES } from '../../data/puzzles';
 import { LEVEL_THRESHOLDS } from '../../core/game';
-import { describeEffect, STABLE_THRESHOLD, FAIL_THRESHOLD, HARMONY_BONUS, CONFLICT_PENALTY, CORE_HARMONY_BONUS, CORE_TENSION_PENALTY } from '../../core/spell';
+import { describeRequirement, draftGlyphIds, describeEffect, STABLE_THRESHOLD, FAIL_THRESHOLD, HARMONY_BONUS, CONFLICT_PENALTY, CORE_HARMONY_BONUS, CORE_TENSION_PENALTY } from '../../core/spell';
 import type { Element } from '../../core/types';
 
 const TABS = [
   { id: 'glyphes', label: 'Glyphes' },
   { id: 'sorts', label: 'Mes sorts' },
   { id: 'carnet', label: 'Carnet d’expériences' },
+  { id: 'ligatures', label: 'Ligatures' },
   { id: 'regles', label: 'Lire un sceau' },
   { id: 'codex', label: 'Codex' },
 ];
 
-const LEVEL_NAMES = ['inconnu', 'appris', 'étudié', 'maîtrisé'];
+const LEVEL_NAMES = ['inconnu', 'appris', 'étudié', 'maîtrisé', 'virtuose'];
 
 export const grimoireScreen: Screen = {
   live: true,
@@ -31,7 +38,7 @@ export const grimoireScreen: Screen = {
       ...TABS.map((t) => h('a', { href: `#/grimoire/${t.id}`, role: 'tab', class: `tab${t.id === tab ? ' active' : ''}`, 'aria-selected': t.id === tab ? 'true' : 'false' }, t.label)),
     );
     const body =
-      tab === 'sorts' ? spells(app) : tab === 'carnet' ? carnet(app) : tab === 'regles' ? rules(app) : tab === 'codex' ? codex(app) : glyphs(app);
+      tab === 'sorts' ? spells(app) : tab === 'ligatures' ? ligatures(app) : tab === 'carnet' ? carnet(app) : tab === 'regles' ? rules(app) : tab === 'codex' ? codex(app) : glyphs(app);
     return h('div', { class: 'grimoire' }, screenHeader('Grimoire', 'Tout ce que tu as appris, compris et inventé.'), nav, body);
   },
 };
@@ -66,6 +73,7 @@ function glyphs(app: App) {
                 gl.harmonies?.length ? h('p', { class: 'small' }, h('span', { class: 'harm' }, 'Harmonies : '), gl.harmonies.map((x) => (g.knows(x) ? GLYPHS.find((y) => y.id === x)?.name : '?')).join(', ')) : null,
                 gl.conflicts?.length ? h('p', { class: 'small' }, h('span', { class: 'conf' }, 'Conflits : '), gl.conflicts.map((x) => (g.knows(x) ? GLYPHS.find((y) => y.id === x)?.name : '?')).join(', ')) : null,
                 h('p', { class: 'lore small' }, rich(gl.lore)),
+                masteryBlock(app, gl.id, lvl),
               ),
             );
           }),
@@ -90,7 +98,7 @@ function spells(app: App) {
           'article',
           { class: 'card spell' },
           h('header', null, h('strong', null, sp.name), h('span', { class: 'muted small' }, `jour ${sp.createdDay}`)),
-          h('div', { class: 'spell-glyphs' }, ...[sp.draft.core, ...sp.draft.ring].filter(Boolean).map((id) => glyphIcon(id!, 26))),
+          h('div', { class: 'spell-glyphs' }, ...draftGlyphIds(sp.draft).map((id) => glyphIcon(id, 26))),
           h('p', { class: 'small' }, describeEffect(eff)),
           h('p', { class: 'small muted' }, `Stabilité ${eff.stability} · Encre ${eff.inkCost}`),
           h(
@@ -113,6 +121,7 @@ function carnet(app: App) {
   for (const p of PUZZLES) for (const r of p.rules ?? []) if (r.discovery) all.add(r.discovery);
   all.add('Le Premier Interdit');
   const found = g.state.discoveries;
+  const hints = g.toolEffects().discoveryHints ? hintMap() : null;
   const knownElements = new Set(g.state.signatures.map((sig) => sig.split('|')[0]));
   const fusions = Object.entries(FUSIONS);
   return h(
@@ -121,7 +130,8 @@ function carnet(app: App) {
     section(
       `Réactions découvertes (${found.length} / ${all.size})`,
       h('p', { class: 'muted small' }, 'Chaque réaction observée pour la première fois rapporte du savoir. Le banc d’essai de la table à dessin est fait pour ça.'),
-      h('ul', { class: 'discoveries' }, ...[...all].map((d) => h('li', { class: found.includes(d) ? 'found' : 'veiled' }, found.includes(d) ? d : '· · ·'))),
+      h('ul', { class: 'discoveries' }, ...[...all].map((d) => h('li', { class: found.includes(d) ? 'found' : 'veiled' }, found.includes(d) ? d : hints?.get(d) ? h('span', { class: 'hint' }, '🔍 ', hints.get(d)!) : '· · ·'))),
+      hints ? h('p', { class: 'small muted' }, 'Indices fournis par la loupe à graines de lumen.') : null,
     ),
     section(
       `Sorts distincts lancés : ${g.state.signatures.length}`,
@@ -184,6 +194,16 @@ function rules(app: App) {
     g.knows('inversion')
       ? section('Inversions', h('ul', null, ...inv.map(([a, b]) => h('li', null, `${ELEMENTS[a as Element].name} ↔ ${ELEMENTS[b as Element].name}`))), h('p', { class: 'small muted' }, 'L’inversion agit sur le cœur central avant toute fusion.'))
       : null,
+    section(
+      'Artisanat du sceau',
+      h('ul', null,
+        h('li', null, rich('**Tête du sceau** : l’emplacement nord (marqué ▾) est tracé en premier. La pénalité de stabilité propre du glyphe qui s’y trouve est divisée par deux, et un vecteur en tête l’emporte sur son contraire (Élan contre Attraction) au lieu de s’annuler.')),
+        h('li', null, rich('**Ligatures** (rang Compagnon·ne) : deux glyphes serrés dans un seul emplacement. Ils restent voisins entre eux ; +1 encre et −5 de stabilité par ligature. Un cœur ne se ligature pas.')),
+        h('li', null, rich('**Humeur de l’encre** : selon la météo du jour, certains cœurs sont favorisés (+10 stabilité, −1 encre). Les leçons se déroulent à l’abri : la météo n’y compte pas.')),
+        h('li', null, rich('**Outils du pupitre** : calame, compas, diapason… chacun oriente ta manière de tracer.')),
+        h('li', null, rich('**Virtuosité** : un glyphe maîtrisé propose un défi ; réussi, il apporte +3 de stabilité à tout sceau qui le porte.')),
+      ),
+    ),
     section('Cibles', h('ul', null,
       h('li', null, 'Contact : une cible à portée de main.'),
       h('li', null, 'Rayon, Rempart, Courant : une cible, proche ou lointaine.'),
@@ -209,4 +229,125 @@ function codex(app: App) {
       return section(names[c], ...list.map((l) => h('details', { class: 'lore-entry' }, h('summary', null, l.title), h('div', null, rich(app.fill(l.text))))));
     }),
   );
+}
+
+
+// ─────────── Virtuosité ───────────
+function masteryBlock(app: App, glyph: string, lvl: number) {
+  const m = masteryByGlyph.get(glyph);
+  if (!m) return null;
+  if (lvl >= 4) return h('p', { class: 'mastery done small' }, `✦ Virtuose — « ${m.title} » réussi : +3 de stabilité à tout sceau qui porte ce glyphe.`);
+  if (lvl < 3) return h('p', { class: 'mastery small muted' }, `Défi de virtuosité : accessible quand le glyphe sera maîtrisé.`);
+  return h(
+    'div',
+    { class: 'mastery small' },
+    h('strong', null, `Défi de virtuosité : « ${m.title} »`),
+    h('p', null, m.text, ' ', h('em', null, `(${describeRequirement(m.requirement)})`)),
+    h('button', { class: 'btn small primary', type: 'button', onclick: () => openMastery(app, glyph) }, 'Relever le défi'),
+  );
+}
+
+function openMastery(app: App, glyph: string) {
+  const m = masteryByGlyph.get(glyph)!;
+  const name = glyphById.get(glyph)!.name;
+  const opener = document.activeElement as HTMLElement | null;
+  const close = () => {
+    overlay.remove();
+    if (opener?.isConnected) opener.focus({ preventScroll: true });
+  };
+  const editor = new SealEditor({
+    app,
+    requirement: m.requirement,
+    castLabel: 'Tenter le défi',
+    blocker: (_e, draft) => (draftGlyphIds(draft).includes(glyph) ? null : `Le sceau doit contenir ${name}.`),
+    onCast: (draft) => {
+      const res = app.game.attemptMastery(glyph, draft);
+      editor.showResult([res.message], res.ok);
+      if (res.ok) setTimeout(close, 1400);
+    },
+  });
+  const overlay = h(
+    'div',
+    { class: 'overlay' },
+    h(
+      'div',
+      { class: 'modal wide', role: 'dialog', 'aria-modal': 'true', 'aria-label': `Défi de virtuosité : ${m.title}` },
+      h('h2', null, `${name} — « ${m.title} »`),
+      h('p', null, m.text, ' Le sceau doit contenir ', h('strong', null, name), '. Réussir coûte l’encre du lancer.'),
+      editor.el,
+      h('div', { class: 'modal-actions' }, h('button', { class: 'btn', type: 'button', onclick: close }, 'Fermer')),
+    ),
+  );
+  overlay.addEventListener('keydown', (e) => e.key === 'Escape' && close());
+  trapFocus(overlay.querySelector('.modal')!);
+  document.body.append(overlay);
+  overlay.querySelector<HTMLElement>('.palette-glyph')?.focus();
+}
+
+// ─────────── Ligatures ───────────
+function ligatures(app: App) {
+  const g = app.game;
+  const s = g.state;
+  const candidates = GLYPHS.filter((x) => x.family !== 'coeur' && (s.glyphs[x.id] ?? 0) >= 2);
+  let a = candidates[0]?.id ?? '';
+  let b = candidates[1]?.id ?? '';
+  const status = h('p', { class: 'small', 'aria-live': 'polite' });
+  const refresh = () => {
+    const err = a && b ? g.ligatureBlocker(a, b) : 'Choisis deux glyphes.';
+    status.textContent = err ?? `Prêt : ${glyphById.get(a)!.name}‿${glyphById.get(b)!.name} (essais : ${LIGATURE_FORGE_INK} encres).`;
+    status.className = `small ${err ? 'muted' : 'ok-text'}`;
+    forge.disabled = !!err;
+  };
+  const select = (val: string, set: (v: string) => void, label: string) =>
+    h(
+      'label',
+      { class: 'field' },
+      h('span', null, label),
+      h(
+        'select',
+        { onchange: (e: Event) => { set((e.target as HTMLSelectElement).value); refresh(); } },
+        ...candidates.map((x) => h('option', { value: x.id, selected: x.id === val }, x.name)),
+      ),
+    );
+  const forge = h('button', { class: 'btn primary', type: 'button', onclick: () => { const err = g.forgeLigature(a, b); if (err) app.toast('erreur', err); } }, 'Forger la ligature') as HTMLButtonElement;
+  const body =
+    s.rank < LIGATURE_RANK
+      ? h('p', { class: 'muted' }, `Les ligatures s’apprennent au rang ${RANKS[LIGATURE_RANK].title}.`)
+      : candidates.length < 2
+        ? h('p', { class: 'muted' }, 'Il te faut au moins deux glyphes « étudiés » (hors cœurs) pour les lier.')
+        : h('div', null, h('div', { class: 'row' }, select(a, (v) => (a = v), 'Premier glyphe'), h('span', { 'aria-hidden': 'true' }, '‿'), select(b, (v) => (b = v), 'Second glyphe'), forge), status);
+  if (s.rank >= LIGATURE_RANK && candidates.length >= 2) queueMicrotask(refresh);
+  return h(
+    'div',
+    null,
+    section(
+      'Forger une ligature',
+      h('p', null, rich('Une **ligature** serre deux glyphes dans un seul emplacement de l’anneau. Ils restent voisins l’un de l’autre (leurs harmonies comptent), le premier touche le voisin de gauche et le second celui de droite. Le tracé serré coûte **+1 encre** et **−5 de stabilité** à chaque usage. C’est ainsi qu’un cercle simple peut porter jusqu’à six glyphes.')),
+      body,
+    ),
+    section(
+      `Tes ligatures (${s.ligatures.length})`,
+      s.ligatures.length
+        ? h('div', { class: 'cards' }, ...s.ligatures.map((l) => {
+            const parts = l.split('+');
+            return h('article', { class: 'card' }, h('div', { class: 'spell-glyphs' }, ...parts.map((id) => glyphIcon(id, 30))), h('strong', null, parts.map((id) => glyphById.get(id)?.name).join(' ‿ ')), h('p', { class: 'small muted' }, 'Disponible dans la palette de la table à dessin.'));
+          }))
+        : h('p', { class: 'muted' }, 'Aucune ligature pour le moment.'),
+    ),
+  );
+}
+
+// ─────────── Indices du carnet ───────────
+function hintMap(): Map<string, string> {
+  const map = new Map<string, string>();
+  const rules: ReactionRule[] = [...REACTIONS, ...PUZZLES.flatMap((p) => p.rules ?? [])];
+  for (const r of rules) {
+    if (!r.discovery || map.has(r.discovery)) continue;
+    const els = r.element === '*' ? 'N’importe quel élément' : (Array.isArray(r.element) ? r.element : [r.element]).map((e) => ELEMENTS[e].name).join(' ou ');
+    const tags = r.requires.map((t) => TAG_LABELS[t] ?? t).join(', ');
+    const extra = [r.vector ? `avec ${r.vector}` : '', r.form ? `en ${r.form.join('/')}` : '', r.minPower ? `puissance ${r.minPower}+` : ''].filter(Boolean).join(', ');
+    map.set(r.discovery, `${els}${extra ? ` (${extra})` : ''} sur quelque chose de ${tags || 'quelconque'}…`);
+  }
+  map.set('Le Premier Interdit', 'Ce qu’il ne faut jamais ancrer…');
+  return map;
 }

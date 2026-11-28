@@ -13,8 +13,18 @@
  *  5. inversion du cœur central, puis fusion avec le second cœur (Liaison)
  *  6. puissance, durée, coût d’encre
  *  7. statut : stable ≥ 70, instable 40–69 (–1 puissance), échec < 40
+ *
+ * Jalon 0.2 — règles d’artisanat (toutes ne peuvent qu’aider le joueur) :
+ *  - Tête du sceau : le glyphe de l’emplacement nord est tracé en premier ; sa
+ *    pénalité de stabilité propre est divisée par deux, et un vecteur en tête
+ *    l’emporte sur son contraire au lieu de s’annuler avec lui.
+ *  - Ligatures : deux glyphes serrés dans un même emplacement (« a+b »). Ils
+ *    restent adjacents l’un à l’autre ; tracé serré : +1 encre, –5 stabilité.
+ *  - Faveur du jour (météo) : +10 stabilité et –1 encre si un cœur est favorisé.
+ *  - Outils d’atelier et virtuosité (niveau 4) : bonus fournis par le contexte.
  */
 import type {
+  BaseElement,
   DurationClass,
   Element,
   FormId,
@@ -35,9 +45,41 @@ export const CONFLICT_PENALTY = 15;
 export const CORE_HARMONY_BONUS = 5;
 export const CORE_TENSION_PENALTY = 10;
 
+export const HEAD_DIVISOR = 2;
+export const LIGATURE_STABILITY = -5;
+export const LIGATURE_INK = 1;
+export const FAVOR_STABILITY = 10;
+export const VIRTUOSO_STABILITY = 3;
+
 export interface ReadContext {
-  /** Niveaux de compréhension : au niveau 3 (maîtrisé), le glyphe coûte 1 encre de moins. */
+  /**
+   * Niveaux de compréhension : au niveau 3 (maîtrisé), le glyphe coûte 1 encre de moins ;
+   * au niveau 4 (virtuose), il apporte +3 de stabilité au sceau qui le porte.
+   */
   glyphLevels?: Record<string, number>;
+  /** Éléments favorisés par l’humeur du jour (météo). */
+  favored?: BaseElement[];
+  /** Libellé de la faveur, pour la note explicative. */
+  favorLabel?: string;
+  /** Effets des outils d’atelier équipés. */
+  tools?: {
+    /** Les glyphes de forme coûtent 1 encre de moins (minimum 1). */
+    formInkDiscount?: boolean;
+    /** Bonus de stabilité des cercles à 5 emplacements ou plus. */
+    largeCircleStability?: number;
+    /** Bonus de stabilité des sceaux sans aucun conflit. */
+    harmonyStability?: number;
+  };
+}
+
+/** Un emplacement de l’anneau contient un glyphe (« rayon ») ou une ligature (« rayon+amplification »). */
+export function parseEntry(entry: string): GlyphDef[] {
+  return entry.split('+').map((id) => glyphById.get(id)).filter((g): g is GlyphDef => !!g);
+}
+export const isLigature = (entry: string | null | undefined) => !!entry && entry.includes('+');
+/** Tous les glyphes d’un dessin (cœur + anneau, ligatures dépliées). */
+export function draftGlyphIds(draft: SealDraft): string[] {
+  return [draft.core, ...draft.ring].filter((x): x is string => !!x).flatMap((e) => e.split('+'));
 }
 
 export function related(a: GlyphDef, b: GlyphDef, rel: 'harmonies' | 'conflicts'): boolean {
@@ -56,8 +98,14 @@ export function readSeal(draft: SealDraft, ctx: ReadContext = {}): SpellEffect {
   const circle = circleById.get(draft.circle) ?? circleById.get('simple')!;
   const ink = inkById.get(draft.ink) ?? inkById.get('commune')!;
   const core = draft.core ? glyphById.get(draft.core) : undefined;
-  const ring = draft.ring.slice(0, circle.slots).map((id) => (id ? glyphById.get(id) ?? null : null));
+  // Chaque emplacement donne un groupe de glyphes (1, ou 2 pour une ligature) ; un vide rompt l’adjacence.
+  const groups = draft.ring.slice(0, circle.slots).map((id) => {
+    const g = id ? parseEntry(id) : [];
+    return g.length ? g : null;
+  });
+  const ring: (GlyphDef | null)[] = groups.flatMap((g) => (g ? g : [null]));
   const present = ring.filter((g): g is GlyphDef => g !== null);
+  const ligatures = groups.filter((g): g is GlyphDef[] => !!g && g.length > 1);
 
   const base: SpellEffect = {
     status: 'incomplet',
@@ -95,6 +143,42 @@ export function readSeal(draft: SealDraft, ctx: ReadContext = {}): SpellEffect {
   for (const g of present) stability += g.stability;
   if (ink.stability) notes.push({ kind: 'info', text: `${ink.name}`, delta: ink.stability });
   if (balanced) notes.push({ kind: 'info', text: 'L’Équilibre divise les pénalités de conflit par deux.' });
+
+  // Ligatures
+  for (const lig of ligatures) {
+    if (lig.length > 2 || lig.some((g) => g.family === 'coeur')) {
+      fatal = true;
+      notes.push({ kind: 'erreur', text: 'Une ligature unit exactement deux glyphes, et jamais un cœur.' });
+    } else {
+      stability += LIGATURE_STABILITY;
+      notes.push({ kind: 'info', text: `Ligature ${lig.map((g) => g.name).join('‿')} (tracé serré)`, delta: LIGATURE_STABILITY });
+    }
+  }
+
+  // Tête du sceau : le glyphe au nord est tracé en premier, d’une main sûre.
+  const head = groups[0]?.[0];
+  if (head && head.stability < 0) {
+    const bonus = Math.floor(-head.stability / HEAD_DIVISOR);
+    if (bonus) {
+      stability += bonus;
+      notes.push({ kind: 'info', text: `Tête du sceau : ${head.name}, tracé en premier`, delta: bonus });
+    }
+  }
+
+  // Virtuosité (niveau 4)
+  const lv = ctx.glyphLevels ?? {};
+  const virtuosos = [core, ...present].filter((g) => (lv[g.id] ?? 0) >= 4);
+  if (virtuosos.length) {
+    const b = VIRTUOSO_STABILITY * virtuosos.length;
+    stability += b;
+    notes.push({ kind: 'harmonie', text: `Virtuosité : ${virtuosos.map((g) => g.name).join(', ')}`, delta: b });
+  }
+
+  // Outils d’atelier
+  if (ctx.tools?.largeCircleStability && circle.slots >= 5) {
+    stability += ctx.tools.largeCircleStability;
+    notes.push({ kind: 'info', text: 'Compas d’argent (grand cercle)', delta: ctx.tools.largeCircleStability });
+  }
 
   // 1. Structure
   const forms = present.filter((g) => g.family === 'forme');
@@ -174,9 +258,15 @@ export function readSeal(draft: SealDraft, ctx: ReadContext = {}): SpellEffect {
     notes.push({ kind: 'info', text: 'Vecteur redondant : le second ne fait rien.', delta: -5 });
   }
   if (vectors.includes('elan') && vectors.includes('attraction')) {
-    vectors = vectors.filter((v) => v !== 'elan' && v !== 'attraction');
     stability -= 10;
-    notes.push({ kind: 'contradiction', text: 'Élan et Attraction se neutralisent.', delta: -10 });
+    if (head?.family === 'vecteur' && (head.vector === 'elan' || head.vector === 'attraction')) {
+      const loser = head.vector === 'elan' ? 'attraction' : 'elan';
+      vectors = vectors.filter((v) => v !== loser);
+      notes.push({ kind: 'contradiction', text: `Élan et Attraction s’opposent : ${head.name}, en tête, l’emporte.`, delta: -10 });
+    } else {
+      vectors = vectors.filter((v) => v !== 'elan' && v !== 'attraction');
+      notes.push({ kind: 'contradiction', text: 'Élan et Attraction se neutralisent.', delta: -10 });
+    }
   }
   const otherDupes = present.filter(
     (g) => g.family === 'modulateur' && g.id !== 'amplification' && count(g.id) > 1,
@@ -185,6 +275,18 @@ export function readSeal(draft: SealDraft, ctx: ReadContext = {}): SpellEffect {
     const p = 5 * otherDupes.length;
     stability -= p;
     notes.push({ kind: 'info', text: 'Modulateur en double : redondance.', delta: -p });
+  }
+
+  // Faveur du jour
+  const favored = (ctx.favored ?? []).filter((el) => core.element === el || ringCores.some((g) => g.element === el));
+  if (favored.length) {
+    stability += FAVOR_STABILITY;
+    notes.push({ kind: 'harmonie', text: `Faveur du jour${ctx.favorLabel ? ` (${ctx.favorLabel})` : ''}`, delta: FAVOR_STABILITY });
+  }
+  // Accord parfait (outil) : aucun conflit ni tension
+  if (ctx.tools?.harmonyStability && !notes.some((x) => x.kind === 'conflit' || x.kind === 'contradiction')) {
+    stability += ctx.tools.harmonyStability;
+    notes.push({ kind: 'info', text: 'Diapason de cristal : aucun conflit', delta: ctx.tools.harmonyStability });
   }
 
   // 5. Inversion puis fusion
@@ -243,8 +345,15 @@ export function readSeal(draft: SealDraft, ctx: ReadContext = {}): SpellEffect {
 
   // Coût d’encre : maîtrise (niveau 3) = –1 par glyphe, minimum 1.
   const levels = ctx.glyphLevels ?? {};
-  const glyphInk = (g: GlyphDef) => Math.max(1, g.ink - ((levels[g.id] ?? 0) >= 3 ? 1 : 0));
-  const rawInk = glyphInk(core) + present.reduce((s, g) => s + glyphInk(g), 0);
+  const glyphInk = (g: GlyphDef) =>
+    Math.max(
+      1,
+      g.ink -
+        ((levels[g.id] ?? 0) >= 3 ? 1 : 0) -
+        (ctx.tools?.formInkDiscount && g.family === 'forme' ? 1 : 0) -
+        (g === core && favored.includes(g.element!) ? 1 : 0),
+    );
+  const rawInk = glyphInk(core) + present.reduce((s, g) => s + glyphInk(g), 0) + LIGATURE_INK * ligatures.length;
   const inkCost = Math.ceil(rawInk * circle.inkMultiplier);
 
   stability = Math.max(0, Math.min(100, stability));

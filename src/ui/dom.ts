@@ -77,3 +77,24 @@ export function rich(text: string): DocumentFragment {
 export function put(el: Element, ...children: Child[]) {
   append(el, children);
 }
+
+/** Piège à focus : Tab et Maj+Tab restent dans la boîte de dialogue. */
+export function trapFocus(container: HTMLElement) {
+  container.addEventListener('keydown', (e) => {
+    if (e.key !== 'Tab') return;
+    const items = [...container.querySelectorAll<HTMLElement>(
+      'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+    )].filter((el) => el.offsetParent !== null || el instanceof SVGElement);
+    if (!items.length) return;
+    const first = items[0];
+    const last = items[items.length - 1];
+    const active = document.activeElement;
+    if (e.shiftKey && (active === first || !container.contains(active))) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && (active === last || !container.contains(active))) {
+      e.preventDefault();
+      first.focus();
+    }
+  });
+}

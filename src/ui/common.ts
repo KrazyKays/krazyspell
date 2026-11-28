@@ -1,9 +1,9 @@
 import type { App } from './app';
 import type { Commission, Reward } from '../core/types';
-import { h } from './dom';
+import { h, trapFocus } from './dom';
 import { materialById, locationById } from '../data/world';
 import { glyphById } from '../data/glyphs';
-import { describeRequirement } from '../core/spell';
+import { describeRequirement, meetsRequirement } from '../core/spell';
 import { SealEditor } from './sealEditor';
 import { LESSONS } from '../data/lessons';
 import { CHARACTERS } from '../data/characters';
@@ -51,6 +51,7 @@ export function openCommission(app: App, c: Commission) {
     app,
     requirement: c.requirement,
     castLabel: 'Remettre le sceau',
+    blocker: (eff) => (meetsRequirement(eff, c.requirement) ? null : 'Le sceau ne répond pas encore à la demande (voir les exigences ci-dessus).'),
     onCast: (draft) => {
       const res = app.game.fulfillCommission(c.id, draft);
       app.toast(res.ok ? 'quete' : 'erreur', res.message);
@@ -76,6 +77,7 @@ export function openCommission(app: App, c: Commission) {
     if (opener?.isConnected) opener.focus({ preventScroll: true });
   };
   overlay.addEventListener('keydown', (e) => e.key === 'Escape' && close());
+  trapFocus(overlay.querySelector('.modal')!);
   document.body.append(overlay);
   overlay.querySelector<HTMLElement>('.palette-glyph, button')?.focus();
 }

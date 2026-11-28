@@ -468,4 +468,11 @@ export interface GameState {
   /** Journal des derniers événements. */
   log: { day: number; text: string }[];
   settings: { reducedMotion: boolean; textSpeed: number };
+  // ─── Jalon 0.2 ───
+  /** Outils d'atelier fabriqués. */
+  tools: string[];
+  /** Outils posés sur le pupitre (actifs). */
+  equipped: string[];
+  /** Ligatures forgées (« a+b »), utilisables comme un emplacement. */
+  ligatures: string[];
 }

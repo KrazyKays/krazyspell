@@ -174,6 +174,7 @@ export const leconScreen: Screen = {
             app,
             requirement: step.requirement,
             free: true,
+            indoors: true,
             castLabel: `Présenter le sceau à ${mentor?.name.split(' ').slice(-1)[0] ?? 'ton mentor'}`,
             compact: true,
             onCast: (_d, eff) => {

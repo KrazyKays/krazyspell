@@ -148,6 +148,18 @@ Le `parInk` est souvent **plus bas que la solution de référence** : il signale
 
 ---
 
+### 2.5 Artisanat (jalon 0.2)
+
+| Règle | Effet chiffré | Où |
+|---|---|---|
+| Tête du sceau | pénalité de stabilité du glyphe nord ÷ 2 (arrondi inférieur) ; vecteur en tête l’emporte sur son contraire | `spell.ts` |
+| Ligature `a+b` | 2 glyphes non-cœurs dans un emplacement, adjacents entre eux ; +1 encre, −5 stabilité ; forgée au rang 2 avec deux glyphes « étudiés » pour 4 encres | `spell.ts`, `game.ts` |
+| Faveur du jour | cœur (central ou lié) favorisé par la météo : +10 stabilité, −1 encre ; ignorée en leçon | `data/weather.ts` |
+| Outils | calame : formes −1 encre ; compas : +5 sur cercle ≥ 5 ; diapason : +5 sans conflit ; bocal : +4 encre par recette commune ; pierre à encre : +3 au repos ; loupe : indices du carnet | `data/tools.ts` |
+| Virtuosité | défi par glyphe au niveau 3 ; réussi → niveau 4 : +3 stabilité par glyphe virtuose dans le sceau | `data/mastery.ts` |
+
+Toutes ces règles sont **monotones** (elles ne retirent jamais de puissance ni n’ajoutent de coût imprévu au joueur, la ligature étant un choix explicite) : les solutions de référence des énigmes, des défis et des commandes restent valides.
+
 ## 3. Énigmes
 
 Principes : 2 à 4 entités, 1 à 3 objectifs, plusieurs solutions, au moins une fausse piste instructive.

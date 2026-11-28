@@ -68,7 +68,8 @@ export const tableScreen: Screen = {
           return;
         }
         const out = castInScene(bench, res.effect, target);
-        trail.unshift(...out.lines.reverse());
+        editor.showResult(out.lines, out.ok);
+        trail.unshift(...[...out.lines].reverse());
         for (const d of out.discoveries) g.discover(d);
         renderBench();
       },

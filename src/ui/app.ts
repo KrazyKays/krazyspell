@@ -3,7 +3,7 @@
  */
 import { Game, type Notice } from '../core/game';
 import { saveState } from '../core/save';
-import { h, clear, rich, put } from './dom';
+import { h, clear, rich, put, trapFocus } from './dom';
 import { CHARACTERS } from '../data/characters';
 import type { StoryScene } from '../core/types';
 
@@ -130,6 +130,10 @@ export class App {
         'div',
         { class: 'resources' },
         h('span', { class: 'res', title: 'Jour' }, `☼ Jour ${s.day}`),
+        (() => {
+          const w = this.game.weather();
+          return h('span', { class: 'res weather', title: `${w.name} — ${w.text}` }, `${w.icon} ${w.name}`);
+        })(),
         h('span', { class: 'res ink', title: 'Encre commune en réserve' }, `✒ ${s.ink}`),
         ...specials.map(([id, n]) => h('span', { class: `res ink-${id}`, title: `Flacons d’encre ${id}` }, `⚱ ${n}`)),
         h('a', { class: 'res settings', href: '#/reglages', title: 'Réglages', 'aria-label': 'Réglages' }, '⚙'),
@@ -158,11 +162,23 @@ export class App {
     }
   }
 
+  private lastToast: { el: HTMLElement; at: number; lines: number } | null = null;
+
+  /** Notifications : celles qui arrivent en rafale (un lancer, une quête…) sont regroupées en une seule. */
   toast(kind: Notice['kind'] | string, text: string) {
-    const t = h('div', { class: `toast toast-${kind}`, role: 'status' }, text);
+    const now = Date.now();
+    const last = this.lastToast;
+    if (last && now - last.at < 700 && last.el.isConnected && last.lines < 5 && kind !== 'erreur') {
+      last.el.append(h('div', { class: 'toast-line' }, text));
+      last.lines++;
+      last.at = now;
+      return;
+    }
+    const t = h('div', { class: `toast toast-${kind}`, role: 'status' }, h('div', { class: 'toast-line' }, text));
     this.toasts.append(t);
-    setTimeout(() => t.classList.add('out'), 3800);
-    setTimeout(() => t.remove(), 4400);
+    this.lastToast = { el: t, at: now, lines: 1 };
+    setTimeout(() => t.classList.add('out'), 4200);
+    setTimeout(() => t.remove(), 4800);
     while (this.toasts.children.length > 4) this.toasts.firstElementChild?.remove();
   }
 
@@ -183,6 +199,7 @@ export class App {
     const box = h('div', { class: 'dialogue', role: 'dialog', 'aria-modal': 'true', 'aria-label': sc.title });
     const overlay = h('div', { class: 'overlay scene-overlay' }, box);
     this.overlay = overlay;
+    trapFocus(box);
     document.body.append(overlay);
     const finish = () => {
       overlay.remove();
@@ -252,6 +269,7 @@ export class App {
       ),
     );
     overlay.addEventListener('keydown', (e) => e.key === 'Escape' && close());
+    trapFocus(overlay.querySelector('.modal')!);
     document.body.append(overlay);
     (overlay.querySelector('.btn.primary') as HTMLElement | null)?.focus();
   }

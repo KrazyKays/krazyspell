@@ -18,7 +18,10 @@ import type {
   SpellEffect,
   StoryScene,
 } from './types';
-import { readSeal, meetsRequirement } from './spell';
+import { readSeal, meetsRequirement, draftGlyphIds, parseEntry, type ReadContext } from './spell';
+import { WEATHERS, weatherById, type WeatherDef } from '../data/weather';
+import { TOOLS, toolById, toolSlots, type ToolEffect } from '../data/tools';
+import { masteryByGlyph } from '../data/mastery';
 import { hashString, mulberry32, shuffle } from './rng';
 import { glyphById, inkById, circleById, GLYPHS } from '../data/glyphs';
 import { LESSONS } from '../data/lessons';
@@ -34,7 +37,9 @@ export const DAILY_INK = 8;
 export const START_INK = 30;
 export const SAVOIR_DISCOVERY = 5;
 export const SAVOIR_SIGNATURE = 3;
-export const LEVEL_THRESHOLDS = [0, 0, 3, 8]; // usages pour atteindre niveau 2 et 3
+export const LEVEL_THRESHOLDS = [0, 0, 3, 8]; // usages pour atteindre niveau 2 et 3 (le 4 s’obtient par un défi)
+export const LIGATURE_RANK = 2;
+export const LIGATURE_FORGE_INK = 4;
 export const COMMISSIONS_PER_DAY = 3;
 
 export type GameEvent =
@@ -91,6 +96,9 @@ export function newState(playerName: string): GameState {
     pendingScenes: [],
     log: [],
     settings: { reducedMotion: false, textSpeed: 1 },
+    tools: [],
+    equipped: [],
+    ligatures: [],
   };
 }
 
@@ -183,8 +191,124 @@ export class Game {
   puzzleAvailable(p: PuzzleDef) {
     return p.requiresGlyphs.every((g) => this.knows(g));
   }
-  read(draft: SealDraft): SpellEffect {
-    return readSeal(draft, { glyphLevels: this.state.glyphs });
+  /** Contexte de lecture : compréhension, météo du jour, outils posés. `indoors` ignore la météo (leçons). */
+  readContext(indoors = false): ReadContext {
+    const w = this.weather();
+    const fx = this.toolEffects();
+    return {
+      glyphLevels: this.state.glyphs,
+      favored: indoors ? [] : w.favored,
+      favorLabel: w.name,
+      tools: {
+        formInkDiscount: fx.formInkDiscount,
+        largeCircleStability: fx.largeCircleStability,
+        harmonyStability: fx.harmonyStability,
+      },
+    };
+  }
+  read(draft: SealDraft, indoors = false): SpellEffect {
+    return readSeal(draft, this.readContext(indoors));
+  }
+
+  // ─────────── Météo (humeur de l’encre) ───────────
+  weatherOf(day: number): WeatherDef {
+    if (day <= 1) return weatherById.get('brume')!;
+    const r = mulberry32(hashString(`meteo#${this.state.playerName}#${day}`))();
+    return WEATHERS[Math.floor(r * WEATHERS.length)];
+  }
+  weather(): WeatherDef {
+    return this.weatherOf(this.state.day);
+  }
+
+  // ─────────── Outils d’atelier ───────────
+  toolEffects(): ToolEffect {
+    const fx: ToolEffect = {};
+    for (const id of this.state.equipped) {
+      const t = toolById.get(id);
+      if (!t) continue;
+      for (const [k, v] of Object.entries(t.effect)) {
+        const key = k as keyof ToolEffect;
+        (fx as Record<string, unknown>)[key] = typeof v === 'number' ? ((fx[key] as number | undefined) ?? 0) + v : v;
+      }
+    }
+    return fx;
+  }
+  toolSlots() {
+    return toolSlots(this.state.rank);
+  }
+  availableTools() {
+    return TOOLS.filter((t) => t.rank <= this.state.rank);
+  }
+  canBuild(id: string) {
+    const t = toolById.get(id);
+    if (!t || t.rank > this.state.rank || this.state.tools.includes(id)) return false;
+    return Object.entries(t.inputs).every(([m, n]) => (this.state.materials[m] ?? 0) >= n);
+  }
+  buildTool(id: string) {
+    const t = toolById.get(id);
+    if (!t || !this.canBuild(id)) return;
+    for (const [m, n] of Object.entries(t.inputs)) this.state.materials[m] -= n;
+    this.state.tools.push(id);
+    this.notify('ressource', `Outil fabriqué : ${t.name}.`);
+    if (this.state.equipped.length < this.toolSlots()) this.state.equipped.push(id);
+    this.changed();
+  }
+  toggleTool(id: string): string | null {
+    const s = this.state;
+    if (!s.tools.includes(id)) return null;
+    if (s.equipped.includes(id)) s.equipped = s.equipped.filter((x) => x !== id);
+    else if (s.equipped.length >= this.toolSlots()) return `Le pupitre ne porte que ${this.toolSlots()} outils.`;
+    else s.equipped.push(id);
+    this.changed();
+    return null;
+  }
+
+  // ─────────── Ligatures ───────────
+  /** Raison pour laquelle on ne peut pas forger cette ligature, ou null. */
+  ligatureBlocker(a: string, b: string): string | null {
+    const s = this.state;
+    if (s.rank < LIGATURE_RANK) return `Les ligatures s’apprennent au rang ${RANKS[LIGATURE_RANK].title}.`;
+    if (a === b) return 'Une ligature unit deux glyphes différents.';
+    const ga = glyphById.get(a);
+    const gb = glyphById.get(b);
+    if (!ga || !gb) return 'Glyphe inconnu.';
+    if (ga.family === 'coeur' || gb.family === 'coeur') return 'Un cœur ne se ligature pas.';
+    if ((s.glyphs[a] ?? 0) < 2 || (s.glyphs[b] ?? 0) < 2) return 'Les deux glyphes doivent être au moins « étudiés ».';
+    if (s.ligatures.includes(`${a}+${b}`)) return 'Cette ligature est déjà dans ton grimoire.';
+    if (s.ink < LIGATURE_FORGE_INK) return `Il faut ${LIGATURE_FORGE_INK} encres pour les essais.`;
+    return null;
+  }
+  forgeLigature(a: string, b: string): string | null {
+    const err = this.ligatureBlocker(a, b);
+    if (err) return err;
+    this.state.ink -= LIGATURE_FORGE_INK;
+    this.state.ligatures.push(`${a}+${b}`);
+    this.notify('glyphe', `Ligature forgée : ${glyphById.get(a)!.name}‿${glyphById.get(b)!.name}.`);
+    this.changed();
+    return null;
+  }
+  /** Un emplacement (glyphe ou ligature) est-il traçable par le joueur ? */
+  canTrace(entry: string) {
+    if (entry.includes('+')) return this.state.ligatures.includes(entry) && parseEntry(entry).every((g) => this.knows(g.id));
+    return this.knows(entry);
+  }
+
+  // ─────────── Virtuosité ───────────
+  masteryAvailable(glyph: string) {
+    return (this.state.glyphs[glyph] ?? 0) === 3 && masteryByGlyph.has(glyph);
+  }
+  attemptMastery(glyph: string, draft: SealDraft): { ok: boolean; message: string } {
+    const m = masteryByGlyph.get(glyph);
+    if (!m || !this.masteryAvailable(glyph)) return { ok: false, message: 'Ce défi n’est pas accessible.' };
+    if (!draftGlyphIds(draft).includes(glyph)) return { ok: false, message: `Le sceau doit contenir ${glyphById.get(glyph)?.name}.` };
+    if (!meetsRequirement(this.read(draft), m.requirement)) return { ok: false, message: 'Ce sceau ne relève pas le défi.' };
+    const res = this.cast(draft);
+    if (res.error) return { ok: false, message: res.error };
+    this.state.glyphs[glyph] = 4;
+    this.notify('glyphe', `${glyphById.get(glyph)!.name} : virtuosité atteinte !`);
+    this.grant({ savoir: m.savoir }, `Défi « ${m.title} »`);
+    this.changed();
+    return { ok: true, message: `Virtuosité : ${glyphById.get(glyph)!.name} apporte désormais +3 de stabilité à tes sceaux.` };
   }
 
   // ─────────── Récompenses ───────────
@@ -281,7 +405,7 @@ export class Game {
     if (effect.inkCost > this.state.ink) return `Encre insuffisante (${effect.inkCost} requis, ${this.state.ink} en réserve).`;
     if (draft.ink !== 'commune' && (this.state.specialInks[draft.ink] ?? 0) < 1)
       return `Il ne te reste plus de flacon d’${inkById.get(draft.ink)?.name.toLowerCase()}.`;
-    for (const id of [draft.core, ...draft.ring]) if (id && !this.knows(id)) return 'Tu ne sais pas tracer tous ces glyphes.';
+    for (const id of [draft.core, ...draft.ring]) if (id && !this.canTrace(id)) return 'Tu ne sais pas tracer tous ces glyphes.';
     return null;
   }
 
@@ -299,7 +423,7 @@ export class Game {
       return { effect };
     }
     // Compréhension par l’usage
-    const used = new Set([draft.core, ...draft.ring].filter((x): x is string => !!x));
+    const used = new Set(draftGlyphIds(draft));
     for (const id of used) {
       s.glyphUses[id] = (s.glyphUses[id] ?? 0) + 1;
       const lvl = s.glyphs[id] ?? 1;
@@ -378,7 +502,10 @@ export class Game {
     const l = locationById.get(loc);
     if (!l || !this.canGather(loc)) return;
     this.state.gatheredToday.push(loc);
-    this.grant({ materials: l.gather }, `Récolte (${l.name})`);
+    const bonus = this.weather().gatherBonus?.[loc] ?? {};
+    const mats = { ...l.gather };
+    for (const [m, n] of Object.entries(bonus)) mats[m] = (mats[m] ?? 0) + n;
+    this.grant({ materials: mats }, `Récolte (${l.name})`);
     this.changed();
   }
   visit(loc: string) {
@@ -396,7 +523,7 @@ export class Game {
     const r = recipeById.get(recipeId);
     if (!r || !this.canCraft(recipeId)) return;
     for (const [m, n] of Object.entries(r.inputs)) this.state.materials[m] -= n;
-    if (r.output.ink) this.state.ink += r.output.ink;
+    if (r.output.ink) this.state.ink += r.output.ink + (this.toolEffects().craftInk ?? 0);
     if (r.output.specialInk) {
       const k = r.output.specialInk;
       this.state.specialInks[k] = (this.state.specialInks[k] ?? 0) + (r.output.amount ?? 1);
@@ -416,10 +543,11 @@ export class Game {
     const s = this.state;
     s.day += 1;
     s.gatheredToday = [];
-    const ration = this.hasFlag('source-sauvee') ? DAILY_INK + 4 : DAILY_INK;
+    const ration = (this.hasFlag('source-sauvee') ? DAILY_INK + 4 : DAILY_INK) + (this.toolEffects().restInk ?? 0);
     s.ink += ration;
     this.generateCommissions();
-    this.notify('info', `Jour ${s.day}. La Source d’Encre t’a laissé ${ration} unités d’encre.`);
+    const w = this.weather();
+    this.notify('info', `Jour ${s.day} — ${w.name}. La Source d’Encre t’a laissé ${ration} unités d’encre.`);
     this.changed();
   }
 

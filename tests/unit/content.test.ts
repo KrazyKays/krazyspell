@@ -287,8 +287,12 @@ describe('énigmes', () => {
     // Spirale et Rayon voisins dans le cercle simple : trop faible pour arracher un pieu.
     const pg = puzzleById.get('p-pieux-gris')!;
     scene = createScene(pg);
-    castInScene(scene, readSeal({ circle: 'simple', core: 'souffle', ring: ['spirale', 'rayon', null], ink: 'commune' }), 'pieu-haut', pg.rules);
+    castInScene(scene, readSeal({ circle: 'simple', core: 'souffle', ring: ['rayon', 'spirale', null], ink: 'commune' }), 'pieu-haut', pg.rules);
     expect(scene.entities.find((e) => e.id === 'pieu-haut')!.tags.has('arrache')).toBe(false);
+    // … mais l’ordre compte (jalon 0.2) : la Spirale en tête du sceau stabilise assez pour arracher.
+    scene = createScene(pg);
+    castInScene(scene, readSeal({ circle: 'simple', core: 'souffle', ring: ['spirale', 'rayon', null], ink: 'commune' }), 'pieu-haut', pg.rules);
+    expect(scene.entities.find((e) => e.id === 'pieu-haut')!.tags.has('arrache')).toBe(true);
     // Le gué se franchit aussi par un pont de pierre (solutions multiples).
     const g = puzzleById.get('p-gue-du-confluent')!;
     scene = createScene(g);
