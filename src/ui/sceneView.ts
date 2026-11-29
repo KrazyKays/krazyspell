@@ -20,6 +20,10 @@ export const TAG_LABELS: Record<string, string> = {
   verrouille: 'verrouillé', guetteur: 'guetteur', aveugle: 'aveuglé', 'scelle-cire': 'scellé à la cire', poussiereux: 'poussiéreux',
   venteux: 'venteux', apaise: 'apaisé', asseche: 'asséché', arrache: 'arraché', arrachable: 'arrachable', cristal: 'cristal',
   'gele-mecanisme': 'mécanisme gelé', mecanisme: 'mécanisme', 'sceau-gris': 'sceau gris',
+  cloche: 'cloche', sonne: 'sonne', creux: 'sonne creux', distrait: 'distrait', vigilant: 'vigilant', effraye: 'effrayé',
+  alarme: 'alarme', muet: 'muet', silencieux: 'silencieux', deguise: 'déguisé', credule: 'crédule', trompe: 'trompé',
+  bete: 'bête', agite: 'agité', menacant: 'menaçant', effondre: 'effondré', 'passage-libre': 'passage libre',
+  'scelle-son': 'sceau de silence', 'cristal-chantant': 'cristal chantant', accorde: 'accordé',
 };
 
 /**

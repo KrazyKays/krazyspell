@@ -25,14 +25,12 @@ Principe : chaque nouvelle règle ne peut qu’**aider** (bonus de stabilité, r
 
 Reporté au jalon 0.3 : le **vieillissement des encres** (lots datés de flacons spéciaux), qui demande de revoir l’inventaire.
 
-## Jalon 0.3 — Acte 2 : « La Cime des Vents »
+## ✅ Jalon 0.3 — Acte 2 : « La Cime des Vents »
 
-- Encres qui vieillissent : lots datés de flacons spéciaux (l’ambrée mûrit, l’argentée se ternit).
-
-- Lieux : la Cime, le Col des Échos, le Monastère des Copistes.
-- Nouveaux glyphes : Écho (son), Mémoire (enregistrer un effet), Voile (illusion), Temps (retarder).
-- Duel de sceaux contre les Ratureurs : tour par tour, lecture des sceaux adverses, contre-sceaux (Inversion, Équilibre), sans violence — on **désarme**, on n’attaque pas.
-- Le registre de fondation raturé et la vérité sur l’Ordre (voir `LORE.md`).
+- **4 nouveaux glyphes** (rang Scribe) : **Écho** (cœur de son ; fusions Résonance et Chant ; inversion Silence), **Voile** (illusions : règles réservées aux effets voilés, qui ne transforment rien mais trompent), **Mémoire** (rappeler un effet une fois sans encre), **Temps** (effets différés qui se produisent au lancer suivant).
+- **Duels de sceaux** non violents : lire le sceau adverse (parfois sans l’aide de la lecture), contrer (table des contres élémentaires), contre parfait, renvoi (Miroir), parade (Rempart, sauf Spirale), leurre (Voile), Sphère contre plusieurs menaces, sceaux adverses différés, garde (Temps) et mémoire (Mémoire) du joueur.
+- **Encres qui vieillissent** : flacons datés ; l’ambrée mûrit, l’argentée se ternit, la nocturne s’apaise ; le plus ancien sert en premier.
+- **3 nouveaux lieux** (Col des Échos, Monastère des Copistes, Cime des Vents), chapitres 4 à 6, leçons conditionnées par l’histoire, énigmes, duels, quêtes, commissions, scènes et codex de l’acte 2 : la vérité sur l’Ordre et le Dormeur.
 
 ## Jalon 0.4 — Rejouabilité et communauté
 

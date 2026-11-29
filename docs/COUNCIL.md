@@ -105,3 +105,63 @@ Identifiants de quêtes principales (contractuels car cités ci-dessus) :
 
 Voir l’en-tête de `src/data/reactions.ts`. Toute énigme doit n’utiliser que ces tags,
 ou déclarer ses propres `rules` qui en introduisent de nouveaux.
+
+---
+
+# Acte 2 — « La Cime des Vents » (jalon 0.3)
+
+## Nouveaux systèmes (moteur, déjà implémentés)
+
+| Système | Règle | Fichiers |
+|---|---|---|
+| **Écho** (`echo`, cœur, élément `son`) | sonne (`cloche`), sonde les creux (`creux` → `revele`), distrait (`guetteur` → `distrait`). Fusions : son+pierre = `resonance` (fait s’effondrer ce qui est `fissure`, puissance ≥ 3), son+vent = `chant` (apaise une `bete`). Inversion : `silence` (`alarme` → `muet`, soi → `silencieux`). | `glyphs.ts`, `elements.ts`, `reactions.ts` |
+| **Voile** (`voile`, modulateur) | effet **illusoire** : n’active QUE les règles marquées `illusory: true` (guetteurs effrayés, bêtes leurrées, `credule` → `trompe`, soi → `deguise`). Ne brise rien. | `spell.ts`, `world.ts` |
+| **Mémoire** (`memoire`, modulateur) | l’effet appliqué est gardé ; action **Rappeler** = le rejouer une fois sans encre (nouvelle cible). Étape de solution `{ action: 'recall', target }`. | `world.ts` (`recallMemory`) |
+| **Temps** (`temps`, modulateur) | l’effet est **différé** : il se produit juste après le lancer suivant (ou l’action **Laisser passer le temps** : `{ action: 'wait' }`). Deux effets peuvent donc arriver « ensemble ». | `world.ts` (`pending`, `passTime`) |
+| **Duels de sceaux** | voir l’en-tête de `src/core/duel.ts` : contre (table `COUNTERS` de `elements.ts`, puissance ≥), contre parfait (stabilité ≥ 90 : −2), renvoi (Miroir + même élément), parade (Rempart, sauf Spirale), leurre (Voile stable, une fois), touche. Sceaux adverses différés (Temps) qui arrivent à la passe suivante ; Sphère = répond à toutes les menaces ; garde (Temps) et mémoire (Mémoire) du joueur. `hidden: true` = lecture voilée, il faut lire le dessin. | `duel.ts`, `types.ts` (`DuelDef`) |
+| **Encres qui vieillissent** | flacons datés : ambrée mûrie (≥ 4 j : +5 stab), argentée ternie (≥ 5 j : −1 puissance), nocturne apaisée (≥ 3 j : +10 stab). | `game.ts` (`INK_AGING`) |
+| **Leçons conditionnées** | `LessonDef.requiresFlags` | `types.ts` |
+| **Objectif de quête** | `{ type: 'duel', duel, text }` | `types.ts` |
+
+Les 4 glyphes de l’acte 2 sont de **rang 3** (Scribe) : l’acte 2 commence au rang 3 ; le rang 4 (Cercle étoilé, 1600 savoir) s’atteint pendant l’acte.
+
+## Personnages ajoutés
+
+| id | Nom | Rôle |
+|---|---|---|
+| `anselme` | Frère Anselme Verjus | Prieur des Copistes, gardien des doubles de registres. Voix douce, mémoire prodigieuse, mauvaise conscience. Mentor de l’Écho, du Voile, de la Mémoire et du Temps. |
+| `sentinelle` | La Sentinelle grise | Ratureur qui tient le Col des Échos. Ancien sonneur de cloches. Peut être convaincu. |
+| `dormeur` | Le Dormeur | L’être immense endormi sous la Cime, dont les Sources sont la sève. Parle rarement, par échos. |
+(La Plume Grise garde l’id `plume-grise` ; son vrai nom est révélé à l’acte 2.)
+
+## Lieux
+
+| id | Nom | Déblocage |
+|---|---|---|
+| `col` | Le Col des Échos | quête `q4-depart` |
+| `monastere` | Le Monastère des Copistes | quête `q4-le-col` |
+| `cime` | La Cime des Vents | quête `q5-pages-raturees` |
+
+## Leçons de l’acte 2
+
+| id | rang | requiert | drapeaux | enseigne | mentor |
+|---|---|---|---|---|---|
+| `l-echo-voile` | 3 | `l-interdits` | `chapitre-4` | `echo`, `voile` | `anselme` (ou `ysaline` en route) |
+| `l-duel` | 3 | `l-echo-voile` | `chapitre-4` | — (lire un sceau adverse, contres, parades) | `oriane` |
+| `l-memoire-temps` | 3 | `l-echo-voile` | `chapitre-5` | `memoire`, `temps` | `anselme` |
+
+## Chapitres, quêtes, drapeaux
+
+- **Chapitre 4 — Le Col des Échos.** Scène d’ouverture déclenchée par `fin-acte-1`, qui pose `chapitre-4`. Quêtes : `q4-depart` (leçon `l-echo-voile`, débloque `col`), `q4-guetteurs` (énigme au col), `q4-le-col` (duel `d-sentinelle`, débloque `monastere`). Fin : drapeau `chapitre-5` (posé par la scène de fin de `q4-le-col`).
+- **Chapitre 5 — Le Monastère des Copistes.** `q5-copistes` (leçon `l-memoire-temps`), `q5-registre` (énigmes du monastère), `q5-pages-raturees` (duel `d-copiste-gris` ; débloque `cime`). Révélation : le registre de fondation raturé. Fin : `chapitre-6`.
+- **Chapitre 6 — La Cime des Vents.** `q6-ascension` (énigmes de la Cime), `q6-le-dormeur` (révélation : les Sources sont la sève du Dormeur, ancré par les sept fondateurs), `q6-plume-grise` (duel final `d-plume-grise` : on la désarme, on ne la blesse pas). Fin : `fin-acte-2`, ouverture vers l’acte 3 (« Le Nouveau Pacte »).
+
+## Duels (ids contractuels)
+
+| id | lieu | adversaire | rôle |
+|---|---|---|---|
+| `d-oriane` | `atelier` | `oriane` | duel d’entraînement amical (rejouable), accessible dès `chapitre-4` via la leçon `l-duel` |
+| `d-sentinelle` | `col` | `sentinelle` | premier vrai duel |
+| `d-copiste-gris` | `monastere` | « Le copiste gris » | sceaux à lecture voilée |
+| `d-gardien-cime` | `cime` | « Le gardien de la Cime » | sceaux différés (Temps) |
+| `d-plume-grise` | `cime` | `plume-grise` | duel final |

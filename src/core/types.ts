@@ -16,10 +16,10 @@ export type GlyphFamily =
   | 'modulateur'; // altère puissance, durée, stabilité, nature
 
 /** Éléments de base portés par les glyphes-cœurs. */
-export type BaseElement = 'feu' | 'eau' | 'vent' | 'pierre' | 'lumiere' | 'seve' | 'givre';
+export type BaseElement = 'feu' | 'eau' | 'vent' | 'pierre' | 'lumiere' | 'seve' | 'givre' | 'son';
 
 /** Éléments obtenus par inversion d'un élément de base. */
-export type InvertedElement = 'ombre' | 'secheresse' | 'fletrissure' | 'calme' | 'effritement';
+export type InvertedElement = 'ombre' | 'secheresse' | 'fletrissure' | 'calme' | 'effritement' | 'silence';
 
 /** Éléments composés obtenus par fusion (Liaison) de deux cœurs. */
 export type CompoundElement =
@@ -34,7 +34,9 @@ export type CompoundElement =
   | 'blizzard'
   | 'eclat'
   | 'tempete'
-  | 'racine';
+  | 'racine'
+  | 'resonance'
+  | 'chant';
 
 export type Element = BaseElement | InvertedElement | CompoundElement;
 
@@ -137,6 +139,12 @@ export interface SpellEffect {
   triggered: boolean;
   /** Le sceau prend-il pour cible le lanceur ? */
   self: boolean;
+  /** Voile : l’effet est une illusion (n’agit que sur ce qui peut être trompé). */
+  illusory: boolean;
+  /** Mémoire : l’effet peut être rappelé une fois, sans encre. */
+  memorized: boolean;
+  /** Temps : l’effet se produit au lancer suivant. */
+  delayed: boolean;
   stability: number;
   inkCost: number;
   notes: SealNote[];
@@ -167,6 +175,9 @@ export interface SpellRequirement {
   anchored?: boolean;
   triggered?: boolean;
   self?: boolean;
+  illusory?: boolean;
+  memorized?: boolean;
+  delayed?: boolean;
 }
 
 // ───────────────────────────── Monde (énigmes) ─────────────────────────────
@@ -216,6 +227,11 @@ export interface ReactionRule {
   /** Nom de la réaction pour le carnet d'expériences (découverte). */
   discovery?: string;
   continue?: boolean;
+  /**
+   * Règle d’illusion : ne s’applique qu’aux effets voilés (Voile). Les effets voilés,
+   * eux, n’activent QUE les règles d’illusion.
+   */
+  illusory?: boolean;
 }
 
 export interface PuzzleGoal {
@@ -226,6 +242,15 @@ export interface PuzzleGoal {
   /** Texte affiché dans la liste des objectifs. */
   text: string;
 }
+
+/**
+ * Étape d’une solution : un lancer (`draft`), ou une action sans encre :
+ * `recall` rappelle l’effet mémorisé (Mémoire), `wait` laisse le temps passer (Temps).
+ */
+export type PuzzleStep =
+  | { draft: SealDraft; target?: string; action?: undefined }
+  | { action: 'recall'; target?: string }
+  | { action: 'wait' };
 
 export interface PuzzleDef {
   id: string;
@@ -241,7 +266,7 @@ export interface PuzzleDef {
   /** Règles propres à cette énigme, évaluées avant les règles globales. */
   rules?: ReactionRule[];
   /** Solution de référence (vérifiée par les tests) : suite de lancers. */
-  solution: { draft: SealDraft; target?: string }[];
+  solution: PuzzleStep[];
   /** Glyphes nécessaires connus pour que l'énigme soit proposée. */
   requiresGlyphs: string[];
   rewards: Reward;
@@ -331,6 +356,8 @@ export interface LessonDef {
   mentor: string;
   /** Leçons à avoir terminées avant. */
   requires: string[];
+  /** Drapeaux narratifs requis (leçons de l’acte 2…). */
+  requiresFlags?: string[];
   rank: number;
   steps: LessonStep[];
   /** Glyphes enseignés (débloqués à la fin). */
@@ -350,7 +377,8 @@ export type QuestObjective =
   | { type: 'visit'; location: string; text: string }
   | { type: 'commissions'; count: number; text: string }
   | { type: 'rank'; level: number; text: string }
-  | { type: 'saveSpell'; text: string };
+  | { type: 'saveSpell'; text: string }
+  | { type: 'duel'; duel: string; text: string };
 
 export interface QuestDef {
   id: string;
@@ -475,4 +503,47 @@ export interface GameState {
   equipped: string[];
   /** Ligatures forgées (« a+b »), utilisables comme un emplacement. */
   ligatures: string[];
+  // ─── Jalon 0.3 ───
+  /** Jour de préparation de chaque flacon d’encre spéciale (le plus ancien est utilisé en premier). */
+  inkBatches: Record<string, number[]>;
+  /** Duels remportés (id → nombre de victoires). */
+  duelsWon: Record<string, number>;
+}
+
+// ───────────────────────────── Duels de sceaux (jalon 0.3) ─────────────────────────────
+
+/**
+ * Un duel ne blesse personne : on DÉSARME. L’adversaire trace des sceaux ;
+ * le joueur les lit et répond par un contre-sceau. Chaque contre réussi entame
+ * la Résolution adverse ; chaque sceau non contré entame la Concentration du joueur.
+ */
+export interface DuelSeal {
+  draft: SealDraft;
+  /** Réplique de l’adversaire au moment de tracer. */
+  line: string;
+  /** La lecture est voilée : le joueur doit lire le dessin lui-même. */
+  hidden?: boolean;
+}
+
+export interface DuelDef {
+  id: string;
+  title: string;
+  /** Id de personnage ou nom libre. */
+  opponent: string;
+  location: string;
+  intro: string;
+  /** Texte de victoire. */
+  outro: string;
+  /** Texte de défaite (on peut réessayer). */
+  defeat: string;
+  /** Nombre de contres nécessaires pour désarmer. */
+  resolution: number;
+  /** Concentration du joueur au départ. */
+  concentration: number;
+  /** Sceaux adverses, joués dans l’ordre puis en boucle. */
+  seals: DuelSeal[];
+  requiresGlyphs: string[];
+  rewards: Reward;
+  /** Duel amical (rejouable, sans enjeu narratif). */
+  friendly?: boolean;
 }

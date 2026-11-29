@@ -3,6 +3,7 @@ import { h } from '../dom';
 import { commissionCard, describeReward, nextSteps, screenHeader, section } from '../common';
 import { MATERIALS, locationById } from '../../data/world';
 import { inkById } from '../../data/glyphs';
+import { INK_AGING } from '../../core/game';
 
 export const atelierScreen: Screen = {
   live: true,
@@ -63,8 +64,25 @@ export const atelierScreen: Screen = {
           ),
         ),
       ),
-      Object.keys(s.specialInks).length
-        ? h('p', { class: 'small' }, 'Flacons : ', Object.entries(s.specialInks).map(([k, n]) => `${inkById.get(k)?.name} × ${n}`).join(', '))
+      Object.values(s.specialInks).some((n) => n > 0)
+        ? h(
+            'ul',
+            { class: 'flasks small' },
+            ...Object.entries(s.specialInks)
+              .filter(([, n]) => n > 0)
+              .map(([k, n]) => {
+                const age = g.inkAge(k);
+                const fx = g.inkAgeEffect(k);
+                const rule = INK_AGING[k];
+                return h(
+                  'li',
+                  null,
+                  h('strong', null, `${inkById.get(k)?.name} × ${n}`),
+                  age !== null ? ` — le plus ancien a ${age} jour${age > 1 ? 's' : ''}` : '',
+                  fx ? h('span', { class: 'ok-text' }, ` · ${fx.label}`) : rule ? h('span', { class: 'muted' }, ` · ${rule.text}`) : null,
+                );
+              }),
+          )
         : null,
     );
 

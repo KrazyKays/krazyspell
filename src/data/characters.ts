@@ -1,9 +1,10 @@
 import type { Character } from '../core/types';
 
 /**
- * Personnages de l'acte 1 (ids contractuels, voir docs/COUNCIL.md).
+ * Personnages des actes 1 et 2 (ids contractuels, voir docs/COUNCIL.md).
  * Les couleurs sont des teintes d'encre, choisies pour rester lisibles
- * (contraste ≥ 7:1) sur le fond parchemin #f4ead5.
+ * (contraste ≥ 7:1) sur le fond parchemin #f4ead5 ; en mode sombre,
+ * main.css les éclaircit par `color-mix` sur `--who`.
  */
 export const CHARACTERS: Character[] = [
   {
@@ -61,6 +62,31 @@ export const CHARACTERS: Character[] = [
     description:
       'Une silhouette en manteau de pluie, le visage caché sous un capuchon, une plume d’acier terne à la main. On ne connaît d’elle que son encre — grise, lavée, faite de sceaux effacés — et sa conviction : que la magie doit être libérée des Interdits, quoi qu’il en coûte.',
     color: '#4a4a4f',
+  },
+  // ─────────── Acte 2 — La Cime des Vents ───────────
+  {
+    id: 'anselme',
+    name: 'Frère Anselme Verjus',
+    title: 'Prieur des Copistes',
+    description:
+      'Un vieil homme maigre aux manches noircies jusqu’aux coudes, qui récite de mémoire des registres entiers et n’élève jamais la voix au-dessus d’un murmure de scriptorium. Il garde les doubles de tous les registres de l’Ordre au Monastère des Copistes. Il enseigne avec une patience infinie — et regarde parfois ses élèves comme on regarde une dette.',
+    color: '#5b2f4f',
+  },
+  {
+    id: 'sentinelle',
+    name: 'La Sentinelle grise',
+    title: 'Ratureur du Col des Échos',
+    description:
+      'Une carrure de forgeron sous un manteau couleur de schiste, des mains calleuses de corde et un sifflet d’os au cou. Ancien sonneur de cloches du Col, il tient le passage pour les Ratureurs avec des guetteurs de pierre et des sceaux de silence. Il parle peu, écoute tout, et n’a jamais pardonné à l’Ordre d’avoir fait taire sa cloche.',
+    color: '#3a4a5c',
+  },
+  {
+    id: 'dormeur',
+    name: 'Le Dormeur',
+    title: 'Ce qui dort sous la Cime',
+    description:
+      'On ne le voit pas : on le devine, à la pente trop régulière d’un glacier, à une chaleur sous la neige, à une respiration qui passe dans la montagne toutes les heures. Les Sources du Val sont sa sève. Il ne parle presque jamais, et quand il parle, c’est par échos : il reprend vos propres mots, et leur donne un autre sens.',
+    color: '#14424a',
   },
   {
     id: 'narrateur',

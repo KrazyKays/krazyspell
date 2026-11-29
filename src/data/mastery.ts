@@ -45,6 +45,11 @@ export const MASTERY: MasteryDef[] = [
   { glyph: 'seuil', title: 'Le mur gardien', text: 'Un Rempart à Seuil, permanent.', requirement: { triggered: true, form: 'rempart', duration: 'permanent', minStability: 60 }, savoir: 25 },
   { glyph: 'miroir', title: 'Porter sa lanterne', text: 'Une Lueur sur soi, durable, stable à 85.', requirement: { self: true, element: 'lumiere', duration: ['durable', 'permanent'], minStability: 85 }, savoir: 20 },
   { glyph: 'equilibre', title: 'La pierre qui garde le jour', text: 'Un Cristal stable à 80.', requirement: { element: 'cristal', minStability: 80 }, savoir: 25 },
+  // ─────────── Acte 2 ───────────
+  { glyph: 'echo', title: 'La cloche invisible', text: 'Un Écho en Sphère de puissance 3, stable à 80.', requirement: { element: 'son', form: 'sphere', minPower: 3, minStability: 80 }, savoir: 25 },
+  { glyph: 'voile', title: 'Le faux incendie', text: 'Un Rayon de feu voilé, stable.', requirement: { illusory: true, element: 'feu', form: 'rayon', minStability: 70 }, savoir: 25 },
+  { glyph: 'memoire', title: 'Le livre qui se souvient', text: 'Un effet durable et mémorisé, stable.', requirement: { memorized: true, duration: ['durable', 'permanent'], minStability: 70 }, savoir: 25 },
+  { glyph: 'temps', title: 'L’heure juste', text: 'Un effet différé de puissance 4, stable.', requirement: { delayed: true, minPower: 4, minStability: 70 }, savoir: 25 },
 ];
 
 export const masteryByGlyph = new Map(MASTERY.map((m) => [m.glyph, m]));

@@ -3,6 +3,7 @@ import { h, s } from '../dom';
 import { commissionCard, describeReward, screenHeader, section } from '../common';
 import { LOCATIONS, locationById, materialById } from '../../data/world';
 import { CHARACTERS } from '../../data/characters';
+import { duelCard } from './duel';
 
 export const carteScreen: Screen = {
   live: true,
@@ -54,6 +55,7 @@ export const lieuScreen: Screen = {
     const npc = l.npc ? charById.get(l.npc) : undefined;
     const puzzles = g.puzzlesAt(l.id);
     const comms = g.state.commissions.filter((c) => c.location === l.id);
+    const duels = g.duelsAt(l.id).filter((d) => g.duelAvailable(d.id) || (g.state.duelsWon[d.id] ?? 0) > 0);
     return h(
       'div',
       null,
@@ -81,6 +83,7 @@ export const lieuScreen: Screen = {
             ),
           ),
           comms.length ? section('Commissions ici', h('div', { class: 'cards' }, ...comms.map((c) => commissionCard(app, c)))) : null,
+          duels.length ? section('Duels de sceaux', h('div', { class: 'cards' }, ...duels.map((d) => duelCard(app, d)))) : null,
         ),
         section(
           'Énigmes',

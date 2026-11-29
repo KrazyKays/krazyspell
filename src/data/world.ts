@@ -125,6 +125,22 @@ export const LOCATIONS: LocationDef[] = [
     npc: 'basile',
   },
   {
+    id: 'col',
+    name: 'Le Col des Échos',
+    description: 'Un passage taillé entre deux falaises où chaque bruit revient sept fois. Les Ratureurs y ont posé des guetteurs et des sceaux de silence.',
+    gather: { 'poussiere-argent': 1, resine: 1 },
+    x: 82,
+    y: 18,
+  },
+  {
+    id: 'monastere',
+    name: 'Le Monastère des Copistes',
+    description: 'Accroché à la montagne, le monastère garde les doubles de tous les registres de l’Ordre — et quelques pages que l’Ordre aurait préféré perdre.',
+    gather: { 'noix-galle': 2, 'pierre-lune': 1 },
+    x: 66,
+    y: 8,
+  },
+  {
     id: 'cime',
     name: 'La Cime des Vents',
     description: 'Le sommet où naît la Vélise, battu par des vents qui portent encore l’écho des premiers sceaux.',
@@ -161,8 +177,8 @@ export const RANKS: RankDef[] = [
     level: 4,
     title: 'Maître·sse d’encre',
     savoir: 1600,
-    text: 'Le Cercle étoilé t’est enseigné à la lueur d’une seule bougie, comme le veut la tradition. La Cime des Vents t’attend.',
-    unlocks: { ink: 30, locations: ['cime'] },
+    text: 'Le Cercle étoilé t’est enseigné à la lueur d’une seule bougie, comme le veut la tradition. Sept emplacements : de quoi écrire des phrases, et plus seulement des mots.',
+    unlocks: { ink: 30 },
   },
 ];
 

@@ -4,9 +4,10 @@ import { h, clear, rich } from '../dom';
 import { describeReward, screenHeader, section } from '../common';
 import { SealEditor } from '../sealEditor';
 import { outOfReach, sceneView } from '../sceneView';
-import { castInScene, createScene, goalMet, needsTarget, puzzleSolved, starsFor, type SceneState } from '../../core/world';
+import { castInScene, recallMemory, passTime, type CastOutcome, createScene, goalMet, needsTarget, puzzleSolved, starsFor, type SceneState } from '../../core/world';
 import { PUZZLES } from '../../data/puzzles';
 import { locationById } from '../../data/world';
+import { ELEMENTS } from '../../data/elements';
 
 interface Run {
   scene: SceneState;
@@ -64,6 +65,58 @@ export const enigmeScreen: Screen = {
       );
       clear(logHost);
       for (const l of run.log.slice(0, 14)) logHost.append(h('li', null, l));
+      renderTime();
+    };
+
+    const settle = (out: CastOutcome) => {
+    editor.showResult(out.lines, out.ok);
+    run.log.unshift(...[...out.lines].reverse());
+    for (const d of out.discoveries) g.discover(d);
+    if (puzzleSolved(run.scene, p)) {
+      run.solved = true;
+      const stars = starsFor(run.scene, p, run.failed);
+      const first = !(g.state.puzzlesDone[p.id] > 0);
+      g.completePuzzle(p.id, stars);
+      app.modal(
+        `Énigme résolue : ${p.title}`,
+        h(
+          'div',
+          null,
+          h('p', { class: 'stars', 'aria-label': `${stars} étoiles sur 3` }, '★'.repeat(stars) + '☆'.repeat(3 - stars)),
+          h('p', null, rich(app.fill(p.conclusion))),
+          h('ul', { class: 'small muted' },
+            h('li', null, '★ Résoudre l’énigme'),
+            h('li', null, `★ Sans sceau rompu ni Interdit ${run.failed === 0 && !run.scene.transgression ? '✔' : '✘'}`),
+            h('li', null, `★ Encre dépensée ≤ ${p.parInk} (${run.scene.inkSpent}) ${run.scene.inkSpent <= p.parInk ? '✔' : '✘'}`),
+          ),
+          first ? h('p', { class: 'reward' }, 'Récompense : ', describeReward(p.rewards)) : null,
+        ),
+        [
+          { label: 'Rejouer', onClick: () => { runs.set(p.id, freshRun(p)); app.renderScreen(); } },
+          { label: 'Retour au lieu', primary: true, onClick: () => app.go('lieu', p.location) },
+        ],
+      );
+    }
+    renderState();
+    };
+
+    /** Actions sans encre : rappel de la Mémoire, passage du Temps. */
+    const timeHost = h('div', { class: 'row time-actions' });
+    const renderTime = () => {
+      clear(timeHost);
+      const sc = run.scene;
+      if (sc.memory)
+        timeHost.append(
+          h('button', { class: 'btn small', type: 'button', onclick: () => {
+            const out = recallMemory(sc, run.target, p.rules);
+            if (!out.ok) { app.toast('erreur', out.lines.join(' ')); return; }
+            settle(out);
+          } }, `❖ Rappeler la mémoire (${sc.memory.elements.map((e) => ELEMENTS[e].name).join('+')}) — sans encre`),
+        );
+      if (sc.pending.length)
+        timeHost.append(
+          h('button', { class: 'btn small', type: 'button', onclick: () => settle(passTime(sc, p.rules)) }, `⧗ Laisser passer le temps (${sc.pending.length} effet${sc.pending.length > 1 ? 's' : ''} en attente)`),
+        );
     };
 
     editor = new SealEditor({
@@ -97,34 +150,7 @@ export const enigmeScreen: Screen = {
         }
         const out = castInScene(run.scene, res.effect, run.target, p.rules);
         if (!out.ok || res.effect.status === 'echec') run.failed += 1;
-        editor.showResult(out.lines, out.ok);
-        run.log.unshift(...[...out.lines].reverse());
-        for (const d of out.discoveries) g.discover(d);
-        if (puzzleSolved(run.scene, p)) {
-          run.solved = true;
-          const stars = starsFor(run.scene, p, run.failed);
-          const first = !(g.state.puzzlesDone[p.id] > 0);
-          g.completePuzzle(p.id, stars);
-          app.modal(
-            `Énigme résolue : ${p.title}`,
-            h(
-              'div',
-              null,
-              h('p', { class: 'stars', 'aria-label': `${stars} étoiles sur 3` }, '★'.repeat(stars) + '☆'.repeat(3 - stars)),
-              h('p', null, rich(app.fill(p.conclusion))),
-              h('ul', { class: 'small muted' },
-                h('li', null, '★ Résoudre l’énigme'),
-                h('li', null, `★ Sans sceau rompu ni Interdit ${run.failed === 0 && !run.scene.transgression ? '✔' : '✘'}`),
-                h('li', null, `★ Encre dépensée ≤ ${p.parInk} (${run.scene.inkSpent}) ${run.scene.inkSpent <= p.parInk ? '✔' : '✘'}`),
-              ),
-              first ? h('p', { class: 'reward' }, 'Récompense : ', describeReward(p.rewards)) : null,
-            ),
-            [
-              { label: 'Rejouer', onClick: () => { runs.set(p.id, freshRun(p)); app.renderScreen(); } },
-              { label: 'Retour au lieu', primary: true, onClick: () => app.go('lieu', p.location) },
-            ],
-          );
-        }
+        settle(out);
         renderState();
       },
     });
@@ -141,7 +167,7 @@ export const enigmeScreen: Screen = {
         'div',
         { class: 'grid-2 puzzle-top' },
         section('La situation', h('p', null, rich(app.fill(p.intro))), h('h3', null, 'Objectifs'), goalsHost, inkHost),
-        section('La scène', sceneHost),
+        section('La scène', sceneHost, timeHost),
       ),
       editor.el,
       section(

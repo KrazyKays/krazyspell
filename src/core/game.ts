@@ -27,6 +27,7 @@ import { glyphById, inkById, circleById, GLYPHS } from '../data/glyphs';
 import { LESSONS } from '../data/lessons';
 import { QUESTS } from '../data/quests';
 import { PUZZLES } from '../data/puzzles';
+import { DUELS } from '../data/duels';
 import { STORY } from '../data/story';
 import { LORE } from '../data/lore';
 import { COMMISSION_TEMPLATES } from '../data/commissions';
@@ -53,7 +54,8 @@ export type GameEvent =
   | { type: 'commission' }
   | { type: 'rank'; level: number }
   | { type: 'saveSpell' }
-  | { type: 'flag'; flag: string };
+  | { type: 'flag'; flag: string }
+  | { type: 'duel'; id: string };
 
 export interface Notice {
   kind: 'savoir' | 'quete' | 'rang' | 'glyphe' | 'decouverte' | 'info' | 'erreur' | 'ressource';
@@ -99,8 +101,17 @@ export function newState(playerName: string): GameState {
     tools: [],
     equipped: [],
     ligatures: [],
+    inkBatches: {},
+    duelsWon: {},
   };
 }
+
+/** Âge à partir duquel un flacon change de caractère, et effet produit. */
+export const INK_AGING: Record<string, { age: number; label: string; power?: number; stability?: number; text: string }> = {
+  ambree: { age: 4, label: 'Ambrée mûrie', stability: 5, text: 'L’ambrée mûrit : après 4 jours, +5 de stabilité.' },
+  argentee: { age: 5, label: 'Argentée ternie', power: -1, text: 'L’argentée se ternit : après 5 jours, elle perd son bonus de puissance.' },
+  nocturne: { age: 3, label: 'Nocturne apaisée', stability: 10, text: 'La nocturne s’apaise : après 3 jours, +10 de stabilité.' },
+};
 
 /** Complète une sauvegarde ancienne ou partielle avec les valeurs par défaut. */
 export function migrate(raw: unknown): GameState {
@@ -108,6 +119,13 @@ export function migrate(raw: unknown): GameState {
   if (!raw || typeof raw !== 'object') return base;
   const s = { ...base, ...(raw as Partial<GameState>) };
   s.settings = { ...base.settings, ...(s.settings ?? {}) };
+  // 0.3 : les flacons d’avant le vieillissement sont datés du jour du chargement.
+  s.inkBatches = { ...(s.inkBatches ?? {}) };
+  for (const [k, n] of Object.entries(s.specialInks ?? {})) {
+    const list = s.inkBatches[k] ?? [];
+    while (list.length < n) list.push(s.day);
+    s.inkBatches[k] = list.slice(0, Math.max(0, n));
+  }
   s.version = SAVE_VERSION;
   return s;
 }
@@ -179,7 +197,8 @@ export class Game {
     if (this.state.lessonsDone.includes(l.id)) return 'faite';
     const ok =
       (l.rank <= this.state.rank || this.state.lessonsUnlocked.includes(l.id)) &&
-      l.requires.every((r) => this.state.lessonsDone.includes(r));
+      l.requires.every((r) => this.state.lessonsDone.includes(r)) &&
+      (l.requiresFlags ?? []).every((f) => this.state.flags.includes(f));
     return ok ? 'disponible' : 'verrouillee';
   }
   lessonCount(): number {
@@ -192,10 +211,22 @@ export class Game {
     return p.requiresGlyphs.every((g) => this.knows(g));
   }
   /** Contexte de lecture : compréhension, météo du jour, outils posés. `indoors` ignore la météo (leçons). */
-  readContext(indoors = false): ReadContext {
+  /** Âge (en jours) du plus ancien flacon de cette encre, ou null. */
+  inkAge(ink: string): number | null {
+    const list = this.state.inkBatches[ink];
+    return list && list.length ? this.state.day - Math.min(...list) : null;
+  }
+  inkAgeEffect(ink: string): ReadContext['inkAge'] {
+    const rule = INK_AGING[ink];
+    const age = this.inkAge(ink);
+    if (!rule || age === null || age < rule.age) return undefined;
+    return { label: rule.label, power: rule.power, stability: rule.stability };
+  }
+  readContext(indoors = false, ink?: string): ReadContext {
     const w = this.weather();
     const fx = this.toolEffects();
     return {
+      inkAge: ink ? this.inkAgeEffect(ink) : undefined,
       glyphLevels: this.state.glyphs,
       favored: indoors ? [] : w.favored,
       favorLabel: w.name,
@@ -207,7 +238,7 @@ export class Game {
     };
   }
   read(draft: SealDraft, indoors = false): SpellEffect {
-    return readSeal(draft, this.readContext(indoors));
+    return readSeal(draft, this.readContext(indoors, draft.ink));
   }
 
   // ─────────── Météo (humeur de l’encre) ───────────
@@ -409,6 +440,36 @@ export class Game {
     return null;
   }
 
+  /** Utilise le plus ancien flacon de cette encre. */
+  consumeFlask(ink: string) {
+    const s = this.state;
+    s.specialInks[ink] = Math.max(0, (s.specialInks[ink] ?? 0) - 1);
+    const list = s.inkBatches[ink] ?? [];
+    if (list.length) {
+      const oldest = list.indexOf(Math.min(...list));
+      list.splice(oldest, 1);
+    }
+  }
+
+  // ─────────── Duels ───────────
+  duelAvailable(id: string) {
+    const d = DUELS.find((x) => x.id === id);
+    return !!d && d.requiresGlyphs.every((g) => this.knows(g)) && this.state.locations.includes(d.location);
+  }
+  duelsAt(location: string) {
+    return DUELS.filter((d) => d.location === location);
+  }
+  winDuel(id: string) {
+    const d = DUELS.find((x) => x.id === id);
+    if (!d) return;
+    const first = !this.state.duelsWon[id];
+    this.state.duelsWon[id] = (this.state.duelsWon[id] ?? 0) + 1;
+    if (first) this.grant(d.rewards, `Duel « ${d.title} »`);
+    else if (d.friendly) this.grant({ savoir: 4 }, 'Revanche amicale');
+    this.emit({ type: 'duel', id });
+    this.changed();
+  }
+
   /** Paie et enregistre un lancer : usage des glyphes, signatures, quêtes. */
   cast(draft: SealDraft): { effect: SpellEffect; error?: string } {
     const effect = this.read(draft);
@@ -416,7 +477,7 @@ export class Game {
     if (err) return { effect, error: err };
     const s = this.state;
     s.ink -= effect.inkCost;
-    if (draft.ink !== 'commune') s.specialInks[draft.ink] -= 1;
+    if (draft.ink !== 'commune') this.consumeFlask(draft.ink);
     if (effect.status === 'echec') {
       this.log('Un sceau s’est rompu au lancer.');
       this.changed();
@@ -526,7 +587,10 @@ export class Game {
     if (r.output.ink) this.state.ink += r.output.ink + (this.toolEffects().craftInk ?? 0);
     if (r.output.specialInk) {
       const k = r.output.specialInk;
-      this.state.specialInks[k] = (this.state.specialInks[k] ?? 0) + (r.output.amount ?? 1);
+      const n = r.output.amount ?? 1;
+      this.state.specialInks[k] = (this.state.specialInks[k] ?? 0) + n;
+      const list = (this.state.inkBatches[k] ??= []);
+      for (let i = 0; i < n; i++) list.push(this.state.day);
     }
     this.notify('ressource', `Préparé : ${r.name}.`);
     const f = `craft:${recipeId}`;
@@ -625,6 +689,8 @@ export class Game {
         return s.rank >= o.level;
       case 'saveSpell':
         return s.spells.length > 0;
+      case 'duel':
+        return (s.duelsWon[o.duel] ?? 0) > 0;
       case 'cast':
         return prog >= (o.count ?? 1);
     }

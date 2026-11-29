@@ -9,6 +9,7 @@ import { grimoireScreen } from './ui/screens/grimoire';
 import { leconsScreen, leconScreen } from './ui/screens/lecons';
 import { carteScreen, lieuScreen } from './ui/screens/carte';
 import { enigmeScreen } from './ui/screens/enigme';
+import { duelScreen } from './ui/screens/duel';
 import { journalScreen } from './ui/screens/journal';
 import { reglagesScreen } from './ui/screens/reglages';
 import { glyphIcon } from './ui/glyph';
@@ -27,6 +28,7 @@ function launch(state: GameState) {
   app.register('carte', carteScreen);
   app.register('lieu', lieuScreen);
   app.register('enigme', enigmeScreen);
+  app.register('duel', duelScreen);
   app.register('journal', journalScreen);
   app.register('reglages', reglagesScreen);
   app.start();

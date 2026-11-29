@@ -31,6 +31,10 @@ export const ELEMENTS: Record<Element, ElementInfo> = {
   eclat: { name: 'Éclat', color: '#f2d36b', description: 'Feu + Lumière : lumière brûlante qui purifie.' },
   tempete: { name: 'Tempête', color: '#5d7f93', description: 'Vent + Eau sous Spirale : pluie battante et tourbillon.' },
   racine: { name: 'Racine', color: '#7d5a36', description: 'Sève + Pierre : racines qui fendent ou retiennent la roche.' },
+  son: { name: 'Son', color: '#b0739a', description: 'Vibration, écho, appel. Fait sonner, sonde les creux, détourne l’attention.' },
+  silence: { name: 'Silence', color: '#6f6a80', description: 'Absence de son. Inverse de l’Écho : étouffe les alarmes et les pas.' },
+  resonance: { name: 'Résonance', color: '#9a6d7a', description: 'Son + Pierre : la roche vibre jusqu’à se défaire là où elle est fissurée.' },
+  chant: { name: 'Chant', color: '#c08fb0', description: 'Son + Vent : une voix portée au loin, qui apaise et appelle.' },
 };
 
 /** Inversion : retourne l’élément en son contraire. Symétrique pour les paires. */
@@ -47,6 +51,8 @@ export const INVERSIONS: Partial<Record<Element, Element>> = {
   calme: 'vent',
   pierre: 'effritement',
   effritement: 'pierre',
+  son: 'silence',
+  silence: 'son',
 };
 
 const key = (a: Element, b: Element) => [a, b].sort().join('+');
@@ -64,6 +70,8 @@ export const FUSIONS: Record<string, Element> = {
   [key('vent', 'givre')]: 'blizzard',
   [key('feu', 'lumiere')]: 'eclat',
   [key('seve', 'pierre')]: 'racine',
+  [key('son', 'pierre')]: 'resonance',
+  [key('son', 'vent')]: 'chant',
 };
 
 /** Fusion spéciale : Eau + Vent sous Spirale donne une Tempête plutôt qu’une Brume. */
@@ -74,4 +82,40 @@ export function fuse(a: Element, b: Element, spiral: boolean): Element | null {
   return res;
 }
 
-export const BASE_ELEMENTS: BaseElement[] = ['feu', 'eau', 'vent', 'pierre', 'lumiere', 'seve', 'givre'];
+export const BASE_ELEMENTS: BaseElement[] = ['feu', 'eau', 'vent', 'pierre', 'lumiere', 'seve', 'givre', 'son'];
+
+/**
+ * Duels : quels éléments dissipent un sceau adverse de tel élément
+ * (à puissance égale ou supérieure). Pensé comme les réactions du monde :
+ * l’eau noie le feu, le vent chasse la brume, la lumière défait l’ombre…
+ */
+export const COUNTERS: Record<Element, Element[]> = {
+  feu: ['eau', 'givre', 'glace', 'tempete'],
+  eau: ['secheresse', 'givre', 'glace', 'blizzard'],
+  vent: ['calme', 'pierre'],
+  pierre: ['effritement', 'racine', 'resonance'],
+  lumiere: ['ombre'],
+  seve: ['fletrissure', 'feu', 'givre'],
+  givre: ['feu', 'magma', 'eclat'],
+  son: ['silence'],
+  ombre: ['lumiere', 'eclat', 'cristal'],
+  secheresse: ['eau', 'croissance'],
+  fletrissure: ['seve', 'croissance'],
+  calme: ['vent', 'tempete'],
+  effritement: ['pierre', 'racine'],
+  silence: ['son', 'chant', 'resonance'],
+  vapeur: ['vent', 'givre', 'calme'],
+  glace: ['feu', 'magma', 'eclat'],
+  magma: ['eau', 'glace', 'blizzard'],
+  boue: ['secheresse', 'racine'],
+  cristal: ['son', 'resonance', 'effritement'],
+  croissance: ['fletrissure', 'embrasement'],
+  embrasement: ['eau', 'blizzard', 'tempete'],
+  brume: ['vent', 'lumiere', 'eclat'],
+  blizzard: ['feu', 'eclat', 'magma'],
+  eclat: ['ombre', 'brume'],
+  tempete: ['calme', 'pierre'],
+  racine: ['feu', 'fletrissure', 'embrasement'],
+  resonance: ['silence', 'calme'],
+  chant: ['silence'],
+};

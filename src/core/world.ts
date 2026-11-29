@@ -7,7 +7,7 @@
  * Plusieurs solutions sont possibles dès que plusieurs sorts mènent aux
  * mêmes états : c’est le cœur de la créativité du jeu.
  */
-import type { EntityDef, PuzzleDef, PuzzleGoal, ReactionRule, SpellEffect, Zone } from './types';
+import type { EntityDef, PuzzleDef, PuzzleGoal, PuzzleStep, ReactionRule, SealDraft, SpellEffect, Zone } from './types';
 import { REACTIONS } from '../data/reactions';
 
 export interface EntityState {
@@ -27,6 +27,10 @@ export interface SceneState {
   casts: number;
   /** Un Interdit a-t-il été enfreint ? */
   transgression: boolean;
+  /** Effets différés (Temps) qui se produiront au prochain lancer. */
+  pending: { effect: SpellEffect; targetId?: string }[];
+  /** Effet mémorisé (Mémoire), rappelable une fois sans encre. */
+  memory: SpellEffect | null;
 }
 
 export interface CastOutcome {
@@ -45,6 +49,8 @@ export function createScene(puzzle: Pick<PuzzleDef, 'entities' | 'inkBudget'>): 
     inkSpent: 0,
     casts: 0,
     transgression: false,
+    pending: [],
+    memory: null,
   };
 }
 
@@ -90,6 +96,7 @@ function elementMatches(rule: ReactionRule, effect: SpellEffect): boolean {
 }
 
 export function ruleMatches(rule: ReactionRule, effect: SpellEffect, ent: EntityState): boolean {
+  if (!!rule.illusory !== !!effect.illusory) return false;
   if (!elementMatches(rule, effect)) return false;
   if (!rule.requires.every((t) => ent.tags.has(t))) return false;
   if (rule.forbids?.some((t) => ent.tags.has(t))) return false;
@@ -110,9 +117,62 @@ function apply(rule: ReactionRule, ent: EntityState) {
   if (rule.moveTo) ent.zone = rule.moveTo;
 }
 
+/** Cibles d’un effet, ou message d’erreur si la cible choisie n’est pas valable. */
+function selectTargets(scene: SceneState, effect: SpellEffect, targetId: string | undefined): EntityState[] | string {
+  const candidates = reachable(scene, effect);
+  if (effect.form === 'sphere' || effect.self) return candidates;
+  const t = scene.entities.find((e) => e.id === targetId);
+  if (!t) return 'Il faut choisir une cible.';
+  if (!candidates.includes(t))
+    return effect.form === 'contact'
+      ? `${t.name} est hors de portée : un sceau sans forme n’agit qu’au contact.`
+      : `${t.name} n’est pas atteignable.`;
+  return [t];
+}
+
+/** Applique un effet à ses cibles (règles de l’énigme d’abord, puis règles globales). */
+function applyEffect(scene: SceneState, effect: SpellEffect, targets: EntityState[], extraRules: ReactionRule[], out: CastOutcome) {
+  if (!targets.length)
+    out.lines.push(effect.self ? 'Le Miroir te renvoie l’effet, sans conséquence visible ici.' : 'La sphère se déploie… mais il n’y a rien à portée.');
+  const rules = [...extraRules, ...REACTIONS];
+  for (const ent of targets) {
+    // Interdit : ancrer un sceau dans un être vivant.
+    if (effect.anchored && ent.tags.has('vivant')) {
+      scene.transgression = true;
+      out.lines.push(`L’encre refuse la chair de ${ent.name} et remonte le long de ta plume. Tu viens de frôler l’Interdit.`);
+      out.discoveries.push('Le Premier Interdit');
+      continue;
+    }
+    let touched = false;
+    for (const rule of rules) {
+      if (!ruleMatches(rule, effect, ent)) continue;
+      apply(rule, ent);
+      touched = true;
+      out.applied.push(rule.id);
+      out.lines.push(rule.text.replace('{name}', ent.name));
+      if (rule.discovery) out.discoveries.push(rule.discovery);
+      if (!rule.continue) break;
+    }
+    if (!touched)
+      out.lines.push(effect.illusory ? `${ent.name} : l’illusion ne trompe rien ici.` : `${ent.name} : l’effet glisse sans rien changer.`);
+  }
+}
+
+/** Les effets différés arrivés à échéance se produisent maintenant. */
+function resolveDue(scene: SceneState, due: SceneState['pending'], extraRules: ReactionRule[], out: CastOutcome) {
+  for (const p of due) {
+    out.lines.push('⧗ L’effet différé se produit.');
+    const targets = selectTargets(scene, p.effect, p.targetId);
+    if (typeof targets === 'string') out.lines.push(targets);
+    else applyEffect(scene, p.effect, targets, extraRules, out);
+  }
+}
+
 /**
  * Lance un sort dans la scène (mutation de `scene`).
  * `targetId` est requis pour les formes ciblées (contact, rayon, rempart, courant).
+ * Ordre : l’effet lancé (ou mis en attente s’il est différé), puis les effets
+ * différés au lancer précédent — qui se produisent donc « en même temps ».
  */
 export function castInScene(
   scene: SceneState,
@@ -130,64 +190,68 @@ export function castInScene(
     out.lines.push(`Pas assez d’encre : il en faudrait ${effect.inkCost}, il en reste ${scene.inkLeft}.`);
     return out;
   }
+  const targets = effect.status === 'echec' ? [] : selectTargets(scene, effect, targetId);
+  if (typeof targets === 'string') {
+    out.lines.push(targets);
+    return out;
+  }
   scene.inkLeft -= effect.inkCost;
   scene.inkSpent += effect.inkCost;
   scene.casts += 1;
+  const due = scene.pending;
+  scene.pending = [];
 
   if (effect.status === 'echec') {
     out.lines.push('Le cercle se rompt avant d’être fermé : l’encre bave et s’évapore. Rien ne se passe.');
+    resolveDue(scene, due, extraRules, out);
     return out;
   }
-
-  const candidates = reachable(scene, effect);
-  let targets: EntityState[];
-  if (effect.form === 'sphere') {
-    targets = candidates;
-    if (!targets.length) out.lines.push('La sphère se déploie… mais il n’y a rien à portée.');
-  } else if (effect.self) {
-    targets = candidates;
-    if (!targets.length) out.lines.push('Le Miroir te renvoie l’effet, sans conséquence visible ici.');
-  } else {
-    const t = scene.entities.find((e) => e.id === targetId);
-    if (!t) {
-      out.lines.push('Il faut choisir une cible.');
-      return out;
-    }
-    if (!candidates.includes(t)) {
-      out.lines.push(
-        effect.form === 'contact'
-          ? `${t.name} est hors de portée : un sceau sans forme n’agit qu’au contact.`
-          : `${t.name} n’est pas atteignable.`,
-      );
-      return out;
-    }
-    targets = [t];
-  }
-
   out.ok = true;
-  const rules = [...extraRules, ...REACTIONS];
-  for (const ent of targets) {
-    // Interdit : ancrer un sceau dans un être vivant.
-    if (effect.anchored && ent.tags.has('vivant')) {
-      scene.transgression = true;
-      out.lines.push(
-        `L’encre refuse la chair de ${ent.name} et remonte le long de ta plume. Tu viens de frôler l’Interdit.`,
-      );
-      out.discoveries.push('Le Premier Interdit');
-      continue;
+  if (effect.delayed) {
+    scene.pending.push({ effect, targetId });
+    out.lines.push('⧗ Le sceau se referme sans rien faire… pour l’instant. Son effet se produira au prochain lancer.');
+  } else {
+    applyEffect(scene, effect, targets, extraRules, out);
+    if (effect.memorized) {
+      scene.memory = effect;
+      out.lines.push('❖ Le sceau garde la mémoire de son effet : tu pourras le rappeler une fois, sans encre.');
     }
-    let touched = false;
-    for (const rule of rules) {
-      if (!ruleMatches(rule, effect, ent)) continue;
-      apply(rule, ent);
-      touched = true;
-      out.applied.push(rule.id);
-      out.lines.push(rule.text.replace('{name}', ent.name));
-      if (rule.discovery) out.discoveries.push(rule.discovery);
-      if (!rule.continue) break;
-    }
-    if (!touched) out.lines.push(`${ent.name} : l’effet glisse sans rien changer.`);
   }
+  resolveDue(scene, due, extraRules, out);
+  return out;
+}
+
+/** Rappelle l’effet mémorisé sur une nouvelle cible, sans encre (une seule fois). */
+export function recallMemory(scene: SceneState, targetId: string | undefined, extraRules: ReactionRule[] = []): CastOutcome {
+  const out: CastOutcome = { ok: false, lines: [], discoveries: [], applied: [] };
+  const effect = scene.memory;
+  if (!effect) {
+    out.lines.push('Aucun effet en mémoire.');
+    return out;
+  }
+  const targets = selectTargets(scene, effect, targetId);
+  if (typeof targets === 'string') {
+    out.lines.push(targets);
+    return out;
+  }
+  scene.memory = null;
+  scene.casts += 1;
+  const due = scene.pending;
+  scene.pending = [];
+  out.ok = true;
+  out.lines.push('❖ Tu rappelles le sceau mémorisé.');
+  applyEffect(scene, effect, targets, extraRules, out);
+  resolveDue(scene, due, extraRules, out);
+  return out;
+}
+
+/** Laisse le temps passer : les effets différés se produisent, sans nouveau lancer. */
+export function passTime(scene: SceneState, extraRules: ReactionRule[] = []): CastOutcome {
+  const out: CastOutcome = { ok: true, lines: [], discoveries: [], applied: [] };
+  const due = scene.pending;
+  scene.pending = [];
+  if (!due.length) out.lines.push('Le temps passe. Rien n’attendait.');
+  resolveDue(scene, due, extraRules, out);
   return out;
 }
 
@@ -210,4 +274,20 @@ export function starsFor(scene: SceneState, puzzle: Pick<PuzzleDef, 'parInk'>, f
   if (failedCasts === 0 && !scene.transgression) stars++;
   if (scene.inkSpent <= puzzle.parInk) stars++;
   return stars;
+}
+
+/**
+ * Joue une étape de solution (lancer, rappel ou attente). `read` fournit la lecture
+ * d’un dessin (avec ou sans contexte de partie). Utilisé par les tests et la partie simulée.
+ */
+export function playStep(
+  scene: SceneState,
+  step: PuzzleStep,
+  rules: ReactionRule[] | undefined,
+  read: (d: SealDraft) => SpellEffect,
+): CastOutcome & { effect?: SpellEffect } {
+  if (step.action === 'recall') return recallMemory(scene, step.target, rules);
+  if (step.action === 'wait') return passTime(scene, rules);
+  const effect = read(step.draft);
+  return { ...castInScene(scene, effect, step.target, rules), effect };
 }

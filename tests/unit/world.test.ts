@@ -26,7 +26,7 @@ describe('simulation des scènes', () => {
     const s = bench();
     const out = castInScene(s, readSeal(d('lueur', [])), 'lanterne');
     expect(out.ok).toBe(false);
-    expect(s.inkSpent).toBe(2); // l’encre est tout de même dépensée
+    expect(s.inkSpent).toBe(0); // hors de portée : le lancer est refusé, l’encre n’est pas dépensée
   });
   it('le Rayon atteint le lointain', () => {
     const s = bench();

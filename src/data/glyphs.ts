@@ -5,7 +5,7 @@ const circle = (cx: number, cy: number, r: number) =>
   `M${cx - r} ${cy} A${r} ${r} 0 1 0 ${cx + r} ${cy} A${r} ${r} 0 1 0 ${cx - r} ${cy}`;
 
 /**
- * Les 25 glyphes fondamentaux. Les relations d'harmonie / de conflit sont
+ * Les 29 glyphes (25 de l’acte 1, 4 de l’acte 2). Les relations d'harmonie / de conflit sont
  * symétriques : le moteur les lit dans les deux sens, on ne les déclare
  * qu'une fois par paire (sur l'un ou l'autre glyphe, parfois les deux par clarté).
  */
@@ -531,6 +531,89 @@ export const GLYPHS: GlyphDef[] = [
     ],
     lore: 'Pesh représente une balance ; les compagnons le tracent en dernier, comme on ferme une porte.',
     rank: 2,
+  },
+
+  // ─────────── Acte 2 (jalon 0.3) ───────────
+  {
+    id: 'echo',
+    name: 'Écho',
+    runeName: 'Resonn',
+    family: 'coeur',
+    element: 'son',
+    path: 'M30 30 Q40 50 30 70 M45 22 Q60 50 45 78 M60 14 Q80 50 60 86 M16 44 L16 56',
+    ink: 2,
+    stability: 0,
+    power: 2,
+    harmonies: ['souffle', 'roche', 'sphere', 'courant', 'memoire'],
+    conflicts: ['givre', 'voile'],
+    summary: 'Cœur de son : fait sonner, sonde les creux, appelle et détourne l’attention.',
+    properties: [
+      'Fait sonner ce qui peut sonner ; en Sphère, il sonde les creux et révèle les passages cachés.',
+      'Lié à la Roche, il donne la Résonance (qui défait la pierre fissurée) ; lié au Souffle, le Chant (qui apaise).',
+      'Inversé, l’Écho devient Silence : on étouffe une alarme, on assourdit ses propres pas.',
+    ],
+    lore: 'Les copistes du Monastère disent qu’un sceau d’Écho bien fermé répond encore des siècles plus tard, quand on prononce son nom.',
+    rank: 3,
+  },
+  {
+    id: 'voile',
+    name: 'Voile',
+    runeName: 'Velum',
+    family: 'modulateur',
+    path: 'M18 18 L82 18 M26 18 Q18 50 30 84 M50 18 Q42 50 54 84 M74 18 Q66 50 78 84',
+    ink: 2,
+    stability: -10,
+    power: 0,
+    harmonies: ['lueur', 'miroir', 'equilibre', 'attenuation'],
+    conflicts: ['ancrage', 'amplification', 'echo'],
+    summary: 'Modulateur : l’effet devient une illusion. Il ne touche rien… mais il trompe ce qui regarde.',
+    properties: [
+      'Un effet voilé ne transforme pas la matière : il n’agit que sur ce qui peut être trompé (guetteurs, bêtes, esprits crédules).',
+      'Une illusion ne brise jamais rien : c’est la magie la plus douce pour éloigner sans blesser.',
+      'L’Écho dissipe les illusions : les deux glyphes se contrarient.',
+    ],
+    lore: 'Velum fut longtemps l’apanage des comédiens ambulants ; l’Ordre ne l’a admis qu’après qu’une troupe eut sauvé un village en simulant un incendie.',
+    rank: 3,
+  },
+  {
+    id: 'memoire',
+    name: 'Mémoire',
+    runeName: 'Mnem',
+    family: 'modulateur',
+    path: 'M22 26 L50 20 L78 26 L78 80 L50 74 L22 80 Z M50 20 L50 74 M32 40 L44 38 M56 38 L68 40 M32 54 L44 52',
+    ink: 3,
+    stability: -10,
+    power: 0,
+    harmonies: ['persistance', 'echo', 'equilibre', 'seuil'],
+    conflicts: ['ephemere', 'temps'],
+    summary: 'Modulateur : le sceau se souvient de son effet, qu’on peut rappeler une fois sans encre.',
+    properties: [
+      'Après le lancer, l’effet est gardé en mémoire : « Rappeler » le rejoue une fois, gratuitement, sur une nouvelle cible.',
+      'En duel, un contre-sceau mémorisé peut être rejoué au tour suivant sans dépenser d’encre.',
+      'La Mémoire refuse l’Éphémère (rien à retenir) et le Temps (elle vit au passé, lui au futur).',
+    ],
+    lore: 'Mnem a la forme d’un livre ouvert : les copistes l’ont inventé pour ne plus avoir à recopier mille fois le même sceau.',
+    rank: 3,
+  },
+  {
+    id: 'temps',
+    name: 'Temps',
+    runeName: 'Hora',
+    family: 'modulateur',
+    path: `${circle(50, 52, 30)} M50 52 L50 32 M50 52 L64 60 M40 14 L60 14 M50 14 L50 22`,
+    ink: 2,
+    stability: -5,
+    power: 0,
+    harmonies: ['seuil', 'persistance', 'attenuation', 'equilibre'],
+    conflicts: ['ephemere', 'memoire', 'elan'],
+    summary: 'Modulateur : l’effet est différé ; il se produit au lancer suivant.',
+    properties: [
+      'L’effet attend : il se réalise juste après ton prochain lancer (ou quand tu laisses le temps passer).',
+      'Deux effets peuvent ainsi se produire ensemble : celui qu’on a différé et celui qu’on lance.',
+      'En duel, un contre différé reste en garde et dissipe le sceau adverse du tour suivant.',
+    ],
+    lore: 'Hora est le dernier glyphe codifié par l’Ordre. Le registre de sa découverte est l’une des pages raturées du Monastère.',
+    rank: 3,
   },
 ];
 

@@ -97,6 +97,7 @@ export function nextSteps(app: App): { text: string; route: string; param?: stri
     const target =
       o.type === 'lesson' ? { route: 'lecon', param: o.lesson }
       : o.type === 'puzzle' ? { route: 'enigme', param: o.puzzle }
+      : o.type === 'duel' ? { route: 'duel', param: o.duel }
       : o.type === 'visit' ? { route: 'lieu', param: o.location }
       : o.type === 'cast' || o.type === 'saveSpell' || o.type === 'discover' ? { route: 'table' }
       : o.type === 'commissions' || o.type === 'craft' ? { route: 'atelier' }

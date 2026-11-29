@@ -1,0 +1,180 @@
+import { describe, expect, it } from 'vitest';
+import { readSeal } from '../../src/core/spell';
+import { createScene, castInScene, recallMemory, passTime, playStep } from '../../src/core/world';
+import { startDuel, playRound, threatsNow, judge, type Threat } from '../../src/core/duel';
+import { Game, newState, migrate } from '../../src/core/game';
+import type { DuelDef, SealDraft } from '../../src/core/types';
+
+const d = (core: string, ring: (string | null)[], circle = 'simple'): SealDraft => ({
+  circle,
+  core,
+  ring: [...ring, null, null, null, null, null].slice(0, circle === 'simple' ? 3 : 5),
+  ink: 'commune',
+});
+const scene = () =>
+  createScene({
+    inkBudget: 100,
+    entities: [
+      { id: 'soi', name: 'Toi', description: '', zone: 'proche', tags: ['joueur'] },
+      { id: 'garde', name: 'Garde', description: '', zone: 'proche', tags: ['guetteur', 'vigilant', 'vivant'] },
+      { id: 'bougie', name: 'Bougie', description: '', zone: 'proche', tags: ['combustible', 'eteint'] },
+      { id: 'meche', name: 'Mèche', description: '', zone: 'loin', tags: ['combustible', 'eteint'] },
+      { id: 'cloche', name: 'Cloche', description: '', zone: 'loin', tags: ['cloche'] },
+      { id: 'mur', name: 'Mur', description: '', zone: 'proche', tags: ['creux', 'cache'] },
+      { id: 'eboulis', name: 'Éboulis', description: '', zone: 'loin', tags: ['fissure', 'obstacle', 'roche'] },
+    ],
+  });
+const tags = (s: ReturnType<typeof scene>, id: string) => s.entities.find((e) => e.id === id)!.tags;
+
+describe('acte 2 — son, illusion, mémoire, temps', () => {
+  it('nouveaux drapeaux d’effet', () => {
+    const e = readSeal(d('flamme', ['voile', 'memoire', null], 'simple'));
+    expect(e.illusory).toBe(true);
+    expect(e.memorized).toBe(true);
+    expect(readSeal(d('flamme', ['temps'])).delayed).toBe(true);
+  });
+  it('fusions et inversion du son', () => {
+    expect(readSeal(d('echo', ['roche', 'liaison', 'equilibre'])).elements).toEqual(['resonance']);
+    expect(readSeal(d('echo', ['souffle', 'liaison', 'equilibre'])).elements).toEqual(['chant']);
+    expect(readSeal(d('echo', ['inversion', 'equilibre'])).elements).toEqual(['silence']);
+  });
+  it('l’Écho fait sonner au loin et sonde les creux en Sphère', () => {
+    const s = scene();
+    castInScene(s, readSeal(d('echo', ['rayon'])), 'cloche');
+    expect(tags(s, 'cloche').has('sonne')).toBe(true);
+    castInScene(s, readSeal(d('echo', ['sphere'])), undefined);
+    expect(tags(s, 'mur').has('revele')).toBe(true);
+  });
+  it('la Résonance fait tomber un éboulis fissuré', () => {
+    const s = scene();
+    castInScene(s, readSeal(d('echo', ['roche', 'liaison', 'rayon'], 'double')), 'eboulis');
+    expect(tags(s, 'eboulis').has('effondre')).toBe(true);
+  });
+  it('une illusion effraie un guetteur sans rien brûler', () => {
+    const s = scene();
+    const illusion = readSeal(d('flamme', ['voile']));
+    castInScene(s, illusion, 'bougie');
+    expect(tags(s, 'bougie').has('allume')).toBe(false);
+    castInScene(s, illusion, 'garde');
+    expect(tags(s, 'garde').has('effraye')).toBe(true);
+    expect(s.entities.find((e) => e.id === 'garde')!.zone).toBe('loin');
+    expect(s.transgression).toBe(false);
+  });
+  it('Mémoire : l’effet se rappelle une fois, sans encre', () => {
+    const s = scene();
+    castInScene(s, readSeal(d('flamme', ['rayon', 'memoire'])), 'bougie');
+    const spent = s.inkSpent;
+    expect(s.memory).not.toBeNull();
+    const out = recallMemory(s, 'meche');
+    expect(out.ok).toBe(true);
+    expect(tags(s, 'meche').has('allume')).toBe(true);
+    expect(s.inkSpent).toBe(spent);
+    expect(recallMemory(s, 'meche').ok).toBe(false);
+  });
+  it('Temps : l’effet différé se produit au lancer suivant, ou en laissant passer le temps', () => {
+    const s = scene();
+    castInScene(s, readSeal(d('flamme', ['rayon', 'temps'])), 'meche');
+    expect(tags(s, 'meche').has('allume')).toBe(false);
+    castInScene(s, readSeal(d('flamme', [])), 'bougie');
+    expect(tags(s, 'meche').has('allume')).toBe(true);
+    expect(tags(s, 'bougie').has('allume')).toBe(true);
+    const s2 = scene();
+    castInScene(s2, readSeal(d('flamme', ['rayon', 'temps'])), 'meche');
+    passTime(s2);
+    expect(tags(s2, 'meche').has('allume')).toBe(true);
+  });
+  it('playStep rejoue lancers, rappels et attentes', () => {
+    const s = scene();
+    playStep(s, { draft: d('flamme', ['rayon', 'memoire']), target: 'bougie' }, [], readSeal);
+    playStep(s, { action: 'recall', target: 'meche' }, [], readSeal);
+    expect(tags(s, 'meche').has('allume')).toBe(true);
+  });
+});
+
+const DUEL: DuelDef = {
+  id: 'd-test',
+  title: 'Test',
+  opponent: 'x',
+  location: 'atelier',
+  intro: '',
+  outro: '',
+  defeat: '',
+  resolution: 2,
+  concentration: 6,
+  requiresGlyphs: [],
+  rewards: { savoir: 10 },
+  seals: [
+    { draft: d('flamme', ['rayon']), line: 'Feu !' },
+    { draft: d('souffle', ['temps', 'rayon']), line: 'Plus tard…' },
+  ],
+};
+
+describe('duels de sceaux', () => {
+  const threat = (draft: SealDraft): Threat => ({ effect: readSeal(draft), draft, line: '', hidden: false, late: false });
+  it('contre, contre parfait, parade, renvoi, leurre, partiel, touché', () => {
+    const fire = threat(d('flamme', ['rayon'])); // feu 3
+    expect(judge(readSeal(d('onde', ['rayon', 'amplification'])), fire, false).verdict).toMatch(/contre/);
+    expect(judge(readSeal(d('onde', [])), fire, false).verdict).toBe('partiel');
+    expect(judge(readSeal(d('roche', ['rempart'])), fire, false).verdict).toBe('parade');
+    expect(judge(readSeal(d('flamme', ['miroir', 'amplification'])), fire, false).verdict).toBe('renvoi');
+    expect(judge(readSeal(d('lueur', ['voile', 'equilibre'])), fire, false).verdict).toBe('leurre');
+    expect(judge(readSeal(d('lueur', ['voile', 'equilibre'])), fire, true).verdict).toBe('touche');
+    expect(judge(null, fire, false).concentrationLoss).toBe(3);
+  });
+  it('la Spirale passe les remparts', () => {
+    const spiral = threat(d('souffle', ['spirale']));
+    expect(judge(readSeal(d('roche', ['rempart', 'amplification'])), spiral, false).verdict).not.toBe('parade');
+  });
+  it('un sceau différé arrive à la passe suivante ; victoire par contres', () => {
+    const st = startDuel(DUEL);
+    playRound(st, DUEL, readSeal(d('onde', ['rayon', 'amplification'])), null); // contre le feu
+    expect(st.resolution).toBeLessThan(2);
+    // passe 2 : le souffle différé n'est pas encore une menace
+    expect(threatsNow(st, DUEL)).toHaveLength(0);
+    playRound(st, DUEL, null, null);
+    // passe 3 : le souffle différé arrive en même temps qu'un nouveau feu
+    expect(threatsNow(st, DUEL).length).toBe(2);
+    playRound(st, DUEL, readSeal(d('onde', ['sphere', 'amplification'])), null);
+    expect(st.outcome).toBe('victoire');
+  });
+  it('laisser tout passer mène à la défaite', () => {
+    const st = startDuel(DUEL);
+    for (let i = 0; i < 20 && !st.outcome; i++) playRound(st, DUEL, null, null);
+    expect(st.outcome).toBe('defaite');
+  });
+  it('garde (Temps) et mémoire (Mémoire) du joueur', () => {
+    const st = startDuel(DUEL);
+    const memoDraft = d('onde', ['rayon', 'memoire'], 'double');
+    playRound(st, DUEL, readSeal(memoDraft), memoDraft);
+    expect(st.memory).toEqual(memoDraft);
+    const st2 = startDuel(DUEL);
+    playRound(st2, DUEL, readSeal(d('onde', ['rayon', 'temps', 'amplification'], 'double')), null);
+    expect(st2.guard).not.toBeNull();
+  });
+});
+
+describe('encres qui vieillissent', () => {
+  it('le flacon le plus ancien sert en premier et change de caractère', () => {
+    const g = new Game(newState('Testeur'));
+    g.state.rank = 2;
+    g.state.materials = { resine: 4, 'noix-galle': 4 };
+    g.craft('r-ambree');
+    expect(g.state.inkBatches.ambree).toEqual([1, 1]);
+    for (let i = 0; i < 4; i++) g.rest();
+    g.craft('r-ambree');
+    expect(g.inkAge('ambree')).toBe(4);
+    expect(g.inkAgeEffect('ambree')?.stability).toBe(5);
+    g.learnGlyph('flamme');
+    const draft = { circle: 'simple', core: 'flamme', ring: [null, null, null], ink: 'ambree' };
+    expect(g.read(draft, true).notes.some((n) => n.text === 'Ambrée mûrie')).toBe(true);
+    g.cast(draft);
+    g.cast(draft);
+    expect(g.state.inkBatches.ambree).toEqual([5, 5]);
+    expect(g.state.specialInks.ambree).toBe(2);
+  });
+  it('les flacons d’une ancienne sauvegarde sont datés au chargement', () => {
+    const old = { ...newState('Ancien'), day: 7, specialInks: { argentee: 2 } } as Record<string, unknown>;
+    delete old.inkBatches;
+    expect(migrate(old).inkBatches.argentee).toEqual([7, 7]);
+  });
+});

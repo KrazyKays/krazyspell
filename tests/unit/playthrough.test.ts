@@ -7,7 +7,7 @@
 import { describe, expect, it } from 'vitest';
 import { Game, newState } from '../../src/core/game';
 import { readSeal, meetsRequirement } from '../../src/core/spell';
-import { createScene, castInScene, puzzleSolved } from '../../src/core/world';
+import { createScene, castInScene, puzzleSolved, playStep } from '../../src/core/world';
 import { GLYPHS, circleById } from '../../src/data/glyphs';
 import { LESSONS } from '../../src/data/lessons';
 import { PUZZLES } from '../../src/data/puzzles';
@@ -84,6 +84,11 @@ describe('partie complète de l’acte 1', () => {
           if (game.state.puzzlesDone[p.id] || !game.puzzleAvailable(p) || !game.state.locations.includes(p.location)) continue;
           const scene = createScene(p);
           for (const step of p.solution) {
+            if (step.action) {
+              const out = playStep(scene, step, p.rules, (dr) => game.read(dr));
+              for (const d of out.discoveries) game.discover(d);
+              continue;
+            }
             const eff = game.read(step.draft);
             ensureInk(game, eff.inkCost);
             const res = game.cast(step.draft);

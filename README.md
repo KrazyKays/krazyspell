@@ -19,11 +19,11 @@ npm install
 npm run dev
 ```
 
-## Ce que contient la version jouable (acte 1, jalon 0.2)
+## Ce que contient la version jouable (actes 1 et 2, jalon 0.3)
 
 | Système | Contenu |
 |---|---|
-| **Glyphes** | 25 glyphes en 4 familles (7 cœurs, 4 formes, 4 vecteurs, 10 modulateurs), chacun avec tracé, coût, stabilité, harmonies/conflits, 3 propriétés révélées par la compréhension, et lore |
+| **Glyphes** | 29 glyphes en 4 familles (8 cœurs, 4 formes, 4 vecteurs, 13 modulateurs), chacun avec tracé, coût, stabilité, harmonies/conflits, 3 propriétés révélées par la compréhension, et lore |
 | **Moteur de sceaux** | Lecture déterministe : cercle, encre, adjacence dans l’anneau, tension avec le cœur, contradictions, fusions (11 éléments composés), inversions, puissance, durée, coût. Chaque point de stabilité est expliqué à l’écran |
 | **Monde systémique** | ~70 règles de réaction (feu, eau, givre, vent, pierre, lumière, sève et leurs dérivés) sur des entités à tags : plusieurs solutions possibles à chaque problème |
 | **Leçons** | 14 leçons (observer → tracer → comprendre → appliquer) avec tracé des glyphes au doigt/à la souris, quiz de raisonnement et défis à la table à dessin |
@@ -33,6 +33,7 @@ npm run dev
 | **Économie** | Encre (réserve + ration quotidienne de la Source), 7 matériaux récoltés par lieu, 5 recettes d’encre dont 3 encres spéciales aux effets distincts |
 | **Rejouabilité** | Commissions quotidiennes tirées de façon reproductible, étoiles d’énigmes, solutions multiples, carnet de découvertes, signatures de sorts |
 | **Artisanat (0.2)** | Tête du sceau (l’ordre compte), ligatures (deux glyphes par emplacement), météo qui favorise certains éléments, 6 outils de pupitre, 25 défis de virtuosité |
+| **Acte 2 (0.3)** | Glyphes Écho, Voile, Mémoire, Temps ; duels de sceaux non violents (lire, contrer, parer, renvoyer, leurrer) ; encres qui vieillissent ; Col des Échos, Monastère des Copistes, Cime des Vents |
 | **Narration** | 9 personnages, 3 chapitres, scènes dialoguées, codex de 36 pages, Trois Interdits inscrits dans les règles mêmes du moteur |
 
 ## Développement

@@ -61,6 +61,8 @@ export interface ReadContext {
   favored?: BaseElement[];
   /** Libellé de la faveur, pour la note explicative. */
   favorLabel?: string;
+  /** Vieillissement du flacon d’encre spéciale utilisé (jalon 0.3). */
+  inkAge?: { label: string; power?: number; stability?: number };
   /** Effets des outils d’atelier équipés. */
   tools?: {
     /** Les glyphes de forme coûtent 1 encre de moins (minimum 1). */
@@ -117,6 +119,9 @@ export function readSeal(draft: SealDraft, ctx: ReadContext = {}): SpellEffect {
     anchored: false,
     triggered: false,
     self: false,
+    illusory: false,
+    memorized: false,
+    delayed: false,
     stability: 0,
     inkCost: 0,
     notes,
@@ -142,6 +147,10 @@ export function readSeal(draft: SealDraft, ctx: ReadContext = {}): SpellEffect {
   // Stabilité intrinsèque des glyphes de l’anneau.
   for (const g of present) stability += g.stability;
   if (ink.stability) notes.push({ kind: 'info', text: `${ink.name}`, delta: ink.stability });
+  if (ctx.inkAge?.stability) {
+    stability += ctx.inkAge.stability;
+    notes.push({ kind: 'info', text: ctx.inkAge.label, delta: ctx.inkAge.stability });
+  }
   if (balanced) notes.push({ kind: 'info', text: 'L’Équilibre divise les pénalités de conflit par deux.' });
 
   // Ligatures
@@ -323,7 +332,8 @@ export function readSeal(draft: SealDraft, ctx: ReadContext = {}): SpellEffect {
   }
 
   // 6. Puissance, forme, durée
-  let power = circle.power + ink.power + (core.power ?? 0);
+  let power = circle.power + ink.power + (ctx.inkAge?.power ?? 0) + (core.power ?? 0);
+  if (ctx.inkAge?.power) notes.push({ kind: 'info', text: `${ctx.inkAge.label} : puissance ${ctx.inkAge.power > 0 ? '+' : ''}${ctx.inkAge.power}` });
   for (const g of present) {
     if (g.family === 'coeur') continue; // le second cœur ne s’additionne pas : il se fond
     if (g.id === 'liaison' && ringCores.length === 0) continue; // un nœud vide ne renforce rien
@@ -377,6 +387,9 @@ export function readSeal(draft: SealDraft, ctx: ReadContext = {}): SpellEffect {
     anchored,
     triggered: has('seuil'),
     self: has('miroir'),
+    illusory: has('voile'),
+    memorized: has('memoire'),
+    delayed: has('temps'),
     stability,
     inkCost,
     notes,
@@ -396,6 +409,9 @@ export function signatureOf(e: SpellEffect): string {
     e.anchored ? 'A' : '',
     e.triggered ? 'S' : '',
     e.self ? 'M' : '',
+    e.illusory ? 'V' : '',
+    e.memorized ? 'Me' : '',
+    e.delayed ? 'T' : '',
   ].join('|');
 }
 
@@ -423,6 +439,12 @@ export function unmetRequirements(e: SpellEffect, r: SpellRequirement): string[]
     out.push(r.anchored ? 'L’effet doit être ancré.' : 'L’effet ne doit pas être ancré.');
   if (r.triggered !== undefined && e.triggered !== r.triggered)
     out.push(r.triggered ? 'L’effet doit avoir un Seuil.' : 'Pas de Seuil.');
+  if (r.illusory !== undefined && e.illusory !== r.illusory)
+    out.push(r.illusory ? 'L’effet doit être voilé (Voile).' : 'L’effet ne doit pas être une illusion.');
+  if (r.memorized !== undefined && e.memorized !== r.memorized)
+    out.push(r.memorized ? 'L’effet doit porter la Mémoire.' : 'Pas de Mémoire.');
+  if (r.delayed !== undefined && e.delayed !== r.delayed)
+    out.push(r.delayed ? 'L’effet doit être différé (Temps).' : 'L’effet ne doit pas être différé.');
   if (r.self !== undefined && e.self !== r.self)
     out.push(r.self ? 'L’effet doit viser le lanceur (Miroir).' : 'L’effet ne doit pas viser le lanceur.');
   return out;
@@ -449,6 +471,9 @@ export function describeRequirement(r: SpellRequirement): string {
   if (r.anchored) parts.push('ancré');
   if (r.triggered) parts.push('à Seuil');
   if (r.self) parts.push('sur soi');
+  if (r.illusory) parts.push('voilé');
+  if (r.memorized) parts.push('mémorisé');
+  if (r.delayed) parts.push('différé');
   return parts.join(', ');
 }
 
@@ -482,7 +507,13 @@ export function describeEffect(e: SpellEffect): string {
   const el = e.elements.map((x) => ELEMENTS[x].name).join(' + ');
   const vec = e.vectors.length ? `, ${e.vectors.map(vectorName).join(' et ')}` : '';
   const target = e.self ? ' sur toi-même' : '';
-  const extra = [e.anchored ? 'ancré' : '', e.triggered ? 'à déclenchement' : ''].filter(Boolean).join(', ');
+  const extra = [
+    e.anchored ? 'ancré' : '',
+    e.triggered ? 'à déclenchement' : '',
+    e.illusory ? 'illusoire' : '',
+    e.memorized ? 'mémorisé' : '',
+    e.delayed ? 'différé' : '',
+  ].filter(Boolean).join(', ');
   return `${el} en ${formName(e.form)}${vec}${target} — puissance ${e.power}, durée ${durationName(e.duration)}${
     extra ? `, ${extra}` : ''
   }.`;

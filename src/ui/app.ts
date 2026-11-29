@@ -23,7 +23,8 @@ export type Route =
   | 'reglages'
   | 'lecon'
   | 'lieu'
-  | 'enigme';
+  | 'enigme'
+  | 'duel';
 
 const NAV: { route: Route; label: string; icon: string }[] = [
   { route: 'atelier', label: 'Atelier', icon: '⌂' },
@@ -143,7 +144,7 @@ export class App {
 
   private renderNav() {
     clear(this.nav);
-    const active = this.route === 'lecon' ? 'lecons' : this.route === 'lieu' || this.route === 'enigme' ? 'carte' : this.route;
+    const active = this.route === 'lecon' ? 'lecons' : this.route === 'lieu' || this.route === 'enigme' || this.route === 'duel' ? 'carte' : this.route;
     const s = this.game.state;
     const badges: Partial<Record<Route, number>> = {
       lecons: this.game.state.lessonsDone.length < 14 ? countAvailableLessons(this) : 0,
