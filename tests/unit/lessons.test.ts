@@ -48,7 +48,7 @@ const SAVOIR_BY_RANK: Record<number, [number, number]> = { 0: [10, 14], 1: [14, 
 const SAVOIR_ACT2: [number, number] = [24, 30];
 const isAct2 = (l: LessonDef) => (l.requiresFlags?.length ?? 0) > 0;
 
-const S = (core: string, ...ring: string[]): SealDraft => ({
+const S = (core: string, ...ring: (string | null)[]): SealDraft => ({
   circle: 'simple',
   core,
   ring: [...ring, null, null, null].slice(0, 3),
@@ -96,6 +96,130 @@ const SOLUTIONS: Record<string, SealDraft[]> = {
   'l-duel#1': [S('roche', 'inversion', 'equilibre'), D('echo', 'roche', 'liaison', 'equilibre')],
   'l-memoire-temps#0': [S('echo', 'memoire', 'sphere'), S('echo', 'sphere', 'memoire')],
   'l-memoire-temps#1': [S('lueur', 'temps', 'persistance')],
+};
+
+/**
+ * Quiz chiffrés : chaque dessin décrit dans un quiz est relu par le moteur. Si une règle change
+ * (comme la tête du sceau au jalon 0.2), le test signale le quiz à réécrire au lieu de le laisser dériver.
+ * `stability` doit en outre apparaître dans le texte du quiz (énoncé, bonne réponse ou explication).
+ * Clé : `${lessonId}#${indexDuQuiz}` ; l’ordre de l’anneau est celui que décrit l’énoncé (premier = nord).
+ */
+type QuizCheck = {
+  draft: SealDraft;
+  stability?: number;
+  power?: number;
+  ink?: number;
+  status?: 'stable' | 'instable' | 'echec';
+  element?: string;
+  duration?: string;
+  /** La stabilité est un résultat intermédiaire, non cité dans le texte. */
+  silent?: boolean;
+};
+const QUIZ_CHECKS: Record<string, QuizCheck[]> = {
+  'l-premier-trait#0': [{ draft: S('flamme'), stability: 85, status: 'stable' }],
+  'l-cercle-ferme#1': [{ draft: S('flamme', 'rayon'), stability: 87, element: 'feu' }],
+  'l-onde-souffle#0': [{ draft: S('onde', 'flamme'), status: 'echec' }],
+  'l-onde-souffle#1': [
+    { draft: S('onde', 'rayon'), stability: 92 },
+    { draft: S('flamme', 'rayon'), stability: 87 },
+  ],
+  'l-moduler#0': [
+    { draft: S('flamme', 'amplification', 'rayon'), stability: 90, power: 5 },
+    { draft: S('flamme', 'rayon', 'amplification'), stability: 85 },
+  ],
+  'l-moduler#1': [{ draft: S('flamme', 'amplification', 'amplification'), stability: 62, status: 'instable', power: 6 }],
+  'l-terre-lumiere#0': [
+    { draft: S('roche', 'rayon', 'amplification'), stability: 85 },
+    { draft: S('roche', 'amplification', 'rayon'), stability: 90 },
+  ],
+  'l-terre-lumiere#1': [
+    { draft: S('flamme'), power: 3, ink: 2, stability: 85 },
+    { draft: S('roche'), power: 3, ink: 3, silent: true, stability: 95 },
+    { draft: S('onde', 'amplification'), power: 4, ink: 4 },
+    { draft: S('lueur', 'amplification'), power: 4, ink: 4 },
+  ],
+  'l-terre-lumiere#2': [{ draft: S('lueur', 'rayon'), stability: 92 }],
+  'l-seve#1': [
+    { draft: S('seve', 'persistance'), stability: 92, duration: 'durable' },
+    { draft: S('flamme', 'persistance'), stability: 82 },
+  ],
+  'l-seve#2': [
+    { draft: S('seve', 'persistance'), power: 2, duration: 'durable' },
+    { draft: S('seve', 'amplification', 'persistance'), stability: 82, power: 4, duration: 'durable', status: 'stable' },
+    { draft: S('seve', 'amplification', 'amplification'), stability: 57, status: 'instable', duration: 'bref' },
+  ],
+  'l-mouvement#0': [{ draft: S('souffle', 'ascension'), stability: 92, power: 2 }],
+  'l-mouvement#1': [{ draft: S('roche', 'elan'), stability: 82 }],
+  'l-mouvement#2': [
+    { draft: S('souffle', 'elan'), power: 2 },
+    { draft: S('roche', 'elan'), power: 3 },
+    { draft: S('roche', 'elan', 'amplification'), stability: 75, power: 5 },
+    { draft: S('souffle', 'elan', 'amplification'), stability: 85, power: 4 },
+  ],
+  'l-sphere-prudence#0': [{ draft: S('flamme', 'amplification', 'attenuation'), stability: 67, status: 'instable', power: 2 }],
+  'l-sphere-prudence#2': [{ draft: S('onde', 'sphere', 'attenuation'), power: 1 }],
+  'l-givre#0': [{ draft: S('givre', 'persistance', 'ephemere'), stability: 67, status: 'instable', duration: 'bref', power: 2 }],
+  'l-givre#1': [{ draft: S('givre', 'attenuation'), stability: 100 }],
+  'l-givre#2': [{ draft: S('flamme', 'rayon', 'ephemere'), stability: 100, duration: 'instant' }],
+  'l-double-cercle#0': [
+    { draft: D('roche', 'rempart', 'amplification'), ink: 11, power: 6 },
+    { draft: S('roche', 'rempart', 'amplification'), ink: 7, power: 5 },
+  ],
+  'l-double-cercle#1': [
+    { draft: D('souffle', 'elan', 'amplification', 'rayon', null, null), stability: 88 },
+    { draft: D('souffle', 'elan', null, 'amplification', null, 'rayon'), stability: 80 },
+  ],
+  'l-double-cercle#2': [{ draft: S('onde', 'courant'), duration: 'durable' }],
+  'l-liaison#0': [{ draft: S('onde', 'flamme', 'liaison'), stability: 62, status: 'instable', element: 'vapeur', power: 2 }],
+  'l-liaison#1': [{ draft: S('flamme', 'seve', 'liaison'), stability: 30, status: 'echec' }],
+  'l-miroir-attraction#0': [{ draft: S('flamme', 'miroir', 'rayon'), stability: 67, status: 'instable' }],
+  'l-miroir-attraction#2': [
+    { draft: S('onde', 'attraction', 'amplification'), stability: 82, power: 4 },
+    { draft: S('onde', 'amplification', 'attraction'), stability: 87 },
+  ],
+  'l-revers#0': [{ draft: S('flamme', 'onde', 'liaison', 'inversion'), stability: 30, status: 'echec', element: 'glace' }],
+  'l-revers#1': [{ draft: S('flamme', 'rayon', 'spirale'), stability: 62, status: 'instable' }],
+  'l-revers#2': [{ draft: S('onde', 'souffle', 'liaison', 'spirale'), stability: 78, element: 'tempete' }],
+  'l-interdits#3': [{ draft: S('givre', 'ancrage', 'persistance'), stability: 90, duration: 'permanent' }],
+  // Acte 2
+  'l-echo-voile#0': [{ draft: S('echo', 'roche', 'liaison'), stability: 80, power: 3, element: 'resonance' }],
+  'l-echo-voile#1': [
+    { draft: S('echo', 'inversion'), stability: 82, element: 'silence' },
+    { draft: S('echo', null, 'inversion'), stability: 75, element: 'silence' },
+  ],
+  'l-echo-voile#2': [{ draft: S('flamme', 'voile', 'rayon'), stability: 80, element: 'feu' }],
+  'l-echo-voile#3': [{ draft: S('echo', 'voile'), stability: 75, ink: 4 }],
+  'l-duel#0': [
+    { draft: S('flamme', 'rayon', 'amplification'), power: 5, element: 'feu' },
+    { draft: S('givre', 'amplification'), power: 5 },
+    { draft: S('onde', 'amplification'), power: 4 },
+    { draft: S('roche', 'rempart', 'amplification'), power: 5 },
+  ],
+  'l-duel#1': [
+    { draft: D('onde'), power: 3, stability: 95 },
+    { draft: S('givre'), power: 3, stability: 85 },
+    { draft: S('onde', 'amplification'), power: 4, stability: 87 },
+    { draft: S('onde'), power: 2 },
+  ],
+  'l-duel#2': [
+    { draft: S('flamme', 'spirale'), power: 4 },
+    { draft: S('roche', 'rempart', 'amplification'), power: 5, stability: 90 },
+  ],
+  'l-duel#3': [
+    { draft: S('givre', 'temps'), power: 3 },
+    { draft: S('flamme', 'temps'), power: 3 },
+    { draft: S('flamme'), power: 3 },
+  ],
+  'l-memoire-temps#0': [
+    { draft: S('echo'), ink: 2 },
+    { draft: S('echo', 'memoire'), ink: 5 },
+    { draft: S('echo', 'sphere'), ink: 4 },
+    { draft: S('echo', 'sphere', 'memoire'), ink: 7 },
+    { draft: S('echo', 'roche', 'liaison'), ink: 7 },
+    { draft: D('echo', 'roche', 'liaison', 'memoire'), ink: 15 },
+  ],
+  'l-memoire-temps#2': [{ draft: S('flamme', 'temps', 'persistance'), stability: 85, duration: 'durable' }],
+  'l-memoire-temps#3': [{ draft: S('echo', 'memoire', 'temps'), stability: 70, status: 'stable' }],
 };
 
 const byId = new Map(LESSONS.map((l) => [l.id, l]));
@@ -301,6 +425,36 @@ describe('leçons — chaque défi a une solution de référence faisable', () =
           expect(meetsRequirement(effect, c.requirement)).toBe(true);
         }
       });
+    });
+  }
+});
+
+describe('leçons — les quiz chiffrés disent vrai (relus par le moteur)', () => {
+  const quizzes = new Map<string, Extract<LessonDef['steps'][number], { type: 'quiz' }>>();
+  for (const l of LESSONS) {
+    let i = 0;
+    for (const s of l.steps) if (s.type === 'quiz') quizzes.set(`${l.id}#${i++}`, s);
+  }
+  const has = (text: string, n: number) => new RegExp(`(^|[^0-9])${n}([^0-9]|$)`).test(text);
+
+  for (const [key, checks] of Object.entries(QUIZ_CHECKS)) {
+    it(key, () => {
+      const q = quizzes.get(key);
+      expect(q, `quiz ${key} introuvable`).toBeDefined();
+      const text = `${q!.question} ${q!.choices[q!.answer]} ${q!.explanation}`;
+      for (const c of checks) {
+        const e = readSeal(c.draft);
+        const label = `${key} ${c.draft.core}[${c.draft.ring.join(',')}]`;
+        if (c.stability !== undefined) {
+          expect(e.stability, label).toBe(c.stability);
+          if (!c.silent) expect(has(text, c.stability), `${label} : ${c.stability} absent du texte`).toBe(true);
+        }
+        if (c.power !== undefined) expect(e.power, label).toBe(c.power);
+        if (c.ink !== undefined) expect(e.inkCost, label).toBe(c.ink);
+        if (c.status !== undefined) expect(e.status, label).toBe(c.status);
+        if (c.element !== undefined) expect(e.elements, label).toContain(c.element);
+        if (c.duration !== undefined) expect(e.duration, label).toBe(c.duration);
+      }
     });
   }
 });

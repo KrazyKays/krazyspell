@@ -159,14 +159,14 @@ export const LESSONS: LessonDef[] = [
       },
       {
         type: 'quiz',
-        question: 'Flamme au centre, Rayon dans l’anneau. Pourquoi la stabilité est-elle de 85 et non de 80 ?',
+        question: 'Flamme au centre, Rayon dans l’emplacement nord de l’anneau. La Flamme coûte 5, le Rayon 5 : pourquoi la table lit-elle 87 et non 80 ?',
         choices: [
-          'L’encre commune ajoute toujours 5.',
-          'La Flamme et le Rayon sont en harmonie : le cœur gagne 5 avec ce glyphe.',
+          'L’encre commune ajoute toujours 7.',
+          'Le Rayon, en tête du sceau, ne paie que la moitié de sa pénalité (+2), et il est en harmonie avec la Flamme (+5).',
           'Le Rayon ne coûte rien quand il est seul.',
         ],
         answer: 1,
-        explanation: '90 (cercle) − 5 (Flamme) − 5 (Rayon) = 80, puis +5 d’harmonie entre le cœur et le Rayon : 85. L’encre commune n’ajoute rien : c’est la relation entre les glyphes qui compte.',
+        explanation: '90 (cercle) − 5 (Flamme) − 5 (Rayon) = 80. L’emplacement nord, marqué sur la table, est la tête du sceau : on le trace en premier, d’une main fraîche, et le glyphe qui s’y trouve ne paie que la moitié de sa pénalité, arrondie en dessous — le Rayon rend 2 (82). Puis +5 d’harmonie entre le cœur et le Rayon : 87. L’encre commune n’ajoute rien.',
       },
       {
         type: 'quiz',
@@ -264,14 +264,14 @@ export const LESSONS: LessonDef[] = [
       },
       {
         type: 'quiz',
-        question: 'Onde + Rayon lit 90 de stabilité ; Flamme + Rayon lit 85. D’où vient l’écart ?',
+        question: 'Rayon au nord dans les deux cas : Onde + Rayon lit 92 de stabilité ; Flamme + Rayon lit 87. D’où vient l’écart ?',
         choices: [
-          'L’Onde ajoute 5 et n’a pas d’harmonie avec le Rayon (90 + 5 − 5 = 90) ; la Flamme retire 5, et son harmonie avec le Rayon compense juste le coût du Rayon (85 − 5 + 5 = 85).',
+          'L’Onde ajoute 5 et n’a pas d’harmonie avec le Rayon (90 + 5 − 5 + 2 = 92) ; la Flamme retire 5, et son harmonie avec le Rayon rattrape le coût du Rayon (90 − 5 − 5 + 2 + 5 = 87).',
           'Le Rayon coûte moins cher avec l’eau.',
           'L’Onde et le Rayon sont en harmonie, la Flamme et le Rayon en conflit.',
         ],
         answer: 0,
-        explanation: 'Décompose toujours : cercle, cœur, glyphes, puis relations. L’écart de 5 vient du caractère des cœurs (Onde +5, Flamme −5), pas du Rayon. La Flamme rattrape une partie grâce à son harmonie, mais pas tout.',
+        explanation: 'Décompose toujours : cercle, cœur, glyphes, tête du sceau (le Rayon en tête rend 2 dans les deux sceaux), puis relations. L’écart de 5 vient du caractère des cœurs (Onde +5, Flamme −5), pas du Rayon. La Flamme rattrape une partie grâce à son harmonie, mais pas tout.',
       },
       {
         type: 'quiz',
@@ -332,37 +332,38 @@ export const LESSONS: LessonDef[] = [
       },
       {
         type: 'quiz',
-        question: 'Flamme au centre, Rayon et Amplification dans l’anneau. La stabilité est de 83, alors que l’Amplification seule coûte 15. Pourquoi ?',
+        question: 'Flamme au centre ; Amplification au nord, puis Rayon. La stabilité est de 90, alors que l’Amplification seule coûte 15. Pourquoi ?',
         choices: [
           'Parce que l’Amplification ne coûte rien avec un Rayon.',
-          'Parce que trois harmonies compensent : Rayon ⟷ Amplification voisins (+8), et le cœur s’accorde avec chacun (+5, +5).',
+          'Parce que l’Amplification, en tête, ne paie que la moitié de sa pénalité (+7), et que trois harmonies compensent le reste : Rayon ⟷ Amplification voisins (+8), et le cœur s’accorde avec chacun (+5, +5).',
           'Parce que la puissance élevée renforce le sceau.',
         ],
         answer: 1,
-        explanation: '90 − 5 (Flamme) − 5 (Rayon) − 15 (Amplification) = 65. Puis +8 pour les voisins en harmonie, +5 et +5 pour le cœur : 83. La puissance (3 + 2 = 5) ne joue aucun rôle dans la stabilité.',
+        explanation: '90 − 5 (Flamme) − 5 (Rayon) − 15 (Amplification) = 65. L’Amplification est en tête : la moitié de 15, arrondie en dessous, revient (+7, 72). Puis +8 pour les voisins en harmonie, +5 et +5 pour le cœur : 90. Avec le Rayon en tête, il ne rendrait que 2 : 85. La puissance (3 + 2 = 5) ne joue aucun rôle dans la stabilité.',
       },
       {
         type: 'quiz',
         question: 'Tibo veut un four brûlant : Flamme au centre, deux Amplifications dans l’anneau. Que lit la table ?',
         choices: [
           'Stable, puissance 7.',
-          'Instable (55), puissance 6.',
+          'Instable (62), puissance 6.',
           'Échec : deux modulateurs identiques sont interdits.',
-          'Stable (65), puissance 7.',
+          'Stable (72), puissance 7.',
         ],
         answer: 1,
-        explanation: '90 − 5 − 15 − 15 = 55 ; le cœur s’accorde avec chaque Amplification (+5, +5) : 65 ; l’empilement coûte 10 de plus : 55. Entre 40 et 69, le sceau est instable : 3 + 2 + 2 = 7, moins 1 de tremblement = 6. Deux Amplifications ne s’harmonisent pas entre elles.',
+        explanation: '90 − 5 − 15 − 15 = 55 ; la première Amplification, en tête, rend 7 (62) — la seconde n’est pas au nord et paie plein tarif ; le cœur s’accorde avec chaque Amplification (+5, +5) : 72 ; l’empilement coûte 10 de plus : 62. Entre 40 et 69, le sceau est instable : 3 + 2 + 2 = 7, moins 1 de tremblement = 6. Deux Amplifications ne s’harmonisent pas entre elles.',
       },
       {
         type: 'quiz',
         question: 'Dans le cercle simple, faut-il réfléchir à l’ordre des trois glyphes de l’anneau ?',
         choices: [
           'Oui : seul le glyphe de droite touche celui de gauche.',
-          'Non : les trois emplacements se touchent tous deux à deux, l’ordre ne change rien.',
+          'Non : les trois emplacements se touchent deux à deux, l’ordre ne change rien du tout.',
+          'Pour les voisinages, non : les trois emplacements se touchent deux à deux. Mais l’emplacement nord compte : son glyphe ne paie que la moitié de sa pénalité.',
           'Oui : le premier glyphe tracé compte double.',
         ],
-        answer: 1,
-        explanation: 'L’anneau est un cercle : avec trois emplacements, chacun a les deux autres pour voisins. L’ordre comptera quand tu auras un cercle à cinq emplacements.',
+        answer: 2,
+        explanation: 'L’anneau est un cercle : avec trois emplacements, chacun a les deux autres pour voisins, quel que soit l’ordre. Seule la tête du sceau, au nord, change la lecture : places-y le glyphe qui coûte le plus (l’Amplification ne coûte alors que 8 au lieu de 15). Pour les voisinages, l’ordre comptera quand tu auras un cercle à cinq emplacements.',
       },
       {
         type: 'challenge',
@@ -434,10 +435,10 @@ export const LESSONS: LessonDef[] = [
       },
       {
         type: 'quiz',
-        question: 'Roche au centre, Rayon et Amplification dans l’anneau. Quelle stabilité ?',
-        choices: ['83', '75', '90', '68'],
+        question: 'Roche au centre ; Rayon au nord, puis Amplification. Quelle stabilité ?',
+        choices: ['85', '75', '90', '68'],
         answer: 0,
-        explanation: '90 + 5 (Roche) − 5 (Rayon) − 15 (Amplification) = 75. Le Rayon et l’Amplification sont voisins et en harmonie : +8, soit 83. La Roche n’a d’harmonie ni avec le Rayon ni avec l’Amplification : pas de bonus de cœur.',
+        explanation: '90 + 5 (Roche) − 5 (Rayon) − 15 (Amplification) = 75. Le Rayon en tête rend la moitié de sa pénalité : +2 (77). Le Rayon et l’Amplification sont voisins et en harmonie : +8, soit 85. La Roche n’a d’harmonie ni avec le Rayon ni avec l’Amplification : pas de bonus de cœur. Avec l’Amplification au nord (+7 au lieu de +2), on lirait 90.',
       },
       {
         type: 'quiz',
@@ -448,14 +449,14 @@ export const LESSONS: LessonDef[] = [
       },
       {
         type: 'quiz',
-        question: 'Lueur au centre, Rayon dans l’anneau. Pourquoi la stabilité vaut-elle 90 ?',
+        question: 'Lueur au centre, Rayon au nord. Pourquoi la stabilité vaut-elle 92 ?',
         choices: [
-          'La Lueur ajoute 5.',
-          'Le Rayon coûte 5, et l’harmonie entre la Lueur et le Rayon rend 5 : 90 − 5 + 5.',
-          'Les sceaux de lumière sont toujours stables à 90.',
+          'La Lueur ajoute 2.',
+          'Le Rayon coûte 5, mais en tête il en rend 2, et l’harmonie entre la Lueur et le Rayon rend 5 : 90 − 5 + 2 + 5.',
+          'Les sceaux de lumière sont toujours stables à 92.',
         ],
         answer: 1,
-        explanation: 'La Lueur est neutre (0). Le Rayon retire 5, mais le cœur s’accorde avec lui (+5). Reste la base du cercle : 90.',
+        explanation: 'La Lueur est neutre (0). Le Rayon retire 5 ; tracé en tête, il ne paie que la moitié, arrondie en dessous (+2) ; et le cœur s’accorde avec lui (+5). 90 − 5 + 2 + 5 = 92.',
       },
       {
         type: 'challenge',
@@ -527,10 +528,10 @@ export const LESSONS: LessonDef[] = [
       },
       {
         type: 'quiz',
-        question: 'Sève au centre, Persistance dans l’anneau. Quelle stabilité ?',
-        choices: ['90', '85', '95', '80'],
+        question: 'Sève au centre, Persistance au nord de l’anneau. Quelle stabilité ?',
+        choices: ['92', '85', '95', '80'],
         answer: 0,
-        explanation: '90 (cercle) + 0 (Sève) − 5 (Persistance) = 85, puis +5 car le cœur s’accorde avec la Persistance : 90. Avec une Flamme à la place, pas d’harmonie : 90 − 5 − 5 = 80.',
+        explanation: '90 (cercle) + 0 (Sève) − 5 (Persistance) = 85 ; la Persistance est en tête : +2 (87) ; puis +5 car le cœur s’accorde avec la Persistance : 92. Avec une Flamme à la place, pas d’harmonie : 90 − 5 − 5 + 2 = 82.',
       },
       {
         type: 'quiz',
@@ -542,7 +543,7 @@ export const LESSONS: LessonDef[] = [
           'Flamme + Persistance',
         ],
         answer: 1,
-        explanation: 'Sève + Persistance dure mais n’a que 2 de puissance. Deux Amplifications rendent le sceau instable (50) et il reste bref. Sève + Amplification + Persistance : puissance 4, durable, stabilité 90 − 15 − 5 + 5 = 75. Stable.',
+        explanation: 'Sève + Persistance dure mais n’a que 2 de puissance. Deux Amplifications rendent le sceau instable (57) et il reste bref. Sève + Amplification (au nord) + Persistance : puissance 4, durable, stabilité 90 − 15 − 5 = 70, +7 pour l’Amplification en tête, +5 pour Sève ⟷ Persistance : 82. Stable.',
       },
       {
         type: 'challenge',
@@ -620,21 +621,21 @@ export const LESSONS: LessonDef[] = [
           'Le sceau échoue.',
         ],
         answer: 1,
-        explanation: 'Le sceau est stable (90) et fonctionne, mais le vecteur n’emporte que ce qu’il peut porter. Il faut au moins 3 de puissance : une Amplification ferait passer le sort à 4.',
+        explanation: 'Le sceau est stable (92) et fonctionne, mais le vecteur n’emporte que ce qu’il peut porter. Il faut au moins 3 de puissance : une Amplification ferait passer le sort à 4.',
       },
       {
         type: 'quiz',
-        question: 'Roche au centre, Élan dans l’anneau. Quelle stabilité ?',
-        choices: ['80', '90', '95', '70'],
+        question: 'Roche au centre, Élan au nord de l’anneau. Quelle stabilité ?',
+        choices: ['82', '90', '95', '72'],
         answer: 0,
-        explanation: '90 + 5 (Roche) − 5 (Élan) = 90, puis la tension entre le cœur et l’Élan : −10. Reste 80. Une tension avec le cœur coûte plus qu’une harmonie ne rapporte.',
+        explanation: '90 + 5 (Roche) − 5 (Élan) = 90 ; l’Élan en tête rend 2 (92) ; puis la tension entre le cœur et l’Élan : −10. Reste 82. Une tension avec le cœur coûte plus qu’une harmonie ne rapporte.',
       },
       {
         type: 'quiz',
         question: 'Une caisse de poids 4 doit être poussée au fond de la grange. Lequel de ces sceaux la pousse avec la meilleure stabilité ?',
         choices: ['Souffle + Élan', 'Souffle + Élan + Amplification', 'Roche + Élan + Amplification', 'Roche + Élan'],
         answer: 1,
-        explanation: 'Souffle + Élan n’a que 2 de puissance, Roche + Élan 3 : trop faibles. Les deux autres atteignent le poids. Roche + Élan + Amplification (puissance 5) subit la tension Roche ✕ Élan : 73. Souffle + Élan + Amplification (puissance 4) cumule les harmonies Élan ⟷ Amplification et Souffle ⟷ Élan : 83.',
+        explanation: 'Souffle + Élan n’a que 2 de puissance, Roche + Élan 3 : trop faibles. Les deux autres atteignent le poids. Élan au nord dans les deux cas (+2). Roche + Élan + Amplification (puissance 5) subit la tension Roche ✕ Élan : 75. Souffle + Élan + Amplification (puissance 4) cumule les harmonies Élan ⟷ Amplification et Souffle ⟷ Élan : 85.',
       },
       {
         type: 'challenge',
@@ -694,15 +695,15 @@ export const LESSONS: LessonDef[] = [
       },
       {
         type: 'quiz',
-        question: 'Flamme au centre, Amplification et Atténuation dans l’anneau. Que lit la table ?',
+        question: 'Flamme au centre ; Amplification au nord, puis Atténuation. Que lit la table ?',
         choices: [
           'Stable (80), puissance 4.',
-          'Instable (60), puissance 2.',
+          'Instable (67), puissance 2.',
           'Échec : deux modulateurs opposés sont interdits.',
-          'Stable (70), puissance 3.',
+          'Stable (77), puissance 3.',
         ],
         answer: 1,
-        explanation: '90 − 5 − 15 + 10 = 80 ; les voisines sont en conflit : −15 (65) ; le cœur s’accorde avec l’Amplification : +5 (70) ; la contradiction coûte 10 : 60, instable. Puissance : 3 + 2 − 1, moins 1 parce qu’elles s’annulent, = 3, moins 1 d’instabilité = 2. Deux glyphes qui se contredisent font payer les deux.',
+        explanation: '90 − 5 − 15 + 10 = 80 ; l’Amplification en tête rend 7 (87) ; les voisines sont en conflit : −15 (72) ; le cœur s’accorde avec l’Amplification : +5 (77) ; la contradiction coûte 10 : 67, instable. Puissance : 3 + 2 − 1, moins 1 parce qu’elles s’annulent, = 3, moins 1 d’instabilité = 2. Deux glyphes qui se contredisent font payer les deux.',
       },
       {
         type: 'quiz',
@@ -787,15 +788,15 @@ export const LESSONS: LessonDef[] = [
       },
       {
         type: 'quiz',
-        question: 'Givre au centre, Persistance et Éphémère dans l’anneau. Que lit la table ?',
+        question: 'Givre au centre ; Persistance au nord, puis Éphémère. Que lit la table ?',
         choices: [
-          'Stable (75), durable.',
-          'Instable (65), durée brève.',
+          'Stable (77), durable.',
+          'Instable (67), durée brève.',
           'Stable (90), instantané.',
           'Échec.',
         ],
         answer: 1,
-        explanation: '90 − 5 − 5 + 5 = 85 ; les deux voisines sont en conflit : −15 (70) ; le Givre s’accorde avec la Persistance : +5 (75) ; la contradiction coûte 10 : 65. Instable, et la durée retombe à « brève » : les deux ordres s’annulent. Puissance 3 − 1 = 2.',
+        explanation: '90 − 5 − 5 + 5 = 85 ; la Persistance en tête rend 2 (87) ; les deux voisines sont en conflit : −15 (72) ; le Givre s’accorde avec la Persistance : +5 (77) ; la contradiction coûte 10 : 67. Instable, et la durée retombe à « brève » : les deux ordres s’annulent. Puissance 3 − 1 = 2.',
       },
       {
         type: 'quiz',
@@ -809,7 +810,7 @@ export const LESSONS: LessonDef[] = [
         question: 'Une mèche de lampe est accrochée au-dessus d’une botte de paille, au loin. Tu veux l’allumer sans risquer la moindre braise. Quel sceau ?',
         choices: ['Flamme + Rayon + Éphémère', 'Flamme + Rayon + Persistance', 'Flamme + Sphère + Éphémère', 'Givre + Rayon'],
         answer: 0,
-        explanation: 'Il faut du Feu (Flamme), une cible lointaine unique (Rayon) et un effet sans traîne (Éphémère). La Persistance ferait durer le feu, la Sphère toucherait aussi la paille et n’atteint pas le lointain. En prime, Flamme + Rayon + Éphémère lit 98 de stabilité.',
+        explanation: 'Il faut du Feu (Flamme), une cible lointaine unique (Rayon) et un effet sans traîne (Éphémère). La Persistance ferait durer le feu, la Sphère toucherait aussi la paille et n’atteint pas le lointain. En prime, Flamme + Rayon (au nord) + Éphémère lit 100 de stabilité.',
       },
       {
         type: 'challenge',
@@ -876,14 +877,14 @@ export const LESSONS: LessonDef[] = [
       },
       {
         type: 'quiz',
-        question: 'Cercle double, Souffle au centre. Anneau A : [Élan, Amplification, Rayon, vide, vide] → 86. Anneau B : [Élan, vide, Amplification, vide, Rayon] → 78. Pourquoi ?',
+        question: 'Cercle double, Souffle au centre. Anneau A : [Élan, Amplification, Rayon, vide, vide] → 88. Anneau B : [Élan, vide, Amplification, vide, Rayon] → 80. Pourquoi ?',
         choices: [
           'Dans A, Élan ⟷ Amplification et Amplification ⟷ Rayon sont voisins (+8, +8) ; dans B, les vides les séparent, seuls Rayon et Élan se touchent en bouclant (+8).',
           'L’Amplification coûte plus cher au milieu de l’anneau.',
           'Le cercle double pénalise les emplacements vides.',
         ],
         answer: 0,
-        explanation: 'Mêmes glyphes, même cœur : seule l’adjacence change. L’anneau boucle (le 5e emplacement touche le 1er), et un vide rompt le contact. A gagne deux harmonies, B une seule : 8 points d’écart.',
+        explanation: 'Mêmes glyphes, même cœur : seule l’adjacence change. L’anneau boucle (le 5e emplacement touche le 1er), et un vide rompt le contact. A gagne deux harmonies, B une seule : 8 points d’écart. (L’Élan est en tête dans les deux : il rend 2 à chacun.)',
       },
       {
         type: 'quiz',
@@ -955,15 +956,15 @@ export const LESSONS: LessonDef[] = [
       },
       {
         type: 'quiz',
-        question: 'Onde au centre, Flamme et Liaison dans l’anneau. Que lit la table ?',
+        question: 'Onde au centre ; Flamme au nord, puis Liaison. Que lit la table ?',
         choices: [
-          'Vapeur, stable (75).',
-          'Vapeur, instable (60).',
+          'Vapeur, stable (72).',
+          'Vapeur, instable (62).',
           'Dissonance : échec.',
           'Feu, puisque la Flamme est dans l’anneau.',
         ],
         answer: 1,
-        explanation: '90 + 5 (Onde) − 5 (Flamme) − 10 (Liaison) = 80 ; le cœur et la Flamme sont en tension : −10 (70) ; la fusion coûte 10 : 60. La Vapeur est bien formée, mais le sceau tremble : puissance 2 + 1 − 1 = 2.',
+        explanation: '90 + 5 (Onde) − 5 (Flamme) − 10 (Liaison) = 80 ; la Flamme, même dans l’anneau, profite de la tête du sceau : +2 (82) ; le cœur et la Flamme sont en tension : −10 (72) ; la fusion coûte 10 : 62. La Vapeur est bien formée, mais le sceau tremble : puissance 2 + 1 − 1 = 2.',
       },
       {
         type: 'quiz',
@@ -1047,14 +1048,14 @@ export const LESSONS: LessonDef[] = [
       },
       {
         type: 'quiz',
-        question: 'Flamme au centre, Miroir et Rayon dans l’anneau. Que lit la table ?',
+        question: 'Flamme au centre ; Miroir au nord, puis Rayon. Que lit la table ?',
         choices: [
-          'Stable (75) : une flamme qui te réchauffe de loin.',
-          'Instable (65) : le Miroir et le Rayon se contredisent — on ne projette pas au loin ce qu’on se renvoie.',
+          'Stable (77) : une flamme qui te réchauffe de loin.',
+          'Instable (67) : le Miroir et le Rayon se contredisent — on ne projette pas au loin ce qu’on se renvoie.',
           'Échec : le Miroir est interdit avec la Flamme.',
         ],
         answer: 1,
-        explanation: '90 − 5 − 5 − 5 = 75 ; Miroir ✕ Rayon en conflit : −15 (60) ; harmonie Flamme ⟷ Rayon : +5 (65). Instable. Un sceau en Miroir n’a pas besoin de forme : il te vise déjà.',
+        explanation: '90 − 5 − 5 − 5 = 75 ; le Miroir en tête rend 2 (77) ; Miroir ✕ Rayon en conflit : −15 (62) ; harmonie Flamme ⟷ Rayon : +5 (67). Instable. Un sceau en Miroir n’a pas besoin de forme : il te vise déjà.',
       },
       {
         type: 'quiz',
@@ -1069,14 +1070,14 @@ export const LESSONS: LessonDef[] = [
       },
       {
         type: 'quiz',
-        question: 'La barque pèse 4. Onde + Attraction + Amplification lit une puissance de 4. La barque revient-elle ?',
+        question: 'La barque pèse 4. Onde au centre ; Attraction au nord, puis Amplification : la table lit une puissance de 4. La barque revient-elle ?',
         choices: [
           'Oui : il suffit que la puissance égale le poids.',
           'Non : il faut dépasser le poids d’au moins 1.',
           'Non : l’Attraction ne marche qu’avec un Rayon.',
         ],
         answer: 0,
-        explanation: 'Comme pour l’Ascension, une puissance égale au poids suffit. Et le sceau tient bien : 90 + 5 − 5 − 15 = 75, plus l’harmonie Onde ⟷ Attraction (+5) = 80.',
+        explanation: 'Comme pour l’Ascension, une puissance égale au poids suffit. Et le sceau tient bien : 90 + 5 − 5 − 15 = 75 ; l’Attraction en tête rend 2 (77) ; plus l’harmonie Onde ⟷ Attraction (+5) = 82. Avec l’Amplification au nord (+7), on lirait 87.',
       },
       {
         type: 'challenge',
@@ -1148,7 +1149,7 @@ export const LESSONS: LessonDef[] = [
       },
       {
         type: 'quiz',
-        question: 'Flamme au centre ; Onde, Liaison et Inversion dans l’anneau. Quel élément l’encre cherche-t-elle à former, et le sceau tient-il ?',
+        question: 'Flamme au centre ; Onde au nord, puis Liaison et Inversion. Quel élément l’encre cherche-t-elle à former, et le sceau tient-il ?',
         choices: [
           'De la Vapeur, et le sceau est stable.',
           'De la Glace — la Flamme est d’abord retournée en Givre —, mais le sceau échoue (30).',
@@ -1156,18 +1157,18 @@ export const LESSONS: LessonDef[] = [
           'De la Vapeur, mais le sceau échoue.',
         ],
         answer: 1,
-        explanation: 'L’Inversion agit avant la fusion : Feu → Givre, puis Givre + Eau = Glace. Mais la stabilité s’effondre : 90 − 5 + 5 − 10 − 15 = 65 ; Liaison ✕ Inversion voisines : −15 (50) ; tension Flamme ✕ Onde : −10 (40) ; fusion : −10 (30). Échec. Dans un cercle simple, inversion et fusion ne tiennent pas ensemble.',
+        explanation: 'L’Inversion agit avant la fusion : Feu → Givre, puis Givre + Eau = Glace. Mais la stabilité s’effondre : 90 − 5 + 5 − 10 − 15 = 65 (l’Onde en tête n’a pas de pénalité à diviser) ; Liaison ✕ Inversion voisines : −15 (50) ; tension Flamme ✕ Onde : −10 (40) ; fusion : −10 (30). Échec. Dans un cercle simple, inversion et fusion ne tiennent pas ensemble.',
       },
       {
         type: 'quiz',
-        question: 'Flamme au centre, Rayon et Spirale dans l’anneau. Que lit la table ?',
+        question: 'Flamme au centre ; Rayon au nord, puis Spirale. Que lit la table ?',
         choices: ['Stable (70)', 'Instable (62)', 'Échec (35)', 'Stable (80)'],
         answer: 1,
         explanation: '90 − 5 − 5 − 10 = 70 ; Rayon en tête : sa pénalité est divisée par deux (+2, 72) ; Rayon ✕ Spirale en conflit : −15 (57) ; Flamme ⟷ Rayon : +5 (62). Instable. Un tourbillon ne file pas en ligne droite.',
       },
       {
         type: 'quiz',
-        question: 'Onde au centre ; Souffle, Liaison et Spirale dans l’anneau. Quel élément ?',
+        question: 'Onde au centre ; Souffle au nord, puis Liaison et Spirale. Quel élément ?',
         choices: ['Brume', 'Tempête', 'Blizzard', 'Dissonance'],
         answer: 1,
         explanation: 'Eau + Vent donnent d’ordinaire la Brume, mais sous Spirale la fusion devient une Tempête. Et le sceau tient : 90 + 5 − 10 − 10 = 75 ; Spirale ⟷ Souffle voisins : +8 ; Onde ⟷ Spirale : +5 ; fusion −10 : 78.',
@@ -1269,10 +1270,10 @@ export const LESSONS: LessonDef[] = [
       },
       {
         type: 'quiz',
-        question: 'Givre au centre, Ancrage et Persistance dans l’anneau, sur la porte de la glacière. Quelle durée, et quelle stabilité ?',
-        choices: ['Durable, 80', 'Permanente, 88', 'Permanente, 75', 'Brève, 88'],
+        question: 'Givre au centre ; Ancrage au nord, puis Persistance, sur la porte de la glacière. Quelle durée, et quelle stabilité ?',
+        choices: ['Durable, 82', 'Permanente, 90', 'Permanente, 75', 'Brève, 90'],
         answer: 1,
-        explanation: 'Ancrage + Persistance : l’enchantement est permanent. Stabilité : 90 − 5 − 5 − 5 = 75 ; Ancrage ⟷ Persistance voisins : +8 (83) ; Givre ⟷ Persistance : +5 (88).',
+        explanation: 'Ancrage + Persistance : l’enchantement est permanent. Stabilité : 90 − 5 − 5 − 5 = 75 ; l’Ancrage en tête rend 2 (77) ; Ancrage ⟷ Persistance voisins : +8 (85) ; Givre ⟷ Persistance : +5 (90).',
       },
       {
         type: 'challenge',
