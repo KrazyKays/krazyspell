@@ -116,6 +116,7 @@ export function solvePuzzle(
     (r.element === '*' || (Array.isArray(r.element) ? r.element : [r.element]).some((x) => e.elements.includes(x))) &&
     (r.minPower === undefined || e.power >= r.minPower) &&
     (r.maxPower === undefined || e.power <= r.maxPower) &&
+    (r.minStability === undefined || e.stability >= r.minStability) &&
     (!r.form || r.form.includes(e.form)) &&
     (!r.vector || e.vectors.includes(r.vector)) &&
     (!r.duration || r.duration.includes(e.duration));

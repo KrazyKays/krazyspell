@@ -851,7 +851,7 @@ export const STORY: StoryScene[] = [
     },
   },
   {
-    id: 's-fin-la-source',
+    id: 's-fin-q9-la-source',
     title: 'La Source sous la Cime',
     trigger: { type: 'questDone', quest: 'q9-la-source' },
     lines: [

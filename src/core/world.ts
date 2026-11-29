@@ -107,6 +107,7 @@ export function ruleMatches(rule: ReactionRule, effect: SpellEffect, ent: Entity
   if (rule.forbids?.some((t) => ent.tags.has(t))) return false;
   if (rule.minPower !== undefined && effect.power < rule.minPower) return false;
   if (rule.maxPower !== undefined && effect.power > rule.maxPower) return false;
+  if (rule.minStability !== undefined && effect.stability < rule.minStability) return false;
   if (rule.anchored !== undefined && effect.anchored !== rule.anchored) return false;
   if (rule.triggered !== undefined && effect.triggered !== rule.triggered) return false;
   if (rule.powerVsWeight && effect.power < ent.weight) return false;

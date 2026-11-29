@@ -126,6 +126,7 @@ export const pacteScreen: Screen = {
               onClick: () => {
                 const res = g.traceFinalSeal(draft);
                 if (res.error) app.toast('erreur', res.error);
+                else app.renderScreen();
               },
             },
           ],

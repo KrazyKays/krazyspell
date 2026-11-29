@@ -41,12 +41,19 @@ Reporté au jalon 0.3 : le **vieillissement des encres** (lots datés de flacons
 - **Éditeur de scènes** : composer une énigme avec les objets du Val, la faire vérifier par le solveur (solution optimale affichée), la jouer, la partager par code `ENIGME-…`.
 - **Ex-libris** : chaque sceau du grimoire se partage par code `SCEAU-…` (somme de contrôle, validation des glyphes) et s’exporte en image SVG ; les sceaux reçus rejoignent le grimoire.
 
-## Jalon 0.5 — Acte 3 et finitions
+## ✅ Jalon 0.5 — Acte 3 « Le Nouveau Pacte » et finitions
 
-- Acte 3 : « La Source sous la Cime », fin morale à choix multiples selon le respect des Interdits.
-- Doublage textuel complet, musique d’ambiance procédurale, sons de plume.
-- Traductions (anglais d’abord) via extraction des textes de `src/data`.
-- Accessibilité : navigation complète au clavier sur la table à dessin, lecteur d’écran pour la lecture du sceau (déjà partiellement en place), contraste renforcé.
+- **Acte 3** (chapitres 7 à 9) : les Hameaux gris et leur encre sans Source, le Concile de la Cime, la Source sous la Cime ; énigmes de synthèse (Cercle étoilé), duels contre un Ratureur des hameaux et le Grand Archiviste, quêtes, commissions, scènes et codex.
+- **Une fin morale composée** : quatre **choix de scène** définitifs, le choix des **sept mains** parmi huit (celui qu’on laisse compte autant), le **respect des Interdits** sur toute la partie, et surtout le **sceau final** — dont la nature EST le choix : pacte consenti (Écho, Seuil, Miroir, Équilibre, Temps), second ancrage ou effacement. L’épilogue est assemblé à partir de 24 fragments (768 combinaisons vérifiées par les tests).
+- **Son** synthétisé (Web Audio, aucun fichier) : plume, sceaux, pages, découvertes, et musique d’ambiance générative ; **lecture à voix haute** des dialogues (synthèse vocale du navigateur).
+- **Accessibilité** : contraste renforcé (clair et sombre), annonce de la lecture du sceau aux lecteurs d’écran, navigation au clavier entre les emplacements (flèches, Entrée, Suppr, Échap), focus piégé dans les fenêtres.
+- **Traductions** : infrastructure `t()` (la phrase française sert de clé), extraction `npm run i18n:extract`, **interface entièrement traduite en anglais** (549 chaînes) et données de base (glyphes, éléments, lieux, personnages, outils, météos, rangs).
+
+## Jalon 0.6 — Traduction complète et transmission
+
+- Traduction anglaise du contenu narratif (leçons, codex, scènes, épilogues, quêtes, énigmes, duels) et des messages du moteur.
+- Nouvelle partie « + » : rejouer en gardant le grimoire et les ex-libris, avec des énigmes remixées par le générateur.
+- Règle de réaction `minStability` exploitée dans de nouvelles énigmes (déjà disponible dans le moteur).
 
 ## Dette technique suivie
 

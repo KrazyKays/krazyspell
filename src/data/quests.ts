@@ -890,7 +890,7 @@ export const QUESTS: QuestDef[] = [
     requires: ['q7-hameaux-gris'],
     objectives: [
       { type: 'cast', requirement: { element: 'silence', delayed: true }, text: 'Un Silence différé, qui tombera à la nuit.' },
-      { type: 'cast', requirement: { element: 'chant', form: 'sphere', minStability: 85 }, text: 'Un Chant en Sphère, de stabilité ≥ 85.' },
+      { type: 'cast', requirement: { element: 'chant', form: 'sphere', minStability: 80 }, text: 'Un Chant en Sphère, de stabilité ≥ 80.' },
     ],
     rewards: { savoir: 55, ink: 10, materials: { 'poussiere-argent': 1, suie: 2 } },
     epilogue:
@@ -937,13 +937,13 @@ export const QUESTS: QuestDef[] = [
     chapter: 9,
     giver: 'tibo',
     description:
-      'Tibo a rempli six carnets depuis ton arrivée à l’atelier. Le septième, il veut le commencer à la Source. « Je veux dessiner le sceau qu’on se chante à soi-même, celui qui attend qu’on lui réponde. Tu me le traces ? Je ne le dirai à personne. Sauf à tout le monde. »',
+      'Tibo a rempli six carnets depuis ton arrivée à l’atelier. Le septième, il veut le commencer à la Source. « Je veux dessiner le sceau qu’on se dit à soi-même, celui qui attend qu’on lui réponde. Tu me le traces ? Je ne le dirai à personne. Sauf à tout le monde. »',
     requires: ['q9-la-source'],
     objectives: [
       {
         type: 'cast',
-        requirement: { element: 'chant', self: true, triggered: true },
-        text: 'Un Chant sur soi (Miroir), à Seuil.',
+        requirement: { element: 'son', self: true, triggered: true },
+        text: 'Un Écho qui revient sur soi (Miroir), et qui attend : à Seuil.',
       },
     ],
     rewards: { savoir: 60, ink: 10, materials: { graines: 2, 'plume-heron': 1 } },

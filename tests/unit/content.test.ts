@@ -13,6 +13,7 @@ import { solve } from './solver';
 import { LESSONS } from '../../src/data/lessons';
 import { LORE } from '../../src/data/lore';
 import { CHARACTERS } from '../../src/data/characters';
+import { STORY } from '../../src/data/story';
 import { CIRCLES, GLYPHS, circleById, glyphById } from '../../src/data/glyphs';
 import { INK_RECIPES, LOCATIONS, MATERIALS, RANKS, locationById, recipeById } from '../../src/data/world';
 
@@ -186,6 +187,11 @@ describe('identifiants et références', () => {
       unique(p.entities.map((e) => e.id));
       unique((p.rules ?? []).map((r) => r.id));
     }
+  });
+
+  it('ids de scènes uniques (une scène en double masque l’autre dans sceneById)', () => {
+    const ids = STORY.map((x) => x.id);
+    expect(ids.filter((x, i) => ids.indexOf(x) !== i)).toEqual([]);
   });
 
   it('volume minimal de contenu', () => {

@@ -2,11 +2,11 @@
 
 Document du siège **Game design** du conseil. Il décrit la boucle de jeu, le système de magie
 tel que le moteur le calcule réellement (`src/core/spell.ts`, `src/core/world.ts`), l’économie,
-la progression, la rejouabilité, puis la feuille de route des actes 2 et 3.
+la progression, la rejouabilité, les actes 2 et 3, puis la feuille de route.
 
-Contenu livré : `src/data/puzzles.ts` (20 énigmes d’acte 1 + 12 d’acte 2), `src/data/quests.ts` (18 quêtes
-principales, 19 secondaires), `src/data/commissions.ts` (37 modèles de commandes), `src/data/duels.ts` (5 duels, § 8). Tout est vérifié par
-`tests/unit/content.test.ts`.
+Contenu livré : `src/data/puzzles.ts` (20 énigmes d’acte 1 + 12 d’acte 2 + 9 d’acte 3), `src/data/quests.ts` (26 quêtes
+principales, 24 secondaires), `src/data/commissions.ts` (45 modèles de commandes), `src/data/duels.ts` (7 duels, § 8 et § 9). Tout est vérifié par
+`tests/unit/content.test.ts`, `tests/unit/duels.test.ts` et la partie simulée `tests/unit/playthrough.test.ts` (des trois actes).
 
 ---
 
@@ -382,24 +382,87 @@ Résonance ≥ 4 — les ligatures et la virtuosité y aident), `qs-chiens-gris`
 
 ---
 
-## 9. Feuille de route
+## 9. Acte 3 — « Le Nouveau Pacte » (jalon 0.5)
 
-### Acte 2 — reste à faire
+Contenu livré : **9 énigmes** (3 par lieu), **2 duels**, **8 quêtes principales** et **5 secondaires**, **8 modèles
+de commandes**. Le Cercle étoilé (rang 4 : 7 emplacements, +2 puissance, encre ×2) entre dans les solutions.
 
-- **Cercle étoilé** (rang 4, 7 emplacements, ×2 encre) : énigmes à deux fusions séquentielles et à double vecteur.
-- **Énigmes en plusieurs tableaux** (une glace qui fond au fil des jours) ; durées *bref / durable / permanent*.
+### 9.1 Trois lieux, trois identités
+
+| Lieu | Identité | Règle locale récurrente |
+|---|---|---|
+| **Hameaux gris** | l’encre grise, sans Source, qui **pâlit** ; ce qu’elle tient tombe si on l’efface | *prendre le relais avant d’effacer* (`tenu-gris`), ou préparer la relève sans rien effacer (Seuil) |
+| **Concile** | convaincre, désamorcer, révéler | un Chant qui **ne force pas** (puissance ≥ 5 = un ordre : `braque`) ; un Voile sur un maître le rend sourd (`trompe`) ; un piège se **lit** (le contraire de son cœur) ; les illusions se défont à la lumière ou à l’oreille |
+| **Source** | la sève **respire** ; le premier sceau renvoie tout ce qu’on lui impose | deux effets **ensemble** (`pulse` / `requiresPulse` : Temps, ou une Sphère qui traverse la sève), une porte qu’on ouvre (Seuil), une réponse (Miroir), un sceau qui ne tremble pas (Équilibre) |
+
+### 9.2 Énigmes
+
+| id | lieu | mécanique | piège / tentation |
+|---|---|---|---|
+| `p-mur-de-la-bergerie` | hameaux | relais (Pierre durable) **puis** Lumière ; Chant | effacer d’abord : le mur s’effondre |
+| `p-if-des-hameaux` | hameaux | ancrer dans la **borne** et défaire le gris **au même instant** (Lumière différée) ; Sève | **ancrer dans l’if vivant** (Premier Interdit) ; sans Temps la passerelle tombe |
+| `p-veilleuses-grises` | hameaux | Lueur à **Seuil** + Persistance, **Mémoire** (cercle double) rappelée | une Lumière sans Seuil efface leur encre |
+| `p-crue-peinte` | concile | révéler l’illusion ; Chant en Rayon, puissance ≤ 4 | Chant amplifié (braque) ; Voile (trompe) |
+| `p-coffres-pieges` | concile | lire les Seuils gris (Eau contre Flamme, Feu contre Givre) ; démasquer le faux coffre (Écho) | une Sphère désamorce l’un et déclenche l’autre |
+| `p-voix-des-fondateurs` | concile | Chant à Seuil **durable** porté au loin : le **Courant** fait les deux ; **Mémoire** | sans Seuil ou bref : rien ; sans Mémoire : hors budget |
+| `p-nappe-qui-respire` | source | Eau à Seuil **différée** qui arrive quand l’Écho fait monter la sève | **ancrer dans la nappe** ; Écho différé (mauvais ordre) ; Givre (fige) |
+| `p-premier-sceau` | source | une **Sphère** de Lumière persistante traverse la sève puis le sceau (« ensemble » sans Temps) | Rayon : renvoyé ; Éclat : blesse la sève |
+| `p-accord-de-la-source` | source | **Cercle étoilé indispensable** : Chant + Miroir + Seuil + Temps + Persistance + **Équilibre** (7), puis l’offrande | sans Équilibre : instable, puissance 4 < 5 ; sans Temps : jamais ensemble |
+
+Savoir 42–58. Deux énigmes font de l’**ancrage dans un vivant** la tentation (l’if, la nappe) ; les tests prouvent la
+transgression, et que la bonne voie est d’ancrer dans la pierre — ou de ne rien ancrer du tout.
+
+### 9.3 Duels
+
+| id | lieu | Résolution / Concentration | identité |
+|---|---|---|---|
+| `d-hameau` | hameaux | 5 / 12 | « Le berger gris » : cinq **Inversions** (Flétrissure, Effritement, Sécheresse, Calme différé, Silence en Sphère voilé) |
+| `d-grand-archiviste` | concile | 6 / 14 | Mathurin Lescure : le **second ancrage** (Roche ancrée permanente), Givre différé, Ombre et Glace voilées, **Résonance voilée et différée**, Embrasement 5 |
+
+Même preuve que pour l’acte 2 : un joueur qui lit et contre gagne, un joueur qui laisse passer perd.
+
+### 9.4 Quêtes
+
+Fil principal (savoir 55–80) : `q7-retour` (`chapitre-7`, Écho à Seuil, débloque `hameaux`) → `q7-hameaux-gris` (2 énigmes +
+`d-hameau`) → `q7-la-voix-de-jessamine` (veilleuses, Chant en Courant, débloque `concile`) → `q8-concile` (`chapitre-8`,
+2 énigmes) → `q8-le-grand-archiviste` (énigme + duel) → `q8-sept-mains` (objectif `flag: sept-mains`, débloque `source`) →
+`q9-la-source` (`chapitre-9`, 3 énigmes) → `q9-le-pacte` (leçon `l-pacte`, objectif `flag: sceau-final-trace`).
+
+Secondaires : `qs-encre-grise` (Galoche : ambrée + veilleuse à Seuil), `qs-sonneur-des-hameaux` (Aubin : Silence différé,
+Chant en Sphère sûr), `qs-ecole-d-oriane` (Chant ≥ 90, déguisement), `qs-registres-de-basile` (Lumière mémorisée, Écho
+à Seuil), `qs-dernier-carnet-de-tibo` (Écho sur soi, à Seuil).
+
+Commandes : relève des lampes grises, murets (Roche durable), agnelage (Chant en Sphère), plaidoirie (Chant doux),
+Voiles du Concile, greffier (Écho mémorisé), offrande (Onde à Seuil différée), écoute (Écho sur soi, stabilité ≥ 90).
+
+### 9.5 Partie simulée
+
+`tests/unit/playthrough.test.ts` joue les trois actes : à chaque scène à choix il prend une option (en alternant),
+choisit sept mains, trace le pacte consenti de référence au Cercle étoilé, puis vérifie `fin-acte-3`, `pacte-consenti`,
+zéro transgression, l’épilogue composé, et que toutes les énigmes, duels et leçons sont faits. Des « ponts » posent un
+drapeau de chapitre seulement si aucune scène de `story.ts` ne le pose (inactifs avec le contenu actuel).
+
+### 9.6 Points signalés (non modifiés)
+
+1. `src/data/story.ts` : l’id `s-fin-la-source` est **en double** (acte 1, fin de `q1-la-source`, et acte 3, fin de
+   `q9-la-source`). `sceneById` garde la seconde : `chapitre-2` n’est jamais posé et la partie bloque à
+   `q2-la-roue-arretee`. Il faut renommer la scène de l’acte 3 (test « ids de scènes uniques »).
+2. Les règles d’énigme ne peuvent pas lire la **stabilité** d’un effet : pour exiger l’Équilibre, `p-accord-de-la-source`
+   s’appuie sur la puissance (un sceau instable perd 1). Une condition `minStability` dans `ReactionRule` serait plus directe.
+
+---
+
+## 10. Feuille de route
+
+### Systèmes à explorer après l’acte 3
+
+- **Énigmes en plusieurs tableaux** (une glace qui fond au fil des jours) ; durées *bref / durable / permanent* sur plusieurs jours.
 - **Météo de la Cime** : vent `venteux` permanent qui dévie les Rayons ; le Calme (Vent inversé) devient une clef.
-- **Seuil** : règles déclenchées (`triggered`) pour pièges et serrures, une fois le moteur étendu.
-
-### Acte 3 — Le Nouveau Pacte
-
-- **Choix moral sur les Interdits** : un nouveau pacte avec le Dormeur (« qu’on lui demande ») ; la Plume Grise
-  propose des sceaux « libérés » ; accepter ouvre des solutions puissantes mais marque le carnet.
-- **Duels avancés** : adversaires qui lisent tes contres (adaptatifs mais déterministes), duels en équipe avec
-  Oriane, renvois (Miroir) et leurres comme vraies stratégies.
+- **Conséquences des choix** dans les énigmes : `plume-rendue`, `verite-repandue` ou les mains choisies pourraient ouvrir
+  des variantes (Isaure aide aux Hameaux, Tibo à la Source).
+- **Duels avancés** : adversaires qui lisent tes contres (adaptatifs mais déterministes), duels en équipe avec Oriane.
 - **Atelier du joueur** : enseigner à son tour à Tibo — écrire des leçons en composant des sceaux d’exemple.
-- **Commissions à chaîne** et économie de village visible sur la carte.
-- **Mode défi** : énigmes rejouables avec contraintes (« sans Rayon », « encre ≤ par − 2 »).
+- **Commissions à chaîne** et économie de village visible sur la carte ; **mode défi** (« sans Rayon », « encre ≤ par − 2 »).
 
 ### Systèmes transverses
 

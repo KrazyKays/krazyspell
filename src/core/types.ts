@@ -210,6 +210,8 @@ export interface ReactionRule {
   /** Aucun de ces tags ne doit être présent. */
   forbids?: string[];
   minPower?: number;
+  /** Stabilité minimale du sceau (un tracé tremblé ne suffit pas). */
+  minStability?: number;
   maxPower?: number;
   /** L'effet doit (ou ne doit pas) être ancré / à Seuil. */
   anchored?: boolean;

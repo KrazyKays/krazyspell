@@ -216,3 +216,15 @@ describe('signaux d’instant : deux effets « ensemble »', () => {
     expect(s.entities[1].tags.has('ecluse')).toBe(true);
   });
 });
+
+describe('règles exigeant une stabilité', () => {
+  it('minStability filtre les sceaux tremblés', () => {
+    const s = scene();
+    const rules = [{ id: 'calme', element: 'feu' as const, requires: ['combustible'], minStability: 95, add: ['allume', 'net'], text: 'Une flamme nette.' }];
+    castInScene(s, readSeal(d('flamme', [])), 'bougie', rules); // stabilité 85 : règle ignorée, règle globale appliquée
+    expect(tags(s, 'bougie').has('net')).toBe(false);
+    const s2 = scene();
+    castInScene(s2, readSeal(d('flamme', ['equilibre', 'attenuation'])), 'bougie', rules);
+    expect(tags(s2, 'bougie').has('net')).toBe(true);
+  });
+});
