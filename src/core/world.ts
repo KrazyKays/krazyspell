@@ -31,6 +31,8 @@ export interface SceneState {
   pending: { effect: SpellEffect; targetId?: string }[];
   /** Effet mémorisé (Mémoire), rappelable une fois sans encre. */
   memory: SpellEffect | null;
+  /** Signaux d’instant du lancer en cours (effacés au début de chaque lancer). */
+  instant: Set<string>;
 }
 
 export interface CastOutcome {
@@ -51,6 +53,7 @@ export function createScene(puzzle: Pick<PuzzleDef, 'entities' | 'inkBudget'>): 
     transgression: false,
     pending: [],
     memory: null,
+    instant: new Set(),
   };
 }
 
@@ -70,6 +73,7 @@ export function cloneScene(s: SceneState): SceneState {
   return {
     ...s,
     entities: s.entities.map((e) => ({ ...e, tags: new Set(e.tags) })),
+    instant: new Set(s.instant),
   };
 }
 
@@ -95,7 +99,8 @@ function elementMatches(rule: ReactionRule, effect: SpellEffect): boolean {
   return list.some((el) => effect.elements.includes(el));
 }
 
-export function ruleMatches(rule: ReactionRule, effect: SpellEffect, ent: EntityState): boolean {
+export function ruleMatches(rule: ReactionRule, effect: SpellEffect, ent: EntityState, instant?: Set<string>): boolean {
+  if (rule.requiresPulse?.some((p) => !instant?.has(p))) return false;
   if (!!rule.illusory !== !!effect.illusory) return false;
   if (!elementMatches(rule, effect)) return false;
   if (!rule.requires.every((t) => ent.tags.has(t))) return false;
@@ -145,8 +150,9 @@ function applyEffect(scene: SceneState, effect: SpellEffect, targets: EntityStat
     }
     let touched = false;
     for (const rule of rules) {
-      if (!ruleMatches(rule, effect, ent)) continue;
+      if (!ruleMatches(rule, effect, ent, scene.instant)) continue;
       apply(rule, ent);
+      for (const p of rule.pulse ?? []) scene.instant.add(p);
       touched = true;
       out.applied.push(rule.id);
       out.lines.push(rule.text.replace('{name}', ent.name));
@@ -206,6 +212,7 @@ export function castInScene(
   scene.casts += 1;
   const due = scene.pending;
   scene.pending = [];
+  scene.instant = new Set();
 
   if (effect.status === 'echec') {
     out.lines.push('Le cercle se rompt avant d’être fermé : l’encre bave et s’évapore. Rien ne se passe.');
@@ -244,6 +251,7 @@ export function recallMemory(scene: SceneState, targetId: string | undefined, ex
   scene.casts += 1;
   const due = scene.pending;
   scene.pending = [];
+  scene.instant = new Set();
   out.ok = true;
   out.lines.push('❖ Tu rappelles le sceau mémorisé.');
   applyEffect(scene, effect, targets, extraRules, out);
@@ -256,6 +264,7 @@ export function passTime(scene: SceneState, extraRules: ReactionRule[] = []): Ca
   const out: CastOutcome = { ok: true, lines: [], discoveries: [], applied: [] };
   const due = scene.pending;
   scene.pending = [];
+  scene.instant = new Set();
   if (!due.length) out.lines.push('Le temps passe. Rien n’attendait.');
   resolveDue(scene, due, extraRules, out);
   return out;

@@ -232,6 +232,14 @@ export interface ReactionRule {
    * eux, n’activent QUE les règles d’illusion.
    */
   illusory?: boolean;
+  /**
+   * Signaux d’instant (scène entière) : posés par cette règle, ils ne durent que le
+   * temps d’un lancer (effets différés compris). Sert à exiger que deux effets
+   * arrivent ENSEMBLE — ce que seul le Temps permet.
+   */
+  pulse?: string[];
+  /** Signaux d’instant requis (posés plus tôt dans le même lancer). */
+  requiresPulse?: string[];
 }
 
 export interface PuzzleGoal {

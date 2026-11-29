@@ -2,7 +2,8 @@
  * Partie automatique de bout en bout : un « joueur » simulé suit les leçons,
  * résout les énigmes avec leurs solutions de référence, honore les commissions
  * (en cherchant un sceau qui convient parmi ce qu’il sait tracer), prépare de
- * l’encre, récolte et se repose. On vérifie qu’il termine l’acte 1 sans blocage.
+ * l’encre, récolte, se repose et remporte les duels (en cherchant un contre-sceau
+ * à chaque passe). On vérifie qu’il termine les actes 1 et 2 sans blocage.
  */
 import { describe, expect, it } from 'vitest';
 import { Game, newState } from '../../src/core/game';
@@ -13,7 +14,68 @@ import { LESSONS } from '../../src/data/lessons';
 import { PUZZLES } from '../../src/data/puzzles';
 import { QUESTS } from '../../src/data/quests';
 import { LOCATIONS, INK_RECIPES } from '../../src/data/world';
-import type { SealDraft, SpellRequirement } from '../../src/core/types';
+import type { SealDraft, SpellRequirement, Element } from '../../src/core/types';
+import { DUELS } from '../../src/data/duels';
+import { COUNTERS } from '../../src/data/elements';
+import { startDuel, threatsNow, playRound } from '../../src/core/duel';
+
+/** Glyphes utiles pour un contre-sceau (on borne la recherche). */
+const COUNTER_TOOLS = ['rayon', 'sphere', 'amplification', 'equilibre', 'attenuation', 'liaison', 'inversion', 'rempart'];
+
+function findCounter(game: Game, elements: Element[], power: number, sphere: boolean): SealDraft | null {
+  const known = GLYPHS.filter((g) => game.knows(g.id));
+  const cores = known.filter((g) => g.family === 'coeur').map((g) => g.id);
+  const others = known.filter((g) => COUNTER_TOOLS.includes(g.id) || g.family === 'coeur').map((g) => g.id);
+  const req: SpellRequirement = { element: elements, minPower: power, ...(sphere ? { form: 'sphere' as const } : {}) };
+  for (const circle of game.availableCircles().map((c) => c.id).reverse()) {
+    const slots = circleById.get(circle)!.slots;
+    for (const core of cores) {
+      const rec = (acc: string[]): SealDraft | null => {
+        const draft: SealDraft = { circle, core, ring: [...acc, ...Array(slots).fill(null)].slice(0, slots), ink: 'commune' };
+        if (meetsRequirement(game.read(draft), req)) return draft;
+        if (acc.length >= Math.min(3, slots)) return null;
+        for (const o of others) {
+          if (acc.includes(o)) continue;
+          const r = rec([...acc, o]);
+          if (r) return r;
+        }
+        return null;
+      };
+      const found = rec([]);
+      if (found) return found;
+    }
+  }
+  return null;
+}
+
+/** Joue un duel avec un joueur simulé ; renvoie true en cas de victoire. */
+function fightDuel(game: Game, id: string): boolean {
+  const def = DUELS.find((d) => d.id === id)!;
+  const st = startDuel(def);
+  for (let i = 0; i < 40 && !st.outcome; i++) {
+    const threats = threatsNow(st, def);
+    if (!threats.length) {
+      playRound(st, def, null, null);
+      continue;
+    }
+    let draft: SealDraft | null = null;
+    if (threats.length > 1) {
+      const common = threats.map((t) => COUNTERS[t.effect.elements[0]] ?? []).reduce((a, b) => a.filter((x) => b.includes(x)));
+      if (common.length) draft = findCounter(game, common, Math.max(...threats.map((t) => t.effect.power)), true);
+    }
+    if (!draft) {
+      const t = [...threats].sort((a, b) => b.effect.power - a.effect.power)[0];
+      draft = findCounter(game, COUNTERS[t.effect.elements[0]] ?? [], t.effect.power, false);
+    }
+    if (draft) {
+      ensureInk(game, game.read(draft).inkCost);
+      const res = game.cast(draft);
+      playRound(st, def, res.error ? null : res.effect, draft);
+    } else playRound(st, def, null, null);
+  }
+  if (st.outcome === 'victoire') game.winDuel(id);
+  return st.outcome === 'victoire';
+}
 
 /** Recherche bornée d’un sceau satisfaisant une exigence, avec les glyphes connus. */
 function findDraft(game: Game, req: SpellRequirement): SealDraft | null {
@@ -64,12 +126,12 @@ function ensureInk(game: Game, need: number) {
   }
 }
 
-describe('partie complète de l’acte 1', () => {
+describe('partie complète des actes 1 et 2', () => {
   it('termine toutes les quêtes principales sans blocage', () => {
     const game = new Game(newState('Testeur'));
     game.boot();
     let day = 0;
-    for (; day < 120 && !game.hasFlag('fin-acte-1'); day++) {
+    for (; day < 200 && !game.hasFlag('fin-acte-2'); day++) {
       for (let pass = 0; pass < 6; pass++) {
         playScenes(game);
         for (const loc of game.state.locations) {
@@ -122,6 +184,8 @@ describe('partie complète de l’acte 1', () => {
             }
           });
         }
+        // Duels disponibles
+        for (const d of DUELS) if (!game.state.duelsWon[d.id] && game.duelAvailable(d.id)) fightDuel(game, d.id);
         // Commissions du jour
         for (const c of [...game.state.commissions]) {
           const draft = findDraft(game, c.requirement);
@@ -137,11 +201,13 @@ describe('partie complète de l’acte 1', () => {
     const missing = mains.filter((id) => !game.state.questsDone.includes(id));
     expect(missing, `quêtes bloquées (actives : ${game.state.questsActive.join(', ')})`).toEqual([]);
     expect(game.hasFlag('fin-acte-1')).toBe(true);
-    expect(game.state.rank).toBeGreaterThanOrEqual(3);
-    // Tous les lieux de l’acte 1 sont découverts, et la plupart des énigmes résolues.
-    expect(game.state.locations.length).toBeGreaterThanOrEqual(LOCATIONS.length - 1);
+    expect(game.hasFlag('fin-acte-2')).toBe(true);
+    expect(game.state.rank).toBeGreaterThanOrEqual(4);
+    expect(game.state.locations.length).toBe(LOCATIONS.length);
     expect(Object.keys(game.state.puzzlesDone).length).toBe(PUZZLES.length);
-    console.info(`Acte 1 terminé (simulation accélérée, ${day} cycles), rang ${game.state.rank}, savoir ${game.state.savoir}, ${game.state.questsDone.length}/${QUESTS.length} quêtes.`);
+    expect(DUELS.filter((d) => !game.state.duelsWon[d.id]).map((d) => d.id)).toEqual([]);
+    expect(LESSONS.filter((l) => !game.state.lessonsDone.includes(l.id)).map((l) => l.id)).toEqual([]);
+    console.info(`Actes 1 et 2 terminés (simulation accélérée, ${day} cycles), rang ${game.state.rank}, savoir ${game.state.savoir}, ${game.state.questsDone.length}/${QUESTS.length} quêtes.`);
   });
 
   it('les commissions du jour sont reproductibles', () => {

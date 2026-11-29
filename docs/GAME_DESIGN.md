@@ -4,8 +4,8 @@ Document du siège **Game design** du conseil. Il décrit la boucle de jeu, le s
 tel que le moteur le calcule réellement (`src/core/spell.ts`, `src/core/world.ts`), l’économie,
 la progression, la rejouabilité, puis la feuille de route des actes 2 et 3.
 
-Contenu livré : `src/data/puzzles.ts` (20 énigmes), `src/data/quests.ts` (9 quêtes principales,
-13 secondaires), `src/data/commissions.ts` (27 modèles de commandes). Tout est vérifié par
+Contenu livré : `src/data/puzzles.ts` (20 énigmes d’acte 1 + 12 d’acte 2), `src/data/quests.ts` (18 quêtes
+principales, 19 secondaires), `src/data/commissions.ts` (37 modèles de commandes), `src/data/duels.ts` (5 duels, § 8). Tout est vérifié par
 `tests/unit/content.test.ts`.
 
 ---
@@ -301,35 +301,114 @@ Les drapeaux de chapitre sont posés par les scènes de fin de quête (`src/data
 
 ---
 
-## 8. Feuille de route (actes 2 et 3)
+## 8. Acte 2 — « La Cime des Vents » (jalon 0.3)
 
-### Acte 2 — La Cime des Vents (rang 4)
+Contenu livré : **12 énigmes** (4 par lieu), **5 duels** (`src/data/duels.ts`), **9 quêtes principales** et
+**6 secondaires**, **10 modèles de commandes**. Vérifié par `tests/unit/content.test.ts` et
+`tests/unit/duels.test.ts`.
 
-- **Cercle étoilé** (7 emplacements, ×2 encre) : énigmes à deux fusions séquentielles, sceaux à double
-  vecteur (Ascension + Élan : trajectoires).
-- **Énigmes en plusieurs tableaux** : une scène persistante sur plusieurs jours (une plante qui pousse, une
-  glace qui fond au soleil) ; les durées *bref / durable / permanent* prennent tout leur sens.
+### 8.1 Systèmes exploités
+
+| Système | Ce que les énigmes en font |
+|---|---|
+| **Écho** (son) | distraire un guetteur à distance ; sonder un creux en **Sphère** (la Sphère baigne aussi le caché) ; briser un sceau de silence (`scelle-son`, puissance ≥ 3). Piège récurrent : un son fort réveille, fait fuir, ou déclenche une alarme. |
+| **Résonance / Chant** (fusions) | la Résonance fait tomber ce qui est fissuré — à viser, sinon le surplomb tombe avec ; le Chant apaise une bête (et le Dormeur). |
+| **Silence** (Écho inversé) | faire taire une cloche d’alarme *avant* qu’elle sonne ; sur soi (Miroir) en commande. |
+| **Voile** | effrayer sans blesser (faux incendie, fausse avalanche par règle locale `illusory`), leurrer une bête hors de portée d’une Sphère, tromper un `credule`, se déguiser (Voile + Miroir). Une vraie Flamme, elle, **blesse** (règles locales `…-blesse`). |
+| **Mémoire** (`recall`) | même effet nécessaire deux fois, budget plus serré que deux lancers (le test le prouve en retirant la Mémoire). |
+| **Temps** (`pending`, `wait`) | l’effet différé arrive **après** le lancer suivant : on prépare l’amont, on ouvre l’aval, l’eau arrive « ensemble » ; ou l’on trace le dégel et l’on **laisse passer le temps**. |
+| **L’Interdit** | le flanc du Dormeur : un sceau de pierre ancré fermerait la plaie pour toujours — c’est la transgression. Il faut soigner (Sève + Persistance) et bercer (Chant). |
+
+### 8.2 Énigmes
+
+| id | lieu | mécanique principale | autres voies |
+|---|---|---|---|
+| `p-guetteurs-du-col` | col | Écho à distance, Voile (faux feu), Silence sur l’alarme | 2 Échos (par), Brume, fausse avalanche |
+| `p-eboulis-du-col` | col | Résonance visée (pas en Sphère : le surplomb), pont de pierre | Effritement, pont de glace |
+| `p-paroi-creuse` | col | Sphère d’Écho douce (sonde le creux), Écho fort pour le sceau de silence | Chant d’abord, puis Sphère forte |
+| `p-bouquetin-du-col` | col | Voile qui leurre une bête, Givre sur le torrent | Chant |
+| `p-armoires-scellees` | monastère | **Mémoire** : un Écho fort rappelé sur la 2e armoire ; ne pas réveiller Gaspard | encre argentée |
+| `p-scriptorium-de-nuit` | monastère | Voile + Miroir (déguisement), Silence, Lueur | — |
+| `p-clepsydre` | monastère | **Temps + attendre** : dégel différé, puis Courant | Flamme sans Temps |
+| `p-registre-de-fondation` | monastère | **Mémoire** (lumière forte deux fois), sceau gris renforcé, Voile sur un crédule | encre argentée |
+| `p-vannes-de-la-cime` | cime | **Temps** « ensemble » : Courant différé, puis Élan | Élan puis Courant |
+| `p-harpe-des-vents` | cime | Chant puis Sphère d’Écho (cristaux), l’aigle ne doit pas fuir | leurre (par), Résonances visées |
+| `p-chiens-gris` | cime | **Mémoire** : Chant en Rayon (cercle double) rappelé | — |
+| `p-coeur-du-dormeur` | cime | **Interdit** : soigner sans ancrer ; Chant ; vasque | — |
+
+Récompenses : 30–45 savoir (le Dormeur, 45). Le col n’exige ni Mémoire ni Temps (chapitre 4).
+
+### 8.3 Duels
+
+Le moteur (`src/core/duel.ts`) est déterministe : contre (COUNTERS, puissance ≥), contre parfait (stabilité ≥ 90),
+renvoi (Miroir), parade (Rempart, sauf Spirale), leurre (Voile, une fois), garde (Temps), mémoire.
+
+| id | lieu | Résolution / Concentration | identité |
+|---|---|---|---|
+| `d-oriane` | atelier | 3 / 10 | amical, lectures visibles, Feu/Eau/Vent/Pierre |
+| `d-sentinelle` | col | 4 / 12 | Écho, Silence, Résonance, Chant, vent du col |
+| `d-copiste-gris` | monastère | 4 / 12 | 4 lectures voilées sur 5 : il faut lire le dessin (Inversions) |
+| `d-gardien-cime` | cime | 4 / 13 | 2 sceaux différés qui tombent avec le suivant ; Spirale (aucun Rempart) → il faut une **garde** |
+| `d-plume-grise` | cime | 5 / 14 | final : 6 sceaux, 6 éléments, voilés et différé |
+
+Preuve par test, pour chaque duel : un joueur qui ne connaît que l’acte 1 + `requiresGlyphs` et répond par un
+contre-sceau trouvé par le solveur **gagne** (sans perdre de Concentration), un joueur qui laisse tout passer
+**perd** par épuisement. Les textes désarment, ne blessent jamais.
+
+### 8.4 Quêtes
+
+Fil principal : `q4-depart` (`chapitre-4`, leçon `l-echo-voile`, débloque `col`) → `q4-guetteurs` (2 énigmes du col)
+→ `q4-le-col` (`l-duel`, duel `d-sentinelle`, débloque `monastere`) → `q5-copistes` (`chapitre-5`,
+`l-memoire-temps`, lancers `memorized` et `delayed`) → `q5-registre` (2 énigmes à Mémoire) → `q5-pages-raturees`
+(duel `d-copiste-gris`, débloque `cime`) → `q6-ascension` (`chapitre-6`, 2 énigmes + duel `d-gardien-cime`) →
+`q6-le-dormeur` (l’Interdit + **rang 4**) → `q6-plume-grise` (duel final). Savoir 45–70 par quête.
+
+Secondaires : `qs-revanche-d-oriane` (duel amical, rejouable), `qs-harde-du-col` (Écho et Voile au col),
+`qs-encres-qui-vieillissent` (fabriquer une nocturne, la laisser s’apaiser, lancer puissant **et** sûr),
+`qs-cloches-du-monastere` (scriptorium, clepsydre), `qs-chant-du-col` (virtuosité : Chant de stabilité ≥ 85,
+Résonance ≥ 4 — les ligatures et la virtuosité y aident), `qs-chiens-gris`.
+
+### 8.5 Économie
+
+- Acte 1 seul (leçons + énigmes + quêtes, sans commandes) : **1404** savoir — le rang 4 (1600) reste hors de portée.
+- Disponible avant l’objectif « rang 4 » de `q6-le-dormeur` : **≈ 2725** (sans commandes ni découvertes) : le rang 4
+  tombe naturellement au chapitre 5. Les deux bornes sont vérifiées par test.
+- Commandes d’acte 2 : 10–12 savoir, matériaux rares (argent, pierre de lune) pour l’argentée et la nocturne.
+
+### 8.6 Points moteur signalés (non modifiés)
+
+1. **Le Temps n’est jamais strictement nécessaire dans une scène.** Les règles ne voient que les tags d’une
+   entité ; un effet différé est appliqué après le lancer suivant, ce qui revient à lancer les deux sceaux dans
+   l’ordre inverse. Les énigmes à Temps sont donc « élégantes » plutôt qu’obligatoires. Suggestions : un champ
+   `delayed?: boolean` dans `ReactionRule`, ou des **tags d’instant** (préfixe `~`) effacés à la fin de chaque
+   lancer, qui permettraient de vraies conditions « ensemble ».
+2. La partie simulée (`tests/unit/playthrough.test.ts`) vérifie que **toutes** les quêtes principales et **toutes**
+   les énigmes sont terminées à la fin de l’acte 1 : elle doit être restreinte aux chapitres 1–3 / aux lieux de
+   l’acte 1 (ou étendue à l’acte 2, ce qui demande de simuler les duels).
+
+---
+
+## 9. Feuille de route
+
+### Acte 2 — reste à faire
+
+- **Cercle étoilé** (rang 4, 7 emplacements, ×2 encre) : énigmes à deux fusions séquentielles et à double vecteur.
+- **Énigmes en plusieurs tableaux** (une glace qui fond au fil des jours) ; durées *bref / durable / permanent*.
 - **Météo de la Cime** : vent `venteux` permanent qui dévie les Rayons ; le Calme (Vent inversé) devient une clef.
-- **Le sommeil sous la Cime** : un gardien ancien qui ne se lit qu’en « déchiffrant » des sceaux inconnus —
-  mini-jeu de lecture inverse (on voit l’effet, on reconstruit le sceau).
 - **Seuil** : règles déclenchées (`triggered`) pour pièges et serrures, une fois le moteur étendu.
 
-### Acte 3 — L’Ordre et les Ratureurs
+### Acte 3 — Le Nouveau Pacte
 
-- **Choix moral sur les Interdits** : la Plume Grise propose des sceaux « libérés » ; accepter ouvre des
-  solutions puissantes mais marque le carnet (fin alternative), refuser demande plus d’ingéniosité.
-- **Duels de sceaux** contre des Ratureurs : tour par tour déterministe, chaque sceau répond à l’autre
-  (Inversion contre élément, Rempart contre Rayon) ; aucune part de hasard, tout est prédictible.
-- **Atelier du joueur** : enseigner à son tour à un apprenti (Tibo) — le joueur écrit des « leçons » en
-  composant des sceaux d’exemple ; évaluation de la clarté (stabilité, coût).
-- **Commissions à chaîne** : une commande en appelle une autre (le forgeron, puis le meunier qui dépend de
-  ses outils), économie de village visible sur la carte.
-- **Mode défi** : chaque énigme rejouable avec contraintes (« sans Rayon », « cercle simple seulement »,
-  « encre ≤ par − 2 »), classement personnel des signatures découvertes.
+- **Choix moral sur les Interdits** : un nouveau pacte avec le Dormeur (« qu’on lui demande ») ; la Plume Grise
+  propose des sceaux « libérés » ; accepter ouvre des solutions puissantes mais marque le carnet.
+- **Duels avancés** : adversaires qui lisent tes contres (adaptatifs mais déterministes), duels en équipe avec
+  Oriane, renvois (Miroir) et leurres comme vraies stratégies.
+- **Atelier du joueur** : enseigner à son tour à Tibo — écrire des leçons en composant des sceaux d’exemple.
+- **Commissions à chaîne** et économie de village visible sur la carte.
+- **Mode défi** : énigmes rejouables avec contraintes (« sans Rayon », « encre ≤ par − 2 »).
 
 ### Systèmes transverses
 
 - Compréhension niveau 2 → 3 rendue visible (le grimoire montre l’économie de la maîtrise).
-- Encres spéciales comme vrais choix d’énigme (l’ambrée rend stable une Vapeur sans Équilibre ; la nocturne
-  donne la puissance d’un incendie à un cercle simple).
+- Encres spéciales comme vrais choix d’énigme (l’argentée ouvre déjà des voies alternatives à la Mémoire).
 - Carnet d’expériences illustré : chaque découverte a sa vignette et un « pourquoi » écrit par Tibo.

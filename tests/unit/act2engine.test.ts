@@ -188,3 +188,31 @@ describe('Mémoire + Temps', () => {
     expect(s.memory).not.toBeNull();
   });
 });
+
+describe('signaux d’instant : deux effets « ensemble »', () => {
+  const rules = [
+    { id: 't-a', element: 'eau' as const, requires: ['vanne-a'], add: ['ouverte'], pulse: ['a'], text: 'A s’ouvre.' },
+    { id: 't-b-ensemble', element: 'eau' as const, requires: ['vanne-b'], requiresPulse: ['a'], add: ['ouverte', 'ecluse'], text: 'B s’ouvre en même temps : l’écluse passe.' },
+    { id: 't-b', element: 'eau' as const, requires: ['vanne-b'], add: ['ouverte'], text: 'B s’ouvre, mais A s’est déjà refermée.' },
+  ];
+  const sc = () =>
+    createScene({
+      inkBudget: 50,
+      entities: [
+        { id: 'a', name: 'Vanne A', description: '', zone: 'loin', tags: ['vanne-a'] },
+        { id: 'b', name: 'Vanne B', description: '', zone: 'loin', tags: ['vanne-b'] },
+      ],
+    });
+  it('deux lancers successifs ne suffisent pas', () => {
+    const s = sc();
+    castInScene(s, readSeal(d('onde', ['rayon'])), 'a', rules);
+    castInScene(s, readSeal(d('onde', ['rayon'])), 'b', rules);
+    expect(s.entities[1].tags.has('ecluse')).toBe(false);
+  });
+  it('avec le Temps, les deux effets arrivent ensemble', () => {
+    const s = sc();
+    castInScene(s, readSeal(d('onde', ['rayon', 'temps'])), 'b', rules); // B différé
+    castInScene(s, readSeal(d('onde', ['rayon'])), 'a', rules); // A, puis B dans le même instant
+    expect(s.entities[1].tags.has('ecluse')).toBe(true);
+  });
+});

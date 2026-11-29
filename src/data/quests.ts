@@ -1,7 +1,7 @@
 import type { QuestDef } from '../core/types';
 
 /**
- * Quêtes de l'acte 1.
+ * Quêtes des actes 1 et 2.
  *
  * Fil principal (main: true) : les 9 quêtes contractuelles de docs/COUNCIL.md.
  * Les lieux se débloquent à la FIN d'une quête : une quête n'envoie donc jamais
@@ -433,6 +433,273 @@ export const QUESTS: QuestDef[] = [
     ],
     rewards: { savoir: 32, ink: 12, lore: ['lore-interdit-ancrer'] },
     epilogue: 'Le phare brille pour toujours. Basile ne monte plus l’escalier chaque soir ; il s’assied en bas et écoute la lumière.',
+    main: false,
+  },
+  // ═══════════════════════ Acte 2 — Chapitre 4 : Le Col des Échos ═══════════════════════
+  {
+    id: 'q4-depart',
+    title: 'Le chemin de la Cime',
+    chapter: 4,
+    giver: 'ysaline',
+    description:
+      'Ysaline part pour la Cime, avec Tibo et toi. Sur la route des muletiers, les vieilles bornes se répondent par l’Écho, et un Voile bien tracé vaut mieux qu’un coup de force. Il faut apprendre les deux avant d’atteindre le Col.',
+    requires: ['q3-la-plume-grise'],
+    requiresFlags: ['chapitre-4'],
+    objectives: [
+      { type: 'lesson', lesson: 'l-echo-voile', text: 'Apprendre l’Écho et le Voile (« Ce qui répond, ce qui trompe »).' },
+      { type: 'cast', requirement: { element: 'son' }, text: 'Faire répondre une borne des muletiers : lancer un Écho.' },
+      { type: 'cast', requirement: { illusory: true }, text: 'Tracer une première illusion : un sceau voilé.' },
+    ],
+    rewards: { savoir: 45, ink: 12, locations: ['col'], lore: ['lore-col'] },
+    epilogue:
+      'La borne a répondu, la suivante aussi, puis plus rien : tout là-haut, quelqu’un a bâillonné la montagne. « Quelqu’un tient le Col », dit Ysaline.',
+    main: true,
+  },
+  {
+    id: 'q4-guetteurs',
+    title: 'Les guetteurs du Col',
+    chapter: 4,
+    giver: 'ysaline',
+    description:
+      'Les Ratureurs ont posté des guetteurs à l’entrée du Col des Échos, et leurs sceaux d’alarme répètent chaque pas sept fois. Passer sans blesser personne : voilà toute la consigne d’Ysaline.',
+    requires: ['q4-depart'],
+    objectives: [
+      { type: 'visit', location: 'col', text: 'Gagner le Col des Échos.' },
+      { type: 'puzzle', puzzle: 'p-guetteurs-du-col', text: 'Passer les guetteurs sans les blesser.' },
+      { type: 'puzzle', puzzle: 'p-eboulis-du-col', text: 'Dégager l’éboulis fendu.' },
+    ],
+    rewards: { savoir: 50, ink: 10, lore: ['lore-echo-silence', 'lore-voile-comediens'] },
+    epilogue:
+      'Les deux guetteurs ont détalé, entiers et vexés. Au sommet du col, sous un auvent de bois noirci, un homme large comme une porte attend à côté d’une cloche bâillonnée.',
+    main: true,
+  },
+  {
+    id: 'q4-le-col',
+    title: 'La Sentinelle du Col',
+    chapter: 4,
+    giver: 'sentinelle',
+    description:
+      'La Sentinelle grise ne laisse passer personne : « Il faudra me prendre ma plume, à la vieille manière. » Un duel de sceaux, où l’on désarme sans jamais blesser. Il faut apprendre à lire un sceau adverse avant qu’il ne s’abatte.',
+    requires: ['q4-guetteurs'],
+    objectives: [
+      { type: 'lesson', lesson: 'l-duel', text: 'Apprendre la vieille manière (« Le duel de sceaux »).' },
+      { type: 'duel', duel: 'd-sentinelle', text: 'Désarmer la Sentinelle grise.' },
+    ],
+    rewards: { savoir: 60, ink: 14, locations: ['monastere'], lore: ['lore-duels', 'lore-sentinelle', 'lore-monastere'] },
+    epilogue:
+      'La plume de la Sentinelle tombe dans la neige. Aubin Clergue tranche lui-même les cordes de sa cloche, et la note du Col descend jusqu’au Monastère.',
+    main: true,
+  },
+
+  // ═══════════════════════ Chapitre 5 : Le Monastère des Copistes ═══════════════════════
+  {
+    id: 'q5-copistes',
+    title: 'Mnem et Hora',
+    chapter: 5,
+    giver: 'anselme',
+    description:
+      'Frère Anselme accueille la Plume Haute au Monastère. Pour lire ce que les pages ont oublié, il enseigne deux glyphes de copistes : la Mémoire, qui se rappelle, et le Temps, qui attend.',
+    requires: ['q4-le-col'],
+    requiresFlags: ['chapitre-5'],
+    objectives: [
+      { type: 'visit', location: 'monastere', text: 'Monter au Monastère des Copistes.' },
+      { type: 'lesson', lesson: 'l-memoire-temps', text: 'Apprendre la Mémoire et le Temps (« Mnem et Hora »).' },
+      { type: 'cast', requirement: { memorized: true }, text: 'Lancer un sceau qui se souvient de lui-même (Mémoire).' },
+      { type: 'cast', requirement: { delayed: true }, text: 'Lancer un sceau différé (Temps).' },
+    ],
+    rewards: { savoir: 50, ink: 12, lore: ['lore-anselme', 'lore-memoire-copistes', 'lore-encres-vieillies'] },
+    epilogue:
+      'Ton sceau mémorisé a rallumé deux lampes pour le prix d’une ; ton sceau différé est arrivé au dessert. « La Mémoire vit au passé, et le Temps au futur, dit Anselme. Ne les mets jamais dans le même cercle. »',
+    main: true,
+  },
+  {
+    id: 'q5-registre',
+    title: 'Ce dont la page se souvient',
+    chapter: 5,
+    giver: 'anselme',
+    description:
+      'Le double du registre de fondation dort dans la salle des doubles, raturé à l’encre noire et, depuis peu, couvert d’encre grise. Quelqu’un, au Monastère, aide les Ratureurs. Il faut ouvrir les armoires scellées et lire la page.',
+    requires: ['q5-copistes'],
+    objectives: [
+      { type: 'puzzle', puzzle: 'p-armoires-scellees', text: 'Ouvrir les armoires scellées sans réveiller Frère Gaspard.' },
+      { type: 'puzzle', puzzle: 'p-registre-de-fondation', text: 'Lire le registre de fondation.' },
+    ],
+    rewards: { savoir: 55, ink: 12, lore: ['lore-registre-rature'] },
+    epilogue:
+      '« Nous, sept, avons ancré le premier sceau dans Celui qui dort sous la Cime. » La ligne raturée est lue, à voix haute. Personne, dans la salle des doubles, n’ose plus la regarder.',
+    main: true,
+  },
+  {
+    id: 'q5-pages-raturees',
+    title: 'Les pages raturées',
+    chapter: 5,
+    giver: 'anselme',
+    description:
+      'Un copiste encapuchonné a volé la page de l’an 702, celle qui raconte la découverte d’Hora. Il trace des sceaux voilés : on n’en voit que le Voile, et il faut lire le dessin dessous pour y répondre.',
+    requires: ['q5-registre'],
+    objectives: [{ type: 'duel', duel: 'd-copiste-gris', text: 'Désarmer le copiste gris.' }],
+    rewards: { savoir: 60, ink: 14, locations: ['cime'], lore: ['lore-hora'] },
+    epilogue:
+      'Le copiste gris lâche sa plume sur les dalles : c’est Frère Gilles, le plus jeune du Monastère. La page de l’an 702 est lue à voix haute. Le premier sceau est un sceau différé.',
+    main: true,
+  },
+
+  // ═══════════════════════ Chapitre 6 : La Cime des Vents ═══════════════════════
+  {
+    id: 'q6-ascension',
+    title: 'L’ascension',
+    chapter: 6,
+    giver: 'ysaline',
+    description:
+      'Le dernier refuge est derrière vous. Il reste la Cime : l’écluse des fondateurs fermée par les Ratureurs, la harpe des vents réduite au silence, et le gardien qui veille sur le cirque depuis des siècles.',
+    requires: ['q5-pages-raturees'],
+    requiresFlags: ['chapitre-6'],
+    objectives: [
+      { type: 'visit', location: 'cime', text: 'Atteindre la Cime des Vents.' },
+      { type: 'puzzle', puzzle: 'p-vannes-de-la-cime', text: 'Rouvrir les vannes jumelles de la Source.' },
+      { type: 'puzzle', puzzle: 'p-harpe-des-vents', text: 'Faire chanter de nouveau la harpe des vents.' },
+      { type: 'duel', duel: 'd-gardien-cime', text: 'Obtenir le passage du gardien de la Cime.' },
+    ],
+    rewards: { savoir: 60, ink: 15, lore: ['lore-cime-sommet'] },
+    epilogue:
+      'Le gardien s’efface devant toi, et la Cime se découvre : non pas un sommet, mais un dos de glace qui se soulève à peine, toutes les heures.',
+    main: true,
+  },
+  {
+    id: 'q6-le-dormeur',
+    title: 'Celui qui dort',
+    chapter: 6,
+    giver: 'ysaline',
+    description:
+      'Sous la première Source, le Dormeur saigne sa sève par une plaie que les Ratureurs ont rouverte. Il serait si simple d’ancrer un sceau de pierre dans sa chair. C’est exactement ce que les sept fondateurs ont fait.',
+    requires: ['q6-ascension'],
+    objectives: [
+      { type: 'puzzle', puzzle: 'p-coeur-du-dormeur', text: 'Refermer la plaie du Dormeur sans rien ancrer en lui.' },
+      { type: 'rank', level: 4, text: 'Devenir Maître·sse d’encre (1600 de savoir).' },
+    ],
+    rewards: { savoir: 60, ink: 15, lore: ['lore-dormeur', 'lore-sept-fondateurs', 'lore-verite-ordre'] },
+    epilogue:
+      'Le Dormeur respire plus lentement. « … quelqu’un … doit choisir … » Derrière vous, une silhouette grise s’avance sur la glace.',
+    main: true,
+  },
+  {
+    id: 'q6-plume-grise',
+    title: 'La vieille manière',
+    chapter: 6,
+    giver: 'ysaline',
+    description:
+      'Isaure Vellane, la Plume Grise, veut effacer le premier sceau d’un seul Revers et libérer le Dormeur — en lâchant huit siècles de sève sur le Val. Ysaline ne demande qu’une chose : « Désarme-la. Qu’elle soit debout pour entendre ce que j’ai à lui dire. »',
+    requires: ['q6-le-dormeur'],
+    objectives: [{ type: 'duel', duel: 'd-plume-grise', text: 'Désarmer la Plume Grise, sans la blesser.' }],
+    rewards: { savoir: 70, ink: 20, lore: ['lore-isaure'] },
+    epilogue:
+      'Isaure arrache sa plume à la neige et te la tend par le manche. Il reste un an, peut-être deux, avant que le premier sceau cède. Il faudra écrire autre chose qu’un Interdit. Fin de l’acte II.',
+    main: true,
+  },
+
+  // ═══════════════════════ Acte 2 — quêtes secondaires ═══════════════════════
+  {
+    id: 'qs-revanche-d-oriane',
+    title: 'La revanche d’Oriane',
+    chapter: 4,
+    giver: 'oriane',
+    description:
+      'Oriane n’a jamais digéré ta cérémonie de Scribe. « Chaque fois que tu redescendras, on se battra. À la vieille manière. » Dans la cour de la Plume Haute, deux calames de bois t’attendent.',
+    requires: ['q4-depart'],
+    objectives: [
+      { type: 'lesson', lesson: 'l-duel', text: 'Apprendre la vieille manière (« Le duel de sceaux »).' },
+      { type: 'duel', duel: 'd-oriane', text: 'Désarmer Oriane dans la cour de l’atelier.' },
+    ],
+    rewards: { savoir: 40, ink: 10, materials: { 'poussiere-argent': 2 } },
+    epilogue:
+      '« Une fois. Tu m’as eue une fois. » Oriane ramasse son calame en riant. « La prochaine, je trace en premier. » Le duel reste ouvert : elle t’attend chaque fois que tu redescends.',
+    main: false,
+  },
+  {
+    id: 'qs-harde-du-col',
+    title: 'Les bêtes du Col',
+    chapter: 4,
+    giver: 'tibo',
+    description:
+      'Tibo veut voir les choucas du vieux refuge et la harde de bouquetins, « sans les déranger, promis ». Il faudra un Écho qui sonde sans crier, et une illusion qui leurre sans blesser.',
+    requires: ['q4-depart'],
+    objectives: [
+      { type: 'puzzle', puzzle: 'p-paroi-creuse', text: 'Trouver le refuge creusé dans la paroi.' },
+      { type: 'puzzle', puzzle: 'p-bouquetin-du-col', text: 'Passer le grand bouquetin sans lui faire de mal.' },
+    ],
+    rewards: { savoir: 45, materials: { resine: 2, 'poussiere-argent': 1 } },
+    epilogue:
+      'Tibo a dessiné quarante-sept choucas et un bouquetin dans son carnet. Le bouquetin a l’air furieux. « C’est ressemblant », assure-t-il.',
+    main: false,
+  },
+  {
+    id: 'qs-encres-qui-vieillissent',
+    title: 'Les encres qui vieillissent',
+    chapter: 5,
+    giver: 'anselme',
+    description:
+      'Au mur du scriptorium, chaque flacon porte une date à la craie. « Une encre a un âge, comme nous, dit Anselme. La nocturne s’apaise en trois jours, l’ambrée mûrit en quatre. L’argentée, elle, se ternit. » Prépare une nocturne, laisse-la reposer, et trace avec elle un sceau à la fois puissant et sûr.',
+    requires: ['q5-copistes'],
+    objectives: [
+      { type: 'craft', recipe: 'r-nocturne', text: 'Préparer de l’encre nocturne.' },
+      {
+        type: 'cast',
+        requirement: { minPower: 5, minStability: 85 },
+        text: 'Lancer un sceau de puissance ≥ 5 et de stabilité ≥ 85 (une nocturne apaisée y aide).',
+      },
+    ],
+    rewards: { savoir: 45, materials: { 'pierre-lune': 1, graines: 2 } },
+    epilogue:
+      'Anselme date ton flacon à la craie, d’une écriture minuscule. « Dans cinquante ans, quelqu’un se demandera qui l’a préparé. Il trouvera ton nom au registre. »',
+    main: false,
+  },
+  {
+    id: 'qs-cloches-du-monastere',
+    title: 'Les offices de la nuit',
+    chapter: 5,
+    giver: 'anselme',
+    description:
+      'Depuis que les Ratureurs rôdent, plus rien ne tourne rond au Monastère : la clepsydre des offices est gelée, et quelqu’un lit le registre des entrées en cachette. Anselme a besoin d’une main discrète et patiente.',
+    requires: ['q5-copistes'],
+    objectives: [
+      { type: 'puzzle', puzzle: 'p-scriptorium-de-nuit', text: 'Lire le registre des entrées sans être reconnu·e.' },
+      { type: 'puzzle', puzzle: 'p-clepsydre', text: 'Remettre en marche la clepsydre des offices.' },
+    ],
+    rewards: { savoir: 45, ink: 12 },
+    epilogue:
+      'Les offices sonnent de nouveau à l’heure. Frère Gaspard prétend ne s’être jamais rendu compte de rien, ce qui, de l’avis général, est la stricte vérité.',
+    main: false,
+  },
+  {
+    id: 'qs-chant-du-col',
+    title: 'Le chant du Col',
+    chapter: 5,
+    giver: 'sentinelle',
+    description:
+      'Aubin Clergue voudrait que la cloche du Col retrouve sa voix d’avant, celle qui guidait les caravanes dans la tourmente : un Chant pur et sûr, puis une Résonance qui porte jusqu’au Monastère. « Un sceau d’apprenti tremble. Un sceau de sonneur, jamais. »',
+    requires: ['q4-le-col'],
+    objectives: [
+      { type: 'cast', requirement: { element: 'chant', minStability: 85 }, text: 'Lancer un Chant de stabilité ≥ 85.' },
+      { type: 'cast', requirement: { element: 'resonance', minPower: 4 }, text: 'Lancer une Résonance de puissance ≥ 4.' },
+      { type: 'commissions', count: 12, text: 'Avoir honoré 12 commandes (le Col en passe aussi).' },
+    ],
+    rewards: { savoir: 45, ink: 10, materials: { 'poussiere-argent': 2 } },
+    epilogue:
+      'La cloche du Col sonne à midi, chaque jour, d’une note que les vieux muletiers reconnaissent. Aubin dit qu’elle n’a jamais été aussi juste. Il ment peut-être un peu.',
+    main: false,
+  },
+  {
+    id: 'qs-chiens-gris',
+    title: 'Les chiens de la Plume Grise',
+    chapter: 6,
+    giver: 'sentinelle',
+    description:
+      'Aubin a reconnu les chiens de berger de la crête : ceux de la femme en gris, laissés là depuis des jours. « Ce ne sont pas des Ratureurs. Ce sont des bêtes qui ont froid. »',
+    requires: ['q6-ascension'],
+    objectives: [{ type: 'puzzle', puzzle: 'p-chiens-gris', text: 'Apaiser les deux chiens gris.' }],
+    rewards: { savoir: 45, materials: { resine: 2, graines: 1 } },
+    epilogue:
+      'Les deux chiens suivent Aubin jusqu’au refuge, la queue haute. Sur leurs colliers, une même initiale. Tu sais déjà à qui elle appartient.',
     main: false,
   },
 ];
