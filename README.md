@@ -19,7 +19,7 @@ npm install
 npm run dev
 ```
 
-## Ce que contient la version jouable (actes 1 à 3, jalon 0.5)
+## Ce que contient la version jouable (actes 1 à 3, jalon 0.6)
 
 | Système | Contenu |
 |---|---|
@@ -36,6 +36,7 @@ npm run dev
 | **Acte 2 (0.3)** | Glyphes Écho, Voile, Mémoire, Temps ; duels de sceaux non violents (lire, contrer, parer, renvoyer, leurrer) ; encres qui vieillissent ; Col des Échos, Monastère des Copistes, Cime des Vents |
 | **Communauté (0.4)** | Défi du jour commun (graine = date) avec classement d’élégance et série ; énigmes générées à l’infini et prouvées faisables par un solveur ; éditeur de scènes ; partage de sceaux (ex-libris) et d’énigmes par code |
 | **Acte 3 (0.5)** | Hameaux gris, Concile, Source sous la Cime ; choix de scène, sept mains, sceau final moral (pacte, ancrage ou effacement) et épilogue composé ; son synthétisé, voix, contraste renforcé, interface en anglais |
+| **Transmission (0.6)** | Jeu entièrement jouable en anglais ; Nouvelle partie + (grimoire conservé, glyphes qui reviennent au niveau atteint, énigmes remixées à chaque cycle) ; énigmes « la main sûre » à stabilité minimale |
 | **Narration** | 9 personnages, 3 chapitres, scènes dialoguées, codex de 36 pages, Trois Interdits inscrits dans les règles mêmes du moteur |
 
 ## Développement

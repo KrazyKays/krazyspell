@@ -49,11 +49,17 @@ Reporté au jalon 0.3 : le **vieillissement des encres** (lots datés de flacons
 - **Accessibilité** : contraste renforcé (clair et sombre), annonce de la lecture du sceau aux lecteurs d’écran, navigation au clavier entre les emplacements (flèches, Entrée, Suppr, Échap), focus piégé dans les fenêtres.
 - **Traductions** : infrastructure `t()` (la phrase française sert de clé), extraction `npm run i18n:extract`, **interface entièrement traduite en anglais** (549 chaînes) et données de base (glyphes, éléments, lieux, personnages, outils, météos, rangs).
 
-## Jalon 0.6 — Traduction complète et transmission
+## ✅ Jalon 0.6 — Traduction complète et transmission
 
-- Traduction anglaise du contenu narratif (leçons, codex, scènes, épilogues, quêtes, énigmes, duels) et des messages du moteur.
-- Nouvelle partie « + » : rejouer en gardant le grimoire et les ex-libris, avec des énigmes remixées par le générateur.
-- Règle de réaction `minStability` exploitée dans de nouvelles énigmes (déjà disponible dans le moteur).
+- **Le jeu entier en anglais** : 18 leçons, tout le codex, toutes les scènes et leurs choix, l’épilogue composé, 51 quêtes, 44 énigmes, 7 duels, 45 commissions, défis de virtuosité, objets du générateur, réactions, et tous les messages du moteur (786 chaînes d’interface, 88 noms de découvertes). Surcouches par identifiant (`src/i18n/en/*`), couverture vérifiée par les tests (nombres, variables, mise en forme, neutralité de genre du joueur).
+- **Nouvelle partie +** : après l’épilogue, recommencer l’apprentissage en gardant ce qui se transmet (grimoire, ex-libris, ligatures, codex, énigmes faites main, classement). Les glyphes réappris reviennent au niveau atteint ; chaque lieu propose deux **énigmes remixées** par le générateur, différentes à chaque cycle.
+- **La main sûre** : les règles de réaction peuvent exiger une stabilité minimale ; trois énigmes et une quête où un tracé qui tremble, même un peu, gâche tout.
+
+## Jalon 0.7 — Pistes
+
+- Une troisième langue (la surcouche par identifiant le permet sans toucher aux données).
+- Éditeur d’énigmes avancé : règles personnalisées et partage des scènes avec leurs règles.
+- Mode « atelier partagé » : plusieurs apprentis sur une même table, à tour de rôle.
 
 ## Dette technique suivie
 

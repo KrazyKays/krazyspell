@@ -118,7 +118,7 @@ describe('Traduction anglaise du contenu de jeu', () => {
 
   it('les placeholders ({player}, {power}, {name}) et la mise en forme Markdown sont conservés', () => {
     const bad = pairs()
-      .filter(([, fr, en]) => filled(en))
+      .filter(([, , en]) => filled(en))
       .filter(
         ([, fr, en]) =>
           placeholders(fr).join() !== placeholders(en!).join() ||
