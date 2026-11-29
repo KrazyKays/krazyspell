@@ -39,6 +39,7 @@ import { STORY } from '../data/story';
 import { LORE } from '../data/lore';
 import { COMMISSION_TEMPLATES } from '../data/commissions';
 import { INK_RECIPES, LOCATIONS, RANKS, locationById, materialById, recipeById } from '../data/world';
+import { t } from '../i18n';
 
 export const SAVE_VERSION = 1;
 export const DAILY_INK = 8;
@@ -121,9 +122,10 @@ export function newState(playerName: string): GameState {
 
 /** Âge à partir duquel un flacon change de caractère, et effet produit. */
 export const INK_AGING: Record<string, { age: number; label: string; power?: number; stability?: number; text: string }> = {
-  ambree: { age: 4, label: 'Ambrée mûrie', stability: 5, text: 'L’ambrée mûrit : après 4 jours, +5 de stabilité.' },
-  argentee: { age: 5, label: 'Argentée ternie', power: -1, text: 'L’argentée se ternit : après 5 jours, elle perd son bonus de puissance.' },
-  nocturne: { age: 3, label: 'Nocturne apaisée', stability: 10, text: 'La nocturne s’apaise : après 3 jours, +10 de stabilité.' },
+  // Accesseurs : libellés traduits à la lecture, une fois la langue choisie.
+  ambree: { age: 4, get label() { return t('Ambrée mûrie'); }, stability: 5, get text() { return t('L’ambrée mûrit : après 4 jours, +5 de stabilité.'); } },
+  argentee: { age: 5, get label() { return t('Argentée ternie'); }, power: -1, get text() { return t('L’argentée se ternit : après 5 jours, elle perd son bonus de puissance.'); } },
+  nocturne: { age: 3, get label() { return t('Nocturne apaisée'); }, stability: 10, get text() { return t('La nocturne s’apaise : après 3 jours, +10 de stabilité.'); } },
 };
 
 /** Complète une sauvegarde ancienne ou partielle avec les valeurs par défaut. */
@@ -289,11 +291,11 @@ export class Game {
     return Object.entries(t.inputs).every(([m, n]) => (this.state.materials[m] ?? 0) >= n);
   }
   buildTool(id: string) {
-    const t = toolById.get(id);
-    if (!t || !this.canBuild(id)) return;
-    for (const [m, n] of Object.entries(t.inputs)) this.state.materials[m] -= n;
+    const tool = toolById.get(id);
+    if (!tool || !this.canBuild(id)) return;
+    for (const [m, n] of Object.entries(tool.inputs)) this.state.materials[m] -= n;
     this.state.tools.push(id);
-    this.notify('ressource', `Outil fabriqué : ${t.name}.`);
+    this.notify('ressource', t('Outil fabriqué : {name}.', { name: tool.name }));
     if (this.state.equipped.length < this.toolSlots()) this.state.equipped.push(id);
     this.changed();
   }
@@ -301,7 +303,7 @@ export class Game {
     const s = this.state;
     if (!s.tools.includes(id)) return null;
     if (s.equipped.includes(id)) s.equipped = s.equipped.filter((x) => x !== id);
-    else if (s.equipped.length >= this.toolSlots()) return `Le pupitre ne porte que ${this.toolSlots()} outils.`;
+    else if (s.equipped.length >= this.toolSlots()) return t('Le pupitre ne porte que {n} outils.', { n: this.toolSlots() });
     else s.equipped.push(id);
     this.changed();
     return null;
@@ -311,15 +313,15 @@ export class Game {
   /** Raison pour laquelle on ne peut pas forger cette ligature, ou null. */
   ligatureBlocker(a: string, b: string): string | null {
     const s = this.state;
-    if (s.rank < LIGATURE_RANK) return `Les ligatures s’apprennent au rang ${RANKS[LIGATURE_RANK].title}.`;
-    if (a === b) return 'Une ligature unit deux glyphes différents.';
+    if (s.rank < LIGATURE_RANK) return t('Les ligatures s’apprennent au rang {rank}.', { rank: RANKS[LIGATURE_RANK].title });
+    if (a === b) return t('Une ligature unit deux glyphes différents.');
     const ga = glyphById.get(a);
     const gb = glyphById.get(b);
-    if (!ga || !gb) return 'Glyphe inconnu.';
-    if (ga.family === 'coeur' || gb.family === 'coeur') return 'Un cœur ne se ligature pas.';
-    if ((s.glyphs[a] ?? 0) < 2 || (s.glyphs[b] ?? 0) < 2) return 'Les deux glyphes doivent être au moins « étudiés ».';
-    if (s.ligatures.includes(`${a}+${b}`)) return 'Cette ligature est déjà dans ton grimoire.';
-    if (s.ink < LIGATURE_FORGE_INK) return `Il faut ${LIGATURE_FORGE_INK} encres pour les essais.`;
+    if (!ga || !gb) return t('Glyphe inconnu.');
+    if (ga.family === 'coeur' || gb.family === 'coeur') return t('Un cœur ne se ligature pas.');
+    if ((s.glyphs[a] ?? 0) < 2 || (s.glyphs[b] ?? 0) < 2) return t('Les deux glyphes doivent être au moins « étudiés ».');
+    if (s.ligatures.includes(`${a}+${b}`)) return t('Cette ligature est déjà dans ton grimoire.');
+    if (s.ink < LIGATURE_FORGE_INK) return t('Il faut {n} encres pour les essais.', { n: LIGATURE_FORGE_INK });
     return null;
   }
   forgeLigature(a: string, b: string): string | null {
@@ -327,7 +329,7 @@ export class Game {
     if (err) return err;
     this.state.ink -= LIGATURE_FORGE_INK;
     this.state.ligatures.push(`${a}+${b}`);
-    this.notify('glyphe', `Ligature forgée : ${glyphById.get(a)!.name}‿${glyphById.get(b)!.name}.`);
+    this.notify('glyphe', t('Ligature forgée : {a}‿{b}.', { a: glyphById.get(a)!.name, b: glyphById.get(b)!.name }));
     this.changed();
     return null;
   }
@@ -343,16 +345,16 @@ export class Game {
   }
   attemptMastery(glyph: string, draft: SealDraft): { ok: boolean; message: string } {
     const m = masteryByGlyph.get(glyph);
-    if (!m || !this.masteryAvailable(glyph)) return { ok: false, message: 'Ce défi n’est pas accessible.' };
-    if (!draftGlyphIds(draft).includes(glyph)) return { ok: false, message: `Le sceau doit contenir ${glyphById.get(glyph)?.name}.` };
-    if (!meetsRequirement(this.read(draft), m.requirement)) return { ok: false, message: 'Ce sceau ne relève pas le défi.' };
+    if (!m || !this.masteryAvailable(glyph)) return { ok: false, message: t('Ce défi n’est pas accessible.') };
+    if (!draftGlyphIds(draft).includes(glyph)) return { ok: false, message: t('Le sceau doit contenir {name}.', { name: String(glyphById.get(glyph)?.name) }) };
+    if (!meetsRequirement(this.read(draft), m.requirement)) return { ok: false, message: t('Ce sceau ne relève pas le défi.') };
     const res = this.cast(draft);
     if (res.error) return { ok: false, message: res.error };
     this.state.glyphs[glyph] = 4;
-    this.notify('glyphe', `${glyphById.get(glyph)!.name} : virtuosité atteinte !`);
-    this.grant({ savoir: m.savoir }, `Défi « ${m.title} »`);
+    this.notify('glyphe', t('{name} : virtuosité atteinte !', { name: glyphById.get(glyph)!.name }));
+    this.grant({ savoir: m.savoir }, t('Défi « {title} »', { title: m.title }));
     this.changed();
-    return { ok: true, message: `Virtuosité : ${glyphById.get(glyph)!.name} apporte désormais +3 de stabilité à tes sceaux.` };
+    return { ok: true, message: t('Virtuosité : {name} apporte désormais +3 de stabilité à tes sceaux.', { name: glyphById.get(glyph)!.name }) };
   }
 
   // ─────────── Récompenses ───────────
@@ -361,11 +363,11 @@ export class Game {
     const parts: string[] = [];
     if (r.savoir) {
       s.savoir += r.savoir;
-      parts.push(`+${r.savoir} savoir`);
+      parts.push(t('+{n} savoir', { n: r.savoir }));
     }
     if (r.ink) {
       s.ink += r.ink;
-      parts.push(`+${r.ink} encre`);
+      parts.push(t('+{n} encre', { n: r.ink }));
     }
     for (const [m, n] of Object.entries(r.materials ?? {})) {
       s.materials[m] = (s.materials[m] ?? 0) + n;
@@ -376,17 +378,17 @@ export class Game {
     for (const loc of r.locations ?? []) {
       if (!s.locations.includes(loc)) {
         s.locations.push(loc);
-        this.notify('info', `Nouveau lieu sur la carte : ${locationById.get(loc)?.name ?? loc}.`);
+        this.notify('info', t('Nouveau lieu sur la carte : {name}.', { name: locationById.get(loc)?.name ?? loc }));
       }
     }
     for (const lo of r.lore ?? []) {
       if (!s.lore.includes(lo)) {
         s.lore.push(lo);
         const entry = LORE.find((e) => e.id === lo);
-        if (entry) this.notify('info', `Codex : « ${entry.title} » ajouté au grimoire.`);
+        if (entry) this.notify('info', t('Codex : « {title} » ajouté au grimoire.', { title: entry.title }));
       }
     }
-    if (parts.length) this.notify(r.savoir ? 'savoir' : 'ressource', `${source ? source + ' : ' : ''}${parts.join(', ')}`);
+    if (parts.length) this.notify(r.savoir ? 'savoir' : 'ressource', source ? t('{source} : {rewards}', { source, rewards: parts.join(', ') }) : parts.join(', '));
     for (const f of r.flags ?? []) this.setFlag(f);
     this.checkRank();
   }
@@ -402,7 +404,7 @@ export class Game {
     let next = RANKS[s.rank + 1];
     while (next && s.savoir >= next.savoir) {
       s.rank = next.level;
-      this.notify('rang', `Nouveau rang : ${next.title} !`);
+      this.notify('rang', t('Nouveau rang : {rank} !', { rank: next.title }));
       this.grant(next.unlocks);
       this.emit({ type: 'rank', level: s.rank });
       next = RANKS[s.rank + 1];
@@ -417,7 +419,7 @@ export class Game {
     // Premier glyphe : les commissions du jour 1 (vides faute de glyphe connu) sont tirées
     // tout de suite, plutôt que d’annoncer « toutes honorées » jusqu’au lendemain.
     if (this.knownGlyphs().length === 1 && this.state.commissions.length === 0 && this.state.commissionsDone === 0) this.generateCommissions();
-    this.notify('glyphe', `Glyphe appris : ${g.name} (${g.runeName}).`);
+    this.notify('glyphe', t('Glyphe appris : {name} ({rune}).', { name: g.name, rune: g.runeName }));
     this.emit({ type: 'learnGlyph', id });
   }
 
@@ -434,8 +436,8 @@ export class Game {
     if (!l || this.state.lessonsDone.includes(id)) return;
     for (const g of l.teaches) this.learnGlyph(g);
     this.state.lessonsDone.push(id);
-    this.notify('quete', `Leçon terminée : ${l.title}.`);
-    this.grant(l.rewards, 'Leçon');
+    this.notify('quete', t('Leçon terminée : {title}.', { title: l.title }));
+    this.grant(l.rewards, t('Leçon'));
     this.emit({ type: 'lesson', id });
     this.changed();
   }
@@ -446,11 +448,11 @@ export class Game {
    * Renvoie un message d’erreur ou null.
    */
   cannotPay(draft: SealDraft, effect: SpellEffect): string | null {
-    if (effect.status === 'incomplet') return 'Le sceau est incomplet.';
-    if (effect.inkCost > this.state.ink) return `Encre insuffisante (${effect.inkCost} requis, ${this.state.ink} en réserve).`;
+    if (effect.status === 'incomplet') return t('Le sceau est incomplet.');
+    if (effect.inkCost > this.state.ink) return t('Encre insuffisante ({cost} requis, {left} en réserve).', { cost: effect.inkCost, left: this.state.ink });
     if (draft.ink !== 'commune' && (this.state.specialInks[draft.ink] ?? 0) < 1)
-      return `Il ne te reste plus de flacon d’${inkById.get(draft.ink)?.name.toLowerCase()}.`;
-    for (const id of [draft.core, ...draft.ring]) if (id && !this.canTrace(id)) return 'Tu ne sais pas tracer tous ces glyphes.';
+      return t('Il ne te reste plus de flacon d’{ink}.', { ink: String(inkById.get(draft.ink)?.name.toLowerCase()) });
+    for (const id of [draft.core, ...draft.ring]) if (id && !this.canTrace(id)) return t('Tu ne sais pas tracer tous ces glyphes.');
     return null;
   }
 
@@ -480,7 +482,7 @@ export class Game {
     if (!this.generated.has(id)) {
       const p = generatePuzzle(`jour#${date}#${tier}`, tierGlyphs(tier), {
         id,
-        title: `Défi du ${frenchDate(date)}`,
+        title: t('Défi du {date}', { date: frenchDate(date) }),
         goals: 3,
       });
       if (p) p.rewards = { savoir: 15, ink: 6 };
@@ -494,7 +496,7 @@ export class Game {
     if (!tier) return null;
     const id = `aleatoire-${seed}`;
     if (!this.generated.has(id))
-      this.generated.set(id, generatePuzzle(`libre#${seed}#${tier}`, tierGlyphs(tier), { id, title: `Énigme du Val n° ${seed}` }));
+      this.generated.set(id, generatePuzzle(`libre#${seed}#${tier}`, tierGlyphs(tier), { id, title: t('Énigme du Val n° {seed}', { seed }) }));
     return this.generated.get(id) ?? null;
   }
   /** Énigme remixée (Nouvelle partie +) : première réussite récompensée, puis records. */
@@ -502,7 +504,7 @@ export class Game {
     const done = (this.state.remixDone ??= {});
     if (!done[id]) {
       done[id] = stars;
-      this.grant(reward, 'Énigme remixée');
+      this.grant(reward, t('Énigme remixée'));
     } else if (stars > done[id]) done[id] = stars;
     this.changed();
   }
@@ -510,10 +512,10 @@ export class Game {
     const prev = this.state.dailyRecords[date];
     if (!prev) {
       this.state.dailyRecords[date] = rec;
-      this.grant({ savoir: 15, ink: 6 }, `Défi du ${frenchDate(date)}`);
+      this.grant({ savoir: 15, ink: 6 }, t('Défi du {date}', { date: frenchDate(date) }));
     } else if (rec.ink < prev.ink || (rec.ink === prev.ink && rec.casts < prev.casts)) {
       this.state.dailyRecords[date] = rec;
-      this.notify('info', 'Nouveau record personnel pour ce défi.');
+      this.notify('info', t('Nouveau record personnel pour ce défi.'));
     }
     this.changed();
   }
@@ -551,7 +553,7 @@ export class Game {
   }
   setHands(ids: string[]): string | null {
     const uniq = [...new Set(ids)].filter((x) => HAND_CANDIDATES.includes(x));
-    if (uniq.length !== HANDS_COUNT) return `Il faut exactement ${HANDS_COUNT} mains.`;
+    if (uniq.length !== HANDS_COUNT) return t('Il faut exactement {n} mains.', { n: HANDS_COUNT });
     this.state.hands = uniq;
     for (const h of HAND_CANDIDATES) this.state.flags = this.state.flags.filter((f) => f !== `main:${h}`);
     for (const h of uniq) this.state.flags.push(`main:${h}`);
@@ -561,7 +563,7 @@ export class Game {
   }
   /** Trace le sceau final. Renvoie sa nature, ou ce qui manque à un pacte. */
   traceFinalSeal(draft: SealDraft): { kind: PactKind | null; missing: string[]; error?: string } {
-    if (this.hasFlag('sceau-final-trace')) return { kind: null, missing: [], error: 'Le sceau final est déjà tracé.' };
+    if (this.hasFlag('sceau-final-trace')) return { kind: null, missing: [], error: t('Le sceau final est déjà tracé.') };
     const preview = this.read(draft, true);
     const reading = readPact(draft, preview);
     if (!reading.kind) return reading;
@@ -595,8 +597,8 @@ export class Game {
     if (!d) return;
     const first = !this.state.duelsWon[id];
     this.state.duelsWon[id] = (this.state.duelsWon[id] ?? 0) + 1;
-    if (first) this.grant(d.rewards, `Duel « ${d.title} »`);
-    else if (d.friendly) this.grant({ savoir: 4 }, 'Revanche amicale');
+    if (first) this.grant(d.rewards, t('Duel « {title} »', { title: d.title }));
+    else if (d.friendly) this.grant({ savoir: 4 }, t('Revanche amicale'));
     this.emit({ type: 'duel', id });
     this.changed();
   }
@@ -610,7 +612,7 @@ export class Game {
     s.ink -= effect.inkCost;
     if (draft.ink !== 'commune') this.consumeFlask(draft.ink);
     if (effect.status === 'echec') {
-      this.log('Un sceau s’est rompu au lancer.');
+      this.log(t('Un sceau s’est rompu au lancer.'));
       this.changed();
       return { effect };
     }
@@ -625,14 +627,14 @@ export class Game {
         this.notify(
           'glyphe',
           lvl + 1 === 2
-            ? `${g.name} est désormais étudié : une nouvelle propriété apparaît au grimoire.`
-            : `${g.name} est maîtrisé : il te coûte 1 encre de moins.`,
+            ? t('{name} est désormais étudié : une nouvelle propriété apparaît au grimoire.', { name: g.name })
+            : t('{name} est maîtrisé : il te coûte 1 encre de moins.', { name: g.name }),
         );
       }
     }
     if (!s.signatures.includes(effect.signature)) {
       s.signatures.push(effect.signature);
-      this.grant({ savoir: SAVOIR_SIGNATURE }, 'Nouveau sort');
+      this.grant({ savoir: SAVOIR_SIGNATURE }, t('Nouveau sort'));
     }
     this.emit({ type: 'cast', effect });
     this.changed();
@@ -643,7 +645,7 @@ export class Game {
     if (name === 'Le Premier Interdit') this.state.transgressions += 1;
     if (this.state.discoveries.includes(name)) return false;
     this.state.discoveries.push(name);
-    this.notify('decouverte', `Découverte : ${name}`);
+    this.notify('decouverte', t('Découverte : {name}', { name: t(name) }));
     this.grant({ savoir: SAVOIR_DISCOVERY });
     if (name === 'Le Premier Interdit') this.setFlag('premier-interdit');
     this.emit({ type: 'discover', name });
@@ -656,11 +658,11 @@ export class Game {
     const prev = this.state.puzzlesDone[id] ?? 0;
     if (!prev) {
       this.state.puzzlesDone[id] = stars;
-      this.grant(p.rewards, `Énigme « ${p.title} »`);
+      this.grant(p.rewards, t('Énigme « {title} »', { title: p.title }));
       this.emit({ type: 'puzzle', id });
     } else if (stars > prev) {
       this.state.puzzlesDone[id] = stars;
-      this.grant({ savoir: 5 * (stars - prev) }, 'Solution plus élégante');
+      this.grant({ savoir: 5 * (stars - prev) }, t('Solution plus élégante'));
     }
     this.changed();
   }
@@ -669,11 +671,11 @@ export class Game {
     const s = this.state;
     s.spells.unshift({
       id: `sort-${Date.now().toString(36)}-${s.spells.length}`,
-      name: name.trim() || 'Sort sans nom',
+      name: name.trim() || t('Sort sans nom'),
       draft: structuredClone(draft),
       createdDay: s.day,
     });
-    this.notify('info', `« ${s.spells[0].name} » consigné au grimoire.`);
+    this.notify('info', t('« {name} » consigné au grimoire.', { name: s.spells[0].name }));
     this.emit({ type: 'saveSpell' });
     this.changed();
   }
@@ -698,7 +700,7 @@ export class Game {
     const bonus = this.weather().gatherBonus?.[loc] ?? {};
     const mats = { ...l.gather };
     for (const [m, n] of Object.entries(bonus)) mats[m] = (mats[m] ?? 0) + n;
-    this.grant({ materials: mats }, `Récolte (${l.name})`);
+    this.grant({ materials: mats }, t('Récolte ({place})', { place: l.name }));
     this.changed();
   }
   visit(loc: string) {
@@ -724,7 +726,7 @@ export class Game {
       const list = (this.state.inkBatches[k] ??= []);
       for (let i = 0; i < n; i++) list.push(this.state.day);
     }
-    this.notify('ressource', `Préparé : ${r.name}.`);
+    this.notify('ressource', t('Préparé : {name}.', { name: r.name }));
     const f = `craft:${recipeId}`;
     if (!this.hasFlag(f)) this.state.flags.push(f);
     this.emit({ type: 'craft', recipe: recipeId });
@@ -743,7 +745,7 @@ export class Game {
     s.ink += ration;
     this.generateCommissions();
     const w = this.weather();
-    this.notify('info', `Jour ${s.day} — ${w.name}. La Source d’Encre t’a laissé ${ration} unités d’encre.`);
+    this.notify('info', t('Jour {day} — {weather}. La Source d’Encre t’a laissé {n} unités d’encre.', { day: s.day, weather: w.name, n: ration }));
     this.changed();
   }
 
@@ -778,18 +780,18 @@ export class Game {
 
   fulfillCommission(id: string, draft: SealDraft): { ok: boolean; message: string; effect?: SpellEffect } {
     const c = this.state.commissions.find((x) => x.id === id);
-    if (!c) return { ok: false, message: 'Commission introuvable.' };
+    if (!c) return { ok: false, message: t('Commission introuvable.') };
     const preview = this.read(draft);
     if (!meetsRequirement(preview, c.requirement))
-      return { ok: false, message: 'Ce sceau ne répond pas à la demande.', effect: preview };
+      return { ok: false, message: t('Ce sceau ne répond pas à la demande.'), effect: preview };
     const res = this.cast(draft);
     if (res.error) return { ok: false, message: res.error, effect: res.effect };
     this.state.commissions = this.state.commissions.filter((x) => x.id !== id);
     this.state.commissionsDone += 1;
-    this.grant(c.reward, 'Commission');
+    this.grant(c.reward, t('Commission'));
     this.emit({ type: 'commission' });
     this.changed();
-    return { ok: true, message: 'Commande honorée : on te remercie chaleureusement.', effect: res.effect };
+    return { ok: true, message: t('Commande honorée : on te remercie chaleureusement.'), effect: res.effect };
   }
 
   // ─────────── Quêtes ───────────
@@ -857,7 +859,7 @@ export class Game {
         if (!(q.requiresFlags ?? []).every((f) => s.flags.includes(f))) continue;
         s.questsActive.push(q.id);
         s.questProgress[q.id] = q.objectives.map(() => 0);
-        this.notify('quete', `Nouvelle quête : ${q.title}`);
+        this.notify('quete', t('Nouvelle quête : {title}', { title: q.title }));
         changed = true;
       }
       for (const id of [...s.questsActive]) {
@@ -867,9 +869,9 @@ export class Game {
         if (q.objectives.every((_, i) => this.objectiveDone(q, i))) {
           s.questsActive = s.questsActive.filter((x) => x !== id);
           s.questsDone.push(id);
-          this.notify('quete', `Quête accomplie : ${q.title}`);
+          this.notify('quete', t('Quête accomplie : {title}', { title: q.title }));
           this.log(q.epilogue);
-          this.grant(q.rewards, 'Quête');
+          this.grant(q.rewards, t('Quête'));
           this.checkScenes();
           changed = true;
         }

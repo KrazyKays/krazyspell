@@ -13,6 +13,7 @@ import { newState } from './game';
 import { generatePuzzle } from './generator';
 import { tierGlyphs } from '../data/archetypes';
 import { PUZZLES } from '../data/puzzles';
+import { t } from '../i18n';
 
 export const REMIX_PER_LOCATION = 2;
 export const REMIX_REWARD = { savoir: 20, ink: 5 };
@@ -36,7 +37,7 @@ export function newGamePlusState(prev: GameState): GameState {
     customPuzzles: structuredClone(prev.customPuzzles),
     dailyRecords: structuredClone(prev.dailyRecords),
     settings: { ...prev.settings },
-    log: [{ day: 1, text: `Cycle ${(prev.cycle ?? 1) + 1} : tout recommence, mais ta main se souvient.` }],
+    log: [{ day: 1, text: t('Cycle {n} : tout recommence, mais ta main se souvient.', { n: (prev.cycle ?? 1) + 1 }) }],
   };
 }
 
@@ -55,7 +56,7 @@ export function remixPuzzle(cycle: number, location: string, n: number, tier: nu
   if (cycle < 2 || tier < 1) return null;
   const id = `remix-${cycle}-${location}-${n}-t${tier}`;
   if (!cache.has(id)) {
-    const p = generatePuzzle(`remix#${cycle}#${location}#${n}#${tier}`, tierGlyphs(tier), { id, title: `Variation n° ${n} — cycle ${cycle}` });
+    const p = generatePuzzle(`remix#${cycle}#${location}#${n}#${tier}`, tierGlyphs(tier), { id, title: t('Variation n° {n} — cycle {cycle}', { n, cycle }) });
     if (p) {
       p.location = location;
       p.rewards = { ...REMIX_REWARD };
