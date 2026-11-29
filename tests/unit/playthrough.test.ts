@@ -199,7 +199,7 @@ describe('partie complète des actes 1 et 2', () => {
     }
     const mains = QUESTS.filter((q) => q.main).map((q) => q.id);
     const missing = mains.filter((id) => !game.state.questsDone.includes(id));
-    expect(missing, `quêtes bloquées (actives : ${game.state.questsActive.join(', ')})`).toEqual([]);
+    expect(missing, `quêtes bloquées (actives : ${game.state.questsActive.join(', ')} ; faites : ${game.state.questsDone.join(', ')} ; drapeaux : ${game.state.flags.filter((f) => !f.includes(':')).join(', ')} ; scènes en attente : ${game.state.pendingScenes.join(', ')})`).toEqual([]);
     expect(game.hasFlag('fin-acte-1')).toBe(true);
     expect(game.hasFlag('fin-acte-2')).toBe(true);
     expect(game.state.rank).toBeGreaterThanOrEqual(4);

@@ -178,7 +178,7 @@ export const DUELS: DuelDef[] = [
     opponent: 'archiviste',
     location: 'concile',
     intro:
-      'Le vote a échoué. Le Grand Archiviste se lève du banc des maîtres, ouvre son étui, et en tire une plume d’argent que personne n’a vue servir depuis un siècle. Il ne tremble pas. Il a peur, mais il ne tremble pas. « Tu crois que je veux le mal du Dormeur ? Je veux un siècle. Un seul siècle de plus pour le Val. Je tracerai le second ancrage, avec ou sans le Concile — à moins que tu me prennes ma plume. »',
+      'Le vote a échoué. Mathurin Lescure, Grand Archiviste de l’Ordre, se lève du banc des maîtres, ouvre son étui, et en tire une plume d’argent que personne n’a vue servir depuis un siècle. Il ne tremble pas. Il a peur, mais il ne tremble pas. « Tu crois que je veux le mal du Dormeur ? Je veux un siècle. Un seul siècle de plus pour le Val. Je tracerai le second ancrage, avec ou sans le Concile — à moins que tu me prennes ma plume. »',
     outro:
       'Ton dernier contre défait sa Résonance au moment exact où elle tombe, et la plume d’argent roule sur les dalles du Concile. Le Grand Archiviste ne la ramasse pas. Il s’assied, très lentement, comme un vieil homme qu’il n’avait jamais accepté d’être. « Un siècle, dit-il. Je voulais seulement un siècle. » Personne n’a rien. Ysaline lui pose la main sur l’épaule.',
     defeat:

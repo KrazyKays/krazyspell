@@ -61,6 +61,19 @@ Le composant central `ui/sealEditor.ts` (table à dessin) est réutilisé partou
 | une scène | `data/story.ts` | — |
 | une entrée de codex | `data/lore.ts` + récompense `lore` | `content.test.ts` |
 
+## Traductions
+
+Deux mécanismes, dans `src/i18n/` :
+
+- **Interface** — `t('Phrase française exacte', { n })` (`src/i18n/index.ts`). La phrase française est la clé (à la gettext) ; `{x}` est une variable. Toujours une chaîne **littérale** en premier argument (sinon l’extraction ne la voit pas) ; jamais d’appel `t()` au niveau module : la langue est appliquée après le chargement des modules (d’où `NAV` et `TABS` en fonctions). Les libellés tenus dans des tables (`TAG_LABELS`, `FAMILY_NAMES`) passent par `tagLabel()` / `familyName()`. Les accords (pluriels) se font avec deux clés plutôt qu’en concaténant des morceaux.
+- **Données** — une surcouche par identifiant (`DATA_EN` dans `src/i18n/en/data.ts`) remplace au démarrage les champs textuels des glyphes, éléments, lieux, matériaux, personnages, outils, météos, rangs, cercles, encres et recettes. Les fichiers de `src/data` restent la source française et ne sont jamais modifiés par la traduction.
+
+**Traduire** : `npm run i18n:extract` liste les chaînes `t()` et leur couverture (et écrit `docs/i18n/catalogue.json`) ; ajouter les clés manquantes dans `src/i18n/en/ui.ts` (terminologie en tête du fichier). `tests/unit/i18n.test.ts` vérifie que chaque clé a une traduction non vide, que les variables `{x}` sont conservées et que chaque glyphe, élément et lieu a sa surcouche.
+
+**Ajouter une langue** : créer `src/i18n/<code>/ui.ts` et `data.ts` sur le modèle anglais, élargir le type `Lang`, ajouter le dictionnaire à `DICTS` et la surcouche dans `applyLanguage`, puis proposer la langue à l’écran titre (`main.ts`) et dans les Réglages.
+
+**Reste en français pour ce jalon** (à traduire au prochain) : les leçons (`lessons.ts`), le codex (`lore.ts`), les scènes et l’épilogue (`story.ts`, `endings.ts`), les quêtes, commissions, énigmes, duels et défis de virtuosité (`quests.ts`, `commissions.ts`, `puzzles.ts`, `duels.ts`, `mastery.ts`), les objets des scènes (`bench.ts`, `archetypes.ts`) et tous les messages produits par le moteur (`src/core` : lecture de l’effet, notes de stabilité, exigences, résultats de lancer, erreurs). Les noms de réactions découvertes (carnet) en font partie.
+
 ## Sauvegarde
 
 `localStorage` (clé `atelier-des-sceaux/sauvegarde`), versionnée (`SAVE_VERSION`). `migrate()` complète toute sauvegarde ancienne avec les valeurs par défaut. L’export/import passe par un code base64 (Réglages).

@@ -8,9 +8,9 @@
  */
 import { UI_EN } from './en/ui';
 import { DATA_EN, type DataOverlay } from './en/data';
-import { GLYPHS } from '../data/glyphs';
+import { GLYPHS, CIRCLES, INKS } from '../data/glyphs';
 import { ELEMENTS } from '../data/elements';
-import { LOCATIONS, MATERIALS, RANKS } from '../data/world';
+import { INK_RECIPES, LOCATIONS, MATERIALS, RANKS } from '../data/world';
 import { CHARACTERS } from '../data/characters';
 import { TOOLS } from '../data/tools';
 import { WEATHERS } from '../data/weather';
@@ -49,6 +49,9 @@ export function applyLanguage(l: Lang) {
   patch(CHARACTERS, d.characters);
   patch(TOOLS, d.tools);
   patch(WEATHERS, d.weathers);
+  patch(CIRCLES, d.circles);
+  patch(INKS, d.inks);
+  patch(INK_RECIPES, d.recipes);
   for (const r of RANKS) if (d.ranks?.[r.level]) r.title = d.ranks[r.level];
   for (const [k, v] of Object.entries(d.elements ?? {})) Object.assign(ELEMENTS[k as Element], v);
 }

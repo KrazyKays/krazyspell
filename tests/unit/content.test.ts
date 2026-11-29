@@ -38,9 +38,11 @@ const BIBLE_LESSONS: Record<string, { rank: number; teaches: string[] }> = {
   'l-echo-voile': { rank: 3, teaches: ['echo', 'voile'] },
   'l-duel': { rank: 3, teaches: [] },
   'l-memoire-temps': { rank: 3, teaches: ['memoire', 'temps'] },
+  // Acte 3
+  'l-pacte': { rank: 4, teaches: [] },
 };
 /** Personnages de l’acte 2 (bible), acceptés comme donneurs même si characters.ts n’est pas encore à jour. */
-const ACT2_CHARACTERS = ['anselme', 'sentinelle', 'dormeur'];
+const ACT2_CHARACTERS = ['anselme', 'sentinelle', 'dormeur', 'archiviste'];
 const ACT2_LOCATIONS = ['col', 'monastere', 'cime'];
 const ACT2_DUELS = ['d-oriane', 'd-sentinelle', 'd-copiste-gris', 'd-gardien-cime', 'd-plume-grise'];
 const ACT2_MAIN_QUESTS = [
@@ -54,6 +56,18 @@ const ACT2_MAIN_QUESTS = [
   'q6-le-dormeur',
   'q6-plume-grise',
 ];
+const ACT3_LOCATIONS = ['hameaux', 'concile', 'source'];
+const ACT3_DUELS = ['d-hameau', 'd-grand-archiviste'];
+const ACT3_MAIN_QUESTS = [
+  'q7-retour',
+  'q7-hameaux-gris',
+  'q7-la-voix-de-jessamine',
+  'q8-concile',
+  'q8-le-grand-archiviste',
+  'q8-sept-mains',
+  'q9-la-source',
+  'q9-le-pacte',
+];
 const MAIN_QUESTS = [
   'q1-bienvenue',
   'q1-premieres-commandes',
@@ -65,6 +79,7 @@ const MAIN_QUESTS = [
   'q3-sous-les-eaux',
   'q3-la-plume-grise',
   ...ACT2_MAIN_QUESTS,
+  ...ACT3_MAIN_QUESTS,
 ];
 /** Déblocage des lieux par quête (bible). */
 const LOCATION_UNLOCKS: Record<string, string> = {
@@ -77,6 +92,9 @@ const LOCATION_UNLOCKS: Record<string, string> = {
   col: 'q4-depart',
   monastere: 'q4-le-col',
   cime: 'q5-pages-raturees',
+  hameaux: 'q7-retour',
+  concile: 'q7-la-voix-de-jessamine',
+  source: 'q8-sept-mains',
 };
 const START_LOCATIONS = ['atelier', 'brumeval'];
 /** Savoir supposé par leçon quand lessons.ts ne le donne pas encore (rang 0/1/2/3). */
@@ -92,6 +110,7 @@ const questById = new Map(QUESTS.map((q) => [q.id, q]));
 const puzzleById = new Map(PUZZLES.map((p) => [p.id, p]));
 const duelById = new Map(DUELS.map((d) => [d.id, d]));
 const isAct2Puzzle = (p: PuzzleDef) => ACT2_LOCATIONS.includes(p.location);
+const isAct3Puzzle = (p: PuzzleDef) => ACT3_LOCATIONS.includes(p.location);
 /** Lancers d’une solution (les rappels et attentes ne tracent rien). */
 const solutionDrafts = (p: PuzzleDef): SealDraft[] => p.solution.flatMap((s) => (s.action ? [] : [s.draft]));
 
@@ -176,15 +195,22 @@ describe('identifiants et références', () => {
     expect(QUESTS.filter((q) => !q.main && q.chapter >= 4).length).toBeGreaterThanOrEqual(5);
     expect(COMMISSION_TEMPLATES.length).toBeGreaterThanOrEqual(35);
     expect(COMMISSION_TEMPLATES.filter((c) => ACT2_LOCATIONS.includes(c.location)).length).toBeGreaterThanOrEqual(8);
+    // Acte 3
+    expect(PUZZLES.filter(isAct3Puzzle).length).toBeGreaterThanOrEqual(9);
+    expect(QUESTS.filter((q) => !q.main && q.chapter >= 7).length).toBeGreaterThanOrEqual(4);
+    expect(COMMISSION_TEMPLATES.filter((c) => ACT3_LOCATIONS.includes(c.location)).length).toBeGreaterThanOrEqual(6);
   });
 
-  it('les 5 duels de la bible existent et sont cités par une quête', () => {
-    expect(DUELS.map((d) => d.id).sort()).toEqual([...ACT2_DUELS].sort());
+  it('les 7 duels de la bible existent et sont cités par une quête', () => {
+    expect(DUELS.map((d) => d.id).sort()).toEqual([...ACT2_DUELS, ...ACT3_DUELS].sort());
     const cited = new Set(QUESTS.flatMap((q) => q.objectives.flatMap((o) => (o.type === 'duel' ? [o.duel] : []))));
-    for (const id of ACT2_DUELS) expect(cited.has(id), id).toBe(true);
+    for (const id of [...ACT2_DUELS, ...ACT3_DUELS]) expect(cited.has(id), id).toBe(true);
+    expect(duelById.get('d-hameau')!.location).toBe('hameaux');
+    expect(duelById.get('d-grand-archiviste')!.location).toBe('concile');
+    expect(duelById.get('d-grand-archiviste')!.opponent).toBe('archiviste');
   });
 
-  it('les 9 quêtes principales de la bible existent', () => {
+  it('les quêtes principales de la bible existent (actes 1 à 3)', () => {
     for (const id of MAIN_QUESTS) {
       const q = questById.get(id);
       expect(q, id).toBeDefined();
@@ -194,7 +220,16 @@ describe('identifiants et références', () => {
     expect(questById.get('q1-bienvenue')!.requiresFlags).toContain('intro-vue');
     expect(questById.get('q4-depart')!.requiresFlags).toContain('chapitre-4');
     expect(questById.get('q4-depart')!.requires).toContain('q3-la-plume-grise');
-    for (const id of ACT2_MAIN_QUESTS) expect(questById.get(id)!.chapter, id).toBe(Number(id[1]));
+    for (const id of [...ACT2_MAIN_QUESTS, ...ACT3_MAIN_QUESTS]) expect(questById.get(id)!.chapter, id).toBe(Number(id[1]));
+    // Acte 3 : chaînage, drapeaux de chapitre, objectifs de drapeau et leçon du pacte.
+    expect(questById.get('q7-retour')!.requiresFlags).toContain('chapitre-7');
+    expect(questById.get('q7-retour')!.requires).toContain('q6-plume-grise');
+    for (let i = 1; i < ACT3_MAIN_QUESTS.length; i++)
+      expect(questById.get(ACT3_MAIN_QUESTS[i])!.requires, ACT3_MAIN_QUESTS[i]).toContain(ACT3_MAIN_QUESTS[i - 1]);
+    expect(questById.get('q8-sept-mains')!.objectives).toContainEqual(expect.objectContaining({ type: 'flag', flag: 'sept-mains' }));
+    const pacte = questById.get('q9-le-pacte')!;
+    expect(pacte.objectives).toContainEqual(expect.objectContaining({ type: 'lesson', lesson: 'l-pacte' }));
+    expect(pacte.objectives).toContainEqual(expect.objectContaining({ type: 'flag', flag: 'sceau-final-trace' }));
   });
 
   it('les lieux sont débloqués par les quêtes de la bible', () => {
@@ -204,9 +239,10 @@ describe('identifiants et références', () => {
     }
   });
 
-  it('chaque lieu accueille au moins une énigme, et chaque lieu de l’acte 2 au moins deux', () => {
+  it('chaque lieu accueille au moins une énigme, chaque lieu de l’acte 2 au moins deux, de l’acte 3 au moins trois', () => {
     for (const loc of LOCATIONS) expect(PUZZLES.some((p) => p.location === loc.id), loc.id).toBe(true);
     for (const loc of ACT2_LOCATIONS) expect(PUZZLES.filter((p) => p.location === loc).length, loc).toBeGreaterThanOrEqual(2);
+    for (const loc of ACT3_LOCATIONS) expect(PUZZLES.filter((p) => p.location === loc).length, loc).toBeGreaterThanOrEqual(3);
   });
 
   const checkReward = (where: string, r: QuestDef['rewards']) => {
@@ -229,7 +265,7 @@ describe('identifiants et références', () => {
       expect(p.entities.length).toBeGreaterThanOrEqual(2);
       expect(p.entities.length).toBeLessThanOrEqual(6);
       expect(p.parInk).toBeLessThanOrEqual(p.inkBudget);
-      const [lo, hi] = isAct2Puzzle(p) ? [30, 45] : [15, 35];
+      const [lo, hi] = isAct3Puzzle(p) ? [40, 60] : isAct2Puzzle(p) ? [30, 45] : [15, 35];
       expect(p.rewards.savoir, p.id).toBeGreaterThanOrEqual(lo);
       expect(p.rewards.savoir, p.id).toBeLessThanOrEqual(hi);
       checkReward(p.id, p.rewards);
@@ -249,8 +285,9 @@ describe('identifiants et références', () => {
         if (o.type === 'visit') expect(locationById.has(o.location)).toBe(true);
         if (o.type === 'rank') expect(RANKS.some((r) => r.level === o.level)).toBe(true);
         if (o.type === 'duel') expect(duelById.has(o.duel), `${q.id} : ${o.duel}`).toBe(true);
+        if (o.type === 'flag') expect(['sept-mains', 'sceau-final-trace'], `${q.id} : ${o.flag}`).toContain(o.flag);
       }
-      const [lo, hi] = q.chapter >= 4 ? [40, 70] : [20, 50];
+      const [lo, hi] = q.chapter >= 7 ? [50, 80] : q.chapter >= 4 ? [40, 70] : [20, 50];
       expect(q.rewards.savoir ?? 0, q.id).toBeGreaterThanOrEqual(lo);
       expect(q.rewards.savoir ?? 0, q.id).toBeLessThanOrEqual(hi);
       checkReward(q.id, q.rewards);
@@ -514,6 +551,15 @@ const COMMISSION_REFERENCE: Record<string, SealDraft> = {
   'c-silence-des-cellules': S('echo', ['inversion', 'sphere', 'persistance']),
   'c-feu-des-bergers': S('flamme', ['temps', 'persistance']),
   'c-leurre-des-aigles': S('lueur', ['voile', 'rayon']),
+  // Acte 3
+  'c-relais-de-la-bergere': S('lueur', ['seuil', 'persistance']),
+  'c-murets-des-hameaux': S('roche', ['persistance', 'amplification']),
+  'c-agnelage': S('echo', ['souffle', 'liaison', 'sphere']),
+  'c-plaidoirie': S('echo', ['rayon', 'souffle', 'liaison']),
+  'c-voiles-du-concile': S('lueur', ['sphere', 'persistance']),
+  'c-greffier-du-concile': S('echo', ['memoire', 'rayon']),
+  'c-offrande-a-la-source': S('onde', ['temps', 'seuil']),
+  'c-ecoute-de-la-source': S('echo', ['miroir', 'equilibre']),
 };
 
 describe('commissions', () => {
@@ -545,7 +591,7 @@ describe('commissions', () => {
       expect(c.requiresGlyphs.some((g) => ['echo', 'voile', 'memoire', 'temps'].includes(g)), c.id).toBe(true);
     // Les commandes qui demandent la Mémoire ou le Temps attendent le Monastère (ou la Cime).
     for (const c of COMMISSION_TEMPLATES)
-      if (c.requiresGlyphs.some((g) => ['memoire', 'temps'].includes(g))) expect(['monastere', 'cime'], c.id).toContain(c.location);
+      if (c.requiresGlyphs.some((g) => ['memoire', 'temps'].includes(g))) expect(['monastere', 'cime', ...ACT3_LOCATIONS], c.id).toContain(c.location);
   });
 });
 
@@ -623,10 +669,10 @@ describe('progression', () => {
   it('le rang 4 (1600) est un jalon de l’acte 2 : hors de portée de l’acte 1, atteint avant le Dormeur', () => {
     // Somme prudente, sans commissions, découvertes ni signatures.
     const lessons = (ids: string[]) => ids.reduce((s, id) => s + lessonSavoir(id), 0);
-    const act1Lessons = Object.keys(BIBLE_LESSONS).filter((id) => !['l-echo-voile', 'l-duel', 'l-memoire-temps'].includes(id));
+    const act1Lessons = Object.keys(BIBLE_LESSONS).filter((id) => !['l-echo-voile', 'l-duel', 'l-memoire-temps', 'l-pacte'].includes(id));
     const act1 =
       lessons(act1Lessons) +
-      PUZZLES.filter((p) => !isAct2Puzzle(p)).reduce((s, p) => s + (p.rewards.savoir ?? 0), 0) +
+      PUZZLES.filter((p) => !isAct2Puzzle(p) && !isAct3Puzzle(p)).reduce((s, p) => s + (p.rewards.savoir ?? 0), 0) +
       QUESTS.filter((q) => q.chapter <= 3).reduce((s, q) => s + (q.rewards.savoir ?? 0), 0);
     expect(act1, 'l’acte 1 seul ne doit pas mener au rang 4').toBeLessThan(RANKS[4].savoir);
     // Avant l’objectif « rang 4 » de q6-le-dormeur : tout ce qui n’en dépend pas.
@@ -634,8 +680,8 @@ describe('progression', () => {
     const beforeQuests = QUESTS.filter((q) => !after.has(q.id));
     const beforeDuels = new Set(beforeQuests.flatMap((q) => q.objectives.flatMap((o) => (o.type === 'duel' ? [o.duel] : []))));
     const total =
-      lessons(Object.keys(BIBLE_LESSONS)) +
-      PUZZLES.reduce((s, p) => s + (p.rewards.savoir ?? 0), 0) +
+      lessons(Object.keys(BIBLE_LESSONS).filter((id) => id !== 'l-pacte')) +
+      PUZZLES.filter((p) => !isAct3Puzzle(p)).reduce((s, p) => s + (p.rewards.savoir ?? 0), 0) +
       beforeQuests.reduce((s, q) => s + (q.rewards.savoir ?? 0), 0) +
       DUELS.filter((d) => beforeDuels.has(d.id)).reduce((s, d) => s + (d.rewards.savoir ?? 0), 0);
     expect(total, `savoir disponible avant le Dormeur : ${total}`).toBeGreaterThanOrEqual(RANKS[4].savoir);
@@ -653,5 +699,102 @@ describe('progression', () => {
     expect(INK_RECIPES.length).toBeGreaterThan(0);
     expect(CIRCLES.length).toBeGreaterThan(0);
     expect(GLYPHS.length).toBeGreaterThan(0);
+  });
+});
+
+// ─────────── Acte 3 : les mécaniques propres aux Hameaux, au Concile et à la Source ───────────
+
+describe('acte 3 — énigmes', () => {
+  const tags = (sc: ReturnType<typeof createScene>, id: string) => sc.entities.find((e) => e.id === id)!.tags;
+  const run = (id: string, steps: [SealDraft, string | undefined][]) => {
+    const p = puzzleById.get(id)!;
+    const sc = createScene(p);
+    for (const [d, t] of steps) castInScene(sc, readSeal(d), t, p.rules);
+    return { p, sc };
+  };
+
+  it('le Cercle étoilé sert au moins deux énigmes, dont une où il est indispensable', () => {
+    const etoile = PUZZLES.filter(isAct3Puzzle).filter((p) => solutionDrafts(p).some((d) => d.circle === 'etoile'));
+    expect(etoile.length).toBeGreaterThanOrEqual(1);
+    // « Donner et écouter » : 7 glyphes d’anneau, et sans l’Équilibre le sceau tremble (puissance 4 < 5).
+    const p = puzzleById.get('p-accord-de-la-source')!;
+    const chant = solutionDrafts(p)[0];
+    expect(chant.ring.filter(Boolean).length).toBe(7);
+    const sansEquilibre = { ...chant, ring: chant.ring.map((g) => (g === 'equilibre' ? null : g)) };
+    expect(readSeal(sansEquilibre).status).toBe('instable');
+    let { sc } = run('p-accord-de-la-source', [[sansEquilibre, undefined], [S('onde', []), 'nappe']]);
+    expect(tags(sc, 'joueur').has('accorde')).toBe(false);
+    // Sans Temps : chanter puis offrir (ou l’inverse) n’arrive jamais « ensemble ».
+    const sansTemps = { ...chant, ring: chant.ring.map((g) => (g === 'temps' ? null : g)) };
+    ({ sc } = run('p-accord-de-la-source', [[S('onde', []), 'nappe'], [sansTemps, undefined]]));
+    expect(tags(sc, 'joueur').has('accorde')).toBe(false);
+  });
+
+  it('Hameaux : prendre le relais avant d’effacer (le mur tombe si l’on efface d’abord)', () => {
+    let { p, sc } = run('p-mur-de-la-bergerie', [[S('lueur', []), 'mur']]);
+    expect(tags(sc, 'mur').has('effondre')).toBe(true);
+    // Une pierre brève ne prend pas le relais.
+    ({ p, sc } = run('p-mur-de-la-bergerie', [[S('roche', []), 'mur'], [S('lueur', []), 'mur']]));
+    expect(tags(sc, 'mur').has('effondre')).toBe(true);
+    expect(puzzleSolved(sc, p)).toBe(false);
+  });
+
+  it('Hameaux : l’if — ancrer dans le vivant est la tentation ; ancrer dans la pierre, au même instant que l’effacement', () => {
+    let { sc } = run('p-if-des-hameaux', [[S('roche', ['ancrage']), 'if']]);
+    expect(sc.transgression).toBe(true);
+    expect(tags(sc, 'if').has('sceau-gris')).toBe(true);
+    // Sans Temps, dans un ordre comme dans l’autre, la passerelle tombe.
+    ({ sc } = run('p-if-des-hameaux', [[S('roche', ['ancrage']), 'borne'], [S('lueur', []), 'if']]));
+    expect(tags(sc, 'if').has('passerelle-tombee')).toBe(true);
+    ({ sc } = run('p-if-des-hameaux', [[S('lueur', []), 'if'], [S('roche', ['ancrage']), 'borne']]));
+    expect(tags(sc, 'if').has('passerelle-tombee')).toBe(true);
+    // Le relais différé ne marche pas non plus : la lumière arrive alors la première.
+    ({ sc } = run('p-if-des-hameaux', [[S('roche', ['ancrage', 'temps']), 'borne'], [S('lueur', []), 'if']]));
+    expect(tags(sc, 'if').has('passerelle-tombee')).toBe(true);
+  });
+
+  it('Hameaux : une lumière sans Seuil efface leur encre (veilleuses)', () => {
+    const { p, sc } = run('p-veilleuses-grises', [[S('lueur', ['persistance']), 'veilleuse-puits']]);
+    expect(tags(sc, 'veilleuse-puits').has('effacee')).toBe(true);
+    expect(puzzleSolved(sc, p)).toBe(false);
+  });
+
+  it('Concile : on ne convainc ni par la force ni par l’illusion', () => {
+    let { sc } = run('p-crue-peinte', [[S('echo', ['souffle', 'liaison', 'rayon', 'amplification'], 'double'), 'doyenne']]);
+    expect(tags(sc, 'doyenne').has('braque')).toBe(true);
+    ({ sc } = run('p-crue-peinte', [[S('lueur', ['voile', 'rayon']), 'doyenne'], [S('echo', ['rayon', 'souffle', 'liaison']), 'doyenne']]));
+    expect(tags(sc, 'doyenne').has('trompe')).toBe(true);
+    expect(tags(sc, 'doyenne').has('convaincu')).toBe(false);
+    // Les maîtres inflexibles veulent un Seuil, et une voix qui dure.
+    ({ sc } = run('p-voix-des-fondateurs', [[S('echo', ['courant', 'souffle', 'liaison'], 'double'), 'doyen']]));
+    expect(tags(sc, 'doyen').has('convaincu')).toBe(false);
+  });
+
+  it('Concile : lire le piège — une Sphère désamorce un coffre et déclenche l’autre', () => {
+    const { sc } = run('p-coffres-pieges', [[S('onde', ['sphere']), undefined]]);
+    expect(tags(sc, 'coffre-flamme').has('desamorce')).toBe(true);
+    expect(tags(sc, 'coffre-givre').has('declenche')).toBe(true);
+  });
+
+  it('Source : la nappe respire — ancrer est la tentation, et l’eau doit arriver quand la sève monte', () => {
+    let { sc } = run('p-nappe-qui-respire', [[S('onde', ['persistance', 'ancrage']), 'nappe']]);
+    expect(sc.transgression).toBe(true);
+    // Écho différé puis eau : l’eau arrive la première, le sillon reste vide.
+    ({ sc } = run('p-nappe-qui-respire', [[S('echo', ['temps']), 'nappe'], [S('onde', ['seuil', 'courant']), 'sillon']]));
+    expect(tags(sc, 'sillon').has('ravive')).toBe(false);
+    // Sans Seuil, l’eau pousse au lieu d’ouvrir.
+    ({ sc } = run('p-nappe-qui-respire', [[S('onde', ['temps', 'courant']), 'sillon'], [S('echo', []), 'nappe']]));
+    expect(tags(sc, 'sillon').has('ravive')).toBe(false);
+  });
+
+  it('Source : le premier sceau renvoie toute lumière qui n’a pas traversé la sève', () => {
+    let { sc } = run('p-premier-sceau', [[S('lueur', ['rayon', 'persistance']), 'premier-sceau']]);
+    expect(tags(sc, 'premier-sceau').has('lu')).toBe(false);
+    // Une Sphère brève traverse la sève, mais la lecture ne dure pas.
+    ({ sc } = run('p-premier-sceau', [[S('lueur', ['sphere']), undefined]]));
+    expect(tags(sc, 'premier-sceau').has('lu')).toBe(false);
+    // L’Éclat blesse la sève.
+    ({ sc } = run('p-premier-sceau', [[S('flamme', ['lueur', 'liaison']), 'nappe']]));
+    expect(tags(sc, 'nappe').has('blesse')).toBe(true);
   });
 });

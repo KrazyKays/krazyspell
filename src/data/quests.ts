@@ -702,6 +702,255 @@ export const QUESTS: QuestDef[] = [
       'Les deux chiens suivent Aubin jusqu’au refuge, la queue haute. Sur leurs colliers, une même initiale. Tu sais déjà à qui elle appartient.',
     main: false,
   },
+  // ═══════════════════════ Acte 3 — Chapitre 7 : Le Val divisé ═══════════════════════
+  {
+    id: 'q7-retour',
+    title: 'Redescendre avec Isaure',
+    chapter: 7,
+    giver: 'ysaline',
+    description:
+      'Isaure Vellane redescend de la Cime avec vous, sa plume rendue ou gardée, son capuchon gris rabattu. Le Val ne sait pas encore ce que vous savez. Aux Hameaux gris, sur le versant ouest, des bergers ont choisi l’encre des Ratureurs. « Montre-leur d’abord, dit Ysaline, que tu demandes au lieu de prendre. »',
+    requires: ['q6-plume-grise'],
+    requiresFlags: ['chapitre-7'],
+    objectives: [
+      { type: 'visit', location: 'brumeval', text: 'Redescendre à Brumeval avec Isaure.' },
+      {
+        type: 'cast',
+        requirement: { element: 'son', triggered: true, anchored: false },
+        text: 'Montrer à Isaure un sceau qui demande au lieu de prendre : un Écho à Seuil, sans Ancrage.',
+      },
+    ],
+    rewards: { savoir: 55, ink: 14, locations: ['hameaux'], lore: ['lore-isaure-apres-cime', 'lore-hameaux-gris'] },
+    epilogue:
+      'Isaure regarde ton Écho attendre qu’on lui réponde. « Chez nous, on aurait appelé ça une faiblesse. » Elle ne dit pas comment on l’appelle maintenant. Sur la carte, à l’ouest, trois hameaux gris attendent.',
+    main: true,
+  },
+  {
+    id: 'q7-hameaux-gris',
+    title: 'Les Hameaux gris',
+    chapter: 7,
+    giver: 'plume-grise',
+    description:
+      'Isaure connaît les Hameaux : c’est elle qui leur a appris l’encre grise, une encre sans Source qui ne doit rien à personne — et qui pâlit. « Ils ne te croiront pas sur parole. Répare ce que mon encre ne tient plus, sans l’effacer. Et le berger de la place voudra se mesurer à toi. »',
+    requires: ['q7-retour'],
+    objectives: [
+      { type: 'visit', location: 'hameaux', text: 'Gagner les Hameaux gris.' },
+      { type: 'puzzle', puzzle: 'p-mur-de-la-bergerie', text: 'Sauver le mur de la bergerie, sans qu’il tombe.' },
+      { type: 'puzzle', puzzle: 'p-if-des-hameaux', text: 'Libérer l’if des Hameaux, sans rien ancrer en lui.' },
+      { type: 'duel', duel: 'd-hameau', text: 'Désarmer le berger à l’encre grise.' },
+    ],
+    rewards: { savoir: 65, ink: 16, materials: { suie: 2, resine: 1 }, lore: ['lore-encre-grise'] },
+    epilogue:
+      'Le berger gris rassemble les trois hameaux sur la place. Il ne renonce pas à son encre. Mais il veut entendre la suite, et il veut que tout le Val l’entende aussi.',
+    main: true,
+  },
+  {
+    id: 'q7-la-voix-de-jessamine',
+    title: 'La voix de Jessamine',
+    chapter: 7,
+    giver: 'jessamine',
+    description:
+      'Jessamine a lu les registres que tu as rapportés, et elle a décidé : la vérité sur le Dormeur ne restera pas aux maîtres. Elle la portera elle-même, de hameau en hameau, jusqu’à la Lisière. Il faut que les veilleuses des Hameaux tiennent pour qu’on puisse se réunir le soir, et une voix qui coule d’un village à l’autre.',
+    requires: ['q7-hameaux-gris'],
+    objectives: [
+      { type: 'puzzle', puzzle: 'p-veilleuses-grises', text: 'Préparer la relève des veilleuses grises, sans effacer leur encre.' },
+      { type: 'visit', location: 'lisiere', text: 'Retrouver Jessamine à la Lisière des Saules.' },
+      {
+        type: 'cast',
+        requirement: { element: 'chant', form: 'courant' },
+        text: 'Porter sa voix de village en village : un Chant en Courant.',
+      },
+    ],
+    rewards: { savoir: 60, ink: 14, locations: ['concile'], lore: ['lore-voix-du-val'] },
+    epilogue:
+      'La voix de Jessamine a couru jusqu’à la Cime. Là-haut, pour la première fois depuis un siècle, l’Ordre convoque le Concile. On y parlera de la crue — et d’une faute qu’on serait tenté de refaire.',
+    main: true,
+  },
+
+  // ═══════════════════════ Acte 3 — Chapitre 8 : Le Concile ═══════════════════════
+  {
+    id: 'q8-concile',
+    title: 'Le Concile de la Cime',
+    chapter: 8,
+    giver: 'anselme',
+    description:
+      'Dans la grande salle taillée dans la montagne, les maîtres de l’Ordre hésitent. Le Grand Archiviste propose de tracer un second ancrage : un siècle gagné sur la crue, au prix de la même faute. Il a peint la crue pour leur faire peur, et ses partisans ont piégé les registres qui prouvent la première. Anselme te demande de révéler, et de désamorcer.',
+    requires: ['q7-la-voix-de-jessamine'],
+    requiresFlags: ['chapitre-8'],
+    objectives: [
+      { type: 'visit', location: 'concile', text: 'Gagner le Concile de la Cime.' },
+      { type: 'puzzle', puzzle: 'p-crue-peinte', text: 'Révéler la crue peinte, et convaincre la doyenne sans la tromper.' },
+      { type: 'puzzle', puzzle: 'p-coffres-pieges', text: 'Ouvrir les coffres piégés des registres de fondation.' },
+    ],
+    rewards: { savoir: 65, ink: 16, materials: { 'poussiere-argent': 2 }, lore: ['lore-concile', 'lore-second-ancrage'] },
+    epilogue:
+      'Les registres de fondation passent de main en main. Sept signatures, et une peur qui dure depuis huit siècles. Le vote approche, et le Grand Archiviste n’a pas encore dit son dernier mot.',
+    main: true,
+  },
+  {
+    id: 'q8-le-grand-archiviste',
+    title: 'Le Grand Archiviste',
+    chapter: 8,
+    giver: 'ysaline',
+    description:
+      'Il manque des voix pour refuser le second ancrage, et le Grand Archiviste ne se pliera pas au vote. « Ce n’est pas un monstre, dit Ysaline. C’est un homme qui a peur de l’eau. Convaincs ceux qui hésitent, puis désarme-le — et qu’il soit debout pour entendre ce qu’on proposera à la place. »',
+    requires: ['q8-concile'],
+    objectives: [
+      { type: 'puzzle', puzzle: 'p-voix-des-fondateurs', text: 'Convaincre les deux derniers maîtres, d’une voix qui laisse le choix.' },
+      { type: 'duel', duel: 'd-grand-archiviste', text: 'Désarmer le Grand Archiviste, sans le blesser.' },
+    ],
+    rewards: { savoir: 75, ink: 18, materials: { 'pierre-lune': 1 }, lore: ['lore-archiviste', 'lore-sept-mains-tradition'] },
+    epilogue:
+      'La plume d’argent repose sur la table du Concile. Le second ancrage ne sera pas tracé. Mais il faudra autre chose : sept mains, comme la première fois, pour défaire le premier sceau — et en tracer un autre.',
+    main: true,
+  },
+  {
+    id: 'q8-sept-mains',
+    title: 'Les sept mains',
+    chapter: 8,
+    giver: 'ysaline',
+    description:
+      'Sept fondateurs ont tracé le premier sceau ; il faudra sept mains pour le défaire sans déchirer le Dormeur. Huit personnes sont prêtes à descendre avec toi sous la Cime. Il faut en choisir sept. Celui ou celle que tu laisseras compte autant que les autres.',
+    requires: ['q8-le-grand-archiviste'],
+    objectives: [{ type: 'flag', flag: 'sept-mains', text: 'Choisir les sept mains qui descendront à la Source.' }],
+    rewards: { savoir: 60, ink: 20, locations: ['source'], lore: [] },
+    epilogue:
+      'Sept mains, et une qui reste en haut, à garder la porte. Sous le Concile, un escalier que personne n’a descendu depuis huit siècles s’ouvre sur une lueur dorée qui respire.',
+    main: true,
+  },
+
+  // ═══════════════════════ Acte 3 — Chapitre 9 : Le Nouveau Pacte ═══════════════════════
+  {
+    id: 'q9-la-source',
+    title: 'La Source sous la Cime',
+    chapter: 9,
+    giver: 'plume-grise',
+    description:
+      'Sous la montagne, la sève du Dormeur affleure en une nappe d’or qui monte et descend. Le premier sceau y est gravé, usé jusqu’à la trame. Isaure, qui a passé cinquante ans à vouloir le forcer, te demande seulement de le lire — et d’apprendre à donner et à écouter au même instant.',
+    requires: ['q8-sept-mains'],
+    requiresFlags: ['chapitre-9'],
+    objectives: [
+      { type: 'visit', location: 'source', text: 'Descendre à la Source sous la Cime.' },
+      { type: 'puzzle', puzzle: 'p-nappe-qui-respire', text: 'Raviver le sillon usé, au rythme de la sève.' },
+      { type: 'puzzle', puzzle: 'p-premier-sceau', text: 'Lire les sept noms du premier sceau.' },
+      { type: 'puzzle', puzzle: 'p-accord-de-la-source', text: 'Donner et écouter au même instant.' },
+    ],
+    rewards: { savoir: 70, ink: 24, materials: { 'pierre-lune': 2 }, lore: ['lore-source-sous-cime', 'lore-premier-sceau-de-pres'] },
+    epilogue:
+      'Le premier sceau est lu, le sillon rempli, et ta répétition a reçu une réponse, très bas, sous la montagne. Les sept mains se placent autour du cercle. Il ne reste qu’à tracer.',
+    main: true,
+  },
+  {
+    id: 'q9-le-pacte',
+    title: 'Le Nouveau Pacte',
+    chapter: 9,
+    giver: 'ysaline',
+    description:
+      'Le dernier sceau du jeu, au Cercle étoilé, sur la dalle des fondateurs. Ce que tu traceras décidera de ce que le Val doit au Dormeur : un pacte qu’on lui demande, un second ancrage, ou l’effacement. « Personne ne choisira pour toi, dit Ysaline. Pas même moi. »',
+    requires: ['q9-la-source'],
+    objectives: [
+      { type: 'lesson', lesson: 'l-pacte', text: 'Composer un pacte avec Ysaline, Isaure et Anselme (« Le Nouveau Pacte »).' },
+      { type: 'flag', flag: 'sceau-final-trace', text: 'Tracer le sceau final à la Source.' },
+    ],
+    rewards: { savoir: 80, ink: 20, lore: ['lore-pacte-consenti', 'lore-deuxieme-interdit-consentement'] },
+    epilogue:
+      'Le sceau final est tracé. Sous la Cime, quelque chose qui dormait depuis huit siècles a entendu une question, pour la première fois. Fin de l’acte III.',
+    main: true,
+  },
+
+  // ═══════════════════════ Acte 3 — quêtes secondaires ═══════════════════════
+  {
+    id: 'qs-encre-grise',
+    title: 'L’encre sans Source',
+    chapter: 7,
+    giver: 'galoche',
+    description:
+      'Mère Galoche a acheté un pot d’encre grise à un colporteur des Hameaux, « pour voir ». Elle pâlit déjà sur son registre de farine. « Si c’est ça, l’avenir, je veux une lampe qui prenne le relais quand ce gris-là sera mort. Et une bonne ambrée, pour les comptes qui doivent durer. »',
+    requires: ['q7-retour'],
+    objectives: [
+      { type: 'craft', recipe: 'r-ambree', text: 'Préparer de l’encre ambrée pour les registres du moulin.' },
+      {
+        type: 'cast',
+        requirement: { element: 'lumiere', triggered: true, duration: ['durable', 'permanent'] },
+        text: 'Une veilleuse de relève : une Lumière à Seuil, durable.',
+      },
+    ],
+    rewards: { savoir: 55, ink: 12, materials: { 'noix-galle': 3, resine: 1 } },
+    epilogue:
+      'La lampe de relève dort sous le registre de Mère Galoche. « Le gris, ça ne doit rien à personne, grommelle-t-elle. Moi, je dois tout à tout le monde. C’est plus solide. »',
+    main: false,
+  },
+  {
+    id: 'qs-sonneur-des-hameaux',
+    title: 'Le sonneur des Hameaux',
+    chapter: 7,
+    giver: 'sentinelle',
+    description:
+      'Aubin a reconnu le berger gris : un ancien sonneur du Col, parti aux Hameaux quand l’Ordre a fait taire les cloches. « Les agneaux naissent la nuit, là-bas, et les loups écoutent. Il faudrait un silence qui tombe quand on dort, et un chant qui couvre toute la bergerie sans trembler. »',
+    requires: ['q7-hameaux-gris'],
+    objectives: [
+      { type: 'cast', requirement: { element: 'silence', delayed: true }, text: 'Un Silence différé, qui tombera à la nuit.' },
+      { type: 'cast', requirement: { element: 'chant', form: 'sphere', minStability: 85 }, text: 'Un Chant en Sphère, de stabilité ≥ 85.' },
+    ],
+    rewards: { savoir: 55, ink: 10, materials: { 'poussiere-argent': 1, suie: 2 } },
+    epilogue:
+      'Le berger gris et Aubin ont passé la nuit dans la bergerie, à écouter ton Silence tomber à l’heure dite. Au matin, ils parlaient de cloches. Personne n’a vu un loup.',
+    main: false,
+  },
+  {
+    id: 'qs-ecole-d-oriane',
+    title: 'L’école d’Oriane',
+    chapter: 8,
+    giver: 'oriane',
+    description:
+      'Au Concile, Oriane a vu des maîtres trembler devant une illusion. « Si un jour j’ai des apprentis, je leur montrerai deux choses : un sceau qui ne tremble jamais, et une illusion qu’on porte sur soi, pour qu’ils sachent la reconnaître. » Elle veut tes dessins pour son premier cahier de leçons.',
+    requires: ['q8-concile'],
+    objectives: [
+      { type: 'cast', requirement: { element: 'chant', minStability: 90 }, text: 'Un Chant d’une stabilité ≥ 90.' },
+      { type: 'cast', requirement: { self: true, illusory: true }, text: 'Une illusion portée sur soi (Voile + Miroir).' },
+    ],
+    rewards: { savoir: 55, ink: 12, materials: { 'plume-heron': 2 } },
+    epilogue:
+      'Oriane recopie tes deux sceaux sur la première page d’un cahier neuf, et écrit au-dessus, de sa plus belle main : « Lire avant de tracer. » Puis, plus petit : « Et ne pas se croire meilleure que les autres. »',
+    main: false,
+  },
+  {
+    id: 'qs-registres-de-basile',
+    title: 'Les registres retrouvés',
+    chapter: 8,
+    giver: 'basile',
+    description:
+      'Basile veut copier les registres de fondation avant que quelqu’un ne les fasse disparaître une seconde fois. Ses yeux ne voient plus que la lumière franche. « Une lueur en Rayon que tu puisses rappeler d’un lutrin à l’autre, et un Écho à Seuil, pour m’avertir si quelqu’un entre. »',
+    requires: ['q8-concile'],
+    objectives: [
+      { type: 'cast', requirement: { element: 'lumiere', memorized: true, form: 'rayon' }, text: 'Une Lumière en Rayon mémorisée.' },
+      { type: 'cast', requirement: { element: 'son', triggered: true }, text: 'Un Écho à Seuil, qui ne sonnera qu’à l’entrée d’un intrus.' },
+    ],
+    rewards: { savoir: 55, ink: 12, materials: { 'pierre-lune': 1 } },
+    epilogue:
+      'Basile copie sept nuits durant. Ton Écho à Seuil n’a sonné qu’une fois : c’était le Grand Archiviste, venu relire, seul, les sept signatures.',
+    main: false,
+  },
+  {
+    id: 'qs-dernier-carnet-de-tibo',
+    title: 'Le dernier carnet de Tibo',
+    chapter: 9,
+    giver: 'tibo',
+    description:
+      'Tibo a rempli six carnets depuis ton arrivée à l’atelier. Le septième, il veut le commencer à la Source. « Je veux dessiner le sceau qu’on se chante à soi-même, celui qui attend qu’on lui réponde. Tu me le traces ? Je ne le dirai à personne. Sauf à tout le monde. »',
+    requires: ['q9-la-source'],
+    objectives: [
+      {
+        type: 'cast',
+        requirement: { element: 'chant', self: true, triggered: true },
+        text: 'Un Chant sur soi (Miroir), à Seuil.',
+      },
+    ],
+    rewards: { savoir: 60, ink: 10, materials: { graines: 2, 'plume-heron': 1 } },
+    epilogue:
+      'Sur la première page du septième carnet, Tibo a dessiné ton sceau, et sept mains autour. Il en a ajouté une huitième, toute petite, dans un coin. « C’est moi, au cas où. »',
+    main: false,
+  },
 ];
 
 export const questById = new Map(QUESTS.map((q) => [q.id, q]));
