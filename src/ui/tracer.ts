@@ -5,6 +5,7 @@
 import { h, s } from './dom';
 import { glyphById } from '../data/glyphs';
 import { scoreTrace, MIN_COVERAGE, MAX_INK_RATIO, type Pt, type TraceScore } from '../core/trace';
+import { t } from '../i18n';
 
 export function sampleGlyph(id: string, step = 2): Pt[] {
   const g = glyphById.get(id);
@@ -29,7 +30,7 @@ export function tracer(glyphId: string, onResult: (r: TraceScore) => void): HTML
   const g = glyphById.get(glyphId)!;
   const model = sampleGlyph(glyphId);
   const size = 280;
-  const canvas = h('canvas', { width: size * 2, height: size * 2, class: 'trace-canvas', 'aria-label': `Zone de tracé du glyphe ${g.name}` });
+  const canvas = h('canvas', { width: size * 2, height: size * 2, class: 'trace-canvas', 'aria-label': t('Zone de tracé du glyphe {name}', { name: g.name }) });
   const ctx = canvas.getContext('2d')!;
   ctx.scale(2, 2);
   let strokes: Pt[][] = [];
@@ -80,12 +81,12 @@ export function tracer(glyphId: string, onResult: (r: TraceScore) => void): HTML
     onclick: () => {
       const r = scoreTrace(model, strokes);
       feedback.textContent = r.passed
-        ? `Tracé juste (${Math.round(r.score * 100)} %).`
+        ? t('Tracé juste ({n} %).', { n: Math.round(r.score * 100) })
         : r.inkRatio > MAX_INK_RATIO
-          ? 'Trop d’encre : on dirait un gribouillis. Efface et trace le glyphe une seule fois, en suivant le modèle.'
+          ? t('Trop d’encre : on dirait un gribouillis. Efface et trace le glyphe une seule fois, en suivant le modèle.')
           : r.coverage < MIN_COVERAGE
-          ? `Il manque des traits (couverture ${Math.round(r.coverage * 100)} %). Suis tout le modèle.`
-          : `Trop de traits à côté du modèle (précision ${Math.round(r.precision * 100)} %). Sois plus soigneux.`;
+          ? t('Il manque des traits (couverture {n} %). Suis tout le modèle.', { n: Math.round(r.coverage * 100) })
+          : t('Trop de traits à côté du modèle (précision {n} %). Sois plus soigneux.', { n: Math.round(r.precision * 100) });
       feedback.className = `trace-feedback ${r.passed ? 'ok' : 'ko'}`;
       onResult(r);
       if (r.passed) {
@@ -93,7 +94,7 @@ export function tracer(glyphId: string, onResult: (r: TraceScore) => void): HTML
         setTimeout(redraw, 600);
       }
     },
-  }, 'Vérifier le tracé');
-  const reset = h('button', { class: 'btn ghost', type: 'button', onclick: () => { strokes = []; redraw(); feedback.textContent = ''; } }, 'Effacer');
+  }, t('Vérifier le tracé'));
+  const reset = h('button', { class: 'btn ghost', type: 'button', onclick: () => { strokes = []; redraw(); feedback.textContent = ''; } }, t('Effacer'));
   return h('div', { class: 'tracer' }, h('div', { class: 'trace-pad' }, guide, canvas), feedback, h('div', { class: 'row' }, reset, check));
 }

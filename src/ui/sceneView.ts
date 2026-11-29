@@ -2,6 +2,7 @@ import type { SceneState, EntityState } from '../core/world';
 import type { SpellEffect } from '../core/types';
 import { h } from './dom';
 import { reachable } from '../core/world';
+import { t } from '../i18n';
 
 /** Libellés lisibles des tags (les tags internes absents de la liste sont masqués). */
 export const TAG_LABELS: Record<string, string> = {
@@ -26,6 +27,9 @@ export const TAG_LABELS: Record<string, string> = {
   'scelle-son': 'sceau de silence', 'cristal-chantant': 'cristal chantant', accorde: 'accordé',
 };
 
+/** Libellé d’un tag dans la langue courante (les libellés français servent de clés). */
+export const tagLabel = (tag: string) => (TAG_LABELS[tag] ? t(TAG_LABELS[tag]) : tag);
+
 /**
  * Si la cible choisie est hors d’atteinte du sceau, renvoie l’explication à afficher
  * (le lancer est alors bloqué par l’interface : on ne dépense pas d’encre pour rien).
@@ -33,10 +37,10 @@ export const TAG_LABELS: Record<string, string> = {
 export function outOfReach(scene: SceneState, effect: SpellEffect, target?: string): string | null {
   if (!target || effect.status === 'incomplet' || effect.status === 'echec' || effect.self || effect.form === 'sphere') return null;
   if (reachable(scene, effect).some((e) => e.id === target)) return null;
-  const name = scene.entities.find((e) => e.id === target)?.name ?? 'Cette cible';
+  const name = scene.entities.find((e) => e.id === target)?.name ?? t('Cette cible');
   return effect.form === 'contact'
-    ? `${name} est hors de portée : un sceau sans forme n’agit qu’au contact. Ajoute une forme (Rayon…) ou choisis une cible à portée de main.`
-    : `${name} n’est pas atteignable par ce sceau.`;
+    ? t('{name} est hors de portée : un sceau sans forme n’agit qu’au contact. Ajoute une forme (Rayon…) ou choisis une cible à portée de main.', { name })
+    : t('{name} n’est pas atteignable par ce sceau.', { name });
 }
 
 export interface SceneViewOptions {
@@ -56,21 +60,21 @@ export function sceneView(o: SceneViewOptions): HTMLElement {
       'div',
       { class: `zone zone-${z}` },
       h('h4', null, title),
-      list.length ? h('div', { class: 'entities' }, ...list.map((e) => entityCard(e, o, reach))) : h('p', { class: 'muted small' }, 'Rien.'),
+      list.length ? h('div', { class: 'entities' }, ...list.map((e) => entityCard(e, o, reach))) : h('p', { class: 'muted small' }, t('Rien.')),
     );
   };
   const hidden = o.scene.entities.filter((e) => e.tags.has('cache') && !e.tags.has('revele')).length;
   return h(
     'div',
     { class: 'scene' },
-    zone('proche', 'À portée de main'),
-    zone('loin', 'Au loin'),
-    hidden ? h('p', { class: 'hidden-hint muted small' }, `Quelque chose semble dissimulé ici… (${hidden})`) : null,
+    zone('proche', t('À portée de main')),
+    zone('loin', t('Au loin')),
+    hidden ? h('p', { class: 'hidden-hint muted small' }, t('Quelque chose semble dissimulé ici… ({n})', { n: hidden })) : null,
   );
 }
 
 function entityCard(e: EntityState, o: SceneViewOptions, reach: Set<string> | null) {
-  const tags = [...e.tags].filter((t) => TAG_LABELS[t] && t !== 'joueur');
+  const tags = [...e.tags].filter((tag) => TAG_LABELS[tag] && tag !== 'joueur');
   const can = reach ? reach.has(e.id) : true;
   return h(
     'button',
@@ -83,7 +87,7 @@ function entityCard(e: EntityState, o: SceneViewOptions, reach: Set<string> | nu
     },
     h('span', { class: 'entity-icon', 'aria-hidden': 'true' }, e.icon ?? '◇'),
     h('span', { class: 'entity-name' }, e.name),
-    e.weight ? h('span', { class: 'entity-weight small muted' }, `poids ${e.weight}`) : null,
-    h('span', { class: 'entity-tags' }, ...tags.map((t) => h('span', { class: `tag t-${t}${o.highlight?.has(t) ? ' hl' : ''}` }, TAG_LABELS[t]))),
+    e.weight ? h('span', { class: 'entity-weight small muted' }, t('poids {n}', { n: e.weight })) : null,
+    h('span', { class: 'entity-tags' }, ...tags.map((tag) => h('span', { class: `tag t-${tag}${o.highlight?.has(tag) ? ' hl' : ''}` }, tagLabel(tag)))),
   );
 }

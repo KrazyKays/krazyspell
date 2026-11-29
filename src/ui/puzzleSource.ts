@@ -3,6 +3,7 @@ import type { App } from './app';
 import type { PuzzleDef } from '../core/types';
 import { PUZZLES } from '../data/puzzles';
 import { buildCustomPuzzle } from '../core/share';
+import { t } from '../i18n';
 
 export type PuzzleKind = 'officielle' | 'jour' | 'aleatoire' | 'perso';
 
@@ -35,5 +36,5 @@ export function resolvePuzzle(app: App, id: string | undefined): ResolvedPuzzle 
 
 /** Où revenir après une énigme. */
 export function backLink(r: ResolvedPuzzle): { href: string; label: string } {
-  return r.kind === 'officielle' ? { href: `#/lieu/${r.puzzle.location}`, label: 'Retour au lieu' } : { href: '#/defis', label: 'Retour aux défis' };
+  return r.kind === 'officielle' ? { href: `#/lieu/${r.puzzle.location}`, label: t('Retour au lieu') } : { href: '#/defis', label: t('Retour aux défis') };
 }

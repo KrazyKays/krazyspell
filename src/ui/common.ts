@@ -7,18 +7,19 @@ import { describeRequirement, meetsRequirement } from '../core/spell';
 import { SealEditor } from './sealEditor';
 import { LESSONS } from '../data/lessons';
 import { CHARACTERS } from '../data/characters';
+import { t } from '../i18n';
 
 /** Le client d’une commission est un id de personnage ou un nom libre. */
 export const clientName = (c: string) => CHARACTERS.find((x) => x.id === c)?.name ?? c;
 
 export function describeReward(r: Reward): string {
   const parts: string[] = [];
-  if (r.savoir) parts.push(`${r.savoir} savoir`);
-  if (r.ink) parts.push(`${r.ink} encre`);
+  if (r.savoir) parts.push(t('{n} savoir', { n: r.savoir }));
+  if (r.ink) parts.push(t('{n} encre', { n: r.ink }));
   for (const [m, n] of Object.entries(r.materials ?? {})) parts.push(`${n} ${materialById.get(m)?.name ?? m}`);
-  for (const g of r.glyphs ?? []) parts.push(`glyphe ${glyphById.get(g)?.name ?? g}`);
-  for (const l of r.locations ?? []) parts.push(`lieu : ${locationById.get(l)?.name ?? l}`);
-  if (r.lore?.length) parts.push(`${r.lore.length} page${r.lore.length > 1 ? 's' : ''} de codex`);
+  for (const g of r.glyphs ?? []) parts.push(t('glyphe {name}', { name: glyphById.get(g)?.name ?? g }));
+  for (const l of r.locations ?? []) parts.push(t('lieu : {name}', { name: locationById.get(l)?.name ?? l }));
+  if (r.lore?.length) parts.push(r.lore.length > 1 ? t('{n} pages de codex', { n: r.lore.length }) : t('1 page de codex'));
   return parts.join(' · ');
 }
 
@@ -39,8 +40,8 @@ export function commissionCard(app: App, c: Commission) {
     h('header', null, h('strong', null, clientName(c.client)), h('span', { class: 'muted' }, loc?.name ?? '')),
     h('p', null, c.text),
     h('p', { class: 'req' }, '✦ ', describeRequirement(c.requirement)),
-    h('p', { class: 'reward' }, 'Récompense : ', describeReward(c.reward)),
-    h('button', { class: 'btn primary small', type: 'button', onclick: () => openCommission(app, c) }, 'Préparer le sceau'),
+    h('p', { class: 'reward' }, t('Récompense : '), describeReward(c.reward)),
+    h('button', { class: 'btn primary small', type: 'button', onclick: () => openCommission(app, c) }, t('Préparer le sceau')),
   );
 }
 
@@ -50,8 +51,8 @@ export function openCommission(app: App, c: Commission) {
   const editor = new SealEditor({
     app,
     requirement: c.requirement,
-    castLabel: 'Remettre le sceau',
-    blocker: (eff) => (meetsRequirement(eff, c.requirement) ? null : 'Le sceau ne répond pas encore à la demande (voir les exigences ci-dessus).'),
+    castLabel: t('Remettre le sceau'),
+    blocker: (eff) => (meetsRequirement(eff, c.requirement) ? null : t('Le sceau ne répond pas encore à la demande (voir les exigences ci-dessus).')),
     onCast: (draft) => {
       const res = app.game.fulfillCommission(c.id, draft);
       app.toast(res.ok ? 'quete' : 'erreur', res.message);
@@ -64,10 +65,10 @@ export function openCommission(app: App, c: Commission) {
     { class: 'overlay' },
     h(
       'div',
-      { class: 'modal wide', role: 'dialog', 'aria-modal': 'true', 'aria-label': `Commission de ${clientName(c.client)}` },
-      h('h2', null, `Commission de ${clientName(c.client)}`),
+      { class: 'modal wide', role: 'dialog', 'aria-modal': 'true', 'aria-label': t('Commission de {client}', { client: clientName(c.client) }) },
+      h('h2', null, t('Commission de {client}', { client: clientName(c.client) })),
       wrap,
-      h('div', { class: 'modal-actions' }, h('button', { class: 'btn', type: 'button', onclick: () => close() }, 'Fermer')),
+      h('div', { class: 'modal-actions' }, h('button', { class: 'btn', type: 'button', onclick: () => close() }, t('Fermer'))),
     ),
   );
   // Accessibilité : le focus entre dans la boîte, et revient au bouton d’origine à la fermeture.
@@ -107,6 +108,6 @@ export function nextSteps(app: App): { text: string; route: string; param?: stri
     out.push({ text: `${q.title} — ${o.text}`, ...target });
     if (out.length >= 3) break;
   }
-  if (avail.length && !out.some((o) => o.route === 'lecon')) out.push({ text: `Leçon disponible : ${avail[0].title}`, route: 'lecon', param: avail[0].id });
+  if (avail.length && !out.some((o) => o.route === 'lecon')) out.push({ text: t('Leçon disponible : {title}', { title: avail[0].title }), route: 'lecon', param: avail[0].id });
   return out;
 }

@@ -1,5 +1,6 @@
 import { s } from './dom';
 import { glyphById } from '../data/glyphs';
+import { t } from '../i18n';
 
 export const FAMILY_COLORS: Record<string, string> = {
   coeur: 'var(--c-coeur)',
@@ -14,6 +15,9 @@ export const FAMILY_NAMES: Record<string, string> = {
   vecteur: 'Vecteurs',
   modulateur: 'Modulateurs',
 };
+
+/** Nom de famille de glyphes dans la langue courante (les libellés français servent de clés). */
+export const familyName = (f: string) => t(FAMILY_NAMES[f] ?? f);
 
 /** Icône SVG d’un glyphe (viewBox 0 0 100 100). */
 export function glyphIcon(id: string, size = 40, color?: string): SVGSVGElement {

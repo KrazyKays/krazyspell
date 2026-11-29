@@ -3,8 +3,9 @@ import { s } from './dom';
 import { circleById, inkById } from '../data/glyphs';
 import { parseEntry } from '../core/spell';
 import type { SealDraft } from '../core/types';
+import { t } from '../i18n';
 
-export function sealPreview(draft: SealDraft, size = 260, label = 'Sceau'): SVGSVGElement {
+export function sealPreview(draft: SealDraft, size = 260, label = t('Sceau')): SVGSVGElement {
   const VB = 400;
   const C = VB / 2;
   const R = 118;

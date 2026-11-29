@@ -80,7 +80,7 @@ function title() {
       saved
         ? h('div', { class: 'title-actions' }, h('button', { class: 'btn primary big', type: 'button', id: 'continue', onclick: () => launch(saved) }, t('Reprendre — {name}, jour {day}', { name: saved.playerName, day: saved.day })), h('p', { class: 'muted small' }, t('ou commencer une nouvelle partie :')))
         : null,
-      h('div', { class: 'title-new' }, name, h('button', { class: `btn${saved ? '' : ' primary'} big`, type: 'button', id: 'new-game', onclick: () => (saved ? confirm('Une partie existe déjà. La remplacer ?') && start() : start()) }, t('Entrer à l’atelier'))),
+      h('div', { class: 'title-new' }, name, h('button', { class: `btn${saved ? '' : ' primary'} big`, type: 'button', id: 'new-game', onclick: () => (saved ? confirm(t('Une partie existe déjà. La remplacer ?')) && start() : start()) }, t('Entrer à l’atelier'))),
       h(
         'p',
         { class: 'lang-switch small' },

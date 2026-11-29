@@ -1,6 +1,6 @@
 # Pédagogie — L’Atelier des Sceaux
 
-Siège **Pédagogie** du conseil. Livrables : `src/data/lessons.ts` (17 leçons : 14 pour l’acte 1, 3 pour l’acte 2), ce document,
+Siège **Pédagogie** du conseil. Livrables : `src/data/lessons.ts` (18 leçons : 14 pour l’acte 1, 3 pour l’acte 2, 1 pour l’acte 3), ce document,
 et `tests/unit/lessons.test.ts` (conformité à la bible et solvabilité de chaque défi).
 
 ## 1. Approche
@@ -36,7 +36,7 @@ Tous les chiffres des quiz ont été vérifiés avec le moteur, à l’encre com
   (« la Persistance s’accorde avec la Sève… et avec la Sphère »).
 - **Les défis sont réalisables avec les seuls glyphes garantis** à ce moment : ceux des leçons requises
   (fermeture transitive) et ceux de la leçon en cours, avec le cercle simple, le cercle double seulement après
-  `l-double-cercle`, et l’encre commune. Les encres spéciales ne sont jamais exigées. Le test le vérifie
+  `l-double-cercle`, le cercle étoilé seulement au rang 4, et l’encre commune. Les encres spéciales ne sont jamais exigées. Le test le vérifie
   grâce à une solution de référence pour chaque défi.
 
 ### Le réinvestissement
@@ -123,6 +123,45 @@ leçon de **lecture**, qui se conclut par le duel d’entraînement `d-oriane`, 
   pour la Résonance, Lueur et Miroir pour le déguisement, Inversion et Équilibre pour le contre parfait,
   Sphère pour la Mémoire, Persistance pour le Temps.
 
+### Acte 3 — « Le Nouveau Pacte » (rang 4)
+
+| # | Leçon | Mentor | Glyphes | Compétence visée | Règle du moteur introduite |
+|---|---|---|---|---|---|
+| 18 | `l-pacte` | Ysaline (Isaure, Anselme) | — | Synthèse : composer un grand sceau qui demande au lieu d’imposer | Cercle étoilé (7 emplacements, base 85, +2 puissance, encre ×2, cœur compris) ; lecture d’un grand anneau (tête, chaînes de voisins, vides) ; nature du sceau final (`readPact`) : pacte consenti / second ancrage / effacement |
+
+Leçon de rang 4, conditionnée par `chapitre-9` (posé après le Concile : tous les glyphes des actes 1 et 2 sont
+garantis, `FLAG_GUARANTEES`). Comme `l-duel`, elle n’enseigne aucun glyphe : 15 étapes, 4 quiz chiffrés (vérifiés
+par `QUIZ_CHECKS`), 2 défis lus sans météo, à l’encre commune. Le Cercle étoilé n’est autorisé dans les solutions
+de référence qu’à partir du rang 4 (son `rank` dans `CIRCLES`). Elle se conclut en envoyant le joueur à la Source,
+où le sceau final est tracé pour de vrai (écran `#/pacte`).
+
+#### Compétences de l’acte 3
+
+- **Lecture d’un grand sceau.** Au cercle simple, tout se touche ; dans l’étoile, presque rien ne se touche et chaque
+  vide coupe le fil. Le premier quiz fait mesurer le prix de l’étoile (Écho seul : 85, puissance 4, 4 d’encre, contre
+  90, 2, 2 au cercle simple) ; le deuxième montre qu’avec les **mêmes** glyphes et la **même** encre, l’ordre fait
+  passer le pacte de 80 (Équilibre en tête, qui n’a rien à diviser ; aucun voisin accordé) à 100 (Seuil, le plus
+  pénalisant, au nord ; chaîne Seuil ⟷ Temps ⟷ Équilibre ⟷ Miroir). Méthode transférable : placer en tête ce qui coûte
+  le plus, puis enchaîner les affinités sans trou. Le premier défi (un Chant en Sphère, durable, puissance ≥ 4,
+  stabilité ≥ 90, encre ≤ 24) n’est faisable que dans l’étoile, et seulement avec l’Équilibre : le cercle double plafonne
+  ce Chant à 3 de puissance, et un sixième glyphe crève le plafond d’encre (×2). Le test le vérifie.
+- **Synthèse.** Le pacte mobilise ce que le joueur sait depuis le début : le cœur et ses affinités (L1–L3), le voisinage
+  (L4, L10), l’Équilibre (L11), le Miroir (L12), le Seuil et l’Ancrage (L14), l’Écho (L15), le Temps (L17), la tête
+  du sceau (jalon 0.2). Aucun glyphe neuf : la difficulté est dans l’assemblage, non dans la nouveauté.
+- **L’éthique du consentement comme contrainte de conception.** Chaque glyphe du pacte est justifié par ce qu’il fait
+  à l’autre, et la règle de conception découle de la règle morale : **Écho** au centre (on demande, on ne dicte pas) ;
+  **Seuil** (une porte qu’on ouvre ensemble : rien n’arrive si l’autre ne la franchit pas, il peut refuser) ;
+  **Miroir** (le sceau revient d’abord sur le scribe : répondre plutôt qu’ordonner, s’engager soi-même) ; **Équilibre**
+  (personne ne prend plus qu’il ne donne) ; **Temps** (un réveil à son heure plutôt qu’une crue) ; ni **Ancrage**
+  (enchaîner une seconde fois) ni **Inversion** (effacer sans rien proposer). Le **Deuxième Interdit** (« ne jamais
+  effacer le sceau d’autrui sans son consentement ») est relu par Anselme non comme une règle de propriété, mais comme
+  une règle de consentement : il protège celui que le sceau engage.
+- **Distinguer pacte, second ancrage, effacement.** Deux quiz opposent au pacte des sceaux **parfaitement stables**
+  (100) : celui du Grand Archiviste (les cinq glyphes + Ancrage et Persistance → ancré et permanent : second ancrage)
+  et celui d’un Ratureur (Inversion : Son → Silence, non ancré : effacement). Leçon : la stabilité mesure la qualité du
+  geste, jamais sa légitimité. La règle de `readPact` est donnée en clair par Ysaline avant le défi final, dont
+  l’exigence est exactement `PACT_REQUIREMENT`.
+
 ### Les Trois Interdits (L14)
 1. Ne jamais ancrer un sceau dans un être vivant.
 2. Ne jamais effacer le sceau d’autrui sans son consentement.
@@ -146,3 +185,6 @@ des Archives) plutôt que par cœur.
   relations → contradictions → inversion → fusion) ; changer l’ordre change le résultat (L13).
 - **Éthique de la compétence** : savoir faire n’autorise pas à tout faire ; on lit, on demande, on respecte
   le travail d’autrui (L14).
+- **Concevoir sous contrainte éthique** : une contrainte morale (le consentement) se traduit en exigences
+  de conception vérifiables (demander, laisser refuser, s’engager soi-même, ne pas forcer le rythme), et une
+  solution techniquement excellente peut rester inacceptable (L18).

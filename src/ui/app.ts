@@ -32,14 +32,15 @@ export type Route =
   | 'mains'
   | 'pacte';
 
-const NAV: { route: Route; label: string; icon: string }[] = [
-  { route: 'atelier', label: 'Atelier', icon: '⌂' },
-  { route: 'lecons', label: 'Leçons', icon: '✎' },
-  { route: 'table', label: 'Table à dessin', icon: '◎' },
-  { route: 'grimoire', label: 'Grimoire', icon: '❦' },
-  { route: 'carte', label: 'Carte', icon: '✧' },
-  { route: 'defis', label: 'Défis', icon: '✦' },
-  { route: 'journal', label: 'Journal', icon: '☰' },
+/** Libellés évalués au rendu (la langue est choisie après le chargement des modules). */
+const NAV: { route: Route; label: () => string; icon: string }[] = [
+  { route: 'atelier', label: () => t('Atelier'), icon: '⌂' },
+  { route: 'lecons', label: () => t('Leçons'), icon: '✎' },
+  { route: 'table', label: () => t('Table à dessin'), icon: '◎' },
+  { route: 'grimoire', label: () => t('Grimoire'), icon: '❦' },
+  { route: 'carte', label: () => t('Carte'), icon: '✧' },
+  { route: 'defis', label: () => t('Défis'), icon: '✦' },
+  { route: 'journal', label: () => t('Journal'), icon: '☰' },
 ];
 
 const charById = new Map(CHARACTERS.map((c) => [c.id, c]));
@@ -51,7 +52,7 @@ export class App {
   param?: string;
   private screens: Partial<Record<Route, Screen>> = {};
   private header = h('header', { class: 'topbar' });
-  private nav = h('nav', { class: 'mainnav', 'aria-label': 'Navigation principale' });
+  private nav = h('nav', { class: 'mainnav', 'aria-label': t('Navigation principale') });
   private main = h('main', { class: 'screen', id: 'screen', tabindex: -1 });
   private toasts = h('div', { class: 'toasts', 'aria-live': 'polite' });
   private overlay: HTMLElement | null = null;
@@ -129,7 +130,7 @@ export class App {
         h('span', { class: 'prank' }, rank.title),
         h(
           'div',
-          { class: 'xp', title: next ? `${s.savoir} / ${next.savoir} savoir pour devenir ${next.title}` : `${s.savoir} savoir` },
+          { class: 'xp', title: next ? t('{a} / {b} savoir pour devenir {rank}', { a: s.savoir, b: next.savoir, rank: next.title }) : t('{a} savoir', { a: s.savoir }) },
           h('div', { class: 'xp-fill', style: `width:${pct}%` }),
           h('span', { class: 'xp-label' }, next ? t('{a} / {b} savoir', { a: s.savoir, b: next.savoir }) : t('{a} savoir', { a: s.savoir })),
         ),
@@ -137,14 +138,14 @@ export class App {
       h(
         'div',
         { class: 'resources' },
-        h('span', { class: 'res', title: 'Jour' }, `☼ ${t('Jour {n}', { n: s.day })}`),
+        h('span', { class: 'res', title: t('Jour') }, `☼ ${t('Jour {n}', { n: s.day })}`),
         (() => {
           const w = this.game.weather();
           return h('span', { class: 'res weather', title: `${w.name} — ${w.text}` }, `${w.icon} ${w.name}`);
         })(),
-        h('span', { class: 'res ink', title: 'Encre commune en réserve' }, `✒ ${s.ink}`),
-        ...specials.map(([id, n]) => h('span', { class: `res ink-${id}`, title: `Flacons d’encre ${id}` }, `⚱ ${n}`)),
-        h('a', { class: 'res settings', href: '#/reglages', title: 'Réglages', 'aria-label': 'Réglages' }, '⚙'),
+        h('span', { class: 'res ink', title: t('Encre commune en réserve') }, `✒ ${s.ink}`),
+        ...specials.map(([id, n]) => h('span', { class: `res ink-${id}`, title: t('Flacons d’encre {id}', { id }) }, `⚱ ${n}`)),
+        h('a', { class: 'res settings', href: '#/reglages', title: t('Réglages'), 'aria-label': t('Réglages') }, '⚙'),
       ),
     );
   }
@@ -163,7 +164,7 @@ export class App {
           'a',
           { href: `#/${n.route}`, class: `navlink${active === n.route ? ' active' : ''}`, 'aria-current': active === n.route ? 'page' : null },
           h('span', { class: 'nav-icon', 'aria-hidden': 'true' }, n.icon),
-          h('span', { class: 'nav-label' }, t(n.label)),
+          h('span', { class: 'nav-label' }, n.label()),
           badges[n.route] ? h('span', { class: 'badge' }, String(badges[n.route])) : null,
         ),
       );
@@ -214,7 +215,7 @@ export class App {
       ...f.lines,
     ]);
     if (!lines.length) return;
-    this.playScene({ id: 'epilogue', title: 'Épilogue — Le Nouveau Pacte', trigger: { type: 'start' }, lines }, undefined, false);
+    this.playScene({ id: 'epilogue', title: t('Épilogue — Le Nouveau Pacte'), trigger: { type: 'start' }, lines }, undefined, false);
   }
 
   playScene(sc: StoryScene, onEnd?: () => void, persist = true) {
