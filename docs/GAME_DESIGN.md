@@ -375,16 +375,10 @@ Résonance ≥ 4 — les ligatures et la virtuosité y aident), `qs-chiens-gris`
   tombe naturellement au chapitre 5. Les deux bornes sont vérifiées par test.
 - Commandes d’acte 2 : 10–12 savoir, matériaux rares (argent, pierre de lune) pour l’argentée et la nocturne.
 
-### 8.6 Points moteur signalés (non modifiés)
+### 8.6 Points moteur signalés — résolus
 
-1. **Le Temps n’est jamais strictement nécessaire dans une scène.** Les règles ne voient que les tags d’une
-   entité ; un effet différé est appliqué après le lancer suivant, ce qui revient à lancer les deux sceaux dans
-   l’ordre inverse. Les énigmes à Temps sont donc « élégantes » plutôt qu’obligatoires. Suggestions : un champ
-   `delayed?: boolean` dans `ReactionRule`, ou des **tags d’instant** (préfixe `~`) effacés à la fin de chaque
-   lancer, qui permettraient de vraies conditions « ensemble ».
-2. La partie simulée (`tests/unit/playthrough.test.ts`) vérifie que **toutes** les quêtes principales et **toutes**
-   les énigmes sont terminées à la fin de l’acte 1 : elle doit être restreinte aux chapitres 1–3 / aux lieux de
-   l’acte 1 (ou étendue à l’acte 2, ce qui demande de simuler les duels).
+1. **Le Temps est désormais nécessaire là où il le faut.** Le moteur gère des **signaux d’instant** (`ReactionRule.pulse` / `requiresPulse`) : posés pour toute la scène, ils ne durent que le temps d’un lancer, effets différés compris. Une règle peut donc exiger que deux effets arrivent **ensemble**, ce que seul le Temps permet. `p-vannes-de-la-cime` l’exige ; le test prouve que la même suite sans Temps échoue dans les deux ordres. `p-clepsydre` garde un Temps facultatif et exerce l’étape `wait`.
+2. La partie simulée (`tests/unit/playthrough.test.ts`) couvre maintenant les actes 1 **et** 2 : leçons, énigmes, duels (un contre-sceau est cherché à chaque passe), quêtes, jusqu’au drapeau `fin-acte-2`.
 
 ---
 
