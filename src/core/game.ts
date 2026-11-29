@@ -7,6 +7,7 @@
  * révéler une propriété de glyphe, débloquer un rang, qui débloque des leçons…
  */
 import type {
+  DailyRecord,
   Commission,
   GameState,
   LessonDef,
@@ -22,6 +23,9 @@ import { readSeal, meetsRequirement, draftGlyphIds, parseEntry, type ReadContext
 import { WEATHERS, weatherById, type WeatherDef } from '../data/weather';
 import { TOOLS, toolById, toolSlots, type ToolEffect } from '../data/tools';
 import { masteryByGlyph } from '../data/mastery';
+import { DAILY_TIERS, tierGlyphs } from '../data/archetypes';
+import { generatePuzzle, frenchDate } from './generator';
+import type { CustomPuzzle } from './share';
 import { hashString, mulberry32, shuffle } from './rng';
 import { glyphById, inkById, circleById, GLYPHS } from '../data/glyphs';
 import { LESSONS } from '../data/lessons';
@@ -103,6 +107,8 @@ export function newState(playerName: string): GameState {
     ligatures: [],
     inkBatches: {},
     duelsWon: {},
+    dailyRecords: {},
+    customPuzzles: [],
   };
 }
 
@@ -449,6 +455,72 @@ export class Game {
       const oldest = list.indexOf(Math.min(...list));
       list.splice(oldest, 1);
     }
+  }
+
+  // ─────────── Défi du jour, énigmes aléatoires et personnelles (jalon 0.4) ───────────
+  /** Palier du défi du jour : le plus haut dont le joueur connaît tous les glyphes (0 = aucun). */
+  dailyTier(): number {
+    let tier = 0;
+    for (const t of DAILY_TIERS) if (tierGlyphs(t.id).every((g) => this.knows(g))) tier = t.id;
+    return tier;
+  }
+  private generated = new Map<string, PuzzleDef | null>();
+  /** Défi du jour : identique pour tous les joueurs du même palier à la même date. */
+  dailyPuzzle(date: string, tier = this.dailyTier()): PuzzleDef | null {
+    if (!tier) return null;
+    const id = `jour-${date}-t${tier}`;
+    if (!this.generated.has(id)) {
+      const p = generatePuzzle(`jour#${date}#${tier}`, tierGlyphs(tier), {
+        id,
+        title: `Défi du ${frenchDate(date)}`,
+        goals: 3,
+      });
+      if (p) p.rewards = { savoir: 15, ink: 6 };
+      this.generated.set(id, p);
+    }
+    return this.generated.get(id) ?? null;
+  }
+  /** Énigme d’entraînement aléatoire (graine libre), avec les glyphes du palier du joueur. */
+  randomPuzzle(seed: string): PuzzleDef | null {
+    const tier = this.dailyTier();
+    if (!tier) return null;
+    const id = `aleatoire-${seed}`;
+    if (!this.generated.has(id))
+      this.generated.set(id, generatePuzzle(`libre#${seed}#${tier}`, tierGlyphs(tier), { id, title: `Énigme du Val n° ${seed}` }));
+    return this.generated.get(id) ?? null;
+  }
+  completeDaily(date: string, rec: DailyRecord) {
+    const prev = this.state.dailyRecords[date];
+    if (!prev) {
+      this.state.dailyRecords[date] = rec;
+      this.grant({ savoir: 15, ink: 6 }, `Défi du ${frenchDate(date)}`);
+    } else if (rec.ink < prev.ink || (rec.ink === prev.ink && rec.casts < prev.casts)) {
+      this.state.dailyRecords[date] = rec;
+      this.notify('info', 'Nouveau record personnel pour ce défi.');
+    }
+    this.changed();
+  }
+  /** Série de jours consécutifs (jusqu’à `date`) où le défi a été relevé. */
+  dailyStreak(date: string): number {
+    let n = 0;
+    const d = new Date(`${date}T12:00:00`);
+    for (;;) {
+      const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      if (!this.state.dailyRecords[iso]) return n;
+      n++;
+      d.setDate(d.getDate() - 1);
+    }
+  }
+  saveCustomPuzzle(p: CustomPuzzle) {
+    const list = this.state.customPuzzles;
+    const i = list.findIndex((x) => x.id === p.id);
+    if (i >= 0) list[i] = p;
+    else list.unshift(p);
+    this.changed();
+  }
+  deleteCustomPuzzle(id: string) {
+    this.state.customPuzzles = this.state.customPuzzles.filter((x) => x.id !== id);
+    this.changed();
   }
 
   // ─────────── Duels ───────────

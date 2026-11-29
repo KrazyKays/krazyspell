@@ -1,11 +1,13 @@
 import type { App, Screen } from '../app';
 import { h, rich, trapFocus } from '../dom';
 import { SealEditor } from '../sealEditor';
+import { sealPreview } from '../sealPreview';
+import { encodeSeal, decodeSeal } from '../../core/share';
 import { TAG_LABELS } from '../sceneView';
 import { masteryByGlyph } from '../../data/mastery';
 import { glyphById } from '../../data/glyphs';
 import { LIGATURE_FORGE_INK, LIGATURE_RANK, RANKS } from '../../core/game';
-import type { ReactionRule } from '../../core/types';
+import type { ReactionRule, SealDraft } from '../../core/types';
 import { screenHeader, section } from '../common';
 import { glyphIcon, FAMILY_NAMES } from '../glyph';
 import { openInTable } from './table';
@@ -20,7 +22,7 @@ import type { Element } from '../../core/types';
 
 const TABS = [
   { id: 'glyphes', label: 'Glyphes' },
-  { id: 'sorts', label: 'Mes sorts' },
+  { id: 'sorts', label: 'Ex-libris' },
   { id: 'carnet', label: 'Carnet d’expériences' },
   { id: 'ligatures', label: 'Ligatures' },
   { id: 'regles', label: 'Lire un sceau' },
@@ -85,33 +87,93 @@ function glyphs(app: App) {
 
 function spells(app: App) {
   const g = app.game;
-  if (!g.state.spells.length)
-    return section('Mes sorts', h('p', { class: 'muted' }, 'Aucun sort consigné. À la table à dessin, « Consigner au grimoire » garde un sceau pour plus tard.'));
-  return section(
-    'Mes sorts',
+  const importArea = h('textarea', { class: 'code', rows: 2, placeholder: 'Colle un code SCEAU-…', 'aria-label': 'Importer un sceau' }) as HTMLTextAreaElement;
+  const importer = section(
+    'Recevoir un sceau',
+    h('p', { class: 'muted small' }, 'Un autre scribe t’a confié un code ? Le sceau rejoindra ton grimoire. Tu pourras le lire tout de suite, et le tracer dès que tu en connaîtras les glyphes.'),
+    importArea,
     h(
-      'div',
-      { class: 'cards' },
-      ...g.state.spells.map((sp) => {
-        const eff = g.read(sp.draft);
-        return h(
-          'article',
-          { class: 'card spell' },
-          h('header', null, h('strong', null, sp.name), h('span', { class: 'muted small' }, `jour ${sp.createdDay}`)),
-          h('div', { class: 'spell-glyphs' }, ...draftGlyphIds(sp.draft).map((id) => glyphIcon(id, 26))),
-          h('p', { class: 'small' }, describeEffect(eff)),
-          h('p', { class: 'small muted' }, `Stabilité ${eff.stability} · Encre ${eff.inkCost}`),
-          h(
-            'div',
-            { class: 'row' },
-            h('button', { class: 'btn small primary', type: 'button', onclick: () => openInTable(app, sp.draft) }, 'Ouvrir à la table'),
-            h('button', { class: 'btn small ghost', type: 'button', onclick: () => { const n = prompt('Nouveau nom :', sp.name); if (n) g.renameSpell(sp.id, n); } }, 'Renommer'),
-            h('button', { class: 'btn small ghost', type: 'button', onclick: () => app.modal('Effacer ce sort ?', h('p', null, sp.name), [{ label: 'Annuler', primary: true }, { label: 'Effacer', onClick: () => g.deleteSpell(sp.id) }]) }, 'Effacer'),
-          ),
-        );
-      }),
+      'button',
+      {
+        class: 'btn',
+        type: 'button',
+        onclick: () => {
+          try {
+            const sh = decodeSeal(importArea.value);
+            g.saveSpell(sh.author ? `${sh.name} (de ${sh.author})` : sh.name, sh.draft);
+            const unknown = draftGlyphIds(sh.draft).filter((x) => !g.knows(x));
+            if (unknown.length) app.toast('info', `Ce sceau contient des glyphes que tu ne sais pas encore tracer : ${unknown.map((x) => glyphById.get(x)?.name).join(', ')}.`);
+            importArea.value = '';
+          } catch (e) {
+            app.toast('erreur', (e as Error).message);
+          }
+        },
+      },
+      'Ajouter au grimoire',
     ),
   );
+  if (!g.state.spells.length)
+    return h('div', null, section('Mes ex-libris', h('p', { class: 'muted' }, 'Aucun sort consigné. À la table à dessin, « Consigner au grimoire » garde un sceau pour plus tard.')), importer);
+  return h(
+    'div',
+    null,
+    section(
+      'Mes ex-libris',
+      h('p', { class: 'muted small' }, 'Chaque sceau consigné devient un ex-libris : on peut le partager par code, ou l’imprimer comme une image.'),
+      h(
+        'div',
+        { class: 'cards exlibris-grid' },
+        ...g.state.spells.map((sp) => {
+          const eff = g.read(sp.draft);
+          const code = encodeSeal({ name: sp.name, draft: sp.draft, author: g.state.playerName });
+          return h(
+            'article',
+            { class: 'card spell exlibris' },
+            h('div', { class: 'exlibris-frame' }, sealPreview(sp.draft, 150, sp.name)),
+            h('header', null, h('strong', null, sp.name), h('span', { class: 'muted small' }, `jour ${sp.createdDay}`)),
+            h('p', { class: 'small' }, describeEffect(eff)),
+            h('p', { class: 'small muted' }, `Stabilité ${eff.stability} · Encre ${eff.inkCost}`),
+            h(
+              'div',
+              { class: 'row' },
+              h('button', { class: 'btn small primary', type: 'button', onclick: () => openInTable(app, sp.draft) }, 'Ouvrir à la table'),
+              h('button', { class: 'btn small', type: 'button', onclick: () => { navigator.clipboard?.writeText(code).then(() => app.toast('info', 'Code du sceau copié.'), () => app.modal('Code du sceau', h('textarea', { class: 'code', rows: 3, readonly: true }, code))); if (!navigator.clipboard) app.modal('Code du sceau', h('textarea', { class: 'code', rows: 3, readonly: true }, code)); } }, 'Copier le code'),
+              h('button', { class: 'btn small ghost', type: 'button', onclick: () => downloadExLibris(sp.name, g.state.playerName, sp.draft, describeEffect(eff)) }, 'Image'),
+              h('button', { class: 'btn small ghost', type: 'button', onclick: () => { const n = prompt('Nouveau nom :', sp.name); if (n) g.renameSpell(sp.id, n); } }, 'Renommer'),
+              h('button', { class: 'btn small ghost', type: 'button', onclick: () => app.modal('Effacer ce sort ?', h('p', null, sp.name), [{ label: 'Annuler', primary: true }, { label: 'Effacer', onClick: () => g.deleteSpell(sp.id) }]) }, 'Effacer'),
+            ),
+          );
+        }),
+      ),
+    ),
+    importer,
+  );
+}
+
+/** Télécharge un ex-libris en SVG autonome (fond parchemin, sceau, nom, effet). */
+function downloadExLibris(name: string, owner: string, draft: SealDraft, effect: string) {
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('xmlns', NS);
+  svg.setAttribute('viewBox', '0 0 400 520');
+  svg.setAttribute('width', '400');
+  svg.setAttribute('height', '520');
+  const esc = (t: string) => t.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]!);
+  svg.innerHTML = `<rect width="400" height="520" rx="18" fill="#f4ead5" stroke="#8c3b2a" stroke-width="3"/><rect x="12" y="12" width="376" height="496" rx="12" fill="none" stroke="#c9b48d" stroke-width="1.5"/>
+<text x="200" y="44" text-anchor="middle" font-family="Georgia, serif" font-size="15" fill="#7a6f63" letter-spacing="3">EX-LIBRIS</text>
+<text x="200" y="430" text-anchor="middle" font-family="Georgia, serif" font-size="22" fill="#2b2440">${esc(name)}</text>
+<text x="200" y="458" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="12" fill="#4d4560">${esc(effect.slice(0, 70))}</text>
+<text x="200" y="490" text-anchor="middle" font-family="Georgia, serif" font-size="12" fill="#7a6f63">L’Atelier des Sceaux — ${esc(owner)}</text>`;
+  const seal = sealPreview(draft, 340, name);
+  seal.setAttribute('x', '30');
+  seal.setAttribute('y', '58');
+  svg.append(seal);
+  const blob = new Blob([new XMLSerializer().serializeToString(svg)], { type: 'image/svg+xml' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `ex-libris-${name.toLowerCase().replace(/[^a-z0-9àâçéèêëîïôûùüÿœ]+/gi, '-')}.svg`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }
 
 function carnet(app: App) {

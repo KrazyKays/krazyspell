@@ -23,6 +23,13 @@
 - **Lancer dans une scène** : `castInScene(scene, effect, cibleId, règlesDeLÉnigme)` applique les règles de réaction aux entités ciblées. Les règles propres à l’énigme sont évaluées avant les règles globales (`data/reactions.ts`).
 - **Paiement** : `Game.cast(draft)` vérifie et débite l’encre, compte l’usage des glyphes (compréhension), enregistre les signatures inédites (savoir) et émet l’événement `cast`.
 
+## Solveur, générateur, partage (jalon 0.4)
+
+- `core/solver.ts` — `candidateSeals(glyphes)` construit les effets distincts traçables (cercle simple) ; `solvePuzzle(énigme, glyphes)` cherche la solution la moins chère (Dijkstra sur les états de scène, lancers sans effet élagués). Bornes : encre, nombre d’états, nombre de lancers.
+- `core/generator.ts` — `generatePuzzle(graine, glyphes, options)` : déterministe ; ne retient que des énigmes résolues par le solveur ; `par` = solution optimale, budget = par + marge.
+- `core/share.ts` — codes `SCEAU-…` et `ENIGME-…` (JSON en base64url + somme de contrôle), décodage validé contre les données ; `buildCustomPuzzle` transforme une énigme faite main en `PuzzleDef`.
+- `ui/puzzleSource.ts` — une énigme peut être officielle, du jour (`jour-AAAA-MM-JJ-tN`), générée (`aleatoire-graine`) ou faite main (`perso-…`) ; l’écran d’énigme est commun.
+
 ## Écrans
 
 | Route | Fichier | Rôle |
@@ -34,6 +41,9 @@
 | `#/carte`, `#/lieu/<id>` | `ui/screens/carte.ts` | Carte du Val, lieux, récolte, énigmes |
 | `#/enigme/<id>` | `ui/screens/enigme.ts` | Énigme systémique |
 | `#/journal` | `ui/screens/journal.ts` | Quêtes |
+| `#/defis` | `ui/screens/defis.ts` | Défi du jour, classement, énigmes générées, énigmes faites main |
+| `#/editeur/<id>` | `ui/screens/editeur.ts` | Éditeur de scènes vérifié par le solveur |
+| `#/duel/<id>` | `ui/screens/duel.ts` | Duel de sceaux |
 | `#/reglages` | `ui/screens/reglages.ts` | Confort, export/import, nouvelle partie |
 
 Le composant central `ui/sealEditor.ts` (table à dessin) est réutilisé partout : atelier, défis de leçon (`free: true`), énigmes, commissions.

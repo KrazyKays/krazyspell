@@ -32,12 +32,14 @@ Reporté au jalon 0.3 : le **vieillissement des encres** (lots datés de flacons
 - **Encres qui vieillissent** : flacons datés ; l’ambrée mûrit, l’argentée se ternit, la nocturne s’apaise ; le plus ancien sert en premier.
 - **3 nouveaux lieux** (Col des Échos, Monastère des Copistes, Cime des Vents), chapitres 4 à 6, leçons conditionnées par l’histoire, énigmes, duels, quêtes, commissions, scènes et codex de l’acte 2 : la vérité sur l’Ordre et le Dormeur.
 
-## Jalon 0.4 — Rejouabilité et communauté
+## ✅ Jalon 0.4 — Rejouabilité et communauté
 
-- **Défi du jour** commun à tous (graine par date) avec classement local d’élégance.
-- **Partage de sceaux** par code (comme les sauvegardes) et galerie d’« ex-libris ».
-- **Mode bac-à-sable étendu** : éditeur de scènes, pour créer et partager ses propres énigmes.
-- Générateur procédural d’énigmes à partir du vocabulaire de tags, validé par un solveur.
+- **Solveur d’énigmes** (`src/core/solver.ts`) : recherche à coût uniforme sur les états de scène, à partir des effets distincts traçables (élagage de Pareto sur puissance/encre, règles pré-filtrées par effet). Il retrouve en quelques millisecondes la solution la plus économe — souvent le « par » exact des énigmes officielles.
+- **Générateur procédural** (`src/core/generator.ts`) : assemble des objets du catalogue (`src/data/archetypes.ts`, 22 archétypes dont des fausses pistes), ne retient que les énigmes prouvées faisables, et fixe leur « par » à la solution optimale. Une même graine donne toujours la même énigme.
+- **Défi du jour** commun à tous les joueurs d’un même palier (Apprenti·e, Compagnon·ne, Scribe) : graine = date. Première réussite récompensée, records personnels, élégance (par ÷ encre), série de jours consécutifs.
+- **Énigmes du Val à l’infini** : générées à partir d’une graine libre, partageables en donnant la graine.
+- **Éditeur de scènes** : composer une énigme avec les objets du Val, la faire vérifier par le solveur (solution optimale affichée), la jouer, la partager par code `ENIGME-…`.
+- **Ex-libris** : chaque sceau du grimoire se partage par code `SCEAU-…` (somme de contrôle, validation des glyphes) et s’exporte en image SVG ; les sceaux reçus rejoignent le grimoire.
 
 ## Jalon 0.5 — Acte 3 et finitions
 

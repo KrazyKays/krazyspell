@@ -5,7 +5,7 @@ import { describeReward, screenHeader, section } from '../common';
 import { SealEditor } from '../sealEditor';
 import { outOfReach, sceneView } from '../sceneView';
 import { castInScene, recallMemory, passTime, type CastOutcome, createScene, goalMet, needsTarget, puzzleSolved, starsFor, type SceneState } from '../../core/world';
-import { PUZZLES } from '../../data/puzzles';
+import { resolvePuzzle, backLink } from '../puzzleSource';
 import { locationById } from '../../data/world';
 import { ELEMENTS } from '../../data/elements';
 
@@ -25,9 +25,11 @@ function freshRun(p: PuzzleDef): Run {
 export const enigmeScreen: Screen = {
   render(app: App, id?: string) {
     const g = app.game;
-    const p = PUZZLES.find((x) => x.id === id);
-    if (!p) return h('div', { class: 'panel' }, 'Énigme introuvable. ', h('a', { href: '#/carte' }, 'Retour à la carte'));
-    if (!g.puzzleAvailable(p))
+    const src = resolvePuzzle(app, id);
+    if (!src) return h('div', { class: 'panel' }, 'Énigme introuvable. ', h('a', { href: '#/carte' }, 'Retour à la carte'));
+    const p = src.puzzle;
+    const back = backLink(src);
+    if (src.kind === 'officielle' && !g.puzzleAvailable(p))
       return h('div', { class: 'panel' }, 'Tu ne connais pas encore les glyphes nécessaires à cette énigme. ', h('a', { href: `#/lieu/${p.location}` }, 'Retour'));
     let run = runs.get(p.id) ?? freshRun(p);
     runs.set(p.id, run);
@@ -75,8 +77,11 @@ export const enigmeScreen: Screen = {
     if (puzzleSolved(run.scene, p)) {
       run.solved = true;
       const stars = starsFor(run.scene, p, run.failed);
-      const first = !(g.state.puzzlesDone[p.id] > 0);
-      g.completePuzzle(p.id, stars);
+      const first =
+        src.kind === 'officielle' ? !(g.state.puzzlesDone[p.id] > 0) : src.kind === 'jour' ? !g.state.dailyRecords[src.date!] : false;
+      if (src.kind === 'officielle') g.completePuzzle(p.id, stars);
+      else if (src.kind === 'jour')
+        g.completeDaily(src.date!, { tier: src.tier!, ink: run.scene.inkSpent, casts: run.scene.casts, stars, par: p.parInk });
       app.modal(
         `Énigme résolue : ${p.title}`,
         h(
@@ -93,7 +98,7 @@ export const enigmeScreen: Screen = {
         ),
         [
           { label: 'Rejouer', onClick: () => { runs.set(p.id, freshRun(p)); app.renderScreen(); } },
-          { label: 'Retour au lieu', primary: true, onClick: () => app.go('lieu', p.location) },
+          { label: back.label, primary: true, onClick: () => { location.hash = back.href; } },
         ],
       );
     }
@@ -157,12 +162,12 @@ export const enigmeScreen: Screen = {
     for (const ev of ['click', 'change', 'drop']) editor.el.addEventListener(ev, () => setTimeout(renderState, 0));
     renderState();
 
-    const loc = locationById.get(p.location);
-    const best = g.state.puzzlesDone[p.id] ?? 0;
+    const loc = src.kind === 'officielle' ? locationById.get(p.location) : undefined;
+    const best = src.kind === 'officielle' ? g.state.puzzlesDone[p.id] ?? 0 : src.kind === 'jour' ? g.state.dailyRecords[src.date!]?.stars ?? 0 : 0;
     return h(
       'div',
       { class: 'puzzle-screen' },
-      screenHeader(p.title, `${loc?.name ?? ''}${best ? ` — meilleur résultat : ${'★'.repeat(best)}` : ''}`),
+      screenHeader(p.title, `${loc?.name ?? { officielle: '', jour: 'Défi du jour — commun à tous les joueurs de ton palier', aleatoire: 'Énigme générée — entraînement', perso: 'Énigme faite main' }[src.kind]}${best ? ` — meilleur résultat : ${'★'.repeat(best)}` : ''}`),
       h(
         'div',
         { class: 'grid-2 puzzle-top' },
@@ -178,7 +183,7 @@ export const enigmeScreen: Screen = {
           { class: 'row' },
           h('button', { class: 'btn ghost', type: 'button', onclick: () => { runs.set(p.id, freshRun(p)); app.renderScreen(); } }, 'Recommencer l’énigme'),
           h('button', { class: 'btn ghost', type: 'button', onclick: () => app.modal('Un indice', h('p', null, rich(p.hint))) }, 'Demander un indice'),
-          h('a', { class: 'btn ghost', href: `#/lieu/${p.location}` }, 'Quitter'),
+          h('a', { class: 'btn ghost', href: back.href }, 'Quitter'),
         ),
         h('p', { class: 'muted small' }, 'Les lancers puisent dans ta réserve d’encre ; l’énigme limite en plus ce que tu peux y consacrer.'),
       ),

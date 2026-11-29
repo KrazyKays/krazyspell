@@ -19,7 +19,7 @@ npm install
 npm run dev
 ```
 
-## Ce que contient la version jouable (actes 1 et 2, jalon 0.3)
+## Ce que contient la version jouable (actes 1 et 2, jalon 0.4)
 
 | Système | Contenu |
 |---|---|
@@ -34,6 +34,7 @@ npm run dev
 | **Rejouabilité** | Commissions quotidiennes tirées de façon reproductible, étoiles d’énigmes, solutions multiples, carnet de découvertes, signatures de sorts |
 | **Artisanat (0.2)** | Tête du sceau (l’ordre compte), ligatures (deux glyphes par emplacement), météo qui favorise certains éléments, 6 outils de pupitre, 25 défis de virtuosité |
 | **Acte 2 (0.3)** | Glyphes Écho, Voile, Mémoire, Temps ; duels de sceaux non violents (lire, contrer, parer, renvoyer, leurrer) ; encres qui vieillissent ; Col des Échos, Monastère des Copistes, Cime des Vents |
+| **Communauté (0.4)** | Défi du jour commun (graine = date) avec classement d’élégance et série ; énigmes générées à l’infini et prouvées faisables par un solveur ; éditeur de scènes ; partage de sceaux (ex-libris) et d’énigmes par code |
 | **Narration** | 9 personnages, 3 chapitres, scènes dialoguées, codex de 36 pages, Trois Interdits inscrits dans les règles mêmes du moteur |
 
 ## Développement

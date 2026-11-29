@@ -24,7 +24,9 @@ export type Route =
   | 'lecon'
   | 'lieu'
   | 'enigme'
-  | 'duel';
+  | 'duel'
+  | 'defis'
+  | 'editeur';
 
 const NAV: { route: Route; label: string; icon: string }[] = [
   { route: 'atelier', label: 'Atelier', icon: '⌂' },
@@ -32,6 +34,7 @@ const NAV: { route: Route; label: string; icon: string }[] = [
   { route: 'table', label: 'Table à dessin', icon: '◎' },
   { route: 'grimoire', label: 'Grimoire', icon: '❦' },
   { route: 'carte', label: 'Carte', icon: '✧' },
+  { route: 'defis', label: 'Défis', icon: '✦' },
   { route: 'journal', label: 'Journal', icon: '☰' },
 ];
 
@@ -144,7 +147,7 @@ export class App {
 
   private renderNav() {
     clear(this.nav);
-    const active = this.route === 'lecon' ? 'lecons' : this.route === 'lieu' || this.route === 'enigme' || this.route === 'duel' ? 'carte' : this.route;
+    const active = this.route === 'lecon' ? 'lecons' : this.route === 'editeur' || (this.route === 'enigme' && /^(jour|aleatoire|perso)-/.test(this.param ?? '')) ? 'defis' : this.route === 'lieu' || this.route === 'enigme' || this.route === 'duel' ? 'carte' : this.route;
     const s = this.game.state;
     const badges: Partial<Record<Route, number>> = {
       lecons: this.game.state.lessonsDone.length < 14 ? countAvailableLessons(this) : 0,

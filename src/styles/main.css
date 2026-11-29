@@ -472,3 +472,19 @@ textarea.code { width: 100%; font-family: ui-monospace, monospace; font-size: 0.
 .time-actions { margin-top: 0.6rem; }
 .flasks { list-style: none; padding: 0; margin: 0.4rem 0 0; }
 .flasks li { padding: 0.15rem 0; }
+
+/* ───────── Jalon 0.4 : défis, éditeur, ex-libris ───────── */
+.records { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+.records th, .records td { text-align: left; padding: 0.3rem 0.4rem; border-bottom: 1px dotted var(--line); }
+.records th { font-family: var(--font-title); font-weight: 600; }
+.records tr.today td { font-weight: 600; color: var(--accent); }
+.daily .goals li { color: var(--ink-soft); }
+.editor-items { display: grid; gap: 0.4rem; margin-top: 0.6rem; }
+.editor-item { display: grid; grid-template-columns: 2rem 1fr auto minmax(10rem, 16rem) auto; gap: 0.5rem; align-items: center; padding: 0.45rem 0.6rem; border: 1px solid var(--line-soft); border-radius: 8px; background: var(--paper); }
+.editor-item p { margin: 0; }
+.editor .field input { min-width: 16rem; }
+.exlibris-frame { display: grid; place-items: center; padding: 0.6rem; border: 1px double var(--accent); border-radius: 12px; background: var(--paper-2); outline: 1px solid var(--line-soft); outline-offset: -6px; }
+@media (max-width: 760px) {
+  .editor-item { grid-template-columns: 2rem 1fr; }
+  .editor-item select, .editor-item .btn { grid-column: 2; }
+}

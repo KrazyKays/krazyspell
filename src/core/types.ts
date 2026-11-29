@@ -516,6 +516,11 @@ export interface GameState {
   inkBatches: Record<string, number[]>;
   /** Duels remportés (id → nombre de victoires). */
   duelsWon: Record<string, number>;
+  // ─── Jalon 0.4 ───
+  /** Meilleurs résultats au défi du jour, par date (AAAA-MM-JJ). */
+  dailyRecords: Record<string, DailyRecord>;
+  /** Énigmes créées ou importées par le joueur. */
+  customPuzzles: import('./share').CustomPuzzle[];
 }
 
 // ───────────────────────────── Duels de sceaux (jalon 0.3) ─────────────────────────────
@@ -554,4 +559,14 @@ export interface DuelDef {
   rewards: Reward;
   /** Duel amical (rejouable, sans enjeu narratif). */
   friendly?: boolean;
+}
+
+// ───────────────────────────── Défi du jour (jalon 0.4) ─────────────────────────────
+
+export interface DailyRecord {
+  tier: number;
+  ink: number;
+  casts: number;
+  stars: number;
+  par: number;
 }

@@ -10,6 +10,8 @@ import { leconsScreen, leconScreen } from './ui/screens/lecons';
 import { carteScreen, lieuScreen } from './ui/screens/carte';
 import { enigmeScreen } from './ui/screens/enigme';
 import { duelScreen } from './ui/screens/duel';
+import { defisScreen } from './ui/screens/defis';
+import { editeurScreen } from './ui/screens/editeur';
 import { journalScreen } from './ui/screens/journal';
 import { reglagesScreen } from './ui/screens/reglages';
 import { glyphIcon } from './ui/glyph';
@@ -29,6 +31,8 @@ function launch(state: GameState) {
   app.register('lieu', lieuScreen);
   app.register('enigme', enigmeScreen);
   app.register('duel', duelScreen);
+  app.register('defis', defisScreen);
+  app.register('editeur', editeurScreen);
   app.register('journal', journalScreen);
   app.register('reglages', reglagesScreen);
   app.start();
