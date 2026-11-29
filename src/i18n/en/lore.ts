@@ -164,7 +164,7 @@ export const LORE_EN: NonNullable<ContentOverlay['lore']> = {
   },
   'lore-echo-silence': {
     title: 'Resonn and its reverse',
-    text: 'Resonn, the Echo, is a core of sound: three nested arcs, like ripples round a thrown stone. It makes ring whatever can ring, sounds out hollows in a Sphere and, bound to Rock, gives a Resonance that undoes stone already cracked. The copyists maintain that a well-closed Echo still answers centuries later when its name is spoken nearby. Turned over by an Inversion, it becomes Silence: a mute alarm, footsteps that no longer make a sound on slate. The scriptoria trace one at every door. The Erasers of the Pass covered an entire bell with it.',
+    text: 'Resonn, the Echo, is a core of sound: three nested arcs, like ripples round a thrown stone. It makes ring whatever can ring, sounds out hollows in a Sphere and, bound to Rock, gives a Resonance that undoes stone already cracked. The copyists maintain that a well-closed Echo still answers centuries later when its name is spoken nearby. Turned over by a Revers, it becomes Silence: a mute alarm, footsteps that no longer make a sound on slate. The scriptoria trace one at every door. The Erasers of the Pass covered an entire bell with it.',
   },
   'lore-voile-comediens': {
     title: 'Velum and the players',
@@ -230,7 +230,7 @@ export const LORE_EN: NonNullable<ContentOverlay['lore']> = {
   },
   'lore-encre-grise': {
     title: 'Grey ink, up close',
-    text: 'The Erasers’ ink comes from no Source. It is made by erasing an existing seal with an Inversion, then gathering what is left: a washed ink, the colour of wet ash, which smells of cold metal and never quite keeps the sheen of living ink. It traces well. It even traces fast. But every grey flask is a leaking roof, a field with no frost seal, a waymark that no longer sings. In Sorbiers, the washerwoman Mahaut Brisset summed it up in a sentence: “It doesn’t need a Source. It only needs there to be something left to erase.”',
+    text: 'The Erasers’ ink comes from no Source. It is made by erasing an existing seal with a Revers, then gathering what is left: a washed ink, the colour of wet ash, which smells of cold metal and never quite keeps the sheen of living ink. It traces well. It even traces fast. But every grey flask is a leaking roof, a field with no frost seal, a waymark that no longer sings. In Sorbiers, the washerwoman Mahaut Brisset summed it up in a sentence: “It doesn’t need a Source. It only needs there to be something left to erase.”',
   },
   'lore-voix-du-val': {
     title: 'The voice of the Willow Edge',

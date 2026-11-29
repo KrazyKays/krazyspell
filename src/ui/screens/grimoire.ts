@@ -194,7 +194,7 @@ function carnet(app: App) {
     section(
       t('Réactions découvertes ({n} / {total})', { n: found.length, total: all.size }),
       h('p', { class: 'muted small' }, t('Chaque réaction observée pour la première fois rapporte du savoir. Le banc d’essai de la table à dessin est fait pour ça.')),
-      h('ul', { class: 'discoveries' }, ...[...all].map((d) => h('li', { class: found.includes(d) ? 'found' : 'veiled' }, found.includes(d) ? d : hints?.get(d) ? h('span', { class: 'hint' }, '🔍 ', hints.get(d)!) : '· · ·'))),
+      h('ul', { class: 'discoveries' }, ...[...all].map((d) => h('li', { class: found.includes(d) ? 'found' : 'veiled' }, found.includes(d) ? t(d) : hints?.get(d) ? h('span', { class: 'hint' }, '🔍 ', hints.get(d)!) : '· · ·'))),
       hints ? h('p', { class: 'small muted' }, t('Indices fournis par la loupe à graines de lumen.')) : null,
     ),
     section(
