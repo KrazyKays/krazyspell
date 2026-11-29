@@ -1,5 +1,6 @@
 import type { GameState } from './types';
 import { migrate } from './game';
+import { t } from '../i18n';
 
 const KEY = 'atelier-des-sceaux/sauvegarde';
 
@@ -43,6 +44,6 @@ export function looksLikeSave(raw: unknown): boolean {
 export function importState(code: string): GameState {
   const json = decodeURIComponent(escape(atob(code.trim())));
   const raw: unknown = JSON.parse(json);
-  if (!looksLikeSave(raw)) throw new Error('Ce code ne contient pas une sauvegarde de L’Atelier des Sceaux.');
+  if (!looksLikeSave(raw)) throw new Error(t('Ce code ne contient pas une sauvegarde de L’Atelier des Sceaux.'));
   return migrate(raw);
 }

@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { UI_EN } from '../../src/i18n/en/ui';
+import { UI_EN as UI_BASE } from '../../src/i18n/en/ui';
+import { UI_EN_06 } from '../../src/i18n/en/ui-06';
 import { DATA_EN } from '../../src/i18n/en/data';
 import { GLYPHS, CIRCLES, INKS } from '../../src/data/glyphs';
 import { ELEMENTS } from '../../src/data/elements';
@@ -9,15 +10,34 @@ import { TOOLS } from '../../src/data/tools';
 import { WEATHERS } from '../../src/data/weather';
 import { TAG_LABELS } from '../../src/ui/sceneView';
 import { FAMILY_NAMES } from '../../src/ui/glyph';
+import { REACTIONS } from '../../src/data/reactions';
+import { PUZZLES } from '../../src/data/puzzles';
+import { t, applyLanguage } from '../../src/i18n';
+import { FORM_NAMES, VECTOR_NAMES, DURATION_NAMES, describeEffect, readSeal, unmetRequirements } from '../../src/core/spell';
+import { castInScene, createScene } from '../../src/core/world';
+
+// Dictionnaire effectif : ui.ts et ses compléments par jalon.
+const UI_EN: Record<string, string> = { ...UI_BASE, ...UI_EN_06 };
 
 // Même lecture que scripts/i18n-extract.mjs : chaînes littérales passées à t('…'),
-// dans tous les fichiers de src/ui et dans src/main.ts (lus en texte brut via Vite).
+// dans tous les fichiers de src/ui, src/core et dans src/main.ts (lus en texte brut via Vite).
 const SOURCES = import.meta.glob(['../../src/ui/**/*.ts', '../../src/main.ts'], { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+const CORE = import.meta.glob('../../src/core/*.ts', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
 
-const keys = new Set<string>();
-for (const src of Object.values(SOURCES)) {
-  for (const m of src.matchAll(/\bt\(\s*'((?:[^'\\]|\\.)*)'/g)) keys.add(m[1].replace(/\\'/g, "'"));
-}
+const extract = (sources: Record<string, string>) => {
+  const out = new Set<string>();
+  for (const src of Object.values(sources)) {
+    for (const m of src.matchAll(/\bt\(\s*'((?:[^'\\]|\\.)*)'/g)) out.add(m[1].replace(/\\'/g, "'"));
+  }
+  return out;
+};
+const keys = extract(SOURCES);
+const coreKeys = extract(CORE);
+
+// Noms de découvertes : identifiants de sauvegarde (français), traduits à l’affichage.
+const discoveries = new Set<string>(['Le Premier Interdit']);
+for (const r of REACTIONS) if (r.discovery) discoveries.add(r.discovery);
+for (const p of PUZZLES) for (const r of p.rules ?? []) if (r.discovery) discoveries.add(r.discovery);
 
 const vars = (s: string) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
 
@@ -31,6 +51,32 @@ describe('traduction anglaise de l’interface', () => {
   it('chaque clé t(…) de src/ui et src/main.ts a une traduction', () => {
     const missing = [...keys].filter((k) => !(k in UI_EN));
     expect(missing).toEqual([]);
+  });
+
+  it('trouve les chaînes du moteur (src/core)', () => {
+    expect(Object.keys(CORE).some((f) => f.endsWith('src/core/spell.ts'))).toBe(true);
+    expect(coreKeys.size).toBeGreaterThan(150);
+  });
+
+  it('chaque clé t(…) de src/core a une traduction', () => {
+    const missing = [...coreKeys].filter((k) => !(k in UI_EN));
+    expect(missing).toEqual([]);
+  });
+
+  it('chaque nom de découverte a une traduction', () => {
+    expect(discoveries.size).toBeGreaterThan(50);
+    const missing = [...discoveries].filter((k) => !UI_EN[k]);
+    expect(missing).toEqual([]);
+  });
+
+  it('les noms de formes, vecteurs et durées sont traduits', () => {
+    const labels = [...Object.values(FORM_NAMES), ...Object.values(VECTOR_NAMES), ...Object.values(DURATION_NAMES)];
+    expect(labels.filter((l) => !UI_EN[l])).toEqual([]);
+  });
+
+  it('t() conserve le français et remplace les variables', () => {
+    expect(t('Fusion : {a} + {b} → {result}', { a: 'Flamme', b: 'Onde', result: 'Vapeur' })).toBe('Fusion : Flamme + Onde → Vapeur');
+    expect(t('Le Premier Interdit')).toBe('Le Premier Interdit');
   });
 
   it('aucune traduction n’est vide', () => {
@@ -101,5 +147,23 @@ describe('surcouche anglaise des données', () => {
       expect(list.filter((x) => !overlay?.[x.id]).map((x) => x.id), `${what} sans traduction`).toEqual([]);
     }
     expect(RANKS.filter((r) => !DATA_EN.ranks?.[r.level]).map((r) => r.level)).toEqual([]);
+  });
+});
+
+// En dernier : applyLanguage('en') applique aussi la surcouche des données (non réversible dans ce fichier).
+describe('moteur en anglais', () => {
+  it('les messages du moteur passent en anglais une fois la langue appliquée', () => {
+    applyLanguage('en');
+    try {
+      const fail = readSeal({ circle: 'simple', core: null, ring: [null, null, null], ink: 'commune' });
+      expect(fail.notes[0].text).toBe(UI_EN['Le centre du sceau est vide : il faut un glyphe-cœur.']);
+      expect(describeEffect(fail)).toBe('Incomplete seal.');
+      expect(unmetRequirements(fail, { minPower: 3 })).toEqual(['The seal must work.', 'Power of at least 3.']);
+      const scene = createScene({ entities: [], inkBudget: 0 });
+      expect(castInScene(scene, fail, undefined).lines).toEqual(['The seal is incomplete.']);
+      expect(t('Découverte : {name}', { name: t('Le Premier Interdit') })).toBe('Discovery: The First Interdict');
+    } finally {
+      applyLanguage('fr');
+    }
   });
 });

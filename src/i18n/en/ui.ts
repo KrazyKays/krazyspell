@@ -910,6 +910,7 @@ export const UI_EN: Record<string, string> = {
   'Anneau invalide.': 'Invalid ring.',
   'Sceau partagé': 'Shared seal',
   'Énigme invalide.': 'Invalid puzzle.',
+  'Ce code ne contient pas une sauvegarde de L’Atelier des Sceaux.': 'This code does not contain a save of The Workshop of Seals.',
   'Objet inconnu : {id}.': 'Unknown object: {id}.',
   'Énigme partagée': 'Shared puzzle',
   'Ne pas briser : {name}.': 'Do not break: {name}.',
