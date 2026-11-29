@@ -178,3 +178,13 @@ describe('encres qui vieillissent', () => {
     expect(migrate(old).inkBatches.argentee).toEqual([7, 7]);
   });
 });
+
+describe('Mémoire + Temps', () => {
+  it('un effet différé et mémorisé est mémorisé quand il se produit', () => {
+    const s = scene();
+    castInScene(s, readSeal(d('flamme', ['rayon', 'temps', 'memoire'], 'double')), 'meche');
+    expect(s.memory).toBeNull();
+    passTime(s);
+    expect(s.memory).not.toBeNull();
+  });
+});

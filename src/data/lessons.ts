@@ -1,7 +1,8 @@
 import type { LessonDef } from '../core/types';
 
 /**
- * Les 14 leçons de l’atelier de la Plume Haute (ids contractuels : docs/COUNCIL.md).
+ * Les 17 leçons (14 de l’acte 1 à la Plume Haute, 3 de l’acte 2 en route vers la Cime ;
+ * ids contractuels : docs/COUNCIL.md).
  *
  * Chaque leçon suit le cycle « découvrir → observer → tracer → comprendre → appliquer ».
  * Tous les chiffres cités (stabilité, puissance, encre) sont exacts au regard de
@@ -1160,9 +1161,9 @@ export const LESSONS: LessonDef[] = [
       {
         type: 'quiz',
         question: 'Flamme au centre, Rayon et Spirale dans l’anneau. Que lit la table ?',
-        choices: ['Stable (70)', 'Instable (60)', 'Échec (35)', 'Stable (80)'],
+        choices: ['Stable (70)', 'Instable (62)', 'Échec (35)', 'Stable (80)'],
         answer: 1,
-        explanation: '90 − 5 − 5 − 10 = 70 ; Rayon ✕ Spirale en conflit : −15 (55) ; Flamme ⟷ Rayon : +5 (60). Instable. Un tourbillon ne file pas en ligne droite.',
+        explanation: '90 − 5 − 5 − 10 = 70 ; Rayon en tête : sa pénalité est divisée par deux (+2, 72) ; Rayon ✕ Spirale en conflit : −15 (57) ; Flamme ⟷ Rayon : +5 (62). Instable. Un tourbillon ne file pas en ligne droite.',
       },
       {
         type: 'quiz',
@@ -1289,6 +1290,343 @@ export const LESSONS: LessonDef[] = [
         type: 'dialogue',
         speaker: 'ysaline',
         text: 'Te voilà scribe. Tu sais tout ce que je savais à ton âge, et tu sais surtout ce que tu ne feras jamais. C’est cela, plus que les glyphes, qui distingue un scribe d’un Ratureur.',
+      },
+    ],
+  },
+  // ───────────────────────── Acte 2 — La Cime des Vents (rang 3) ─────────────────────────
+  {
+    id: 'l-echo-voile',
+    title: 'L’Écho et le Voile',
+    summary: 'Le Son fait sonner, sonde et détourne ; le Voile trompe sans rien briser.',
+    mentor: 'ysaline',
+    requires: ['l-interdits'],
+    requiresFlags: ['chapitre-4'],
+    rank: 3,
+    teaches: ['echo', 'voile'],
+    rewards: { savoir: 26, ink: 10 },
+    steps: [
+      {
+        type: 'dialogue',
+        speaker: 'narrateur',
+        text: 'Les sacs sont prêts au pied de l’escalier : demain, on part vers le Col des Échos. Ce soir, la pluie tambourine sur la verrière de l’atelier, et Maîtresse Ysaline déplie sur la table une lettre au cachet de cire verte, couverte d’une écriture serrée et parfaitement droite.',
+      },
+      {
+        type: 'dialogue',
+        speaker: 'ysaline',
+        text: 'Frère Anselme, du Monastère des Copistes. Il garde les doubles de tous les registres de l’Ordre, et il n’oublie rien. Il nous envoie deux glyphes « pour la route », écrit-il. Au col, les Ratureurs postent des guetteurs, et on ne passe pas un guetteur en le brûlant. Écoute d’abord le premier : il ne se voit pas, il s’entend.',
+      },
+      {
+        type: 'observe',
+        glyph: 'echo',
+        text: 'Resonn, l’Écho. À gauche, un petit trait vertical : la source, le coup de marteau sur la cloche. Puis trois arcs ouverts vers la droite, chacun plus grand que le précédent : l’onde de son qui s’élargit en partant. C’est un glyphe-cœur, l’élément Son : il fait sonner ce qui peut sonner, sonde les creux (l’écho revient trop tôt derrière un mur vide) et détourne l’attention d’un guetteur. 2 d’encre, stabilité neutre, 2 de puissance. Il s’accorde avec le Souffle, la Roche, la Sphère, le Courant ; il refuse le Givre, qui fige les vibrations, et le Voile.',
+      },
+      {
+        type: 'trace',
+        glyph: 'echo',
+        text: 'Pose la source, puis trace les trois arcs du plus petit au plus grand, sans qu’ils se touchent : un écho qui se chevauche n’est plus qu’un bruit.',
+        repetitions: 2,
+      },
+      {
+        type: 'dialogue',
+        speaker: 'tibo',
+        text: 'Et si on le lie à la Roche ? La pierre, ça sonne, quand on tape dessus ! Et au Souffle, ça doit chanter, non ? Et si on l’inverse… le contraire du bruit, c’est quoi ?',
+      },
+      {
+        type: 'quiz',
+        question: 'Au col, une paroi fissurée bouche le sentier : elle ne cède qu’à une Résonance de puissance 3 au moins. Écho au centre ; Roche et Liaison dans l’anneau. Que lit la table ?',
+        choices: [
+          'Résonance, puissance 3, stable (80) : la paroi cédera.',
+          'Résonance, puissance 2 : il manquera 1 de puissance.',
+          'Chant, puissance 3 : la Roche donne un Chant.',
+          'Dissonance : le Son et la Pierre ne se marient pas.',
+        ],
+        answer: 0,
+        explanation: 'Son + Pierre = Résonance. Puissance : 2 (Écho) + 1 (la Liaison qui retient un second cœur) = 3 ; le second cœur, lui, se fond sans s’additionner. Stabilité : 90 + 5 (Roche) − 10 (Liaison) = 85 ; Écho (cœur) ⟷ Roche : +5 (90) ; fusion : −10. 80, stable : la paroi s’effondre le long de ses fissures. Le Chant, c’est Son + Vent.',
+      },
+      {
+        type: 'quiz',
+        question: 'Pour traverser le dortoir sans réveiller personne, Tibo trace : Écho au centre, Inversion au nord, en tête du sceau. Que lit la table ?',
+        choices: [
+          'Silence, stable (82).',
+          'Silence, stable (75).',
+          'Son, stable (82) : l’Inversion n’agit pas sur le Son.',
+          'Ombre, instable.',
+        ],
+        answer: 0,
+        explanation: 'L’Inversion retourne le Son en Silence, qui étouffe les pas et les alarmes. Stabilité : 90 + 0 − 15 = 75 ; mais l’Inversion est en tête : tracée la première, d’une main sûre, sa pénalité est divisée par deux, arrondie en dessous (+7). 82. Mise ailleurs que dans l’emplacement nord, elle donnerait 75.',
+      },
+      {
+        type: 'observe',
+        glyph: 'voile',
+        text: 'Velum, le Voile. En haut, une tringle horizontale ; trois plis ondulés en pendent jusqu’en bas, comme un rideau de théâtre. C’est un modulateur : l’effet devient une illusion. Une illusion ne transforme pas la matière, ne brise rien, ne brûle rien : elle n’agit que sur ce qui regarde et peut être trompé — un guetteur, une bête, un esprit crédule, ou toi-même qu’on prend pour un autre. 2 d’encre, −10 de stabilité. Il s’accorde avec la Lueur, le Miroir, l’Équilibre et l’Atténuation ; il refuse l’Ancrage, l’Amplification, et l’Écho, qui dissipe les illusions.',
+      },
+      {
+        type: 'trace',
+        glyph: 'voile',
+        text: 'Trace la tringle d’un trait, puis laisse tomber les trois plis l’un après l’autre, en ondulant doucement : un Voile trop raide ne trompe personne.',
+        repetitions: 2,
+      },
+      {
+        type: 'quiz',
+        question: 'Flamme au centre ; Voile au nord, puis Rayon. Tu lances ce sceau sur la meule de foin, puis sur le guetteur gris posté au col. Que se passe-t-il ?',
+        choices: [
+          'La meule brûle, et le guetteur aussi.',
+          'La meule ne bouge pas — l’illusion ne trompe rien qui ne regarde ; le guetteur, lui, croit voir le feu et recule, effrayé.',
+          'Rien du tout : un sceau voilé ne fonctionne jamais.',
+          'La meule brûle, mais le guetteur ne voit rien.',
+        ],
+        answer: 1,
+        explanation: 'Un effet voilé n’active que les réactions d’illusion. Le foin ne « voit » pas : il ne se passe rien. Le guetteur, lui, est trompé par un feu qui n’existe pas : il s’éloigne sans une brûlure. Le sceau tient bien : 90 − 5 − 10 − 5 = 70 ; Voile en tête : +5 (75) ; Flamme ⟷ Rayon : +5. 80.',
+      },
+      {
+        type: 'quiz',
+        question: 'Tibo veut une fausse cloche pour distraire un guetteur : Écho au centre, Voile au nord. Quelle stabilité, et pourquoi Ysaline fronce-t-elle les sourcils ?',
+        choices: [
+          '75 : stable, mais l’Écho et le Voile se contrarient (−10) — le son dissipe l’illusion qu’il porte.',
+          '85 : le Voile en tête ne coûte plus rien.',
+          '65 : instable, à cause de la tension.',
+        ],
+        answer: 0,
+        explanation: '90 + 0 (Écho) − 10 (Voile) = 80 ; Voile en tête : +5 (85) ; tension Écho (cœur) ✕ Voile : −10. 75, stable mais de justesse. Et c’est un gaspillage : un vrai Écho, sans Voile, détourne déjà l’attention d’un guetteur, pour 2 d’encre au lieu de 4.',
+      },
+      {
+        type: 'challenge',
+        text: 'Le vieux mur fissuré du jardin menace de tomber sur le chemin de l’école : fais-le s’effondrer proprement, d’un seul sceau. De la Résonance, puissance 3 ou plus, stabilité 80 ou plus.',
+        requirement: { element: 'resonance', minPower: 3, minStability: 80 },
+        hint: 'Marie le Son à la Pierre : l’Écho s’accorde avec la Roche, et cet accord paie une partie du nœud.',
+      },
+      {
+        type: 'challenge',
+        text: 'Au col, il faudra passer pour un simple colporteur. Pose un déguisement sur toi-même : un sceau voilé, qui te vise, stabilité 90 ou plus.',
+        requirement: { illusory: true, self: true, minStability: 90 },
+        hint: 'Le Miroir te prend pour cible, licitement. Le Voile s’accorde avec lui… et avec un cœur de lumière. Pense à la tête du sceau.',
+      },
+      {
+        type: 'dialogue',
+        speaker: 'ysaline',
+        text: 'Une illusion ne blesse personne, mais elle ment. Sers-t’en comme Frère Anselme le dit dans sa lettre : « pour éviter un coup, jamais pour en donner un ». Va dormir. Oriane veut te voir avant le départ.',
+      },
+    ],
+  },
+  {
+    id: 'l-duel',
+    title: 'Lire l’adversaire',
+    summary: 'Un duel ne blesse personne : on lit le sceau adverse et on choisit le contre.',
+    mentor: 'oriane',
+    requires: ['l-echo-voile'],
+    requiresFlags: ['chapitre-4'],
+    rank: 3,
+    teaches: [],
+    rewards: { savoir: 24, ink: 8 },
+    steps: [
+      {
+        type: 'dialogue',
+        speaker: 'narrateur',
+        text: 'Au petit jour, Oriane a poussé les établis contre les murs et tracé à la craie deux cercles face à face sur le plancher de l’atelier. Elle t’attend dans l’un d’eux, le pinceau derrière l’oreille.',
+      },
+      {
+        type: 'dialogue',
+        speaker: 'oriane',
+        text: 'La Sentinelle grise tient le col. Elle ne te laissera pas passer sans un duel de sceaux, alors autant apprendre avec moi. Règle numéro un : on ne blesse personne, on DÉSARME. Chaque sceau que tu contres entame sa Résolution ; chaque sceau qui t’atteint entame ta Concentration. Le premier à zéro pose son pinceau.',
+      },
+      {
+        type: 'dialogue',
+        speaker: 'oriane',
+        text: 'Règle numéro deux : un sceau se lit, même celui d’en face. Regarde son cœur, puis son anneau, et calcule. Son élément te dit ce qui le dissipe : l’eau, le givre ou la glace noient le feu ; la pierre arrête le vent ; seule l’ombre défait la lumière. Sa puissance te dit combien il t’en faut : autant ou plus. Et parfois, mon sceau sera voilé à la lecture : tu n’auras que le dessin. Alors tu reconnais les glyphes.',
+      },
+      {
+        type: 'quiz',
+        question: 'Oriane trace : au centre, une goutte fermée avec sa mèche ; dans l’anneau, une flèche à talon, et une croix barrée en haut et en bas. Lequel de tes contre-sceaux entame sa Résolution ?',
+        choices: [
+          'Onde + Amplification, cercle simple.',
+          'Givre + Amplification, cercle simple.',
+          'Roche + Rempart + Amplification.',
+          'Souffle + Amplification.',
+        ],
+        answer: 1,
+        explanation: 'Flamme, Rayon, Amplification : Feu de puissance 3 + 2 = 5. Le Givre dissipe le Feu, et Givre + Amplification donne 5 : contre. L’Onde amplifiée n’a que 4 : bon élément, trop faible, le feu passe à moitié (−3 de Concentration). Le Rempart de pierre de puissance 5 PARE : rien ne passe, mais Oriane ne vacille pas. Le Vent ne répond pas au Feu : touché, −5.',
+      },
+      {
+        type: 'dialogue',
+        speaker: 'oriane',
+        text: 'Un contre propre coûte un cran à l’adversaire. Un contre PARFAIT — un sceau de stabilité 90 ou plus — lui en coûte deux : rien ne fait plus douter qu’une réponse sans bavure. Et si tu portes le même élément que moi, avec un Miroir, à puissance égale ou plus, tu me RENVOIES mon propre sceau : deux crans aussi.',
+      },
+      {
+        type: 'quiz',
+        question: 'Oriane lance une Flamme seule (Feu, puissance 3). Quelle réponse lui coûte deux crans de Résolution ?',
+        choices: [
+          'Un Givre seul, cercle simple.',
+          'Une Onde + Amplification, cercle simple.',
+          'Une Onde seule, au cercle double.',
+          'Une Onde seule, au cercle simple.',
+        ],
+        answer: 2,
+        explanation: 'Il faut de l’Eau ou du Givre de puissance 3 ou plus, et une stabilité d’au moins 90. L’Onde au cercle double : 2 + 1 = 3 de puissance, stabilité 90 + 5 = 95 → contre parfait. Le Givre seul (3, stabilité 85) et l’Onde amplifiée (4, stabilité 87, Amplification en tête) contrent, sans plus. L’Onde au cercle simple n’a que 2 de puissance : à moitié.',
+      },
+      {
+        type: 'dialogue',
+        speaker: 'oriane',
+        text: 'Si tu n’as pas le bon élément, tu peux PARER : un Rempart de puissance égale ou plus arrête mon sceau, quel qu’il soit… sauf s’il tourne. Une Spirale contourne les murs. Et un sceau voilé, stable, me fait frapper une illusion : mais je ne m’y laisse prendre qu’une fois par duel.',
+      },
+      {
+        type: 'quiz',
+        question: 'Oriane trace une Flamme et une Spirale (Feu, puissance 4). Tu lèves un Rempart : Roche, Rempart, Amplification (Pierre, puissance 5, stabilité 90). Que se passe-t-il ?',
+        choices: [
+          'Parade : ton mur est plus fort, rien ne passe.',
+          'Contre parfait : stabilité 90.',
+          'Touché : la Spirale contourne le Rempart, et la Pierre ne dissipe pas le Feu. −4 de Concentration.',
+          'Moitié : −2 de Concentration.',
+        ],
+        answer: 2,
+        explanation: 'La Pierre n’est pas dans les contres du Feu : pas de contre, parfait ou non. La parade aurait suffi contre un sceau droit, mais un Rempart n’arrête pas une Spirale. Le « moitié » n’existe que si l’on a le bon élément sans assez de puissance. Ici, tout le Feu passe : −4.',
+      },
+      {
+        type: 'dialogue',
+        speaker: 'tibo',
+        text: 'Et si elle lance deux sceaux à la fois ? Tu fais comment, avec un seul pinceau ?',
+      },
+      {
+        type: 'dialogue',
+        speaker: 'oriane',
+        text: 'Je peux, avec le Temps : un sceau différé n’arrive qu’à la passe suivante, en même temps que le nouveau. Une Sphère répond à toutes les menaces d’une passe ; les autres formes, à une seule. Le Temps et la Mémoire, Frère Anselme te les apprendra au Monastère : un contre qui porte le Temps reste en garde pour la passe d’après, et un contre qui porte la Mémoire se rejoue une fois, sans encre.',
+      },
+      {
+        type: 'quiz',
+        question: 'Passe 1 : Oriane trace un Givre portant le Temps (puissance 3) ; rien ne t’atteint encore. Passe 2, elle tracera une Flamme (puissance 3), et son Givre arrivera en même temps. Que faudrait-il tracer à la passe 1 ? (Raisonne comme si tu connaissais déjà le Temps.)',
+        choices: [
+          'Rien : aucune menace, j’économise mon encre.',
+          'Une Flamme portant le Temps : elle reste en garde et dissipera le Givre retardataire, pendant que mon sceau de la passe 2 contrera sa Flamme.',
+          'Une Flamme simple tout de suite, pour dissiper le Givre d’avance.',
+          'J’attends la passe 2 et je trace une Sphère d’Onde, qui répond aux deux.',
+        ],
+        answer: 1,
+        explanation: 'À la passe 1, il n’y a rien à contrer : un sceau ordinaire se perdrait. Un contre différé, lui, reste en garde. À la passe 2, deux menaces : ton Givre du moment dissipe sa Flamme, ta Flamme en garde dissipe son Givre (le Feu dissipe le Givre). Deux crans. Une Sphère d’Onde répondrait aux deux… mais l’Eau ne dissipe pas le Givre, et une Sphère retire 1 de puissance. Ne rien faire laisse passer un des deux sceaux.',
+      },
+      {
+        type: 'challenge',
+        text: 'Oriane prépare sa Flamme amplifiée (Feu, puissance 5). Trace le contre : de l’Eau, du Givre, de la Glace ou de la Tempête, puissance 5 ou plus, stable.',
+        requirement: { element: ['eau', 'givre', 'glace', 'tempete'], minPower: 5, minStability: 70 },
+        hint: 'Le Givre a 3 de puissance par lui-même ; l’Onde n’en a que 2, mais le cercle double ajoute 1.',
+      },
+      {
+        type: 'challenge',
+        text: 'Oriane élève son mur favori : Roche et Rempart (Pierre, puissance 3). Fais-lui un contre parfait : de l’Effritement, de la Racine ou de la Résonance, puissance 3 ou plus, stabilité 90 ou plus.',
+        requirement: { element: ['effritement', 'racine', 'resonance'], minPower: 3, minStability: 90 },
+        hint: 'Retourne sa propre pierre contre elle : la Roche inversée s’effrite. L’Équilibre apaise l’Inversion, et ils s’accordent.',
+      },
+      {
+        type: 'dialogue',
+        speaker: 'oriane',
+        text: 'Pas mal. Pour de vrai, maintenant : rejoins-moi au cercle de craie de l’atelier, pour un duel d’entraînement. Autant de fois que tu voudras — moi, je ne me lasse pas de gagner. Et si un jour tu me désarmes, la Sentinelle n’a qu’à bien se tenir.',
+      },
+    ],
+  },
+  {
+    id: 'l-memoire-temps',
+    title: 'La Mémoire et le Temps',
+    summary: 'Rappeler un sceau sans encre ; différer un effet pour que deux choses arrivent ensemble.',
+    mentor: 'anselme',
+    requires: ['l-echo-voile'],
+    requiresFlags: ['chapitre-5'],
+    rank: 3,
+    teaches: ['memoire', 'temps'],
+    rewards: { savoir: 28, ink: 10 },
+    steps: [
+      {
+        type: 'dialogue',
+        speaker: 'narrateur',
+        text: 'Le scriptorium du Monastère des Copistes est si calme qu’on entend les plumes. Sur des pupitres alignés, des frères recopient le même sceau, encore et encore. Frère Anselme Verjus t’accueille d’un sourire fatigué ; il connaît ton nom, celui de ta mère, et la date de ton entrée à la Plume Haute.',
+      },
+      {
+        type: 'dialogue',
+        speaker: 'anselme',
+        text: 'Pardonnez-moi, je retiens tout : c’est ma croix. Nos frères ont inventé un glyphe pour moins recopier. Un sceau qui le porte se souvient de ce qu’il a fait, et on peut le rappeler une fois, sur une autre cible, sans rouvrir l’encrier. Les livres retiennent, voyez-vous. Parfois, ils retiennent trop.',
+      },
+      {
+        type: 'observe',
+        glyph: 'memoire',
+        text: 'Mnem, la Mémoire. Un livre ouvert : deux pages légèrement relevées, une reliure au milieu, et quelques lignes d’écriture sur chaque page. C’est un modulateur : après le lancer, l’effet est gardé ; l’action « Rappeler » le rejoue une fois, sans encre, sur une nouvelle cible. 3 d’encre, −10 de stabilité. Il s’accorde avec la Persistance, l’Écho, l’Équilibre et le Seuil ; il refuse l’Éphémère (rien à retenir) et le Temps (elle vit au passé, lui au futur).',
+      },
+      {
+        type: 'trace',
+        glyph: 'memoire',
+        text: 'Trace le contour du livre en un seul geste, puis la reliure, puis les lignes de texte, de gauche à droite, comme on écrit.',
+        repetitions: 2,
+      },
+      {
+        type: 'quiz',
+        question: 'Il faut faire sonner deux fois le même sceau. Lequel de ceux-ci gagne de l’encre à porter la Mémoire (un lancer, puis un rappel gratuit) plutôt qu’à être tracé deux fois ?',
+        choices: [
+          'L’Écho seul.',
+          'L’Écho en Sphère.',
+          'La Résonance (Écho, Roche, Liaison).',
+          'Aucun : la Mémoire coûte toujours plus cher.',
+        ],
+        answer: 1,
+        explanation: 'La Mémoire coûte 3 : elle ne paie que si le sceau, sans elle, coûte plus de 3. Écho seul : 2 + 2 = 4 contre 2 + 3 = 5 — perte. Écho en Sphère : 4 + 4 = 8 contre 4 + 3 = 7 — gain d’une encre. La Résonance remplit déjà le cercle simple : avec la Mémoire, il faut le cercle double, (7 + 3) × 1,5 = 15, contre 7 + 7 = 14 — perte.',
+      },
+      {
+        type: 'dialogue',
+        speaker: 'anselme',
+        text: 'L’autre glyphe est plus étrange. Il ne change pas ce que fait un sceau : il change quand. Le registre de sa découverte… est l’une des pages qu’on a raturées ici. Je vous en parlerai, un jour. Pas aujourd’hui.',
+      },
+      {
+        type: 'observe',
+        glyph: 'temps',
+        text: 'Hora, le Temps. Un cadran rond, deux aiguilles qui partent du centre, et au sommet un petit bouton sur sa tige, comme une montre de gousset. C’est un modulateur : l’effet est différé, il se produit juste après ton lancer suivant — ou quand tu laisses passer le temps. Deux effets peuvent ainsi arriver ensemble. 2 d’encre, −5 de stabilité. Il s’accorde avec le Seuil, la Persistance, l’Atténuation et l’Équilibre ; il refuse l’Éphémère, la Mémoire et l’Élan, trop pressé.',
+      },
+      {
+        type: 'trace',
+        glyph: 'temps',
+        text: 'Trace le cadran sans te presser, puis la grande aiguille, la petite, et enfin la tige et son bouton au sommet.',
+        repetitions: 2,
+      },
+      {
+        type: 'quiz',
+        question: 'Tu lances Flamme + Temps sur la lanterne du portail, puis tu traces une Onde sur le brasero de la cour. Quand la lanterne s’allume-t-elle ?',
+        choices: [
+          'Tout de suite, au premier lancer.',
+          'Juste après l’Onde : les deux effets arrivent presque ensemble. Sans second lancer, il suffit de laisser passer le temps.',
+          'Jamais : l’Onde annule l’effet différé.',
+          'Le lendemain matin.',
+        ],
+        answer: 1,
+        explanation: 'Un effet différé attend le lancer suivant : d’abord l’Onde agit, puis l’effet différé se produit, dans la foulée. Il ne visait pas la même cible : l’eau n’y change rien. Et si l’on ne veut rien lancer d’autre, « laisser passer le temps » le déclenche sans encre.',
+      },
+      {
+        type: 'quiz',
+        question: 'Flamme au centre ; Temps au nord, puis Persistance. Quelle stabilité, et quelle durée ?',
+        choices: ['85, durable', '75, brève', '83, durable', '85, brève'],
+        answer: 0,
+        explanation: '90 − 5 (Flamme) − 5 (Temps) − 5 (Persistance) = 75 ; Temps en tête : sa pénalité de 5, divisée par deux et arrondie en dessous, rend 2 (77) ; Temps ⟷ Persistance voisins : +8. 85. La Persistance rend l’effet durable, le Temps ne touche pas à la durée : il ne change que le moment.',
+      },
+      {
+        type: 'quiz',
+        question: 'Un frère trace : Écho au centre ; Mémoire au nord, puis Temps. Que lit la table ?',
+        choices: [
+          '70 : stable de justesse — Mémoire et Temps, voisins, se contrarient (−15).',
+          '85 : chaque modulateur s’accorde avec l’Écho.',
+          '55 : instable.',
+        ],
+        answer: 0,
+        explanation: '90 − 10 (Mémoire) − 5 (Temps) = 75 ; Mémoire en tête : +5 (80) ; Mémoire ✕ Temps : −15 (65) ; Écho (cœur) ⟷ Mémoire : +5. 70, à la limite. On paie 5 d’encre de modulateurs pour un sceau qui doute de lui-même : la Mémoire regarde en arrière, le Temps en avant. Mieux vaut deux sceaux.',
+      },
+      {
+        type: 'challenge',
+        text: 'Les deux cloches du clocher doivent sonner l’office, et l’encre est comptée au Monastère : un Son en Sphère, mémorisé, stabilité 90 ou plus, 7 d’encre au plus.',
+        requirement: { element: 'son', form: 'sphere', memorized: true, minStability: 90, maxInk: 7 },
+        hint: 'L’Écho s’accorde à la fois avec la Sphère et avec la Mémoire. Le glyphe en tête est celui qui pénalise le plus.',
+      },
+      {
+        type: 'challenge',
+        text: 'La lanterne de la porterie doit s’allumer après ton passage, et rester allumée jusqu’à l’aube : de la Lumière, différée, durable, stabilité 90 ou plus.',
+        requirement: { element: 'lumiere', delayed: true, duration: 'durable', minStability: 90 },
+        hint: 'Le Temps et la Persistance s’accordent ; la Lueur aime la Persistance.',
+      },
+      {
+        type: 'dialogue',
+        speaker: 'anselme',
+        text: 'Vous apprenez vite. Trop vite pour un vieil homme qui a des choses à avouer. Venez demain aux archives du monastère : il y a un registre que je n’ai pas le courage d’ouvrir seul.',
       },
     ],
   },

@@ -5,7 +5,7 @@ import { meetsRequirement, readSeal, unmetRequirements } from '../../src/core/sp
 import type { LessonDef, SealDraft } from '../../src/core/types';
 
 /** Tableau contractuel de docs/COUNCIL.md. */
-const BIBLE: { id: string; rank: number; requires: string[]; teaches: string[] }[] = [
+const BIBLE: { id: string; rank: number; requires: string[]; teaches: string[]; flags?: string[] }[] = [
   { id: 'l-premier-trait', rank: 0, requires: [], teaches: ['flamme'] },
   { id: 'l-cercle-ferme', rank: 0, requires: ['l-premier-trait'], teaches: ['rayon'] },
   { id: 'l-onde-souffle', rank: 0, requires: ['l-cercle-ferme'], teaches: ['onde', 'souffle'] },
@@ -20,11 +20,33 @@ const BIBLE: { id: string; rank: number; requires: string[]; teaches: string[] }
   { id: 'l-miroir-attraction', rank: 2, requires: ['l-double-cercle'], teaches: ['miroir', 'attraction'] },
   { id: 'l-revers', rank: 3, requires: ['l-liaison'], teaches: ['inversion', 'spirale'] },
   { id: 'l-interdits', rank: 3, requires: ['l-revers'], teaches: ['ancrage', 'seuil'] },
+  // Acte 2
+  { id: 'l-echo-voile', rank: 3, requires: ['l-interdits'], teaches: ['echo', 'voile'], flags: ['chapitre-4'] },
+  { id: 'l-duel', rank: 3, requires: ['l-echo-voile'], teaches: [], flags: ['chapitre-4'] },
+  { id: 'l-memoire-temps', rank: 3, requires: ['l-echo-voile'], teaches: ['memoire', 'temps'], flags: ['chapitre-5'] },
 ];
 
-const CHARACTERS = ['ysaline', 'oriane', 'tibo', 'galoche', 'jessamine', 'basile', 'plume-grise', 'narrateur', 'joueur'];
+const ACT1 = BIBLE.filter((b) => !b.flags).map((b) => b.id);
+/**
+ * Leçons garanties par un drapeau narratif : `chapitre-4` est posé par la fin de l’acte 1,
+ * dont les quêtes principales exigent les 14 leçons ; `chapitre-5` suit `q4-depart`
+ * (leçon `l-echo-voile`).
+ */
+const FLAG_GUARANTEES: Record<string, string[]> = {
+  'chapitre-4': ACT1,
+  'chapitre-5': [...ACT1, 'l-echo-voile'],
+};
+
+const CHARACTERS = [
+  'ysaline', 'oriane', 'tibo', 'galoche', 'jessamine', 'basile', 'plume-grise', 'narrateur', 'joueur',
+  // Acte 2
+  'anselme', 'sentinelle', 'dormeur',
+];
 
 const SAVOIR_BY_RANK: Record<number, [number, number]> = { 0: [10, 14], 1: [14, 18], 2: [18, 22], 3: [22, 26] };
+/** Leçons de l’acte 2 (conditionnées par un drapeau) : 24 à 30 de savoir. */
+const SAVOIR_ACT2: [number, number] = [24, 30];
+const isAct2 = (l: LessonDef) => (l.requiresFlags?.length ?? 0) > 0;
 
 const S = (core: string, ...ring: string[]): SealDraft => ({
   circle: 'simple',
@@ -67,13 +89,21 @@ const SOLUTIONS: Record<string, SealDraft[]> = {
   'l-revers#1': [S('onde', 'souffle', 'liaison', 'spirale')],
   'l-interdits#0': [S('givre', 'ancrage', 'persistance')],
   'l-interdits#1': [S('onde', 'seuil', 'ancrage', 'persistance')],
+  // Acte 2
+  'l-echo-voile#0': [S('echo', 'roche', 'liaison')],
+  'l-echo-voile#1': [S('lueur', 'voile', 'miroir')],
+  'l-duel#0': [S('givre', 'amplification'), D('onde', 'amplification')],
+  'l-duel#1': [S('roche', 'inversion', 'equilibre'), D('echo', 'roche', 'liaison', 'equilibre')],
+  'l-memoire-temps#0': [S('echo', 'memoire', 'sphere'), S('echo', 'sphere', 'memoire')],
+  'l-memoire-temps#1': [S('lueur', 'temps', 'persistance')],
 };
 
 const byId = new Map(LESSONS.map((l) => [l.id, l]));
 
-/** Leçons garanties terminées avant `l` (fermeture transitive de `requires`). */
+/** Leçons garanties terminées avant `l` (fermeture transitive de `requires` et des drapeaux requis). */
 function ancestors(l: LessonDef, seen = new Set<string>()): Set<string> {
-  for (const r of l.requires) {
+  const viaFlags = (l.requiresFlags ?? []).flatMap((f) => FLAG_GUARANTEES[f] ?? []);
+  for (const r of [...l.requires, ...viaFlags]) {
     if (seen.has(r)) continue;
     seen.add(r);
     const p = byId.get(r);
@@ -89,7 +119,7 @@ function knownGlyphs(l: LessonDef): Set<string> {
   return known;
 }
 
-/** Cercles disponibles : simple ; double seulement si l-double-cercle est garanti (ou en cours). */
+/** Cercles disponibles : simple ; double seulement si l-double-cercle est garanti (ou en cours, ou acte 2). */
 function allowedCircles(l: LessonDef): Set<string> {
   const c = new Set(['simple']);
   if (l.id === 'l-double-cercle' || ancestors(l).has('l-double-cercle')) c.add('double');
@@ -97,18 +127,21 @@ function allowedCircles(l: LessonDef): Set<string> {
 }
 
 describe('leçons — conformité à la bible', () => {
-  it('contient exactement les 14 leçons, dans l’ordre, avec rang, requires et teaches identiques', () => {
+  it('contient exactement les 17 leçons, dans l’ordre, avec rang, requires, drapeaux et teaches identiques', () => {
+    expect(LESSONS).toHaveLength(17);
     expect(LESSONS.map((l) => l.id)).toEqual(BIBLE.map((b) => b.id));
     for (const b of BIBLE) {
       const l = byId.get(b.id)!;
       expect(l.rank, b.id).toBe(b.rank);
       expect(l.requires, b.id).toEqual(b.requires);
       expect(l.teaches, b.id).toEqual(b.teaches);
+      expect(l.requiresFlags ?? [], b.id).toEqual(b.flags ?? []);
     }
   });
 
-  it('enseigne chacun des 25 glyphes exactement une fois', () => {
+  it('enseigne chacun des 29 glyphes exactement une fois', () => {
     const taught = LESSONS.flatMap((l) => l.teaches);
+    expect(GLYPHS).toHaveLength(29);
     expect(taught).toHaveLength(GLYPHS.length);
     expect(new Set(taught).size).toBe(taught.length);
     expect([...taught].sort()).toEqual(GLYPHS.map((g) => g.id).sort());
@@ -133,7 +166,7 @@ describe('leçons — conformité à la bible', () => {
 
   it('récompenses : savoir selon le rang, sans glyphes enseignés', () => {
     for (const l of LESSONS) {
-      const [min, max] = SAVOIR_BY_RANK[l.rank];
+      const [min, max] = isAct2(l) ? SAVOIR_ACT2 : SAVOIR_BY_RANK[l.rank];
       expect(l.rewards.savoir, l.id).toBeGreaterThanOrEqual(min);
       expect(l.rewards.savoir, l.id).toBeLessThanOrEqual(max);
       if (l.rewards.ink !== undefined) {
@@ -173,6 +206,27 @@ describe('leçons — structure pédagogique', () => {
           expect(s.repetitions).toBeLessThanOrEqual(3);
         }
       }
+    }
+  });
+
+  it('seule l-duel n’enseigne aucun glyphe : ni observe ni trace, mais des quiz et des défis', () => {
+    const empty = LESSONS.filter((l) => l.teaches.length === 0);
+    expect(empty.map((l) => l.id)).toEqual(['l-duel']);
+    const duel = empty[0];
+    expect(duel.mentor).toBe('oriane');
+    expect(duel.steps.some((s) => s.type === 'trace' || s.type === 'observe')).toBe(false);
+    expect(duel.steps.filter((s) => s.type === 'quiz').length).toBeGreaterThanOrEqual(3);
+    expect(duel.steps.filter((s) => s.type === 'challenge')).toHaveLength(2);
+  });
+
+  it('acte 2 : 10 à 14 étapes, 3 ou 4 quiz, 2 défis', () => {
+    for (const l of LESSONS.filter(isAct2)) {
+      expect(l.steps.length, l.id).toBeGreaterThanOrEqual(10);
+      expect(l.steps.length, l.id).toBeLessThanOrEqual(14);
+      const quizzes = l.steps.filter((s) => s.type === 'quiz').length;
+      expect(quizzes, l.id).toBeGreaterThanOrEqual(3);
+      expect(quizzes, l.id).toBeLessThanOrEqual(4);
+      expect(l.steps.filter((s) => s.type === 'challenge'), l.id).toHaveLength(2);
     }
   });
 

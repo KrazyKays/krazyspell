@@ -1,6 +1,6 @@
 # Pédagogie — L’Atelier des Sceaux
 
-Siège **Pédagogie** du conseil. Livrables : `src/data/lessons.ts` (14 leçons), ce document,
+Siège **Pédagogie** du conseil. Livrables : `src/data/lessons.ts` (17 leçons : 14 pour l’acte 1, 3 pour l’acte 2), ce document,
 et `tests/unit/lessons.test.ts` (conformité à la bible et solvabilité de chaque défi).
 
 ## 1. Approche
@@ -80,6 +80,48 @@ anciens glyphes, et la maîtrise se traduit concrètement par une économie d’
 Deux branches parallèles après `l-moduler` (Terre et Lumière → Mouvement → Double Cercle → Miroir ;
 Sève → Sphère → Givre → Liaison → Revers → Interdits) laissent le joueur choisir son rythme.
 Les défis ne supposent jamais qu’une autre branche a été suivie.
+
+### Acte 2 — « La Cime des Vents » (rang 3)
+
+| # | Leçon | Mentor | Glyphes | Compétence visée | Règle du moteur introduite |
+|---|---|---|---|---|---|
+| 15 | `l-echo-voile` | Ysaline (lettre d’Anselme) | Écho, Voile | Agir sans blesser : sonder, détourner, tromper | Cœur Son ; fusions Son + Pierre = Résonance, Son + Vent = Chant ; Inversion → Silence ; Voile = effet **illusoire** (n’active que les réactions d’illusion) ; Écho ✕ Voile ; tête du sceau (pénalité divisée par deux) |
+| 16 | `l-duel` | Oriane (Tibo) | — | Lire un sceau adverse et choisir le contre | Contre (table `COUNTERS`, puissance ≥) ; contre parfait (stabilité ≥ 90 : −2) ; renvoi (Miroir + même élément) ; parade (Rempart, sauf Spirale) ; leurre (Voile stable, une fois) ; « moitié » si bon élément trop faible ; Sphère contre plusieurs menaces ; garde (Temps) |
+| 17 | `l-memoire-temps` | Anselme | Mémoire, Temps | Économiser l’encre ; raisonner dans le temps | Mémoire = rappel gratuit, une fois ; Temps = effet différé au lancer suivant (ou « laisser passer le temps ») ; Mémoire ✕ Temps |
+
+Les trois leçons sont conditionnées par un drapeau narratif (`requiresFlags` : `chapitre-4`, puis `chapitre-5`)
+en plus de `requires`. Le drapeau `chapitre-4` n’est posé qu’à la fin de l’acte 1, dont les quêtes principales
+exigent les 14 premières leçons : les défis de l’acte 2 peuvent donc mobiliser **tous** les glyphes de l’acte 1
+et le cercle double, ce que le test modélise (`FLAG_GUARANTEES`). Les leçons se font « à l’abri » : jamais de
+météo, toujours à l’encre commune. `l-duel` n’enseigne aucun glyphe (ni `observe` ni `trace`) : c’est une
+leçon de **lecture**, qui se conclut par le duel d’entraînement `d-oriane`, rejouable, à l’atelier.
+
+#### Compétences de l’acte 2
+
+- **Lecture inverse d’un sceau (`l-duel`).** Jusqu’ici, on composait un sceau pour obtenir un effet. En duel,
+  on part de l’effet adverse et l’on remonte : reconnaître les glyphes dessinés (lecture parfois voilée :
+  les quiz décrivent le dessin, pas les noms), recalculer l’élément et la puissance, puis chercher dans la table
+  des contres l’élément qui le dissipe, à puissance égale ou supérieure. Les distracteurs des quiz séparent des
+  notions voisines : parer n’est pas contrer (rien ne passe, mais l’adversaire ne vacille pas), le bon élément
+  trop faible ne passe qu’« à moitié », la Pierre n’arrête pas le Feu et un Rempart n’arrête pas une Spirale.
+  Le défi du contre parfait demande de viser la stabilité ≥ 90, donc de mobiliser l’Équilibre ou un cercle double :
+  la qualité du geste compte autant que l’élément.
+- **Raisonnement temporel (`l-memoire-temps`, `l-duel`).** Avec le Temps, un effet n’arrive pas quand on le
+  lance : il faut ordonner les actions (« l’Onde agit, puis l’effet différé se produit, dans la foulée »), et
+  savoir qu’on peut le déclencher sans encre en laissant passer le temps. En duel, un sceau différé arrive en
+  même temps que le suivant : on prépare une **garde** à une passe où rien ne menace, pour répondre à deux
+  menaces d’éléments différents que nulle Sphère ne couvrirait.
+- **Économie avec la Mémoire.** La Mémoire coûte 3 d’encre : elle ne paie que si le sceau qu’elle double coûte
+  plus de 3, et s’il reste une place dans l’anneau (sinon le cercle double, ×1,5, mange le gain). Le quiz fait
+  comparer trois cas (perte, gain d’une encre, perte), et le défi plafonne l’encre.
+- **Non-violence et illusion.** L’Écho et le Voile règlent des obstacles sans blesser ni brûler : faire tomber
+  une paroi déjà fissurée, détourner un guetteur, se déguiser (Voile + Miroir, le moyen licite de se viser). Le
+  quiz de la meule de foin montre qu’une illusion ne transforme rien : elle n’agit que sur ce qui regarde. Ysaline
+  et Anselme cadrent l’usage : « pour éviter un coup, jamais pour en donner un ». Le duel prolonge cette éthique :
+  on y **désarme**, on n’y blesse pas.
+- **Réinvestissement.** Chaque défi de l’acte 2 mêle un glyphe neuf à des glyphes anciens : Roche et Liaison
+  pour la Résonance, Lueur et Miroir pour le déguisement, Inversion et Équilibre pour le contre parfait,
+  Sphère pour la Mémoire, Persistance pour le Temps.
 
 ### Les Trois Interdits (L14)
 1. Ne jamais ancrer un sceau dans un être vivant.

@@ -164,7 +164,13 @@ function resolveDue(scene: SceneState, due: SceneState['pending'], extraRules: R
     out.lines.push('⧗ L’effet différé se produit.');
     const targets = selectTargets(scene, p.effect, p.targetId);
     if (typeof targets === 'string') out.lines.push(targets);
-    else applyEffect(scene, p.effect, targets, extraRules, out);
+    else {
+      applyEffect(scene, p.effect, targets, extraRules, out);
+      if (p.effect.memorized) {
+        scene.memory = p.effect;
+        out.lines.push('❖ Le sceau garde la mémoire de son effet : tu pourras le rappeler une fois, sans encre.');
+      }
+    }
   }
 }
 

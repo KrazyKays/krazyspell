@@ -1,7 +1,7 @@
 import type { LoreEntry } from '../core/types';
 
 /**
- * Codex de l'acte 1. Les entrées `initial` sont visibles dès le prologue ;
+ * Codex des actes 1 et 2. Les entrées `initial` sont visibles dès le prologue ;
  * les autres sont débloquées par les récompenses `lore: [...]` des quêtes,
  * leçons et rangs (moment suggéré indiqué en commentaire).
  * Chronologie : les années sont comptées « de l'Ordre » (an 1 = fondation).
@@ -266,6 +266,120 @@ export const LORE: LoreEntry[] = [
     title: 'La Cime des Vents',
     category: 'lieux',
     text: 'Le sommet où naît la Vélise, au-dessus des derniers alpages, battu par des vents qui ne retombent jamais. C’est là que les sept premiers scribes trouvèrent la première Source, et là que l’Ordre tenait son concile avant de descendre dans la vallée. Il n’y a plus là-haut qu’un monastère d’ardoise à moitié abandonné, quelques bergers et une source gelée en permanence. Les bergers disent que, les nuits de grand vent, on entend la montagne respirer. Seuls les maîtres et maîtresses d’encre ont le droit d’y monter. La Plume Grise, elle, n’a jamais demandé la permission.',
+  },
+
+  // ───────────── Acte 2 — La Cime des Vents ─────────────
+  {
+    // Débloquée : fin de q4-depart (lieu col).
+    id: 'lore-col',
+    title: 'Le Col des Échos',
+    category: 'lieux',
+    text: 'Une entaille entre deux falaises de schiste, si étroite qu’on y voit le ciel comme un ruban. Chaque bruit y revient sept fois : les muletiers disent que la montagne compte ceux qui passent. Pendant trois siècles, une cloche de bronze grande comme une barque y a guidé les caravanes de sel dans la tourmente, portée par un sceau d’Écho que l’Ordre rechargeait chaque automne. Le long du chemin, des bornes de pierre se répondaient d’une note à l’autre. Après la Grande Crue, l’encre vive n’est plus montée. La cloche s’est tue en 807. Depuis, on passe le Col en silence, et l’on compte ses pas.',
+  },
+  {
+    // Débloquée : fin de q4-le-col (duel d-sentinelle).
+    id: 'lore-sentinelle',
+    title: 'La Sentinelle grise',
+    category: 'personnages',
+    text: 'Aubin Clergue a sonné la cloche du Col pendant vingt ans, comme son père avant lui. Il sent la corde, le suif et la neige mouillée, et porte au cou un sifflet d’os qui servait à appeler les mules perdues. L’hiver 807, faute d’encre vive, le sceau de la cloche s’est éteint ; la caravane du sel, que menait sa sœur, s’est perdue à trois cents pas du clocher. Quand une femme en gris lui a offert une encre sans Source, il a accepté, et il a fait taire sa propre cloche pour que l’Ordre apprenne ce que coûte le silence. Désarmé, il l’a fait sonner de nouveau.',
+  },
+  {
+    // Débloquée : leçon l-echo-voile, ou fin de q4-guetteurs.
+    id: 'lore-echo-silence',
+    title: 'Resonn et son revers',
+    category: 'magie',
+    text: 'Resonn, l’Écho, est un cœur de son : trois arcs emboîtés, comme des ondes autour d’une pierre jetée. Il fait sonner ce qui peut sonner, sonde les creux en Sphère et, lié à la Roche, donne une Résonance qui défait la pierre déjà fissurée. Les copistes affirment qu’un Écho bien fermé répond encore des siècles plus tard, quand on prononce son nom près de lui. Retourné par un Revers, il devient Silence : une alarme muette, des pas qui ne font plus de bruit sur l’ardoise. Les scriptoriums en tracent un à chaque porte. Les Ratureurs du Col, eux, en ont couvert une cloche entière.',
+  },
+  {
+    // Débloquée : fin de q4-guetteurs.
+    id: 'lore-voile-comediens',
+    title: 'Velum et les comédiens',
+    category: 'magie',
+    text: 'Avant d’être un glyphe de l’Ordre, Velum était un secret de tréteaux. Les troupes ambulantes le traçaient au dos de leurs toiles peintes pour faire croire à des orages, à des dragons de carton, à des reines. En l’an 516, la troupe des Gens de Morne arriva dans un village assiégé par une bande de pillards et simula, une nuit entière, l’incendie de toutes les granges. Les pillards s’enfuirent ; pas une poutre n’avait brûlé. L’Ordre admit Velum l’année suivante, à contrecœur. Un Voile ne touche rien et ne brise rien : il ne trompe que ce qui regarde. C’est la magie la plus douce pour faire reculer.',
+  },
+  {
+    // Débloquée : leçon l-duel, ou fin de q4-le-col.
+    id: 'lore-duels',
+    title: 'Les duels de sceaux',
+    category: 'histoire',
+    text: 'Après la Querelle des Ateliers et le pont effondré de l’an 288, les copistes proposèrent une manière de se disputer qui ne tue personne : le duel de sceaux, ou « vieille manière ». Deux scribes se font face, chacun à sa table. L’un trace, l’autre lit, puis répond : un contre-sceau qui défait, un Rempart qui pare, un Miroir qui renvoie. Le duel s’arrête quand l’un des deux est désarmé — sa plume tombée, son encre épuisée, son dernier cercle défait. Blesser est une faute qui fait perdre le duel et le rang. On salue à la fin en échangeant les calames, pour se rappeler qu’on a lu la main de l’autre.',
+  },
+  {
+    // Débloquée : fin de q4-le-col (lieu monastere).
+    id: 'lore-monastere',
+    title: 'Le Monastère des Copistes',
+    category: 'lieux',
+    text: 'Accroché à la montagne comme une hirondelle à un mur, le Monastère compte quarante cellules et n’abrite plus que neuf copistes. Depuis l’an 31, ils recopient chaque registre de l’Ordre en double, parce que l’eau monte et que le feu prend, et qu’une montagne ne brûle pas. Depuis que les Archives ont été englouties, leurs doubles sont devenus les seuls. Le scriptorium sent la cire froide, la noix de galle et la soupe aux orties. Dans la salle des doubles, voûtée et glaciale, reposent des pages que l’Ordre avait demandé d’oublier. Les copistes ne les ont jamais détruites : un copiste recopie, il ne choisit pas.',
+  },
+  {
+    // Débloquée : fin de q5-copistes.
+    id: 'lore-anselme',
+    title: 'Frère Anselme Verjus',
+    category: 'personnages',
+    text: 'Prieur des Copistes depuis quarante ans, Anselme récite de mémoire des registres entiers, jusqu’aux onze chèvres du folio 212 des dîmes en nature. Ses manches sont noires jusqu’aux coudes, sa voix ne dépasse jamais un murmure de scriptorium, et il laisse sécher les gouttes tombées sur sa page sans les essuyer, ce qu’aucun copiste ne fait. En l’an 802, une jeune apprentie est montée de nuit lui demander ce que cachait le registre de fondation. Il lui a répondu qu’une page était raturée aux Archives et qu’on ne la lirait jamais. Il croyait fermer une porte. Elle y a vu un chemin.',
+  },
+  {
+    // Débloquée : fin de q5-copistes (leçon l-memoire-temps).
+    id: 'lore-memoire-copistes',
+    title: 'Mnem, le livre qui se souvient',
+    category: 'magie',
+    text: 'Les copistes ont inventé Mnem par paresse, disent-ils, et par humilité. Un frère qui recopie mille fois le même sceau finit toujours par en rater un ; un sceau qui se souvient de lui-même ne se rate pas. Tracé comme un livre ouvert, le glyphe de Mémoire garde l’effet qu’il vient de produire, et permet de le rappeler une fois, sans encre, ailleurs. Mais il garde aussi, plus faiblement, la trace de ce qu’il a recouvert. C’est ainsi que les copistes lisent sous les ratures. La Mémoire vit au passé et refuse le Temps : on dit qu’ils se disputent comme deux vieux frères au chapitre.',
+  },
+  {
+    // Débloquée : fin de q5-pages-raturees.
+    id: 'lore-hora',
+    title: 'Hora et la page raturée',
+    category: 'magie',
+    text: 'Hora, le Temps, est le dernier glyphe codifié par l’Ordre : un cercle traversé de deux aiguilles, une horloge sans heure. Il diffère l’effet d’un sceau jusqu’au lancer suivant. La page de sa découverte, longtemps raturée, raconte qu’en l’an 702 le copiste Odon Bréchet monta à la Cime pour relever le premier sceau, et trouva en son cœur un glyphe inconnu. Il le recopia, le nomma, et nota dans la marge : « Le premier sceau ne fait pas dormir. Il diffère le réveil. Chaque Source en paie l’heure. » L’Ordre enseigna Hora et ratura la marge. Personne ne devait savoir d’où il venait.',
+  },
+  {
+    // Débloquée : fin de q5-registre.
+    id: 'lore-registre-rature',
+    title: 'Sous la rature',
+    category: 'histoire',
+    text: 'Le double du registre de fondation, recopié en l’an 31, est le plus ancien livre du Monastère. Une ligne y est barrée d’encre noire, comme aux Archives. Rappelée par un sceau de Mémoire, l’encre ancienne remonte sous la rature, lentement, comme un poisson vers la surface : « Nous, sept, avons ancré le premier sceau dans Celui qui dort sous la Cime, pour que son sommeil dure et que sa sève coule vers le Val. Ce que nous avons fait, que nul ne le refasse. » La rature date du lendemain de la Saignée, en l’an 212. L’archiviste qui l’a tracée a signé au bas de la page, d’une main qui tremblait.',
+  },
+  {
+    // Débloquée : fin de q6-le-dormeur.
+    id: 'lore-sept-fondateurs',
+    title: 'Les sept mains',
+    category: 'histoire',
+    text: 'Le registre rappelé sous la rature donne enfin leurs noms : Aldric le passeur, Bérangère la verrière, Corentin et Doucette, frère et sœur, Ermeline l’herboriste, Fulcran le sonneur et Gisle, la plus jeune, qui savait lire. Sept voyageurs fuyant une famine, qui trouvèrent sous la Cime une eau dorée qui battait comme un cœur, et sous l’eau, quelque chose de vivant, blessé ou mourant. Ils ne savaient pas ce qu’ils faisaient ; ils l’ont fait quand même, à sept mains, pour que leurs enfants mangent. Le Dormeur, qui ne dit presque rien, les nomme encore : « sept mains… qui tiennent… depuis longtemps ».',
+  },
+  {
+    // Débloquée : fin de q6-le-dormeur.
+    id: 'lore-verite-ordre',
+    title: 'La faute fondatrice',
+    category: 'interdits',
+    text: 'L’Ordre des Scribes est né d’un ancrage dans le vivant. Le premier sceau de la Cime retient le réveil du Dormeur, et les Sources du Val sont la sève qui coule de lui pendant qu’il dort. Deux siècles plus tard, après la Saignée, l’Ordre écrivit le Premier Interdit pour que personne ne refasse ce que les fondateurs avaient fait — et ratura la ligne qui le prouvait, pour que personne ne puisse dire : « eux l’ont fait, pourquoi pas moi ? » Les deux gestes datent du même jour, de la même main. L’un protégeait le monde. L’autre protégeait l’Ordre. On les a confondus pendant six siècles.',
+  },
+  {
+    // Débloquée : fin de q6-ascension (la Cime vue de près).
+    id: 'lore-cime-sommet',
+    title: 'La Cime, vue de près',
+    category: 'lieux',
+    text: 'Vue d’en bas, la Cime est un sommet. Vue de l’arête, c’est un dos : une longue crête de glace bleue, trop régulière, qui se soulève à peine et retombe toutes les heures. Le vent n’y descend pas du ciel, il monte de dessous, tiède et sentant le fer. Au centre d’un cirque gelé bat la première Source, une eau dorée et épaisse sous la glace. Autour d’elle, gravé dans la roche sur cent pas, le premier sceau : un Cercle étoilé, Hald à chaque branche, Hora au cœur. Son encre a huit cent cinquante-trois ans. Elle se craquelle comme une vieille argentée qui ternit.',
+  },
+  {
+    // Débloquée : fin de q6-le-dormeur.
+    id: 'lore-dormeur',
+    title: 'Le Dormeur',
+    category: 'monde',
+    text: 'On ne le voit pas. On le devine à la pente d’un glacier, à une chaleur sous la neige, à une inspiration qui traverse la montagne et dure le temps de compter jusqu’à cent. Il est plus vieux que l’Ordre, peut-être plus vieux que le Val. Il ne parle qu’en reprenant les mots qu’on lui adresse, dans un autre ordre, comme un Écho qui réfléchirait. Les Sources sont sa sève ; chaque sceau tracé à l’encre vive depuis huit siècles a bu un peu de lui. Le premier sceau s’use. Bientôt, il s’éveillera ou il s’éteindra. Il ne demande ni chaînes ni délivrance : il demande qu’on lui demande.',
+  },
+  {
+    // Débloquée : fin de q6-plume-grise (drapeau fin-acte-2).
+    id: 'lore-isaure',
+    title: 'Isaure Vellane',
+    category: 'personnages',
+    text: 'Née à Sorbiers-sur-Morne, entrée aux Archives à onze ans comme unique apprentie d’Ysaline Corvel. Le registre de l’an 799 la décrit en six mots : « trait vif ; lit vite ; demande pourquoi ». En 802, elle apprend d’Anselme qu’une page de fondation est raturée. La nuit du 9 brumaire 803, elle efface le sceau de dérivation du vieux bras pour éloigner les gardiens des registres ; elle a mal lu une seule ligne, et l’eau engloutit ce qu’elle voulait lire. Crue morte, elle devient la Plume Grise. À la Cime, désarmée par l’apprenti·e de sa maîtresse, elle a tendu sa plume par le manche.',
+  },
+  {
+    // Débloquée : fin de q5-copistes, ou premier flacon vieilli de quatre jours.
+    id: 'lore-encres-vieillies',
+    title: 'Les encres qui vieillissent',
+    category: 'magie',
+    text: 'Au mur du scriptorium, chaque flacon porte une date à la craie : les copistes savent qu’une encre a un âge. L’ambrée mûrit comme un vin et, passé quatre jours, tient mieux le cercle. L’argentée ternit au bout de cinq : la poussière d’argent s’alourdit et le sceau perd un peu de force. La nocturne, nerveuse au sortir du mortier, s’apaise après trois nuits et devient la plus docile de toutes. « Ne trace jamais avec une encre dont tu ne connais pas la date », dit Anselme. Le premier sceau de la Cime, lui, a été tracé avec une encre de huit siècles.',
   },
 ];
 
