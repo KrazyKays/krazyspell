@@ -4,6 +4,7 @@ import { commissionCard, describeReward, screenHeader, section } from '../common
 import { LOCATIONS, locationById, materialById } from '../../data/world';
 import { CHARACTERS } from '../../data/characters';
 import { duelCard } from './duel';
+import { t } from '../../i18n';
 
 export const carteScreen: Screen = {
   live: true,
@@ -12,7 +13,7 @@ export const carteScreen: Screen = {
     const known = new Set(g.state.locations);
     const map = s(
       'svg',
-      { viewBox: '0 0 100 100', class: 'map-svg', preserveAspectRatio: 'xMidYMid meet', role: 'img', 'aria-label': 'Carte du Val de Vélin' },
+      { viewBox: '0 0 100 100', class: 'map-svg', preserveAspectRatio: 'xMidYMid meet', role: 'img', 'aria-label': t('Carte du Val de Vélin') },
       // Rivière Vélise : de la Cime vers l'étang et le confluent
       s('path', { d: 'M88 10 C80 20 70 24 62 34 C54 44 52 50 46 56 C40 62 34 64 30 68 C26 74 30 80 40 84 C52 88 64 84 74 80', class: 'river' }),
       s('path', { d: 'M18 30 C24 34 30 32 36 38', class: 'forest' }),
@@ -32,12 +33,12 @@ export const carteScreen: Screen = {
             h('span', { class: 'pin-dot' }),
             h('span', { class: 'pin-label' }, l.name, todo ? h('span', { class: 'badge' }, String(todo)) : null),
           )
-        : h('span', { class: 'pin locked', style: `left:${l.x}%;top:${l.y}%`, title: 'Lieu encore inconnu' }, h('span', { class: 'pin-dot' }), h('span', { class: 'pin-label' }, '?'));
+        : h('span', { class: 'pin locked', style: `left:${l.x}%;top:${l.y}%`, title: t('Lieu encore inconnu') }, h('span', { class: 'pin-dot' }), h('span', { class: 'pin-label' }, '?'));
     });
     return h(
       'div',
       null,
-      screenHeader('Le Val de Vélin', 'Chaque lieu offre ses matériaux, ses habitants et ses énigmes. La récolte se renouvelle chaque jour.'),
+      screenHeader(t('Le Val de Vélin'), t('Chaque lieu offre ses matériaux, ses habitants et ses énigmes. La récolte se renouvelle chaque jour.')),
       h('div', { class: 'map' }, map, ...pins),
     );
   },
@@ -50,7 +51,7 @@ export const lieuScreen: Screen = {
   render(app: App, id?: string) {
     const g = app.game;
     const l = id ? locationById.get(id) : undefined;
-    if (!l || !g.state.locations.includes(l.id)) return h('div', { class: 'panel' }, 'Ce lieu t’est encore inconnu. ', h('a', { href: '#/carte' }, 'Retour à la carte'));
+    if (!l || !g.state.locations.includes(l.id)) return h('div', { class: 'panel' }, t('Ce lieu t’est encore inconnu. '), h('a', { href: '#/carte' }, t('Retour à la carte')));
     if (!g.hasFlag(`visite:${l.id}`)) queueMicrotask(() => g.visit(l.id));
     const npc = l.npc ? charById.get(l.npc) : undefined;
     const puzzles = g.puzzlesAt(l.id);
@@ -67,7 +68,7 @@ export const lieuScreen: Screen = {
           'div',
           null,
           section(
-            'Le lieu',
+            t('Le lieu'),
             h('p', null, l.description),
             npc ? h('p', { class: 'npc' }, h('strong', { class: 'who', style: `--who:${npc.color}` }, npc.name), ` — ${npc.title}`) : null,
             h(
@@ -77,16 +78,16 @@ export const lieuScreen: Screen = {
                 'button',
                 { class: 'btn', type: 'button', disabled: !g.canGather(l.id), onclick: () => g.gather(l.id) },
                 g.canGather(l.id)
-                  ? `Récolter : ${Object.entries(l.gather).map(([m, n]) => `${n} ${materialById.get(m)?.name}`).join(', ')}`
-                  : 'Déjà récolté aujourd’hui',
+                  ? t('Récolter : {list}', { list: Object.entries(l.gather).map(([m, n]) => `${n} ${materialById.get(m)?.name}`).join(', ') })
+                  : t('Déjà récolté aujourd’hui'),
               ),
             ),
           ),
-          comms.length ? section('Commissions ici', h('div', { class: 'cards' }, ...comms.map((c) => commissionCard(app, c)))) : null,
-          duels.length ? section('Duels de sceaux', h('div', { class: 'cards' }, ...duels.map((d) => duelCard(app, d)))) : null,
+          comms.length ? section(t('Commissions ici'), h('div', { class: 'cards' }, ...comms.map((c) => commissionCard(app, c)))) : null,
+          duels.length ? section(t('Duels de sceaux'), h('div', { class: 'cards' }, ...duels.map((d) => duelCard(app, d)))) : null,
         ),
         section(
-          'Énigmes',
+          t('Énigmes'),
           puzzles.length
             ? h(
                 'div',
@@ -98,13 +99,13 @@ export const lieuScreen: Screen = {
                     'article',
                     { class: `card puzzle-card${avail ? '' : ' locked'}` },
                     h('header', null, h('strong', null, p.title), h('span', { class: 'stars small' }, stars ? '★'.repeat(stars) + '☆'.repeat(3 - stars) : '')),
-                    h('p', { class: 'small' }, avail ? app.fill(p.intro).slice(0, 180) + (p.intro.length > 180 ? '…' : '') : 'Il te manque encore des glyphes pour comprendre ce qui se passe ici.'),
-                    avail ? h('p', { class: 'small reward' }, stars ? 'Déjà résolue — tente une solution plus élégante.' : `Récompense : ${describeReward(p.rewards)}`) : null,
-                    avail ? h('a', { class: 'btn small primary', href: `#/enigme/${p.id}` }, stars ? 'Rejouer' : 'Examiner') : null,
+                    h('p', { class: 'small' }, avail ? app.fill(p.intro).slice(0, 180) + (p.intro.length > 180 ? '…' : '') : t('Il te manque encore des glyphes pour comprendre ce qui se passe ici.')),
+                    avail ? h('p', { class: 'small reward' }, stars ? t('Déjà résolue — tente une solution plus élégante.') : `${t('Récompense : ')}${describeReward(p.rewards)}`) : null,
+                    avail ? h('a', { class: 'btn small primary', href: `#/enigme/${p.id}` }, stars ? t('Rejouer') : t('Examiner')) : null,
                   );
                 }),
               )
-            : h('p', { class: 'muted' }, 'Aucune énigme ici pour l’instant.'),
+            : h('p', { class: 'muted' }, t('Aucune énigme ici pour l’instant.')),
         ),
       ),
     );

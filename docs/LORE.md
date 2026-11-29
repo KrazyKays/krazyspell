@@ -1,6 +1,6 @@
 # L’Atelier des Sceaux — Bible de l’univers
 
-Document de référence du siège **Lore & Narration**. Les identifiants contractuels (personnages, lieux, quêtes, drapeaux) sont ceux de `docs/COUNCIL.md` ; le contenu jouable vit dans `src/data/characters.ts`, `lore.ts` et `story.ts`.
+Document de référence du siège **Lore & Narration**. Les identifiants contractuels (personnages, lieux, quêtes, drapeaux) sont ceux de `docs/COUNCIL.md` ; le contenu jouable vit dans `src/data/characters.ts`, `lore.ts`, `story.ts` et `endings.ts` (épilogue composé de l’acte 3).
 
 ## Ton
 
@@ -15,11 +15,12 @@ Le joueur est tutoyé, sans genre imposé : tournures épicènes en priorité, p
 - **L’erreur comme apprentissage.** « Ici, on rate. Puis on comprend. » Sauf trois choses, qu’on ne peut pas réparer : les Interdits.
 - **La mémoire et l’effacement.** Les Ratureurs effacent les sceaux ; l’Ordre, lui, a raturé sa propre histoire. La question de l’acte 1 : qui a raturé le premier ?
 - **La faute fondatrice.** Question de l’acte 2 : peut-on garder une règle juste fondée sur une faute ? Réponse proposée par le joueur : oui, mais une règle juste ne donne pas le droit de mentir sur d’où elle vient.
+- **Le consentement.** Question de l’acte 3 : que doit-on à ce qu’on a pris sans demander ? Réponse portée par le pacte : on demande, et l’on accepte qu’on nous dise non. Le Deuxième Interdit est relu comme une règle de consentement.
 - **Désarmer, pas vaincre.** Les duels de sceaux de l’acte 2 suivent la « vieille manière » des copistes : on fait tomber la plume de l’autre, jamais l’autre.
 
 ## Géographie
 
-Le **Val de Vélin** suit la Vélise, de la **Cime des Vents** (source, nord-est) jusqu’au **confluent** avec la Morne (sud-est), où se dresse le **Vieux Phare**. **Brumeval** est au centre, au pied de la colline de la **Plume Haute**. À l’ouest, la **Lisière des Saules** et la forêt de Vel ; au sud, l’**Étang aux Hérons**, sous lequel dorment les **Archives**. À l’est, la **Carrière de Tharn** et la **Digue**, qui retient la rivière depuis l’an 619. Le **Moulin de la Vélise** est en aval du village. Au-delà du Val : l’Archipel (marais, sud), évoqué seulement. Au nord-est, la montagne (acte 2) : le chemin muletier et ses **bornes d’Écho**, le **Col des Échos** (entaille où chaque bruit revient sept fois, cloche de bronze), le **Monastère des Copistes** accroché à la paroi (quarante cellules, neuf copistes, salle des doubles), le **dernier refuge**, puis la **Cime** : une arête de glace qui respire, les ruines d’ardoise du concile et, au centre d’un cirque gelé, la première Source et le premier sceau (Cercle étoilé, Hald à chaque branche, Hora au cœur).
+Le **Val de Vélin** suit la Vélise, de la **Cime des Vents** (source, nord-est) jusqu’au **confluent** avec la Morne (sud-est), où se dresse le **Vieux Phare**. **Brumeval** est au centre, au pied de la colline de la **Plume Haute**. À l’ouest, la **Lisière des Saules** et la forêt de Vel ; au sud, l’**Étang aux Hérons**, sous lequel dorment les **Archives**. À l’est, la **Carrière de Tharn** et la **Digue**, qui retient la rivière depuis l’an 619. Le **Moulin de la Vélise** est en aval du village. Au-delà du Val : l’Archipel (marais, sud), évoqué seulement. Au nord-est, la montagne (acte 2) : le chemin muletier et ses **bornes d’Écho**, le **Col des Échos** (entaille où chaque bruit revient sept fois, cloche de bronze), le **Monastère des Copistes** accroché à la paroi (quarante cellules, neuf copistes, salle des doubles), le **dernier refuge**, puis la **Cime** : une arête de glace qui respire, les ruines d’ardoise du concile et, au centre d’un cirque gelé, la première Source et le premier sceau (Cercle étoilé, Hald à chaque branche, Hora au cœur). Acte 3 : le long de la Morne, en aval de Brumeval, les **Hameaux gris** (Sorbiers-sur-Morne, Cendrelles, le Gué-aux-Ânes), aux toits grattés pour faire de l’encre grise ; sous le cirque de la Cime, une faille tiède descend vers la **Source sous la Cime**, vasque d’eau dorée aux parois qui battent, d’où l’on voit le premier sceau gravé à l’envers dans la voûte.
 
 ## Chronologie (années de l’Ordre)
 
@@ -41,7 +42,7 @@ Le **Val de Vélin** suit la Vélise, de la **Cime des Vents** (source, nord-est
 | 803 | **Grande Crue** (9–10 brumaire) : le sceau de dérivation du vieux bras est effacé, les Archives sont englouties. L’apprentie d’Ysaline est crue morte. Basile perd la vue. Premières rumeurs de Ratureurs. |
 | 807 | Faute d’encre vive, la cloche du Col des Échos s’éteint ; la caravane du sel se perd. |
 | 823 | Ysaline devient maîtresse de la Plume Haute. |
-| 853 | **Acte 1.** La Source de Brumeval se tarit. **Acte 2** (fin d’automne) : montée à la Cime. |
+| 853 | **Acte 1.** La Source de Brumeval se tarit. **Acte 2** (fin d’automne) : montée à la Cime. **Acte 3** (hiver) : retour avec Isaure, Hameaux gris, Concile de la Cime rouvert pour la première fois depuis 212, levée à sept mains et sceau final. |
 
 ## Factions
 
@@ -61,6 +62,8 @@ Le **Val de Vélin** suit la Vélise, de la **Cime des Vents** (source, nord-est
 - **Frère Anselme Verjus** (acte 2) — prieur des Copistes, mémoire prodigieuse, voix de scriptorium. Sa mauvaise conscience : c’est lui qui, en 802, a appris à Isaure l’existence de la page raturée. Mentor de la Mémoire et du Temps.
 - **La Sentinelle grise — Aubin Clergue** (acte 2) — ancien sonneur de la cloche du Col. Sa sœur est morte en 807, quand l’Ordre a cessé de recharger la cloche. Rallié aux Ratureurs, puis désarmé et convaincu : il refait sonner la cloche.
 - **Le Dormeur** (acte 2) — l’être immense endormi sous la Cime ; les Sources sont sa sève. Il parle par échos, en reprenant les mots qu’on lui adresse. Il ne demande ni chaînes ni délivrance : il demande qu’on lui demande.
+- **Mathurin Lescure** (acte 3, id `archiviste`) — Grand Archiviste de l’Ordre, 70 ans. Jeune archiviste en 803, il tenait la porte des registres quand l’eau est entrée ; Basile l’a tiré par le col. Il veut le **second ancrage** pour gagner un siècle sans crue : pas un monstre, un homme qui compte les blocs de la Digue la nuit. Désarmé au bord du cirque, il révèle la procédure de la **levée à sept mains** (registre des procédures, folio 9) et donne au joueur une clef de laiton verdi des Archives.
+- **Mahaut Brisset** (acte 3, sans fiche) — lavandière de Sorbiers-sur-Morne, la Ratureuse du duel `d-hameau`. Elle pose sa plume après avoir entendu la vérité et envoie le joueur vers Jessamine.
 - **Frère Gilles** (acte 2, sans fiche) — le plus jeune copiste, passé aux Ratureurs : c’est « le copiste gris » du duel `d-copiste-gris`.
 
 ## Acte 1 — Le Premier Trait (écrit)
@@ -81,14 +84,43 @@ Rang 4 (`s-rang-4`) : le Cercle étoilé tracé dans la neige ; « la différenc
 
 Codex de l’acte 2 (`lore.ts`) : `lore-col`, `lore-sentinelle`, `lore-echo-silence`, `lore-voile-comediens`, `lore-duels`, `lore-monastere`, `lore-anselme`, `lore-memoire-copistes`, `lore-encres-vieillies`, `lore-registre-rature`, `lore-hora`, `lore-cime-sommet`, `lore-dormeur`, `lore-sept-fondateurs`, `lore-verite-ordre`, `lore-isaure` (moments de déblocage en commentaire).
 
-## Roadmap narrative
+## Acte 3 — Le Nouveau Pacte (écrit)
 
-### Acte 3 — Le Nouveau Pacte
-- **Situation de départ** : il reste « un an, peut-être deux » avant que le premier sceau cède. Isaure, désarmée, redescend avec le joueur — ni prisonnière ni alliée. Aubin tient le Col ouvert ; Anselme fait recopier la page de Hora pour tous les ateliers.
-- **Le Val se divise** : la vérité sur la fondation se répand (Jessamine en est la voix). Des villages se rallient aux Ratureurs (encre grise sans Source) ; l’Ordre, au concile rouvert sur la Cime, est tenté de tracer un **second ancrage** pour gagner un siècle — refaire la faute pour ne pas avoir à l’avouer.
-- **Le sceau inédit** : le joueur, maître·sse d’encre, doit écrire un sceau qu’aucun registre ne contient, ni ancrage ni effacement : un **pacte consenti** avec le Dormeur. Clés : Seuil (une porte qu’on ouvre ensemble), Miroir (réponse plutôt qu’ordre), Équilibre, Écho (on lui demande, il répond), Temps (un réveil progressif plutôt qu’une crue), et le Deuxième Interdit relu comme une règle de consentement. On le montre « à quelqu’un qui a le droit de dire non » : le Dormeur lui-même.
-- **Les sept mains** : défaire le premier sceau trait par trait exige sept scribes ; le joueur les choisit (Ysaline, Isaure, Oriane, Basile, Anselme, Aubin, Jessamine, Tibo…), et ce choix compte.
-- **Fins multiples** selon les choix et les sceaux : réconciliation Ysaline/Isaure (ou non), Tibo à la Cime, Oriane maîtresse de la Plume Haute, Sources réduites mais vivantes. Aucune fin ne restaure le monde d’avant ; toutes le transmettent. Question de l’acte : que doit-on à ce qu’on a pris sans demander ?
+Ouverture (`s-acte-3`, sur `fin-acte-2`, pose `chapitre-7`) : la descente. Isaure suit, ni prisonnière ni alliée ; la plume qu’elle a tendue pèse à la ceinture du joueur. Aubin tient le Col ouvert, Anselme fait recopier la page de Hora pour quarante-deux ateliers et parle des Hameaux gris.
+
+7. **Le Val divisé** (`chapitre-7`). À Brumeval, Oriane face à « celle du saule », Galoche face à « la petite Vellane » ; la nuit, le **choix de la plume** (`s-plume-d-isaure`, fin de `q7-retour` : `plume-rendue` / `plume-gardee`). À Sorbiers-sur-Morne, Isaure revient dans le village à qui elle a appris à « manger ses toits » ; Mahaut Brisset est désarmée, Ysaline dit la vérité sur la place (`s-fin-hameaux-gris`, pose `hameaux-apaises`). À la Lisière, Jessamine veut tout dire : **choix de la vérité** (`s-voix-de-jessamine`, sur `hameaux-apaises` : `verite-repandue` / `verite-reservee`). Le sceau de convocation du Grand Archiviste arrive ; tout le monde monte, Basile à dos de batelier (`s-fin-voix-de-jessamine`, pose `chapitre-8`).
+8. **Le Concile** (`chapitre-8`). Sous les bâches des gens du Col, Lescure propose le second ancrage ; Isaure et lui se reconnaissent ; Anselme rappelle la règle de l’an 1 : **choix de la parole** (`s-concile`, sur `chapitre-8` : `voix-au-concile` / `silence-au-concile`). Vote à trois contre trois, une abstention ; Lescure annonce qu’il tracera sans le Concile, à l’aube (`s-fin-concile`). Désarmé, il avoue sa peur de l’eau et révèle la levée à sept mains (`s-fin-grand-archiviste`). Le joueur épingle sept noms au mur du refuge : « celui qu’on laisse compte autant » (`s-fin-sept-mains`, pose `chapitre-9`).
+9. **Le Nouveau Pacte** (`chapitre-9`). Sur l’arête, Ysaline pose la clef de fer sur une pierre : **choix de la Plume Haute** (`s-plume-haute`, sur `chapitre-9` : `oriane-maitresse` / `ysaline-reste`). Sous le cirque, la Source qui bat ; le premier sceau vu par en dessous, « une main posée sur une bouche » ; Anselme énonce le pacte (Resonn, Lim, Sui, Pesh, Hora ; ni Hald ni Revers) (`s-fin-la-source`). Le sceau final (`s-le-sceau-final`, sur `sceau-final-trace`, pose `fin-acte-3`) est écrit pour toutes les voies : sept mains sur sept branches, le cœur tracé par le joueur, « il fera ce que tu as écrit », la Source qui s’arrête, puis « la montagne répond ».
+
+Les quatre choix sont joués avant le sceau final. Oriane, Basile ou Aubin laissés hors des mains vont garder la Source, le phare ou le Col : la scène du sceau final ne fait donc parler que le narrateur, le joueur, Ysaline et le Dormeur.
+
+Codex de l’acte 3 (`lore.ts`, moments de déblocage en commentaire) : `lore-isaure-apres-cime`, `lore-hameaux-gris`, `lore-encre-grise`, `lore-voix-du-val`, `lore-concile`, `lore-second-ancrage`, `lore-archiviste`, `lore-sept-mains-tradition`, `lore-source-sous-cime`, `lore-premier-sceau-de-pres`, `lore-pacte-consenti`, `lore-deuxieme-interdit-consentement`.
+
+### Les fins (épilogue composé, `src/data/endings.ts`)
+
+L’épilogue est une suite de « tableaux » ; dans chacun, une seule variante est jouée (vérifié pour toutes les combinaisons par `tests/unit/endings.test.ts`).
+
+| Tableau | Variantes |
+|---|---|
+| Ouverture | **Pacte consenti** : un réveil d’une saison, pas une crue ; les Sources coulent moins, autrement ; on trace un Écho avant de puiser, et parfois l’eau dit non. **Second ancrage** : cent ans de Sources dorées, le Dormeur ne répond plus ; le joueur a refait la faute, mais sans la raturer. **Effacement** : trois jours de crue dorée, la Digue tient, le Dormeur s’en va ; les Sources se taisent, et chaque sceau s’écrit désormais avec ce qu’on efface ailleurs. |
+| Isaure & Ysaline | réconciliation (plume rendue + Isaure parmi les mains, hors second ancrage) : deux vieilles femmes au pupitre du fond ; plume gardée : un calame de roseau, des lettres une fois sur trois ; second ancrage : elle a tenu, puis elle est partie ; laissée hors des mains : elle enseigne aux Hameaux « d’abord, demande pourquoi ». |
+| Ysaline hors des mains | elle regarde son apprenti·e écrire sans elle. |
+| Plume Haute | Oriane maîtresse à quatorze ans (bocaux rangés par date) ; Ysaline reste et parle enfin, Oriane part apprendre au Monastère ; Ysaline reste mais Oriane, laissée en bas, a gardé la Source la nuit du sceau : « maîtresse en second » au tableau. |
+| Tibo | parmi les mains : il reste au refuge et tient le carnet de la montagne ; sinon : Sural, les chapeaux, et le seul récit sans beau rôle. |
+| Le Val (Jessamine) | vérité répandue : conseil des villages, on cesse de gratter les toits ; réservée : deux Vals, « un qui sait, un qui paie », et le cahier de Jessamine qui sèche la tête en bas. |
+| L’Ordre (Anselme, Lescure) | voix au Concile : Anselme gratte la rature de 212, Lescure garde la Digue ; silence : la rature levée par un vote, Lescure range les doubles. |
+| Basile, Aubin | une main chacun, ou la lanterne du phare / la cloche du Col la nuit du sceau. |
+| Les Interdits | (hors second ancrage, que l’ouverture traite) jamais frôlé : une ligne au registre, la troisième en quatre siècles ; frôlé : une feuille pliée en quatre. |
+| Clôture | toujours : « aucune fin ne restaure le monde d’avant ; toutes le transmettent » ; une enfant frappe à la porte, et c’est le joueur qui tient la craie. |
+
+### Pistes pour un épilogue jouable / « acte 4 » (facultatif)
+
+- **Le carnet de Tibo** : apprendre la langue du Dormeur réveillé (pacte) ou de son absence (effacement) ; énigmes d’Écho où la réponse peut être « non ».
+- **L’économie de l’encre grise** : après l’effacement, un acte de pénurie où chaque sceau tracé en efface un autre ; choisir quoi sacrifier.
+- **Le siècle acheté** : après le second ancrage, un saut de cent ans ; une apprentie de la Plume Haute retrouve au registre le nom du joueur, non raturé, et doit décider quoi faire de l’échéance.
+- **L’Archipel** : la mer montée en 340 par un sceau copié sans être lu ; le Troisième Interdit, le seul qui n’ait pas encore été relu.
+- **Les six autres Sources** : les ateliers du Concile, chacun avec sa manière de demander.
+- **Des fiches à créer** si l’acte 4 se fait : Mahaut Brisset, Frère Gilles, l’apprentie d’Oriane.
 
 ## Règles d’écriture
 

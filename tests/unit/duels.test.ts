@@ -1,5 +1,5 @@
 /**
- * Duels de sceaux (siège Game design) : chaque duel de l’acte 2 est gagnable par un joueur
+ * Duels de sceaux (siège Game design) : chaque duel des actes 2 et 3 est gagnable par un joueur
  * qui lit et contre, et perdu par un joueur qui laisse tout passer.
  *
  * Le joueur simulé ne connaît que les glyphes de l’acte 1 (rangs 0 à 3) et ceux qu’exige
@@ -79,8 +79,8 @@ function simulate(def: DuelDef, strategy: 'contre' | 'passe') {
   return { state, answers };
 }
 
-describe('duels de l’acte 2', () => {
-  it('les 5 duels de la bible, aux bons lieux', () => {
+describe('duels des actes 2 et 3', () => {
+  it('les 7 duels de la bible, aux bons lieux', () => {
     const loc = Object.fromEntries(DUELS.map((d) => [d.id, d.location]));
     expect(loc).toEqual({
       'd-oriane': 'atelier',
@@ -88,7 +88,10 @@ describe('duels de l’acte 2', () => {
       'd-copiste-gris': 'monastere',
       'd-gardien-cime': 'cime',
       'd-plume-grise': 'cime',
+      'd-hameau': 'hameaux',
+      'd-grand-archiviste': 'concile',
     });
+    expect(DUELS.find((d) => d.id === 'd-grand-archiviste')!.opponent).toBe('archiviste');
     expect(DUELS.find((d) => d.id === 'd-oriane')!.friendly).toBe(true);
     expect(DUELS.find((d) => d.id === 'd-plume-grise')!.resolution).toBe(5);
   });
@@ -97,7 +100,7 @@ describe('duels de l’acte 2', () => {
     describe(def.id, () => {
       it('paramètres et textes', () => {
         expect(def.resolution).toBeGreaterThanOrEqual(2);
-        expect(def.resolution).toBeLessThanOrEqual(5);
+        expect(def.resolution).toBeLessThanOrEqual(def.id === 'd-grand-archiviste' ? 6 : 5);
         expect(def.concentration).toBeGreaterThanOrEqual(8);
         expect(def.concentration).toBeLessThanOrEqual(14);
         expect(def.seals.length).toBeGreaterThanOrEqual(3);
@@ -147,6 +150,25 @@ describe('duels de l’acte 2', () => {
     expect(new Set(finale.map((e) => e.elements[0])).size).toBeGreaterThanOrEqual(5);
     expect(finale.some((e) => e.delayed)).toBe(true);
     expect(d('d-plume-grise').seals.some((s) => s.hidden)).toBe(true);
+  });
+
+  it('acte 3 : le berger gris retourne tout, le Grand Archiviste combine voilé, différé et Résolution 5–6', () => {
+    const d = (id: string) => DUELS.find((x) => x.id === id)!;
+    const hameau = d('d-hameau');
+    expect(hameau.seals.every((s) => s.draft.ring.includes('inversion'))).toBe(true);
+    expect(hameau.seals.some((s) => s.hidden)).toBe(true);
+    expect(hameau.seals.some((s) => readSeal(s.draft).delayed)).toBe(true);
+    const arch = d('d-grand-archiviste');
+    const effects = arch.seals.map((s) => readSeal(s.draft));
+    expect(arch.resolution).toBeGreaterThanOrEqual(5);
+    expect(arch.resolution).toBeLessThanOrEqual(6);
+    expect(new Set(effects.map((e) => e.elements[0])).size).toBeGreaterThanOrEqual(5);
+    expect(arch.seals.filter((s) => s.hidden).length).toBeGreaterThanOrEqual(2);
+    expect(effects.filter((e) => e.delayed).length).toBeGreaterThanOrEqual(2);
+    // Un sceau à la fois voilé et différé : il faut le lire, et le garder en tête une passe de plus.
+    expect(arch.seals.some((s, i) => s.hidden && effects[i].delayed)).toBe(true);
+    // Le premier sceau est le second ancrage lui-même : ancré et permanent.
+    expect(effects[0].anchored && effects[0].duration === 'permanent').toBe(true);
   });
 
   it('gardien de la Cime : sans garde (Temps), deux sceaux arrivent ensemble et l’un passe', () => {

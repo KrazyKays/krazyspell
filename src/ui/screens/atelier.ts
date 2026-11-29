@@ -4,6 +4,7 @@ import { commissionCard, describeReward, nextSteps, screenHeader, section } from
 import { MATERIALS, locationById } from '../../data/world';
 import { inkById } from '../../data/glyphs';
 import { INK_AGING } from '../../core/game';
+import { t } from '../../i18n';
 
 export const atelierScreen: Screen = {
   live: true,
@@ -14,7 +15,7 @@ export const atelierScreen: Screen = {
     const here = locationById.get('atelier')!;
 
     const guide = section(
-      'Que faire maintenant ?',
+      t('Que faire maintenant ?'),
       steps.length
         ? h(
             'ul',
@@ -23,21 +24,21 @@ export const atelierScreen: Screen = {
               h('li', null, h('a', { href: `#/${st.route}${st.param ? '/' + st.param : ''}` }, st.text)),
             ),
           )
-        : h('p', { class: 'muted' }, 'Rien ne presse. Expérimente à la table à dessin, explore la carte ou honore une commission.'),
+        : h('p', { class: 'muted' }, t('Rien ne presse. Expérimente à la table à dessin, explore la carte ou honore une commission.')),
     );
 
     const commissions = section(
-      `Commissions du jour ${s.day}`,
+      t('Commissions du jour {n}', { n: s.day }),
       s.commissions.length
         ? h('div', { class: 'cards' }, ...s.commissions.map((c) => commissionCard(app, c)))
-        : h('p', { class: 'muted' }, g.knownGlyphs().length ? 'Toutes les commissions du jour sont honorées. Reviens demain.' : 'Les villageois attendront que tu saches tracer ton premier glyphe.'),
-      h('p', { class: 'muted small' }, `Commissions honorées en tout : ${s.commissionsDone}.`),
+        : h('p', { class: 'muted' }, g.knownGlyphs().length ? t('Toutes les commissions du jour sont honorées. Reviens demain.') : t('Les villageois attendront que tu saches tracer ton premier glyphe.')),
+      h('p', { class: 'muted small' }, t('Commissions honorées en tout : {n}.', { n: s.commissionsDone })),
     );
 
     const recipes = g.recipes();
     const encrier = section(
-      'L’encrier',
-      h('p', { class: 'muted' }, 'Chaque lancer consomme de l’encre. Prépare-la à partir des matériaux récoltés dans la vallée.'),
+      t('L’encrier'),
+      h('p', { class: 'muted' }, t('Chaque lancer consomme de l’encre. Prépare-la à partir des matériaux récoltés dans la vallée.')),
       h(
         'div',
         { class: 'materials' },
@@ -60,7 +61,7 @@ export const atelierScreen: Screen = {
                 .map(([m, n]) => `${n} ${MATERIALS.find((x) => x.id === m)?.name ?? m}`)
                 .join(' + '),
             ),
-            h('button', { class: 'btn small', type: 'button', disabled: !g.canCraft(r.id), onclick: () => g.craft(r.id) }, 'Préparer'),
+            h('button', { class: 'btn small', type: 'button', disabled: !g.canCraft(r.id), onclick: () => g.craft(r.id) }, t('Préparer')),
           ),
         ),
       ),
@@ -78,7 +79,7 @@ export const atelierScreen: Screen = {
                   'li',
                   null,
                   h('strong', null, `${inkById.get(k)?.name} × ${n}`),
-                  age !== null ? ` — le plus ancien a ${age} jour${age > 1 ? 's' : ''}` : '',
+                  age !== null ? (age > 1 ? t(' — le plus ancien a {n} jours', { n: age }) : t(' — le plus ancien a {n} jour', { n: age })) : '',
                   fx ? h('span', { class: 'ok-text' }, ` · ${fx.label}`) : rule ? h('span', { class: 'muted' }, ` · ${rule.text}`) : null,
                 );
               }),
@@ -87,9 +88,9 @@ export const atelierScreen: Screen = {
     );
 
     const w = g.weather();
-    const ELN: Record<string, string> = { feu: 'Flamme', eau: 'Onde', vent: 'Souffle', pierre: 'Roche', lumiere: 'Lueur', seve: 'Sève', givre: 'Givre' };
+    const ELN: Record<string, string> = { feu: t('Flamme'), eau: t('Onde'), vent: t('Souffle'), pierre: t('Roche'), lumiere: t('Lueur'), seve: t('Sève'), givre: t('Givre') };
     const day = section(
-      'La journée',
+      t('La journée'),
       h('p', null, here.description),
       h(
         'div',
@@ -100,54 +101,54 @@ export const atelierScreen: Screen = {
           null,
           h('strong', null, w.name),
           h('p', { class: 'small' }, w.text),
-          h('p', { class: 'small muted' }, `Humeur de l’encre : ${w.favored.map((e) => ELN[e]).join(' et ')} au cœur d’un sceau → +10 stabilité, −1 encre (hors leçons).`),
+          h('p', { class: 'small muted' }, t('Humeur de l’encre : {glyphs} au cœur d’un sceau → +10 stabilité, −1 encre (hors leçons).', { glyphs: w.favored.map((e) => ELN[e]).join(t(' et ')) })),
         ),
       ),
       h(
         'div',
         { class: 'row' },
-        h('button', { class: 'btn', type: 'button', disabled: !g.canGather('atelier'), onclick: () => g.gather('atelier') }, g.canGather('atelier') ? 'Racler la suie des lampes' : 'Suie déjà raclée aujourd’hui'),
+        h('button', { class: 'btn', type: 'button', disabled: !g.canGather('atelier'), onclick: () => g.gather('atelier') }, g.canGather('atelier') ? t('Racler la suie des lampes') : t('Suie déjà raclée aujourd’hui')),
         h(
           'button',
           {
             class: 'btn primary',
             type: 'button',
             onclick: () =>
-              app.modal('Finir la journée ?', h('p', null, 'Tu vas dormir. La Source d’Encre te laissera sa ration, les récoltes et les commissions seront renouvelées.'), [
-                { label: 'Annuler' },
-                { label: 'Se reposer', primary: true, onClick: () => g.rest() },
+              app.modal(t('Finir la journée ?'), h('p', null, t('Tu vas dormir. La Source d’Encre te laissera sa ration, les récoltes et les commissions seront renouvelées.')), [
+                { label: t('Annuler') },
+                { label: t('Se reposer'), primary: true, onClick: () => g.rest() },
               ]),
           },
-          'Se reposer jusqu’à demain',
+          t('Se reposer jusqu’à demain'),
         ),
       ),
     );
 
     const slots = g.toolSlots();
     const pupitre = section(
-      `Le pupitre (${s.equipped.length} / ${slots} outils posés)`,
-      h('p', { class: 'muted small' }, 'Fabrique des outils avec tes matériaux, puis choisis ceux que tu poses sur ton pupitre : ils orientent ton style de tracé.'),
+      t('Le pupitre ({n} / {max} outils posés)', { n: s.equipped.length, max: slots }),
+      h('p', { class: 'muted small' }, t('Fabrique des outils avec tes matériaux, puis choisis ceux que tu poses sur ton pupitre : ils orientent ton style de tracé.')),
       h(
         'div',
         { class: 'tools' },
-        ...g.availableTools().map((t) => {
-          const owned = s.tools.includes(t.id);
-          const on = s.equipped.includes(t.id);
+        ...g.availableTools().map((tool) => {
+          const owned = s.tools.includes(tool.id);
+          const on = s.equipped.includes(tool.id);
           return h(
             'div',
             { class: `tool${on ? ' on' : ''}${owned ? '' : ' unbuilt'}` },
-            h('span', { class: 'tool-icon', 'aria-hidden': 'true' }, t.icon),
-            h('div', null, h('strong', null, t.name), h('p', { class: 'small' }, t.effectText), h('p', { class: 'small muted' }, owned ? t.description : `Matériaux : ${Object.entries(t.inputs).map(([m, n]) => `${n} ${MATERIALS.find((x) => x.id === m)?.name ?? m}`).join(' + ')}`)),
+            h('span', { class: 'tool-icon', 'aria-hidden': 'true' }, tool.icon),
+            h('div', null, h('strong', null, tool.name), h('p', { class: 'small' }, tool.effectText), h('p', { class: 'small muted' }, owned ? tool.description : t('Matériaux : {list}', { list: Object.entries(tool.inputs).map(([m, n]) => `${n} ${MATERIALS.find((x) => x.id === m)?.name ?? m}`).join(' + ') }))),
             owned
-              ? h('button', { class: `btn small${on ? ' primary' : ''}`, type: 'button', 'aria-pressed': on ? 'true' : 'false', onclick: () => { const err = g.toggleTool(t.id); if (err) app.toast('erreur', err); } }, on ? 'Posé' : 'Poser')
-              : h('button', { class: 'btn small', type: 'button', disabled: !g.canBuild(t.id), onclick: () => g.buildTool(t.id) }, 'Fabriquer'),
+              ? h('button', { class: `btn small${on ? ' primary' : ''}`, type: 'button', 'aria-pressed': on ? 'true' : 'false', onclick: () => { const err = g.toggleTool(tool.id); if (err) app.toast('erreur', err); } }, on ? t('Posé') : t('Poser'))
+              : h('button', { class: 'btn small', type: 'button', disabled: !g.canBuild(tool.id), onclick: () => g.buildTool(tool.id) }, t('Fabriquer')),
           );
         }),
       ),
     );
 
     const quests = section(
-      'Quêtes en cours',
+      t('Quêtes en cours'),
       s.questsActive.length
         ? h(
             'ul',
@@ -158,18 +159,18 @@ export const atelierScreen: Screen = {
               return h('li', null, h('a', { href: '#/journal' }, q.title), h('span', { class: 'muted small' }, ` ${done}/${q.objectives.length} · ${describeReward(q.rewards)}`));
             }),
           )
-        : h('p', { class: 'muted' }, 'Aucune quête en cours.'),
+        : h('p', { class: 'muted' }, t('Aucune quête en cours.')),
     );
 
     const log = section(
-      'Carnet de bord',
-      h('ul', { class: 'log' }, ...s.log.slice(0, 8).map((l) => h('li', null, h('span', { class: 'muted small' }, `J${l.day} `), l.text))),
+      t('Carnet de bord'),
+      h('ul', { class: 'log' }, ...s.log.slice(0, 8).map((l) => h('li', null, h('span', { class: 'muted small' }, t('J{n} ', { n: l.day })), l.text))),
     );
 
     return h(
       'div',
       { class: 'atelier' },
-      screenHeader('Atelier de la Plume Haute', `Jour ${s.day} — ${g.rankDef().title}`),
+      screenHeader(t('Atelier de la Plume Haute'), t('Jour {n} — {rank}', { n: s.day, rank: g.rankDef().title })),
       h('div', { class: 'grid-2' }, h('div', null, guide, quests, day, pupitre), h('div', null, commissions, encrier, log)),
     );
   },

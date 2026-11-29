@@ -1,7 +1,7 @@
 import type { StoryScene } from '../core/types';
 
 /**
- * Scènes narratives des actes 1 et 2 (voir docs/LORE.md pour l'arc complet).
+ * Scènes narratives des actes 1 à 3 (voir docs/LORE.md pour l'arc complet).
  * Ordre d'apprentissage respecté : une scène ne fait référence qu'aux glyphes
  * plausiblement acquis au moment où elle se déclenche (leçons, docs/COUNCIL.md).
  */
@@ -569,6 +569,321 @@ export const STORY: StoryScene[] = [
       { speaker: 'tibo', text: 'Elle a écrit « légèrement jalouse » ! Chez Oriane, c’est presque une déclaration d’amitié éternelle.' },
       { speaker: 'narrateur', text: 'Tu traces encore une fois le Cercle étoilé dans la neige, pour toi seul·e. Au centre, la lumière tient longtemps. Plus haut, dans la montagne, quelque chose semble la regarder.' },
     ],
+  },
+
+  // ═════════════════ Acte 3 — Chapitre 7 : Le Val divisé ═════════════════
+  {
+    id: 's-acte-3',
+    title: 'La descente',
+    trigger: { type: 'flag', flag: 'fin-acte-2' },
+    lines: [
+      { speaker: 'narrateur', text: 'On ne descend pas une montagne comme on la monte. À la montée, on regarde ses pieds. À la descente, on voit la vallée entière, et tout ce qu’on va devoir lui dire. Le premier jour, personne ne parle. La plume d’acier d’Isaure pèse à ta ceinture comme un caillou dans une poche.' },
+      { speaker: 'tibo', text: 'Elle marche derrière nous depuis ce matin. Elle n’est pas attachée. Elle n’est pas avec nous non plus. C’est quoi, quelqu’un qui n’est ni prisonnier ni ami ?' },
+      { speaker: 'joueur', text: 'Quelqu’un qui a choisi de redescendre, Tibo. C’est déjà beaucoup.' },
+      { speaker: 'plume-grise', text: 'C’est surtout quelqu’un qui a froid. Je ne m’enfuirai pas, petit. Je n’ai plus de plume, et plus d’endroit où aller qui ne soit pas en bas.' },
+      { speaker: 'narrateur', text: 'Au Col des Échos, la cloche sonne à votre passage, une fois, puis sept. Aubin Clergue a remis le battant en place et dort désormais sous l’auvent, avec ses anciens guetteurs. Il salue Ysaline d’un signe de tête, et regarde longtemps la femme en gris.' },
+      { speaker: 'sentinelle', text: 'Le Col reste ouvert, scribe. Pour vous, pour les caravanes, pour qui voudra monter. Même pour elle. Dites en bas que la cloche sonne : ça leur fera une nouvelle qui ne fait pas peur.' },
+      { speaker: 'narrateur', text: 'Au Monastère, Frère Anselme vous attend au portail, une liasse sous le bras. Neuf copistes, et Frère Gilles avec eux, recopient la page de Hora jour et nuit : une pour chaque atelier du Val.' },
+      { speaker: 'anselme', text: 'Quarante-deux copies à ce soir. Elles partiront par les muletiers. Ce que l’Ordre a raturé, les copistes le recopient. C’est la seule pénitence que je sache faire proprement.' },
+      { speaker: 'ysaline', text: 'Un an, peut-être deux, Anselme. Et le Val qui ne sait rien.' },
+      { speaker: 'anselme', text: 'Le Val en sait déjà plus que tu ne crois. Des muletiers parlent de villages, le long de la Morne, où l’on gratte les vieux sceaux des toits pour en faire de l’encre grise. On les appelle les Hameaux gris. Isaure, tu sais de quoi je parle.' },
+      { speaker: 'plume-grise', text: 'Je le sais. Je leur ai appris. Il y a dix ans, ça me paraissait une bonne idée.' },
+      { speaker: 'narrateur', text: 'Le soir du quatrième jour, au dernier tournant du chemin muletier, le Val s’ouvre sous vous dans la brume. Brumeval est là, avec sa colline et sa tour. Mais plus au sud, le long de la Morne, des fumées montent, minces et grises, d’une couleur que tu as appris à reconnaître. Acte III — Le Nouveau Pacte.' },
+    ],
+    setsFlags: ['chapitre-7'],
+  },
+  {
+    id: 's-plume-d-isaure',
+    title: 'La plume d’Isaure',
+    trigger: { type: 'questDone', quest: 'q7-retour' },
+    lines: [
+      { speaker: 'narrateur', text: 'La cour de la Plume Haute. La Source murmure, plus bas qu’à l’automne. Oriane vous attend sur le perron, le compas dans la poche, les bras croisés. Elle embrasse Tibo, te serre la main, s’incline devant Ysaline. Puis elle regarde Isaure, et ne bouge plus.' },
+      { speaker: 'oriane', text: 'C’est elle. Celle du saule. Celle de la Digue. Celle qui a failli noyer Brumeval pour faire du bruit.' },
+      { speaker: 'plume-grise', text: 'C’est moi. Tu traces très droit, tu sais. J’ai vu les réparations sur la margelle en passant, cet été. Je me suis demandé qui avait une main pareille.' },
+      { speaker: 'oriane', text: 'Ne me fais pas de compliment. Je ne sais pas quoi en faire, venant de toi.' },
+      { speaker: 'narrateur', text: 'Mère Galoche arrive par le chemin du moulin, de la farine jusqu’aux coudes. Elle s’arrête devant Isaure, la dévisage, et sa voix devient très douce, ce qui ne lui arrive jamais.' },
+      { speaker: 'galoche', text: 'La petite Vellane. Celle qui mangeait mes galettes en lisant. On a jeté des fleurs dans la Vélise pour toi, en 803. J’ai pleuré trois jours. Tu me dois trois jours, ma fille.' },
+      { speaker: 'plume-grise', text: 'Je vous dois bien plus que ça, Mère Galoche. Je n’ai pas de quoi payer.' },
+      { speaker: 'ysaline', text: 'Elle dormira dans la grange, ce soir. Personne ne fermera la porte à clef. Personne ne la gardera non plus.' },
+      { speaker: 'narrateur', text: 'Plus tard, quand la tour dort, tu sors la plume d’acier de ta ceinture. Elle est terne, rayée, le bec usé d’un seul côté, comme celui d’une main qui appuie toujours un peu trop. Ysaline est sur le seuil de ton cabinet, une lampe à la main.' },
+      { speaker: 'ysaline', text: 'Elle te l’a tendue à toi, pas à moi. Je ne te dirai pas quoi en faire. Une plume rendue, c’est une confiance. Une plume gardée, c’est une prudence. Les deux sont des gestes de scribe.' },
+      { speaker: 'joueur', text: 'Et vous, Maîtresse, qu’est-ce que vous auriez fait ?' },
+      { speaker: 'ysaline', text: 'Moi ? Il y a cinquante ans, je l’ai laissée partir sur une berge sans un mot. Je ne suis pas la mieux placée pour donner des conseils à ce sujet.' },
+    ],
+    choice: {
+      prompt: 'La plume d’acier d’Isaure est posée sur ton pupitre. Que décides-tu ?',
+      options: [
+        {
+          id: 'rendre',
+          text: 'Aller à la grange et lui rendre sa plume, par le manche.',
+          flags: ['plume-rendue'],
+          reply: [
+            { speaker: 'narrateur', text: 'Isaure ne dort pas. Assise sur une botte de paille, elle regarde la plume que tu lui tends, par le manche, comme elle te l’avait tendue. Elle met longtemps à la prendre.' },
+            { speaker: 'plume-grise', text: 'Personne ne m’a rien rendu depuis cinquante ans. On m’a pris un nom, une maîtresse, une vallée. Je l’avais bien cherché. Merci, {player}. Je ne tracerai rien avec qu’on ne m’ait pas demandé.' },
+            { speaker: 'oriane', text: 'Je t’ai vu·e traverser la cour. Je ne dis rien. Je compte, c’est tout. Si elle trace un seul trait de travers, je le saurai.' },
+          ],
+        },
+        {
+          id: 'garder',
+          text: 'La ranger dans le tiroir de ton pupitre. Pas encore.',
+          flags: ['plume-gardee'],
+          reply: [
+            { speaker: 'narrateur', text: 'Au matin, tu le dis à Isaure toi-même, dans la grange. Tu t’attendais à de la colère. Elle hoche la tête, simplement, en époussetant la paille de son manteau.' },
+            { speaker: 'plume-grise', text: 'Tu as raison. Moi, je ne me la rendrais pas. Garde-la. Une plume, ça se fabrique ; une confiance, ça se gagne. Je sais encore tailler un calame de roseau.' },
+            { speaker: 'ysaline', text: 'Garder n’est pas punir, {player}. Fais-le-lui savoir par autre chose que des mots. Elle a toujours mieux lu les gestes que les phrases.' },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    id: 's-fin-hameaux-gris',
+    title: 'Les toits qu’on mange',
+    trigger: { type: 'questDone', quest: 'q7-hameaux-gris' },
+    lines: [
+      { speaker: 'narrateur', text: 'Sorbiers-sur-Morne, le plus grand des Hameaux gris. Les toits n’ont plus de sceaux : on les a grattés pour en tirer l’encre lavée, et la pluie passe à travers. Les champs n’ont plus de sceau de gel : on les a grattés aussi. Dans la halle, des flacons gris s’alignent comme des économies.' },
+      { speaker: 'narrateur', text: 'La Ratureuse du hameau a lâché sa plume au milieu de la place. C’est une lavandière, Mahaut Brisset, des mains gercées et de l’encre grise jusqu’aux poignets. Ton dernier sceau a défait le sien sans même éclabousser son tablier. « Vous allez nous reprendre l’encre, dit-elle. Comme l’Ordre nous a repris la Source. »' },
+      { speaker: 'joueur', text: 'Je ne veux rien vous reprendre. Mais vous effacez vos propres toits pour écrire. Chaque flacon gris, c’est un sceau qui ne protège plus personne.' },
+      { speaker: 'narrateur', text: 'Mahaut ne répond pas tout de suite. « Quand notre Source s’est tue, l’Ordre nous a dit d’attendre. On a attendu deux hivers. Puis une femme en gris nous a appris à ne plus attendre. »' },
+      { speaker: 'plume-grise', text: 'C’était moi, Mahaut. Je suis née trois maisons plus loin. Je vous ai appris à manger vos toits pour ne pas avoir à demander à l’Ordre. Ça marche, l’encre grise. Elle n’a pas besoin de Source. Elle a seulement besoin qu’il reste quelque chose à effacer.' },
+      { speaker: 'tibo', text: 'Et quand il ne restera plus rien à effacer ?' },
+      { speaker: 'plume-grise', text: 'Alors il ne restera plus rien, petit. C’est toute la question que je n’ai pas voulu me poser.' },
+      { speaker: 'ysaline', text: 'Il y a pire que l’encre grise, Mahaut : le silence qui l’a fait naître. L’Ordre a gardé l’encre vive pour le Val et vous a laissé les promesses. Je viens vous dire pourquoi les Sources se taisent. Toutes. Pas seulement la vôtre.' },
+      { speaker: 'narrateur', text: 'Ysaline raconte. Le registre raturé, les sept fondateurs, le Dormeur sous la Cime, l’heure qu’on lui prend. Sur la place, d’autres gens sortent des maisons, des seaux à la main, et restent là à écouter, sous la pluie qui passe à travers les toits.' },
+      { speaker: 'narrateur', text: 'Quand elle se tait, Mahaut ramasse sa plume, la regarde, et la pose sur la margelle du puits, le manche tourné vers toi, comme on rend un outil qu’on a mal employé. « Si c’est vrai, dit-elle, il faut que la Lisière le sache. Et Jessamine Drouet saura le dire mieux qu’une maîtresse de l’Ordre. Sans vous offenser. »' },
+      { speaker: 'ysaline', text: 'Je ne suis pas offensée. Elle a raison deux fois.' },
+    ],
+    setsFlags: ['hameaux-apaises'],
+  },
+  {
+    id: 's-voix-de-jessamine',
+    title: 'La voix de la Lisière',
+    trigger: { type: 'flag', flag: 'hameaux-apaises' },
+    lines: [
+      { speaker: 'narrateur', text: 'La cabane de saule, à la Lisière. Cent bouquets sèchent la tête en bas, et Jessamine Drouet t’écoute sans t’interrompre, ce qui est plus inquiétant qu’une colère. Quand tu as fini, elle pose son couteau à racines sur la table.' },
+      { speaker: 'jessamine', text: 'Huit siècles. Huit siècles qu’on puise dans quelqu’un qui dort, et que vos maîtres appellent ça « une Source ». Les vieux chanteurs de la forêt, au moins, demandaient à l’arbre avant de graver.' },
+      { speaker: 'ysaline', text: 'Je sais ce que tu penses de l’Ordre, Jessamine. Tu as souvent eu raison.' },
+      { speaker: 'jessamine', text: 'Ce n’est pas ce que je pense de l’Ordre qui compte, Maîtresse Corvel. C’est ce que pensera la meunière de Brumeval quand elle saura d’où vient l’encre de ses lampes. Elle a le droit de le savoir. Tout le Val a le droit de le savoir.' },
+      { speaker: 'plume-grise', text: 'C’est ce que je disais aussi, et j’ai fait chanter la pierre sous la Digue pour qu’on l’entende. Ta manière est meilleure. Mais la vérité, lâchée d’un coup, ça fait la même chose qu’une crue.' },
+      { speaker: 'jessamine', text: 'Toi, on ne te demande pas ton avis sur la manière de dire les choses.' },
+      { speaker: 'tibo', text: 'Moi, j’aurais voulu qu’on me le dise. Même si ça fait peur. Surtout si ça fait peur. Sinon on a peur quand même, mais on ne sait pas de quoi.' },
+      { speaker: 'ysaline', text: 'Anselme m’écrit que le Grand Archiviste va rouvrir le Concile, sur la Cime. Les maîtres des sept Sources vont monter. Si le Val apprend tout avant eux, ils arriveront là-haut avec la peur des villages derrière eux. S’il l’apprend après, il apprendra aussi qu’on a décidé sans lui.' },
+      { speaker: 'jessamine', text: 'Vous, les scribes, vous trouvez toujours deux bonnes raisons de ne pas choisir. {player}, c’est toi qui as lu le registre à voix haute. Moi, je suis une voix ; je peux porter ça par toutes les barges et tous les marchés d’ici la nouvelle lune. Ou bien je le garde, et je le porte au Concile, devant leurs robes noires. Dis-moi.' },
+    ],
+    choice: {
+      prompt: 'Jessamine attend ta réponse. Que doit-elle faire de la vérité ?',
+      options: [
+        {
+          id: 'repandre',
+          text: 'La répandre dans tout le Val : chacun a le droit de savoir d’où vient l’encre.',
+          flags: ['verite-repandue'],
+          reply: [
+            { speaker: 'jessamine', text: 'Bien. Galoche ce soir, les bateliers demain, le marché de jeudi. La vérité, c’est comme une graine de saule : on ne choisit pas où elle tombe, mais on choisit de la semer.' },
+            { speaker: 'narrateur', text: 'En dix jours, le Val entier sait. Au moulin, à la halle, sur les barges, on parle à voix basse de Celui qui dort. Certains villages prient. Deux hameaux de plus passent à l’encre grise. Et à Brumeval, pour la première fois, des gens montent à la Plume Haute non pour commander une lampe, mais pour poser une question.' },
+          ],
+        },
+        {
+          id: 'reserver',
+          text: 'La réserver au Concile : que les maîtres l’entendent d’abord, de sa bouche.',
+          flags: ['verite-reservee'],
+          reply: [
+            { speaker: 'jessamine', text: 'Le Concile, donc. Je monterai avec vous, et je le dirai moi-même, devant eux. Mais je te préviens, {player} : si vos maîtres décident en silence, je redescendrai, et je le dirai à tout le monde.' },
+            { speaker: 'narrateur', text: 'Le Val ne sait rien, ou presque : une rumeur de muletiers, une lavandière de Sorbiers qui parle trop. Les lampes brûlent comme avant. Et dans la cabane de saule, Jessamine écrit, la nuit, d’une écriture d’herboriste, tout ce qu’elle dira là-haut.' },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    id: 's-fin-voix-de-jessamine',
+    title: 'La convocation',
+    trigger: { type: 'questDone', quest: 'q7-la-voix-de-jessamine' },
+    lines: [
+      { speaker: 'narrateur', text: 'Le sceau de convocation arrive à la Plume Haute un matin de neige fondue : un Écho plié dans un papier noir, qui se déplie tout seul sur la table et parle avec la voix sèche d’un homme qui n’a pas l’habitude qu’on lui réponde.' },
+      { speaker: 'narrateur', text: '« Le Grand Archiviste de l’Ordre des Scribes, Mathurin Lescure, convoque les maîtres et maîtresses des sept Sources au Concile de la Cime, pour la première fois depuis l’an 212. Ordre du jour : le premier sceau. Il n’y en aura pas d’autre. »' },
+      { speaker: 'basile', text: 'Mathurin. Il avait vingt ans, la nuit de la crue. Il tenait la porte des registres pendant que l’eau montait. Je l’ai tiré par le col quand elle lui arrivait au menton. Il ne m’a jamais remercié. Je crois qu’il ne s’est jamais tout à fait sorti de cette eau.' },
+      { speaker: 'ysaline', text: 'Basile, tu es venu à pied depuis le phare ?' },
+      { speaker: 'basile', text: 'À pied, en barque, et à dos de batelier. Si on décide du sort du Val sur la Cime, je veux y être. J’ai attendu cinquante ans qu’on me croie. Je ne vais pas rater le jour où ça sert.' },
+      { speaker: 'oriane', text: 'Je monte aussi. Galoche gardera la margelle ; elle a dit qu’elle avait vu faire assez d’encre pour savoir quand on la gâche. Et Tibo ne montera pas sans moi : il a perdu ses chaussettes au Col la dernière fois.' },
+      { speaker: 'tibo', text: 'Je les ai prêtées à la montagne. Ce n’est pas pareil.' },
+      { speaker: 'jessamine', text: 'Les sept Sources, vous dites ? Alors il y aura sept maîtres, un Grand Archiviste, une herboriste qui ne sait pas se taire, et le Val tout entier qui attend en bas. Il faudra me trouver une chaise.' },
+      { speaker: 'plume-grise', text: 'Ils voudront me juger, là-haut. Mathurin surtout. Je monte quand même.' },
+      { speaker: 'joueur', text: 'Pourquoi ?' },
+      { speaker: 'plume-grise', text: 'Parce que je connais Mathurin. Il n’a pas convoqué le Concile pour demander quoi faire. Il l’a convoqué pour qu’on l’aide à faire ce qu’il a déjà décidé. Et je sais ce qu’un homme qui a peur de l’eau décide.' },
+    ],
+    setsFlags: ['chapitre-8'],
+  },
+
+  // ═════════════════ Chapitre 8 — Le Concile ═════════════════
+  {
+    id: 's-concile',
+    title: 'Le Concile de la Cime',
+    trigger: { type: 'flag', flag: 'chapitre-8' },
+    lines: [
+      { speaker: 'narrateur', text: 'Les ruines d’ardoise de la Cime ont retrouvé un toit : des bâches de toile cirée, tendues entre les murs par les gens du Col. Sept sièges de pierre en demi-cercle, sept maîtres d’atelier en robe noire, des lampes à l’encre vive qu’on n’a pas osé éteindre. Sous le dallage, toutes les heures, la montagne respire.' },
+      { speaker: 'archiviste', text: 'Je serai bref, puisque nous avons peu de temps et que la montagne nous l’a fait savoir. Le premier sceau cède. Dans un an, peut-être deux, huit siècles de sève descendront dans le Val. J’ai vu entrer l’eau une fois. Je ne la reverrai pas.' },
+      { speaker: 'archiviste', text: 'Il existe une solution que nos fondateurs ont trouvée avant nous : un second ancrage. Un Cercle étoilé, Hald à chaque branche, tracé par-dessus le premier. Il nous donnerait un siècle. Cent ans pour chercher mieux, cent ans de lampes allumées, cent ans sans crue.' },
+      { speaker: 'jessamine', text: 'Cent ans de plus à puiser dans quelqu’un qui dort, sans lui demander. Vous appelez ça une solution, Grand Archiviste ? Chez nous, on appelle ça une habitude.' },
+      { speaker: 'archiviste', text: 'Chez vous, madame, on n’a jamais tenu une porte pendant que l’eau monte. Je n’aime pas plus que vous ce que je propose. Je propose ce qui marche.' },
+      { speaker: 'plume-grise', text: 'Ce qui marche, Mathurin, c’est exactement ce que l’Ordre a raturé en 212. Tu veux refaire la faute pour ne pas avoir à l’avouer.' },
+      { speaker: 'archiviste', text: 'Isaure Vellane. Tu as noyé mes Archives, et tu viens ici me parler de fautes. Je n’ai pas oublié ton visage. J’avais vingt ans, et tu en avais quinze, et l’eau ne faisait pas la différence.' },
+      { speaker: 'narrateur', text: 'Un silence tombe sur le Concile, si épais qu’on entend les bâches claquer. Les sept maîtres regardent leurs mains. Ysaline ne dit rien. Anselme non plus. Tous les regards, peu à peu, glissent vers toi : la plus jeune main d’encre de la salle, celle qui a lu le registre à voix haute.' },
+      { speaker: 'anselme', text: 'Le Concile reconnaît la parole de tout maître ou maîtresse d’encre. C’est écrit dans la règle de l’an 1, que personne n’a raturée, celle-là. {player} peut parler. Ou se taire. Les deux seront inscrits.' },
+    ],
+    choice: {
+      prompt: 'Le Concile attend. Que fais-tu ?',
+      options: [
+        {
+          id: 'parler',
+          text: 'Te lever et prendre la parole contre le second ancrage.',
+          flags: ['voix-au-concile'],
+          reply: [
+            { speaker: 'joueur', text: 'Un sceau fait ce qu’on a écrit, pas ce qu’on voulait. Les fondateurs ont écrit « que son sommeil dure ». Il a duré. Si nous traçons la même chose, nous aurons la même chose : un siècle, puis une autre salle pleine de maîtres qui auront peur. Je ne veux pas léguer ma peur à des apprentis qui ne sont pas encore nés.' },
+            { speaker: 'archiviste', text: 'Belles paroles. Tu n’as pas vu l’eau entrer, {player}.' },
+            { speaker: 'basile', text: 'Moi, je l’ai vue, Mathurin. Et je suis d’accord avec l’apprenti·e. On ne bouche pas une brèche avec la même pierre qui l’a faite.' },
+          ],
+        },
+        {
+          id: 'se-taire',
+          text: 'Rester assis·e, et laisser parler les maîtres.',
+          flags: ['silence-au-concile'],
+          reply: [
+            { speaker: 'narrateur', text: 'Tu restes assis·e. Au bout d’un long moment, c’est Ysaline qui se lève, lentement, en s’appuyant sur la pierre.' },
+            { speaker: 'ysaline', text: 'Je me suis tue cinquante ans, Mathurin, et le Val a payé mon silence. Je ne laisserai pas l’Ordre se taire un siècle de plus. Je vote contre. Et si mon apprenti·e se tait aujourd’hui, c’est qu’elle ou il écoute. C’est aussi un geste de scribe.' },
+            { speaker: 'anselme', text: 'Écouter avant de tracer. La règle la plus ancienne. Le Concile notera que la plus jeune main de la salle l’a respectée.' },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    id: 's-fin-concile',
+    title: 'Trois contre trois',
+    trigger: { type: 'questDone', quest: 'q8-concile' },
+    lines: [
+      { speaker: 'narrateur', text: 'Trois jours de séance. Trois jours de registres ouverts, de doubles apportés du Monastère, de sceaux tracés à la craie sur l’ardoise pour être discutés, effacés, retracés. Au soir du troisième, le Concile vote. Les sept maîtres lèvent la main, un à un.' },
+      { speaker: 'anselme', text: 'Pour le second ancrage : trois. Contre : trois. Le maître de la Source de Tharn s’abstient ; il dit qu’il ne sait pas lire ce qu’on lui demande de signer. Je note que c’est la réponse la plus honnête du Concile.' },
+      { speaker: 'archiviste', text: 'Alors le Concile ne décide rien, et la montagne décidera pour nous. Très bien. Je suis Grand Archiviste de l’Ordre. Je n’ai pas besoin d’un vote pour tenir une porte.' },
+      { speaker: 'ysaline', text: 'Mathurin. Tu ne vas pas tracer ça seul.' },
+      { speaker: 'archiviste', text: 'Pas seul. Avec ceux qui me suivront. À l’aube, au bord du cirque. Tu ne peux pas m’en empêcher, Ysaline, et tu le sais : aucun Interdit n’interdit à l’Ordre de recopier son propre sceau.' },
+      { speaker: 'plume-grise', text: 'Le Premier, si. Il est dans le vivant, ton sceau. Tu le sais aussi bien que moi.' },
+      { speaker: 'narrateur', text: 'Lescure ne répond pas. Il roule son registre, le serre sous son bras et sort sous la neige, suivi de trois maîtres qui ne regardent personne. Les bâches claquent derrière eux.' },
+      { speaker: 'tibo', text: 'On ne peut pas le laisser faire. Mais on ne peut pas lui faire mal non plus. Alors on fait quoi ?' },
+      { speaker: 'joueur', text: 'La vieille manière, Tibo. On lui prend sa plume. On ne lui prend rien d’autre.' },
+      { speaker: 'oriane', text: 'Il a soixante-dix ans, il trace depuis cinquante-cinq, et il a gardé toutes les procédures de l’Ordre dans sa tête. Ses sceaux seront lents, lourds, et parfaitement fermés. Lis tout, {player}. Surtout ce qui arrive en retard.' },
+    ],
+  },
+  {
+    id: 's-fin-grand-archiviste',
+    title: 'L’homme qui tenait la porte',
+    trigger: { type: 'questDone', quest: 'q8-le-grand-archiviste' },
+    lines: [
+      { speaker: 'narrateur', text: 'L’aube, au bord du cirque gelé. La plume du Grand Archiviste glisse sur la glace et s’arrête contre le premier sceau. Ses Hald ne se sont jamais refermés : ton dernier contre-sceau les a défaits, branche après branche, sans toucher ni la roche ni lui. Les trois maîtres qui le suivaient ont baissé leurs calames bien avant.' },
+      { speaker: 'archiviste', text: 'Désarmé. Par une main de la Plume Haute. Ysaline, tu as toujours eu les meilleurs apprentis et les pires idées.' },
+      { speaker: 'basile', text: 'Assieds-toi, Mathurin. Tu trembles.' },
+      { speaker: 'archiviste', text: 'Je tremble depuis le 9 brumaire 803, Basile. Tous les automnes, quand la Vélise monte, je descends voir la Digue la nuit. Je compte les blocs. Je ne voulais pas un siècle pour l’Ordre. Je voulais un siècle sans entendre l’eau.' },
+      { speaker: 'joueur', text: 'Personne ici ne veut la crue. On veut seulement ne pas l’empêcher en refaisant ce qui l’a préparée.' },
+      { speaker: 'archiviste', text: 'Alors il faudra défaire le premier sceau. Pas d’un coup, comme elle a voulu le faire. Trait par trait. Il y a une procédure, aux Archives, que personne n’a jamais employée : la levée d’un sceau à plusieurs mains. Un sceau tracé à sept mains ne se défait qu’à sept mains, chacune reprenant une branche.' },
+      { speaker: 'anselme', text: 'Le rituel des sept mains. Il figure au registre des procédures, folio 9. Je le croyais légendaire.' },
+      { speaker: 'archiviste', text: 'Rien n’est légendaire aux Archives, frère. Tout est seulement mal rangé. Sept scribes, chacun sa branche, et une huitième main pour tracer le cœur. Celle qui a écrit le sceau neuf.' },
+      { speaker: 'narrateur', text: 'Il te regarde par-dessus ses lunettes de corne, longtemps. Puis il détache de son trousseau une clef de laiton verdi, la plus petite, et te la tend.' },
+      { speaker: 'archiviste', text: 'C’est la clef d’une salle qui est sous l’eau depuis cinquante ans. Elle n’ouvre plus rien. Garde-la quand même. Le jour où tu écriras ce que tu vas écrire, je veux qu’un objet des Archives soit là pour le voir.' },
+    ],
+  },
+  {
+    id: 's-fin-sept-mains',
+    title: 'Celui qu’on laisse',
+    trigger: { type: 'questDone', quest: 'q8-sept-mains' },
+    lines: [
+      { speaker: 'narrateur', text: 'Sept noms, écrits de ta main sur une feuille de papier de ta mère, épinglée au mur du refuge. Huit personnes l’ont lue. Sept y sont. Celle qui n’y est pas a mis longtemps à relever les yeux, et personne n’a osé parler avant elle.' },
+      { speaker: 'ysaline', text: 'Celui qu’on laisse compte autant que ceux qu’on prend, {player}. Le Concile ne l’écrira pas. Moi, je te le dis.' },
+      { speaker: 'joueur', text: 'Je ne voulais en laisser personne.' },
+      { speaker: 'ysaline', text: 'Je sais. C’est pour cela que c’est à toi de choisir, et pas à moi. Moi, j’aurais choisi selon mes dettes. Toi, tu as choisi selon le sceau.' },
+      { speaker: 'tibo', text: 'Ça fait sept. Comme les fondateurs. Comme les échos du Col. Comme mes chapeaux, avant. Tout fait sept.' },
+      { speaker: 'anselme', text: 'Sept mains ont tenu, sept mains lâcheront. Chaque main reprend une branche ; aucune ne trace le cœur. Le cœur, c’est la huitième. La tienne.' },
+      { speaker: 'basile', text: 'Sous le cirque, il y a une faille. J’ai senti l’air tiède sortir des dalles, du bout des doigts. Le premier sceau est gravé dessus, mais la Source, la vraie, est dessous. C’est là qu’il faudra écrire. Pas sur lui : à côté de lui.' },
+      { speaker: 'plume-grise', text: 'J’y suis descendue, il y a deux ans, pour préparer mon Revers. Je n’ai pas osé aller au fond. On l’entend penser, là-dessous.' },
+      { speaker: 'narrateur', text: 'Cette nuit-là, au refuge, personne ne dort beaucoup. Sur la feuille épinglée, sept noms, et une marge vide que personne n’ose regarder. Dehors, la montagne inspire, longtemps, et pour la première fois, elle semble retenir son souffle.' },
+    ],
+    setsFlags: ['chapitre-9'],
+  },
+
+  // ═════════════════ Chapitre 9 — Le Nouveau Pacte ═════════════════
+  {
+    id: 's-plume-haute',
+    title: 'La clef de fer',
+    trigger: { type: 'flag', flag: 'chapitre-9' },
+    lines: [
+      { speaker: 'narrateur', text: 'Au matin, Ysaline t’emmène sur l’arête avec Oriane. Il fait un froid propre, sans vent. En bas, si loin qu’on la devine à peine, la colline de Brumeval sort de la brume, et la girouette de la Plume Haute accroche un peu de soleil.' },
+      { speaker: 'ysaline', text: 'Quoi qu’il arrive en bas, sous la glace, la Plume Haute aura besoin d’une maîtresse au printemps. Les Sources ne seront plus jamais ce qu’elles ont été. Il faudra quelqu’un pour apprendre aux apprentis à tracer avec ce qu’il reste.' },
+      { speaker: 'oriane', text: 'Vous parlez comme si vous ne redescendiez pas.' },
+      { speaker: 'ysaline', text: 'Je redescendrai, Oriane. Mais j’ai soixante-dix-sept ans, et j’ai porté cette tour trente ans avec un secret dans la poche. Je ne sais pas si je veux la porter sans.' },
+      { speaker: 'narrateur', text: 'Elle sort la petite clef de fer de son corsage, celle du cabinet tout en haut de la tour, celle des glyphes qu’on n’enseigne pas en bas. Elle ne la tend à personne. Elle la pose sur une pierre, entre vous trois.' },
+      { speaker: 'oriane', text: 'J’ai quatorze ans. J’ai tenu l’atelier un hiver. Le chat n’a pas pris feu. Ce n’est pas une raison pour faire de moi une maîtresse.' },
+      { speaker: 'ysaline', text: 'Tu as tenu la Source seule, mesuré l’eau chaque matin, signé les commandes de Galoche et écrit une lettre où tu avouais être « légèrement jalouse ». Je connais des maîtres de soixante ans qui n’ont jamais réussi la dernière.' },
+      { speaker: 'joueur', text: 'Pourquoi c’est à moi que vous montrez la clef, Maîtresse ?' },
+      { speaker: 'ysaline', text: 'Parce que dans quelques jours, tu traceras le sceau dont dépend la vallée. Je veux que la personne qui l’écrira me dise qui doit apprendre à le relire après nous. Et parce qu’Oriane ne m’écouterait pas, moi. Toi, elle t’écoutera. Elle ne te le dira pas, mais elle t’écoutera.' },
+    ],
+    choice: {
+      prompt: 'La clef de fer est sur la pierre. Que dis-tu ?',
+      options: [
+        {
+          id: 'oriane',
+          text: '« La Plume Haute est à Oriane. Elle l’a déjà tenue. »',
+          flags: ['oriane-maitresse'],
+          reply: [
+            { speaker: 'oriane', text: 'Tu… Bon. Très bien. Mais je change l’ordre des bocaux. Et le registre sera tenu au compas. Et Tibo rendra les chapeaux. Tous.' },
+            { speaker: 'ysaline', text: 'Prends la clef, Oriane. Au printemps, tu l’accrocheras toi-même au-dessus de la porte, à côté de la règle. Et tu rateras, puis tu comprendras, comme tout le monde.' },
+            { speaker: 'narrateur', text: 'Oriane prend la clef. Elle la serre si fort que le fer laisse une marque dans sa paume. Elle ne pleure pas. Elle compte, très vite, quelque chose que personne d’autre ne voit.' },
+          ],
+        },
+        {
+          id: 'ysaline',
+          text: '« Restez, Maîtresse. Sans le secret, justement. Il nous faut quelqu’un qui sache enfin tout dire. »',
+          flags: ['ysaline-reste'],
+          reply: [
+            { speaker: 'ysaline', text: 'Rester. Sans le secret. Je n’avais pas pensé à ça. Trente ans à me taire dans cette tour, et tu me proposes d’y parler.' },
+            { speaker: 'oriane', text: 'Moi, ça me va. Vraiment. J’ai encore tout à apprendre, et je préfère l’apprendre de quelqu’un qui ne cache plus rien. Mais la clef reste sur la pierre jusqu’à ce que je sois prête. C’est moi qui la reprendrai.' },
+            { speaker: 'narrateur', text: 'Ysaline reprend la clef de fer, mais ne la remet pas dans son corsage. Elle la passe à un cordon, autour de son cou, bien en vue. Comme quelque chose qu’on n’a plus besoin de cacher.' },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    id: 's-fin-la-source',
+    title: 'La Source sous la Cime',
+    trigger: { type: 'questDone', quest: 'q9-la-source' },
+    lines: [
+      { speaker: 'narrateur', text: 'Sous le cirque, la faille descend en pente douce, tiède, humide, couleur de miel. Les parois ne sont pas de pierre : elles sont lisses et chaudes sous la main, et elles battent. Tout au fond, une eau dorée remplit une vasque immense, et la lumière qui en monte n’a pas d’ombre.' },
+      { speaker: 'tibo', text: 'On est dedans. {player}, on est dedans lui. Ou contre lui. C’est comme poser l’oreille sur le dos de quelqu’un qui dort.' },
+      { speaker: 'narrateur', text: 'Au-dessus de vos têtes, gravé à l’envers dans la voûte, tu vois le premier sceau par en dessous : les sept branches, les sept Hald enfoncés dans la chair de la montagne comme des clous dans une poutre, et au cœur, Hora, qui bat au même rythme que la Source. Les traits gris d’Isaure y font des cicatrices fraîches.' },
+      { speaker: 'joueur', text: 'Vu d’ici, ce n’est pas un sceau de sommeil. C’est une main posée sur une bouche.' },
+      { speaker: 'plume-grise', text: 'C’est ce que j’ai vu, il y a deux ans. Et c’est pour cela que j’ai voulu tout arracher d’un coup. On ne réfléchit pas, quand on voit une main sur une bouche.' },
+      { speaker: 'ysaline', text: 'Et pourtant il faut réfléchir, justement là. Si on arrache la main, il crie, et le Val entier l’entend. Si on la laisse, il étouffe. Il faut l’enlever doigt par doigt, en lui demandant s’il veut qu’on continue.' },
+      { speaker: 'dormeur', text: '… demander … continuer … personne … n’a demandé …' },
+      { speaker: 'anselme', text: 'Aucun registre ne contient ce sceau-là. Les fondateurs ont écrit un ordre. Il faudra écrire une question. Resonn pour lui demander, Lim pour qu’il puisse refuser, Sui pour qu’il réponde, Pesh pour que la balance tienne, Hora pour que le réveil prenne le temps d’un réveil.' },
+      { speaker: 'joueur', text: 'Et ni Hald, ni Revers.' },
+      { speaker: 'ysaline', text: 'Ni Hald, ni Revers. Ce sera ta leçon la plus difficile, {player}, et la seule que je n’ai jamais donnée : celle dont je ne connais pas la réponse. Nous allons l’apprendre ensemble, Isaure, Anselme et moi. Puis tu la montreras à quelqu’un qui a le droit de te dire non.' },
+      { speaker: 'narrateur', text: 'Dans la vasque, l’eau dorée frémit, comme quelqu’un qui a entendu son nom dans une conversation et fait semblant de dormir encore.' },
+    ],
+  },
+  {
+    id: 's-le-sceau-final',
+    title: 'Le sceau final',
+    trigger: { type: 'flag', flag: 'sceau-final-trace' },
+    lines: [
+      { speaker: 'narrateur', text: 'Au bord de la vasque dorée, sept mains sont posées sur sept branches du premier sceau. Personne ne parle. Les lampes ont été éteintes ; seule la Source éclaire, par en dessous, des visages que tu connais par cœur. Ton calame est chargé. Ta main ne tremble pas. Elle a tremblé avant.' },
+      { speaker: 'narrateur', text: 'Tu traces. Le Cercle étoilé d’abord, sept cercles d’un seul geste, sans lever la pointe. Puis le cœur. Puis l’anneau, glyphe après glyphe, exactement comme tu l’as lu cent fois dans ta tête, exactement comme tu as décidé de l’écrire.' },
+      { speaker: 'narrateur', text: 'À chaque branche, une main reprend un trait du premier sceau. L’encre de huit siècles se soulève sous les doigts comme une croûte sur une plaie, et la montagne entière retient son souffle avec vous.' },
+      { speaker: 'ysaline', text: 'Ne regarde pas les autres, {player}. Regarde ton cercle. Il ne fera pas ce que tu voulais. Il fera ce que tu as écrit.' },
+      { speaker: 'joueur', text: 'Je sais, Maîtresse. Je l’ai écrit.' },
+      { speaker: 'narrateur', text: 'Tu fermes l’anneau. L’encre prend, avec ce reflet que tu as appris à reconnaître le premier mois, à l’atelier, sur une feuille de ta mère. Pendant un instant, il ne se passe rien. Puis la Source cesse de battre.' },
+      { speaker: 'narrateur', text: 'Une heure, peut-être. Ou le temps de compter jusqu’à cent. Dans le noir doré, chacun entend son propre cœur, et sous la roche, quelque chose d’immense qui écoute le tien.' },
+      { speaker: 'dormeur', text: '… ce que tu as écrit … {player} … ce que tu as écrit …' },
+      { speaker: 'narrateur', text: 'Puis la montagne répond. Et ce qu’elle répond, le Val l’apprendra dans l’année, dans ses puits, dans ses moulins, dans la couleur de ses encres, dans les registres qu’on écrira après vous. Fin de l’acte III.' },
+    ],
+    setsFlags: ['fin-acte-3'],
   },
 ];
 

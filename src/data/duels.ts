@@ -15,11 +15,17 @@ import type { DuelDef, SealDraft } from '../core/types';
  *  - d-copiste-gris : lectures voilées (`hidden`) — il faut lire le dessin ;
  *  - d-gardien-cime : sceaux différés (Temps) qui arrivent avec le suivant, et Spirale (qu’aucun Rempart n’arrête) ;
  *  - d-plume-grise : le final, varié, Résolution 5.
+ *
+ * Acte 3 :
+ *  - d-hameau : l’encre grise des Hameaux, qui RETOURNE tout (cinq Inversions), dont un Calme différé et un
+ *    Silence en Sphère voilé ;
+ *  - d-grand-archiviste : le second ancrage en personne. Résolution 6, six sceaux, six éléments, trois lectures
+ *    voilées, deux sceaux différés — dont une Résonance voilée ET différée, qui arrive avec le suivant.
  */
 
 /** Sceau à l’encre commune ; l’anneau est complété de vides jusqu’à la capacité du cercle. */
-function seal(core: string, ring: string[] = [], circle: 'simple' | 'double' = 'simple', ink = 'commune'): SealDraft {
-  const slots = circle === 'double' ? 5 : 3;
+function seal(core: string, ring: string[] = [], circle: 'simple' | 'double' | 'etoile' = 'simple', ink = 'commune'): SealDraft {
+  const slots = circle === 'etoile' ? 7 : circle === 'double' ? 5 : 3;
   const padded: (string | null)[] = [...ring];
   while (padded.length < slots) padded.push(null);
   return { circle, core, ring: padded, ink };
@@ -141,6 +147,54 @@ export const DUELS: DuelDef[] = [
     ],
     requiresGlyphs: ['echo', 'voile', 'memoire', 'temps'],
     rewards: { savoir: 60, ink: 20, materials: { 'pierre-lune': 2 } },
+  },
+  // ═══════════════════════ Acte 3 ═══════════════════════
+  {
+    id: 'd-hameau',
+    title: 'Le berger à l’encre grise',
+    opponent: 'Le berger gris',
+    location: 'hameaux',
+    intro:
+      'Sur la place du troisième hameau, un berger aux mains noires d’encre grise se lève de la margelle. Il ne porte pas de plume : il trace au bâton, dans la poussière, et ses sceaux retournent tout ce qu’ils touchent. « L’Ordre nous a pris la Source. On a appris à faire sans. Prends-moi mon bâton, si tu crois qu’il y a mieux à offrir, et je t’écouterai. »',
+    outro:
+      'Ton dernier contre défait son Silence avant qu’il ait recouvert la place, et le bâton glisse de ses doigts. Le berger le regarde un long moment, puis il se rassoit sur la margelle, sans colère. « Tu n’as rien effacé, dit-il. Ni moi, ni mon encre. Bon. Alors parle. On t’écoute, au hameau. »',
+    defeat:
+      'Ta concentration se défait comme une page qu’on retourne : tu t’assieds dans la poussière, entier·e, la tête vide. Le berger te tend une gourde. « Mes sceaux retournent tout : ce qui pousse se fane, la pierre s’effrite, l’eau sèche. Lis ce qui est retourné, et réponds par ce qui revient. »',
+    resolution: 5,
+    concentration: 12,
+    seals: [
+      { draft: seal('seve', ['inversion']), line: '« Ce qui pousse se fane. C’est ainsi depuis que la Source nous a quittés. »' },
+      { draft: seal('roche', ['inversion']), line: '« Les murs s’effritent. On les tient au gris, faute de mieux. »' },
+      { draft: seal('onde', ['inversion', 'rayon']), line: '« Les puits sèchent. Regarde : celui-là, droit sur toi. »' },
+      { draft: seal('souffle', ['inversion', 'temps']), line: '« Le vent tombe, un jour, et ne revient pas. Celui-ci tombera avec le suivant. »' },
+      { draft: seal('echo', ['inversion', 'sphere']), line: '« Et le silence, partout. Personne ne monte plus aux Hameaux. »', hidden: true },
+    ],
+    requiresGlyphs: ['echo', 'voile', 'memoire', 'temps'],
+    rewards: { savoir: 50, ink: 14, materials: { suie: 2, 'noix-galle': 1 } },
+  },
+  {
+    id: 'd-grand-archiviste',
+    title: 'Le second ancrage',
+    opponent: 'archiviste',
+    location: 'concile',
+    intro:
+      'Le vote a échoué. Le Grand Archiviste se lève du banc des maîtres, ouvre son étui, et en tire une plume d’argent que personne n’a vue servir depuis un siècle. Il ne tremble pas. Il a peur, mais il ne tremble pas. « Tu crois que je veux le mal du Dormeur ? Je veux un siècle. Un seul siècle de plus pour le Val. Je tracerai le second ancrage, avec ou sans le Concile — à moins que tu me prennes ma plume. »',
+    outro:
+      'Ton dernier contre défait sa Résonance au moment exact où elle tombe, et la plume d’argent roule sur les dalles du Concile. Le Grand Archiviste ne la ramasse pas. Il s’assied, très lentement, comme un vieil homme qu’il n’avait jamais accepté d’être. « Un siècle, dit-il. Je voulais seulement un siècle. » Personne n’a rien. Ysaline lui pose la main sur l’épaule.',
+    defeat:
+      'Deux sceaux tombent ensemble, l’un caché sous un Voile, et ta concentration se rompt. Tu restes à genoux sur les dalles, entier·e. Le Grand Archiviste ne trace pas l’ancrage : il attend, la plume levée, presque soulagé. « Relève-toi. Lis ce que je cache, et garde un contre pour ce qui vient en retard. »',
+    resolution: 6,
+    concentration: 14,
+    seals: [
+      { draft: seal('roche', ['ancrage', 'persistance', 'equilibre'], 'double'), line: '« Voilà ce que je propose : une pierre, ancrée, permanente. Le second ancrage. Regarde-le bien. »' },
+      { draft: seal('givre', ['temps', 'persistance']), line: '« Un hiver qui viendra, que tu le veuilles ou non. Il tombera avec le suivant. »' },
+      { draft: seal('lueur', ['inversion', 'rayon']), line: '« L’ombre où l’Ordre a rangé la faute des sept. »', hidden: true },
+      { draft: seal('onde', ['givre', 'liaison'], 'double'), line: '« La glace qui tiendra la crue. Un siècle de glace. »', hidden: true },
+      { draft: seal('echo', ['roche', 'liaison', 'temps'], 'double'), line: '« Et la montagne qui tremble… plus tard. »', hidden: true },
+      { draft: seal('flamme', ['souffle', 'liaison', 'rayon'], 'double'), line: '« Le feu qui court dans le Val, si le premier sceau cède. C’est cela que je vois, chaque nuit. »' },
+    ],
+    requiresGlyphs: ['echo', 'voile', 'memoire', 'temps'],
+    rewards: { savoir: 60, ink: 20, materials: { 'pierre-lune': 2, 'poussiere-argent': 1 } },
   },
 ];
 

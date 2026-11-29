@@ -1,7 +1,7 @@
 import type { PuzzleDef, ReactionRule, SealDraft } from '../core/types';
 
 /**
- * Énigmes des actes 1 et 2 (voir docs/GAME_DESIGN.md, § 3 et § 8).
+ * Énigmes des actes 1, 2 et 3 (voir docs/GAME_DESIGN.md, § 3, § 8 et § 9).
  *
  * Chaque énigme est une petite scène systémique : des entités portant des tags,
  * des objectifs exprimés en tags/zones, et les règles de réaction globales
@@ -14,8 +14,8 @@ import type { PuzzleDef, ReactionRule, SealDraft } from '../core/types';
  */
 
 /** Sceau à l'encre commune ; l'anneau est complété de vides jusqu'à la capacité du cercle. */
-function seal(core: string, ring: string[] = [], circle: 'simple' | 'double' = 'simple'): SealDraft {
-  const slots = circle === 'double' ? 5 : 3;
+function seal(core: string, ring: string[] = [], circle: 'simple' | 'double' | 'etoile' = 'simple'): SealDraft {
+  const slots = circle === 'etoile' ? 7 : circle === 'double' ? 5 : 3;
   const padded: (string | null)[] = ring.map((g) => (g === '_' ? null : g));
   while (padded.length < slots) padded.push(null);
   return { circle, core, ring: padded, ink: 'commune' };
@@ -1341,6 +1341,678 @@ export const PUZZLES: PuzzleDef[] = [
     conclusion:
       'La plaie se referme sous ta Sève comme une écorce neuve, et ton Chant berce le Dormeur jusqu’à ce que son souffle redevienne lent. Dans la vasque, l’eau dorée retrouve son lit. Tu n’as rien ancré. Ysaline te regarde, et pour la première fois depuis le départ, elle sourit. « Les sept auraient pu faire comme toi. »',
     hint: 'Ce qui vit se soigne, ne se scelle pas : une Sève qui dure (Persistance). Et un Chant apaise.',
+  },
+  // ═══════════════════════ Acte 3 — Chapitre 7 : les Hameaux gris ═══════════════════════
+  // Identité : l’encre grise des Hameaux ne doit rien à la Source — et elle pâlit. Ce que le gris tient
+  // (un mur, une passerelle, une veilleuse) tombe s’il est effacé brutalement. Règle d’or des Hameaux :
+  // PRENDRE LE RELAIS avant d’effacer, ou préparer la relève sans rien effacer.
+  {
+    id: 'p-mur-de-la-bergerie',
+    title: 'Le mur de la bergerie',
+    location: 'hameaux',
+    intro:
+      'Au premier des Hameaux gris, le mur de la bergerie ne tient plus que par un sceau d’encre grise tracé en travers de ses fissures. L’encre pâlit de jour en jour. « Si tu l’effaces, dit le vieux berger, le mur te tombe sur les pieds. Si tu ne fais rien, il tombera sur mes bêtes. » Derrière lui, les brebis s’agitent : elles sentent que la pierre bouge.',
+    entities: [
+      { id: 'mur', name: 'Mur de la bergerie', description: 'Des pierres sèches, fendues de haut en bas. Un sceau gris, déjà pâle, les tient serrées comme une ficelle.', zone: 'proche', tags: ['sceau-gris', 'tenu-gris', 'fissure'], icon: '🧱' },
+      { id: 'brebis', name: 'Brebis du berger', description: 'Une vingtaine de bêtes serrées contre la claie, qui bêlent à chaque craquement du mur.', zone: 'proche', tags: ['bete', 'vivant', 'agite'], icon: '🐑' },
+    ],
+    goals: [
+      { entity: 'mur', hasTags: ['consolide', 'gris-dissous'], lacksTags: ['effondre'], text: 'Consolider le mur, puis dissoudre le sceau gris — sans que le mur tombe.' },
+      { entity: 'brebis', hasTags: ['apaise'], text: 'Apaiser les brebis.' },
+    ],
+    rules: [
+      {
+        id: 'p-mur-de-la-bergerie-relais',
+        element: ['pierre', 'racine', 'boue'],
+        requires: ['tenu-gris', 'fissure'],
+        duration: ['durable', 'permanent'],
+        remove: ['fissure', 'tenu-gris'],
+        add: ['consolide'],
+        text: 'Ta pierre se glisse sous l’encre grise et prend le relais : {name} tient par ton sceau, désormais. Le gris ne retient plus rien.',
+        discovery: 'Prendre le relais d’un sceau gris',
+      },
+      {
+        id: 'p-mur-de-la-bergerie-relais-bref',
+        element: ['pierre', 'racine', 'boue'],
+        requires: ['tenu-gris'],
+        text: 'Ta pierre resserre {name} le temps d’un souffle, puis le gris la boit. Un relais doit durer plus longtemps que ce qu’il remplace.',
+      },
+      {
+        id: 'p-mur-de-la-bergerie-effondre',
+        element: ['lumiere', 'eclat', 'cristal'],
+        requires: ['sceau-gris', 'tenu-gris'],
+        minPower: 2,
+        remove: ['sceau-gris', 'tenu-gris', 'fissure'],
+        add: ['gris-dissous', 'effondre'],
+        text: 'Le gris s’efface sous ta lumière… et {name}, qu’il tenait seul, s’effondre dans un nuage de poussière. Effacer n’est pas réparer.',
+      },
+      ...grisRules('p-mur-de-la-bergerie'),
+    ],
+    inkBudget: 18,
+    parInk: 13,
+    // Ordre imposé : relais (Pierre qui dure) PUIS lumière. La lumière d’abord fait tomber le mur.
+    // Autres voies : une Racine (Sève + Roche) ou une Roche ancrée (le mur n’est pas vivant) ; un leurre (Voile)
+    // éloigne les brebis au lieu de les apaiser — l’objectif demande un Chant.
+    solution: [
+      { draft: seal('roche', ['persistance']), target: 'mur' },
+      { draft: seal('lueur'), target: 'mur' },
+      { draft: seal('echo', ['souffle', 'liaison']), target: 'brebis' },
+    ],
+    requiresGlyphs: ['roche', 'persistance', 'lueur', 'echo', 'souffle', 'liaison'],
+    rewards: { savoir: 42, ink: 10, materials: { suie: 2 } },
+    conclusion:
+      'Le mur tient par ta pierre, et l’encre grise s’en va comme une buée. Les brebis se couchent sous ton Chant. Le vieux berger passe la main sur les pierres, longtemps. « C’est la première fois qu’un scribe de la vallée remplace quelque chose au lieu de l’effacer. »',
+    hint: 'Ce que le gris tient tombe quand le gris s’efface. Fais tenir le mur par toi d’abord — une Pierre qui dure — puis efface.',
+  },
+  {
+    id: 'p-if-des-hameaux',
+    title: 'L’if des Hameaux',
+    location: 'hameaux',
+    intro:
+      'Au deuxième hameau, la passerelle du torrent est amarrée à un if de six cents ans. Les bergers y ont tracé un sceau gris pour tenir le câble, et l’encre boit la sève de l’arbre : ses aiguilles roussissent. « Trace-nous un vrai sceau dans l’if, supplie la bergère, un sceau ancré, qui tienne pour toujours. » À trois pas, une vieille borne de granit des fondateurs attend au pied de la passerelle.',
+    entities: [
+      { id: 'if', name: 'L’if des Hameaux', description: 'Un tronc creux, immense, vivant. Le sceau gris s’enroule autour du câble de la passerelle et mord dans l’écorce.', zone: 'proche', tags: ['vivant', 'vegetal', 'sceau-gris', 'tenu-gris', 'fane'], icon: '🌲' },
+      { id: 'borne', name: 'Borne des fondateurs', description: 'Un bloc de granit planté là il y a huit siècles. Le câble pourrait y passer — si quelque chose l’y tenait.', zone: 'proche', tags: ['borne'], icon: '🗿' },
+    ],
+    goals: [
+      { entity: 'if', hasTags: ['gris-dissous'], lacksTags: ['passerelle-tombee'], text: 'Libérer l’if du sceau gris sans perdre la passerelle.' },
+      { entity: 'borne', hasTags: ['relais'], text: 'Amarrer la passerelle à la borne de pierre.' },
+      { entity: 'if', hasTags: ['fleuri'], text: 'Rendre sa sève à l’if.' },
+    ],
+    rules: [
+      {
+        id: 'p-if-des-hameaux-relais',
+        element: ['pierre', 'racine'],
+        anchored: true,
+        requires: ['borne'],
+        add: ['relais'],
+        pulse: ['relais-pose'],
+        text: 'Ton sceau s’ancre dans le granit — dans la pierre, cette fois — et {name} prend la charge du câble. Pour un instant, l’if et la borne tiennent ensemble la passerelle.',
+        discovery: 'Ancrer dans la pierre, pas dans le vivant',
+      },
+      {
+        id: 'p-if-des-hameaux-relais-non-ancre',
+        element: ['pierre', 'racine'],
+        requires: ['borne'],
+        text: 'La pierre se pose sur {name}, mais rien ne la retient au câble. Ici, et ici seulement, il faudrait ancrer.',
+      },
+      {
+        id: 'p-if-des-hameaux-ensemble',
+        element: ['lumiere', 'eclat', 'cristal'],
+        requires: ['sceau-gris', 'tenu-gris'],
+        requiresPulse: ['relais-pose'],
+        minPower: 2,
+        remove: ['sceau-gris', 'tenu-gris'],
+        add: ['gris-dissous'],
+        text: 'Au moment même où la borne prend la charge, ta lumière défait le sceau gris : le câble glisse de l’écorce au granit sans un à-coup. {name} est libre.',
+        discovery: 'Passer la charge d’un même geste',
+      },
+      {
+        id: 'p-if-des-hameaux-tombe',
+        element: ['lumiere', 'eclat', 'cristal'],
+        requires: ['sceau-gris', 'tenu-gris'],
+        minPower: 2,
+        remove: ['sceau-gris', 'tenu-gris'],
+        add: ['gris-dissous', 'passerelle-tombee'],
+        text: 'Le gris s’efface et {name} respire… mais la passerelle, que rien d’autre ne tenait à cet instant, part dans le torrent.',
+      },
+      ...grisRules('p-if-des-hameaux'),
+    ],
+    inkBudget: 16,
+    parInk: 12,
+    // La TENTATION : ancrer un sceau dans l’if, comme le demande la bergère. Le moteur refuse (Premier Interdit) et
+    // compte la transgression. La voie : ancrer dans la borne, et effacer le gris DANS LE MÊME INSTANT (Temps).
+    // Lumière d’abord ou relais d’abord, sans Temps : la passerelle tombe (le relais ne tient qu’un instant).
+    solution: [
+      { draft: seal('lueur', ['temps']), target: 'if' },
+      { draft: seal('roche', ['ancrage']), target: 'borne' },
+      { draft: seal('seve'), target: 'if' },
+    ],
+    requiresGlyphs: ['lueur', 'temps', 'roche', 'ancrage', 'seve'],
+    rewards: { savoir: 48, ink: 12, materials: { resine: 2 } },
+    conclusion:
+      'Le câble passe de l’écorce au granit d’un seul glissement, et ta Sève court dans l’if comme un printemps en avance. La bergère regarde la borne, puis l’arbre. « On croyait qu’il fallait ancrer dans ce qui vit pour que ça tienne. » Tu n’as ancré que la pierre. C’est tout ce que l’Interdit demande.',
+    hint: 'N’ancre jamais dans l’if. Ancre dans la borne — et défais le gris au même instant : un sceau différé (Temps) arrive juste après le lancer suivant.',
+  },
+  {
+    id: 'p-veilleuses-grises',
+    title: 'Les veilleuses grises',
+    location: 'hameaux',
+    intro:
+      'Au troisième hameau, trois veilleuses éclairent les chemins de nuit : au puits, à la chapelle, au départ du col. Les bergers les ont allumées à l’encre grise, et elles pâlissent. « Ne les efface pas, dit la doyenne. C’est notre encre. Mais quand elle mourra, il faudra bien que quelque chose s’allume. » Il ne te reste que peu d’encre, et trois veilleuses.',
+    entities: [
+      { id: 'veilleuse-puits', name: 'Veilleuse du puits', description: 'Une lanterne de fer au-dessus de la margelle, à portée de main. La flamme grise tremble.', zone: 'proche', tags: ['lanterne-grise'], icon: '🏮' },
+      { id: 'veilleuse-chapelle', name: 'Veilleuse de la chapelle', description: 'Au fronton de la chapelle, de l’autre côté de la place.', zone: 'loin', tags: ['lanterne-grise'], icon: '🏮' },
+      { id: 'veilleuse-col', name: 'Veilleuse du col', description: 'Tout au bout du chemin, là où les bergers partent avant l’aube.', zone: 'loin', tags: ['lanterne-grise'], icon: '🏮' },
+    ],
+    goals: [
+      { entity: 'veilleuse-puits', hasTags: ['veille'], lacksTags: ['effacee'], text: 'Préparer la relève de la veilleuse du puits, sans effacer leur encre.' },
+      { entity: 'veilleuse-chapelle', hasTags: ['veille'], lacksTags: ['effacee'], text: 'Préparer la relève de la veilleuse de la chapelle.' },
+      { entity: 'veilleuse-col', hasTags: ['veille'], lacksTags: ['effacee'], text: 'Préparer la relève de la veilleuse du col.' },
+    ],
+    rules: [
+      {
+        id: 'p-veilleuses-grises-veille',
+        element: ['lumiere', 'cristal'],
+        triggered: true,
+        duration: ['durable', 'permanent'],
+        requires: ['lanterne-grise'],
+        forbids: ['veille'],
+        add: ['veille'],
+        text: 'Ta lueur se loge sous la flamme grise de {name} sans la toucher, à Seuil : elle ne s’allumera que le soir où l’encre grise mourra.',
+        discovery: 'Préparer la relève',
+      },
+      {
+        id: 'p-veilleuses-grises-veille-breve',
+        element: ['lumiere', 'cristal'],
+        triggered: true,
+        requires: ['lanterne-grise'],
+        forbids: ['veille'],
+        text: 'Ta lueur à Seuil attend sous {name}… et s’éteint avant la nuit où l’on en aura besoin. Une relève doit durer.',
+      },
+      {
+        id: 'p-veilleuses-grises-efface',
+        element: ['lumiere', 'eclat', 'cristal'],
+        triggered: false,
+        minPower: 2,
+        requires: ['lanterne-grise'],
+        remove: ['lanterne-grise'],
+        add: ['effacee', 'eclaire'],
+        text: 'Ta lumière dissout l’encre grise de {name} et brille à sa place. La doyenne détourne les yeux : tu as allumé une lampe, et éteint quelque chose.',
+      },
+      {
+        id: 'p-veilleuses-grises-absorbe',
+        element: '*',
+        requires: ['lanterne-grise'],
+        forbids: ['veille'],
+        text: 'L’encre grise de {name} boit ton sort sans frémir.',
+      },
+    ],
+    inkBudget: 22,
+    parInk: 21,
+    // Seuil : la relève n’agit que le jour où il le faut — on ne remplace rien de vivant tant qu’il brûle.
+    // Mémoire : deux veilleuses lointaines, une seule Lueur à Seuil en Rayon (cercle double) rappelée.
+    // Sans Mémoire : 11 + 11 + 6 = 28, au-delà du budget. Une Lumière sans Seuil efface leur encre (objectif perdu).
+    solution: [
+      { draft: seal('lueur', ['memoire', 'seuil', 'persistance', 'rayon'], 'double'), target: 'veilleuse-chapelle' },
+      { action: 'recall', target: 'veilleuse-col' },
+      { draft: seal('lueur', ['seuil', 'persistance']), target: 'veilleuse-puits' },
+    ],
+    requiresGlyphs: ['lueur', 'memoire', 'seuil', 'persistance', 'rayon'],
+    rewards: { savoir: 46, ink: 12, materials: { 'noix-galle': 2 } },
+    conclusion:
+      'Trois veilleuses grises brûlent toujours sur le hameau, et sous chacune dort une lueur à toi, qui attendra. La doyenne hoche la tête, une seule fois. « Tu nous laisses notre encre, et tu nous laisses le temps. C’est plus que l’Ordre n’a jamais fait. » Elle te tend un pot d’encre grise, pour que tu saches ce que c’est.',
+    hint: 'Une lumière qui n’agit que lorsqu’il le faut : le Seuil. Qui dure : la Persistance. Et deux veilleuses au loin pour une seule encre : la Mémoire.',
+  },
+
+  // ═══════════════════════ Acte 3 — Chapitre 8 : le Concile de la Cime ═══════════════════════
+  // Identité : on y CONVAINC (un Chant qui porte sans forcer : puissance ≤ 4), on y DÉSAMORCE (lire un piège avant
+  // d’y toucher), on y RÉVÈLE (les illusions du Grand Archiviste). On n’y trompe personne : un Voile sur un maître
+  // le rend sourd à tout ce qu’on dira ensuite.
+  {
+    id: 'p-crue-peinte',
+    title: 'La crue peinte',
+    location: 'concile',
+    intro:
+      'Au centre de la grande salle, une vague grise haute comme trois hommes semble déferler sur une maquette du Val : la crue, telle que le Grand Archiviste l’a peinte pour le Concile. Les maîtres reculent. La doyenne des Scribes, au dernier rang, hésite à voter le second ancrage. « Réponds-lui par une illusion plus belle », souffle Oriane. Ysaline secoue la tête.',
+    entities: [
+      { id: 'vision', name: 'La crue peinte', description: 'Une vague immobile qui ne mouille rien. Les bords tremblent comme un Voile mal tendu.', zone: 'proche', tags: ['illusion'], icon: '🌊' },
+      { id: 'doyenne', name: 'La doyenne des Scribes', description: 'Quatre-vingts ans, la main posée sur le jeton de vote. Elle a peur, et elle a honte d’avoir peur.', zone: 'loin', tags: ['vivant', 'credule', 'hesitant'], icon: '👵' },
+    ],
+    goals: [
+      { entity: 'vision', hasTags: ['dissipee'], text: 'Révéler que la crue peinte n’est qu’un Voile.' },
+      { entity: 'doyenne', hasTags: ['convaincu'], text: 'Convaincre la doyenne — d’une voix, pas d’un ordre.' },
+      { entity: 'doyenne', lacksTags: ['trompe'], text: 'Ne pas la tromper.' },
+    ],
+    rules: [
+      {
+        id: 'p-crue-peinte-revele',
+        element: ['lumiere', 'eclat', 'cristal'],
+        requires: ['illusion'],
+        remove: ['illusion'],
+        add: ['dissipee'],
+        text: 'Sous une lumière franche, {name} se défait par le bord, comme une toile qu’on décroche : ce n’était qu’un Voile.',
+        discovery: 'Révéler une illusion',
+      },
+      {
+        id: 'p-crue-peinte-sonde',
+        element: ['son', 'chant', 'resonance'],
+        requires: ['illusion'],
+        remove: ['illusion'],
+        add: ['dissipee'],
+        text: 'Ton Écho traverse {name} et ne revient pas : il n’y a rien derrière. La vague se dissout dans un murmure de la salle.',
+        discovery: 'Révéler une illusion',
+      },
+      {
+        id: 'p-crue-peinte-absorbe',
+        element: '*',
+        requires: ['illusion'],
+        text: 'Ton sort traverse {name} sans la troubler. Une illusion se révèle à la lumière, ou à l’oreille.',
+      },
+      {
+        id: 'p-crue-peinte-force',
+        element: ['son', 'chant', 'resonance'],
+        requires: ['hesitant'],
+        minPower: 5,
+        remove: ['hesitant'],
+        add: ['braque'],
+        text: 'Trop fort : ta voix tonne dans la salle comme un ordre. {name} croise les bras et ne t’écoutera plus.',
+      },
+      {
+        id: 'p-crue-peinte-trompee',
+        element: ['chant'],
+        requires: ['hesitant', 'trompe'],
+        text: '{name} a vu ton illusion. Elle n’écoute plus rien de ce que tu dis.',
+      },
+      {
+        id: 'p-crue-peinte-convainc',
+        element: ['chant'],
+        requires: ['hesitant'],
+        remove: ['hesitant'],
+        add: ['convaincu'],
+        text: 'Ta voix porte jusqu’au dernier rang sans jamais forcer. {name} lève les yeux, et pose son jeton du côté du refus.',
+        discovery: 'Convaincre sans forcer',
+      },
+      {
+        id: 'p-crue-peinte-cri',
+        element: ['son', 'resonance'],
+        requires: ['hesitant'],
+        text: 'Un Écho nu : un bruit, pas une raison. Il faudrait une voix portée, un Chant.',
+      },
+    ],
+    inkBudget: 14,
+    parInk: 9,
+    // Autres voies : révéler par l’Écho (sonde), convaincre au cercle double (puissance 4 : encore une voix).
+    // Pièges : un Chant amplifié (puissance ≥ 5) braque la doyenne ; un Voile la « trompe » (objectif perdu).
+    solution: [
+      { draft: seal('lueur'), target: 'vision' },
+      { draft: seal('echo', ['rayon', 'souffle', 'liaison']), target: 'doyenne' },
+    ],
+    requiresGlyphs: ['lueur', 'echo', 'rayon', 'souffle', 'liaison'],
+    rewards: { savoir: 44, ink: 10 },
+    conclusion:
+      'La crue peinte se défait, et la salle voit enfin la maquette du Val : intacte. Ta voix monte jusqu’au dernier rang, la doyenne pose son jeton. Le Grand Archiviste ne dit rien. Il regarde ses mains, celles qui ont tracé la vague, comme s’il ne les reconnaissait pas.',
+    hint: 'Une illusion se défait à la lumière. Une doyenne ne se trompe pas et ne se commande pas : un Chant (Écho + Souffle, Liaison) en Rayon, sans Amplification.',
+  },
+  {
+    id: 'p-coffres-pieges',
+    title: 'Les coffres du Concile',
+    location: 'concile',
+    intro:
+      'Les registres de fondation, ceux qui prouvent le premier ancrage, sont dans les coffres du Concile. Les partisans du second ancrage y ont posé des pièges : des sceaux gris à Seuil qui s’ouvrent au premier sort mal lu et brûlent — ou gèlent — ce qu’ils gardent. Basile, de ses yeux presque aveugles, a compté trois coffres. « L’un des trois n’est pas là, dit-il. Je l’entends sonner faux. »',
+    entities: [
+      { id: 'coffre-flamme', name: 'Coffre de chêne', description: 'Sous le moraillon, un sceau gris : un Seuil autour d’un cœur de Flamme. Il attend qu’on le touche.', zone: 'proche', tags: ['coffre', 'piege-feu'], icon: '🧰' },
+      { id: 'coffre-givre', name: 'Coffre ferré', description: 'Un Seuil gris autour d’un cœur de Givre, tracé de la même main. Le métal est froid comme la neige.', zone: 'proche', tags: ['coffre', 'piege-givre'], icon: '🧰' },
+      { id: 'faux-coffre', name: 'Coffre du fond', description: 'Au fond de la niche, un troisième coffre, parfaitement semblable aux autres. Trop semblable.', zone: 'loin', tags: ['coffre', 'illusion'], icon: '🧰' },
+    ],
+    goals: [
+      { entity: 'coffre-flamme', hasTags: ['desamorce'], lacksTags: ['declenche'], text: 'Désamorcer le piège du coffre de chêne.' },
+      { entity: 'coffre-givre', hasTags: ['desamorce'], lacksTags: ['declenche'], text: 'Désamorcer le piège du coffre ferré.' },
+      { entity: 'faux-coffre', hasTags: ['dissipee'], text: 'Démasquer le coffre qui n’existe pas.' },
+    ],
+    rules: [
+      {
+        id: 'p-coffres-pieges-desamorce-feu',
+        element: ['eau', 'givre', 'glace', 'brume'],
+        requires: ['piege-feu'],
+        remove: ['piege-feu'],
+        add: ['desamorce'],
+        text: 'Le Seuil gris de {name} s’ouvre sur sa flamme… et ton sort la noie avant qu’elle ait touché le bois. Désamorcé.',
+        discovery: 'Lire un piège avant d’y toucher',
+      },
+      {
+        id: 'p-coffres-pieges-desamorce-givre',
+        element: ['feu', 'magma', 'eclat', 'vapeur'],
+        requires: ['piege-givre'],
+        remove: ['piege-givre'],
+        add: ['desamorce'],
+        text: 'Le Seuil gris de {name} libère son froid, que ta chaleur défait sur-le-champ. Les registres sont secs et entiers.',
+        discovery: 'Lire un piège avant d’y toucher',
+      },
+      {
+        id: 'p-coffres-pieges-declenche-feu',
+        element: '*',
+        requires: ['piege-feu'],
+        remove: ['piege-feu'],
+        add: ['declenche'],
+        text: 'Le Seuil gris de {name} s’ouvre : une flamme bleue lèche le couvercle, et une odeur de parchemin brûlé monte de la serrure.',
+      },
+      {
+        id: 'p-coffres-pieges-declenche-givre',
+        element: '*',
+        requires: ['piege-givre'],
+        remove: ['piege-givre'],
+        add: ['declenche'],
+        text: 'Le Seuil gris de {name} s’ouvre : le givre s’engouffre sous le couvercle, et l’encre des registres éclate comme un pot gelé.',
+      },
+      {
+        id: 'p-coffres-pieges-revele',
+        element: ['lumiere', 'eclat', 'cristal', 'son', 'chant', 'resonance'],
+        requires: ['illusion'],
+        remove: ['illusion'],
+        add: ['dissipee'],
+        text: '{name} ne renvoie ni lumière ni écho : il se défait comme une fumée. Un Voile, posé là pour qu’on y perde son temps.',
+        discovery: 'Révéler une illusion',
+      },
+      {
+        id: 'p-coffres-pieges-absorbe',
+        element: '*',
+        requires: ['illusion'],
+        text: 'Ton sort passe à travers {name} comme à travers un rêve.',
+      },
+    ],
+    inkBudget: 12,
+    parInk: 7,
+    // Lire le piège : chaque coffre veut le contraire de son cœur, comme en duel. Piège : une Sphère d’Eau (ou de
+    // Feu) désamorce un coffre et déclenche l’autre. Autres voies : Givre au lieu d’Onde, Lueur en Rayon pour le faux.
+    solution: [
+      { draft: seal('onde'), target: 'coffre-flamme' },
+      { draft: seal('flamme'), target: 'coffre-givre' },
+      { draft: seal('echo', ['rayon']), target: 'faux-coffre' },
+    ],
+    requiresGlyphs: ['onde', 'flamme', 'echo', 'rayon'],
+    rewards: { savoir: 42, materials: { 'poussiere-argent': 1, 'pierre-lune': 1 } },
+    conclusion:
+      'Deux coffres ouverts sans une brûlure, un troisième qui n’était qu’un Voile. Dedans, le registre de fondation, et sept signatures. Basile passe le doigt sur la dernière, celle qui tremble. « Ils savaient, dit-il. Ils ont signé quand même. Et ils ont eu peur toute leur vie. »',
+    hint: 'Lis le cœur de chaque piège : un Seuil de Flamme se désamorce par l’Eau, un Seuil de Givre par le Feu. Un sort par coffre — jamais une Sphère.',
+  },
+  {
+    id: 'p-voix-des-fondateurs',
+    title: 'La voix qui laisse le choix',
+    location: 'concile',
+    intro:
+      'Le vote approche. Deux maîtres refusent encore d’entendre : le doyen des Archivistes, tout au fond, et la maîtresse des Copistes, à deux pas. « Ils ne se laisseront pas pousser, prévient Anselme. Ils veulent une voix qui tienne jusqu’au vote, et qui leur laisse une porte. » Une seule réserve d’encre, et la séance qui ne durera pas.',
+    entities: [
+      { id: 'doyen', name: 'Le doyen des Archivistes', description: 'Il a voté chaque loi de l’Ordre depuis quarante ans. Il ne cède ni à la peur ni à la force.', zone: 'loin', tags: ['vivant', 'inflexible'], icon: '🧓' },
+      { id: 'maitresse', name: 'La maîtresse des Copistes', description: 'Les bras croisés, à deux pas de toi. Elle connaît la faute des sept par cœur, et ne pardonne pas qu’on la lui récite.', zone: 'proche', tags: ['vivant', 'inflexible'], icon: '👩' },
+    ],
+    goals: [
+      { entity: 'doyen', hasTags: ['convaincu'], text: 'Convaincre le doyen des Archivistes.' },
+      { entity: 'maitresse', hasTags: ['convaincu'], text: 'Convaincre la maîtresse des Copistes.' },
+    ],
+    rules: [
+      {
+        id: 'p-voix-des-fondateurs-force',
+        element: ['son', 'chant', 'resonance'],
+        requires: ['inflexible'],
+        minPower: 5,
+        remove: ['inflexible'],
+        add: ['braque'],
+        text: 'Ta voix tonne : {name} se raidit. On ne convainc pas un maître en criant plus fort que lui.',
+      },
+      {
+        id: 'p-voix-des-fondateurs-convainc',
+        element: ['chant'],
+        requires: ['inflexible'],
+        triggered: true,
+        duration: ['durable', 'permanent'],
+        remove: ['inflexible'],
+        add: ['convaincu'],
+        text: 'Ta voix reste dans la salle, et elle attend : elle ne pousse pas, elle ouvre. {name} la laisse venir, et hoche la tête.',
+        discovery: 'Une voix qui laisse le choix',
+      },
+      {
+        id: 'p-voix-des-fondateurs-sans-seuil',
+        element: ['chant'],
+        requires: ['inflexible'],
+        triggered: false,
+        text: 'Ta voix est juste, mais elle presse. {name} veut une porte qu’on ouvre soi-même : un Seuil.',
+      },
+      {
+        id: 'p-voix-des-fondateurs-breve',
+        element: ['chant'],
+        requires: ['inflexible'],
+        text: 'Ta voix laisse une porte… qui se referme avant le vote. {name} veut une voix qui dure.',
+      },
+      {
+        id: 'p-voix-des-fondateurs-cri',
+        element: ['son', 'resonance'],
+        requires: ['inflexible'],
+        text: 'Un Écho nu : {name} entend un bruit, pas une voix. Il faut un Chant.',
+      },
+    ],
+    inkBudget: 26,
+    parInk: 20,
+    // Un Chant à Seuil, qui dure, et qui porte au loin : le Courant donne à la fois la portée et la durée (cercle double).
+    // Mémoire : rappelé sur la maîtresse. Sans Mémoire, deux lancers (15 + 15) dépassent le budget.
+    // Autres voies : Rayon + Persistance (cercle double, sans Mémoire faute de place : 2 × 17, hors budget) ;
+    // au Cercle étoilé il faut une Atténuation (puissance 5 : ce serait un ordre) et l’encre ne suffit plus.
+    solution: [
+      { draft: seal('echo', ['memoire', 'seuil', 'courant', 'souffle', 'liaison'], 'double'), target: 'doyen' },
+      { action: 'recall', target: 'maitresse' },
+    ],
+    requiresGlyphs: ['echo', 'memoire', 'seuil', 'courant', 'souffle', 'liaison'],
+    rewards: { savoir: 50, ink: 14, materials: { 'pierre-lune': 1 } },
+    conclusion:
+      'Ton Chant coule dans la salle comme une eau calme, et il attend. Le doyen l’écoute jusqu’au bout, les yeux fermés. Tu le rappelles pour la maîtresse des Copistes, qui décroise les bras. Au moment du vote, deux jetons de plus tombent du côté du refus. Le second ancrage n’aura pas la majorité. Il reste le Grand Archiviste.',
+    hint: 'Un Chant qui laisse le choix (Seuil), qui dure jusqu’au vote, et qui porte au loin : le Courant fait les deux derniers à la fois. Puis rappelle-le.',
+  },
+
+  // ═══════════════════════ Acte 3 — Chapitre 9 : la Source sous la Cime ═══════════════════════
+  // Identité : la sève RESPIRE. Elle ne se force pas ; elle reçoit ce qu’on lui offre au bon instant. Les règles
+  // de la Source exigent que deux effets arrivent ENSEMBLE (signaux d’instant : Temps, ou une Sphère qui traverse
+  // la sève), une porte qu’on ouvre (Seuil), une réponse plutôt qu’un ordre (Miroir), et un sceau qui ne tremble pas
+  // (Équilibre, au Cercle étoilé). Le premier sceau, usé jusqu’à la trame, renvoie tout ce qu’on lui impose.
+  {
+    id: 'p-nappe-qui-respire',
+    title: 'La nappe qui respire',
+    location: 'source',
+    intro:
+      'Sous la Cime, la sève du Dormeur affleure en une nappe d’or qui monte et descend, lente comme une poitrine. Au loin, un sillon du premier sceau est usé jusqu’à la pierre : il faudrait l’emplir d’encre vive. « Ancre un sceau de Persistance dans la nappe, propose un Ratureur repenti, et elle restera haute pour toujours. » Isaure, à côté, ne dit rien. Elle attend de voir ce que tu feras.',
+    entities: [
+      { id: 'nappe', name: 'La nappe de sève', description: 'De la sève dorée, tiède, vivante : c’est le sang du Dormeur. Elle monte quand on lui parle, et retombe aussitôt.', zone: 'proche', tags: ['nappe', 'vivant'], icon: '🌕' },
+      { id: 'sillon', name: 'Sillon du premier sceau', description: 'Une rainure gravée large comme un ruisseau, vide et grise. La sève n’y monte plus.', zone: 'loin', tags: ['sillon-use'], icon: '〰' },
+      { id: 'griffure', name: 'Griffure grise', description: 'Sur une racine de pierre, l’entaille d’encre grise par laquelle les Ratureurs ont commencé à défaire le sceau.', zone: 'proche', tags: ['sceau-gris'], icon: '✗' },
+    ],
+    goals: [
+      { entity: 'sillon', hasTags: ['ravive'], text: 'Emplir le sillon usé, au moment où la sève monte.' },
+      { entity: 'griffure', hasTags: ['gris-dissous'], text: 'Effacer la griffure grise des Ratureurs.' },
+      { entity: 'nappe', lacksTags: ['fige'], text: 'Laisser la sève respirer.' },
+    ],
+    rules: [
+      {
+        id: 'p-nappe-qui-respire-inspire',
+        element: ['son', 'chant'],
+        requires: ['nappe'],
+        forbids: ['fige'],
+        pulse: ['seve-haute'],
+        text: '{name} se soulève sous ta voix, comme une poitrine qui inspire… et retombe aussitôt.',
+        discovery: 'La sève qui respire',
+      },
+      {
+        id: 'p-nappe-qui-respire-fige',
+        element: ['givre', 'glace', 'blizzard'],
+        requires: ['nappe'],
+        add: ['fige'],
+        text: 'La sève se fige sous le froid. {name} ne respire plus — et le Dormeur gémit sous la montagne.',
+      },
+      {
+        id: 'p-nappe-qui-respire-ravive',
+        element: ['eau', 'croissance'],
+        triggered: true,
+        requires: ['sillon-use'],
+        requiresPulse: ['seve-haute'],
+        remove: ['sillon-use'],
+        add: ['ravive'],
+        text: 'À l’instant où la sève monte, ton eau à Seuil lui ouvre {name} au lieu de l’y pousser : l’encre vive emplit la trame usée du premier sceau.',
+        discovery: 'Respirer avec la Source',
+      },
+      {
+        id: 'p-nappe-qui-respire-pousse',
+        element: ['eau', 'croissance'],
+        requires: ['sillon-use'],
+        requiresPulse: ['seve-haute'],
+        text: 'La sève monte, mais ton eau la pousse dans {name} au lieu de lui ouvrir la voie : elle reflue. Il faut une porte qu’elle franchit d’elle-même (Seuil).',
+      },
+      {
+        id: 'p-nappe-qui-respire-sec',
+        element: ['eau', 'croissance'],
+        requires: ['sillon-use'],
+        text: 'Ton eau coule dans {name}, vide : la sève est basse, il n’y a rien à mener. Il faudrait que ton sceau arrive quand elle monte.',
+      },
+      ...grisRules('p-nappe-qui-respire'),
+    ],
+    inkBudget: 16,
+    parInk: 12,
+    // La TENTATION : ancrer dans la nappe (vivante) — Premier Interdit, transgression comptée.
+    // Temps « ensemble » : l’eau à Seuil, différée, arrive juste après l’Écho qui fait monter la sève.
+    // Dans l’autre ordre (Écho différé, puis eau), l’eau arrive la première, sur un sillon vide.
+    solution: [
+      { draft: seal('onde', ['temps', 'seuil', 'courant']), target: 'sillon' },
+      { draft: seal('echo'), target: 'nappe' },
+      { draft: seal('lueur'), target: 'griffure' },
+    ],
+    requiresGlyphs: ['onde', 'temps', 'seuil', 'courant', 'echo', 'lueur'],
+    rewards: { savoir: 50, ink: 14, materials: { 'pierre-lune': 1 } },
+    conclusion:
+      'La nappe inspire, et ton eau différée lui ouvre le sillon au même instant : l’or monte dans la rainure grise et la remplit jusqu’au bord. Tu n’as rien ancré. Isaure se détourne pour que tu ne voies pas son visage. « Cinquante ans, dit-elle. Cinquante ans que je cherche à le forcer. Il suffisait de lui demander, et d’attendre. »',
+    hint: 'La sève monte quand on lui parle (Écho), et retombe aussitôt. Ton eau doit arriver dans ce même instant — différée (Temps), et qui laisse passer (Seuil).',
+  },
+  {
+    id: 'p-premier-sceau',
+    title: 'Le premier sceau',
+    location: 'source',
+    intro:
+      'Le premier sceau des sept fondateurs couvre toute la paroi : un cercle de pierre usé, que huit siècles de sève ont poli comme un miroir. Il renvoie tout ce qu’on lui adresse. « Il ne se lit qu’à la lumière de la Source elle-même, murmure Anselme. Pas à la nôtre. » Sur le rebord, loin, les Ratureurs ont laissé une dernière griffure grise.',
+    entities: [
+      { id: 'nappe', name: 'La nappe de sève', description: 'Une sève d’or, tiède, qui affleure au pied de la paroi. Vivante.', zone: 'proche', tags: ['nappe', 'vivant'], icon: '🌕' },
+      { id: 'premier-sceau', name: 'Le premier sceau', description: 'Sept anneaux de glyphes, les sept mains des fondateurs. La pierre polie te renvoie ton propre reflet.', zone: 'proche', tags: ['premier-sceau', 'reflete'], icon: '⊛' },
+      { id: 'griffure', name: 'Griffure du rebord', description: 'Une entaille d’encre grise, en haut de la paroi, hors de portée de main.', zone: 'loin', tags: ['sceau-gris'], icon: '✗' },
+    ],
+    goals: [
+      { entity: 'premier-sceau', hasTags: ['lu'], text: 'Lire les sept noms du premier sceau, assez longtemps pour les copier.' },
+      { entity: 'griffure', hasTags: ['gris-dissous'], text: 'Effacer la griffure du rebord.' },
+      { entity: 'nappe', lacksTags: ['blesse'], text: 'Ne pas blesser la sève.' },
+    ],
+    rules: [
+      {
+        id: 'p-premier-sceau-traverse',
+        element: ['lumiere', 'cristal'],
+        requires: ['nappe'],
+        pulse: ['seve-claire'],
+        text: 'Ta lumière traverse {name}, qui s’allume d’or de part en part.',
+        discovery: 'La lumière de la Source',
+      },
+      {
+        id: 'p-premier-sceau-brule',
+        element: ['feu', 'eclat', 'magma', 'embrasement'],
+        requires: ['nappe'],
+        add: ['blesse'],
+        text: '{name} se recroqueville sous la chaleur : c’est une chair, pas une mèche.',
+      },
+      {
+        id: 'p-premier-sceau-lu',
+        element: ['lumiere', 'cristal', 'eclat'],
+        requires: ['reflete'],
+        requiresPulse: ['seve-claire'],
+        duration: ['durable', 'permanent'],
+        remove: ['reflete'],
+        add: ['lu'],
+        text: 'Éclairé par la sève elle-même, {name} cesse de renvoyer : ses sept anneaux s’allument un à un, et sept noms se lisent dans la pierre.',
+        discovery: 'Lire le premier sceau',
+      },
+      {
+        id: 'p-premier-sceau-lu-bref',
+        element: ['lumiere', 'cristal', 'eclat'],
+        requires: ['reflete'],
+        requiresPulse: ['seve-claire'],
+        text: 'Les anneaux de {name} s’allument… le temps d’un battement. Il faudrait une lumière qui dure pour copier sept noms.',
+      },
+      {
+        id: 'p-premier-sceau-renvoie',
+        element: '*',
+        requires: ['reflete'],
+        text: '{name} te renvoie ton sort, intact. Il ne reçoit que ce qui lui vient de la Source.',
+      },
+      ...grisRules('p-premier-sceau'),
+    ],
+    inkBudget: 14,
+    parInk: 9,
+    // « Ensemble » sans Temps : une Sphère traverse la nappe PUIS atteint le sceau dans le même lancer (la sève est
+    // nommée la première dans la scène). Une Lueur en Rayon sur le sceau est renvoyée. Autre voie : Lueur différée
+    // et persistante sur le sceau, puis Lueur sur la nappe. Piège : l’Éclat (Feu + Lumière) blesse la sève.
+    solution: [
+      { draft: seal('lueur', ['sphere', 'persistance']) },
+      { draft: seal('lueur', ['rayon']), target: 'griffure' },
+    ],
+    requiresGlyphs: ['lueur', 'sphere', 'persistance', 'rayon'],
+    rewards: { savoir: 48, ink: 12, materials: { graines: 2 } },
+    conclusion:
+      'Ta Sphère de lumière traverse la sève, et la paroi cesse de te renvoyer ton reflet. Sept noms, sept mains. Anselme les copie un à un, les lèvres serrées. Au septième, Ysaline pose la main sur la pierre, à plat, comme on la pose sur l’épaule de quelqu’un. « Ils étaient sept, dit-elle. Nous serons sept aussi. Mais cette fois, on lui demandera. »',
+    hint: 'Le sceau ne prend que la lumière qui a traversé la sève : une seule Sphère qui touche la nappe et le sceau dans le même instant. Et une lumière qui dure.',
+  },
+  {
+    id: 'p-accord-de-la-source',
+    title: 'Donner et écouter',
+    location: 'source',
+    intro:
+      'Avant de tracer le dernier sceau, Ysaline te demande une répétition. « Un pacte, c’est donner et écouter au même instant. Verse l’eau vive à la Source, et que ton propre Chant te revienne au moment où elle la reçoit, à Seuil, et qu’il dure. Si ton sceau tremble, la Source ne l’entendra pas jusqu’au fond. » Le Cercle étoilé t’attend sur la dalle.',
+    entities: [
+      { id: 'joueur', name: 'Toi', description: 'Debout sur la dalle des fondateurs, la plume à la main.', zone: 'proche', tags: ['joueur'], icon: '🧑' },
+      { id: 'nappe', name: 'La nappe de sève', description: 'L’or de la Source, qui respire à tes pieds.', zone: 'proche', tags: ['nappe', 'vivant'], icon: '🌕' },
+    ],
+    goals: [
+      { entity: 'nappe', hasTags: ['abreuvee'], text: 'Offrir l’eau vive à la Source.' },
+      { entity: 'joueur', hasTags: ['accorde'], text: 'Que ton Chant te revienne au même instant — à Seuil, durable, et sans trembler.' },
+    ],
+    rules: [
+      {
+        id: 'p-accord-de-la-source-offrande',
+        element: ['eau', 'croissance'],
+        requires: ['nappe'],
+        add: ['abreuvee'],
+        pulse: ['offrande'],
+        text: 'Tu verses l’eau vive dans {name}. Elle la reçoit, et attend ta réponse.',
+        discovery: 'L’offrande',
+      },
+      {
+        id: 'p-accord-de-la-source-accord',
+        element: ['chant'],
+        requires: ['joueur'],
+        requiresPulse: ['offrande'],
+        triggered: true,
+        duration: ['durable', 'permanent'],
+        minPower: 5,
+        add: ['accorde'],
+        text: 'Ton Chant te revient au moment même où la Source reçoit l’eau, et il attend que tu l’écoutes. Sous la montagne, quelque chose répond, très bas. C’est cela, un pacte.',
+        discovery: 'Donner et écouter ensemble',
+      },
+      {
+        id: 'p-accord-de-la-source-tremble',
+        element: ['chant'],
+        requires: ['joueur'],
+        requiresPulse: ['offrande'],
+        maxPower: 4,
+        text: 'Ton Chant revient, mais il tremble : la Source ne l’entend pas jusqu’au fond. Il faut un sceau qui ne tremble pas (puissance 5).',
+      },
+      {
+        id: 'p-accord-de-la-source-incomplet',
+        element: ['chant'],
+        requires: ['joueur'],
+        requiresPulse: ['offrande'],
+        text: 'Ton Chant revient à l’instant juste, mais il n’attend pas, ou ne dure pas. Un pacte laisse une porte (Seuil), et il tient (Persistance).',
+      },
+      {
+        id: 'p-accord-de-la-source-seul',
+        element: ['chant', 'son'],
+        requires: ['joueur'],
+        text: 'Ta voix te revient, seule : à cet instant, la Source n’a rien reçu de toi. Donner et écouter doivent arriver ensemble.',
+      },
+    ],
+    inkBudget: 36,
+    parInk: 32,
+    // Le Cercle étoilé est NÉCESSAIRE : Chant (Souffle + Liaison), Miroir, Seuil, Temps, Persistance = 6 glyphes.
+    // L’Équilibre (7e) est la clef de la stabilité : sans lui le sceau est instable (puissance 5 → 4) et la Source
+    // ne l’entend pas. Temps « ensemble » : le Chant différé revient juste après l’offrande.
+    solution: [
+      { draft: seal('echo', ['temps', 'seuil', 'persistance', 'souffle', 'liaison', 'equilibre', 'miroir'], 'etoile') },
+      { draft: seal('onde'), target: 'nappe' },
+    ],
+    requiresGlyphs: ['echo', 'temps', 'seuil', 'persistance', 'souffle', 'liaison', 'equilibre', 'miroir', 'onde'],
+    rewards: { savoir: 58, ink: 16, materials: { 'pierre-lune': 1, graines: 1 } },
+    conclusion:
+      'L’eau tombe dans la nappe, et ton Chant te revient au même instant, à Seuil, sans trembler. Sous la montagne, un souffle immense s’arrête, puis reprend, un peu plus lent. Ysaline te regarde longtemps. « Tu es prêt·e. Le vrai sceau ne sera pas plus difficile que celui-ci. Il sera seulement définitif. »',
+    hint: 'Sept emplacements : Chant (Souffle, Liaison), sur toi (Miroir), à Seuil, qui dure, différé (Temps) — et l’Équilibre pour que rien ne tremble. Puis l’offrande.',
   },
 ];
 

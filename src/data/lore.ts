@@ -1,7 +1,7 @@
 import type { LoreEntry } from '../core/types';
 
 /**
- * Codex des actes 1 et 2. Les entrées `initial` sont visibles dès le prologue ;
+ * Codex des actes 1 à 3. Les entrées `initial` sont visibles dès le prologue ;
  * les autres sont débloquées par les récompenses `lore: [...]` des quêtes,
  * leçons et rangs (moment suggéré indiqué en commentaire).
  * Chronologie : les années sont comptées « de l'Ordre » (an 1 = fondation).
@@ -380,6 +380,92 @@ export const LORE: LoreEntry[] = [
     title: 'Les encres qui vieillissent',
     category: 'magie',
     text: 'Au mur du scriptorium, chaque flacon porte une date à la craie : les copistes savent qu’une encre a un âge. L’ambrée mûrit comme un vin et, passé quatre jours, tient mieux le cercle. L’argentée ternit au bout de cinq : la poussière d’argent s’alourdit et le sceau perd un peu de force. La nocturne, nerveuse au sortir du mortier, s’apaise après trois nuits et devient la plus docile de toutes. « Ne trace jamais avec une encre dont tu ne connais pas la date », dit Anselme. Le premier sceau de la Cime, lui, a été tracé avec une encre de huit siècles.',
+  },
+
+  // ───────────── Acte 3 — Le Nouveau Pacte ─────────────
+  {
+    // Débloquée : fin de q7-retour (scène s-plume-d-isaure).
+    id: 'lore-isaure-apres-cime',
+    title: 'Isaure, après la Cime',
+    category: 'personnages',
+    text: 'Elle est redescendue de la Cime sans plume, sans liens et sans promesse, à quelques pas derrière ceux qui l’avaient désarmée. Le Val la croyait morte depuis cinquante ans ; Mère Galoche a jeté des fleurs dans la Vélise pour elle en 803. À Brumeval, on lui a donné la grange, une porte qu’on ne ferme pas à clef, et personne pour la garder. Isaure Vellane parle peu, mange en lisant comme à onze ans, et appuie toujours un peu trop sur le bec : sa plume d’acier est usée d’un seul côté. Elle ne demande pardon à personne. Elle répond, quand on lui pose une question.',
+  },
+  {
+    // Débloquée : fin de q7-retour (le lieu `hameaux` s’ouvre).
+    id: 'lore-hameaux-gris',
+    title: 'Les Hameaux gris',
+    category: 'lieux',
+    text: 'Le long de la Morne, en aval de Brumeval, une dizaine de villages ont cessé d’attendre l’encre de l’Ordre : Sorbiers-sur-Morne, Cendrelles, le Gué-aux-Ânes. Quand leur Source s’est tue, on leur a promis des flacons qui ne sont jamais venus. Une femme en gris leur a appris à faire autrement. On les reconnaît de loin à leurs fumées, minces et couleur de cendre, et de près à leurs toits : plus un seul sceau de pluie, tous grattés pour en tirer de l’encre. Dans les halles, les flacons gris s’alignent comme des économies. Personne n’y est méchant. Tout le monde y a froid.',
+  },
+  {
+    // Débloquée : fin de q7-hameaux-gris (duel d-hameau).
+    id: 'lore-encre-grise',
+    title: 'L’encre grise, vue de près',
+    category: 'magie',
+    text: 'L’encre des Ratureurs ne vient d’aucune Source. On l’obtient en effaçant un sceau existant au Revers, puis en recueillant ce qui en reste : une encre lavée, couleur de cendre mouillée, qui sent le métal froid et ne garde jamais tout à fait le reflet de l’encre vive. Elle trace bien. Elle trace même vite. Mais chaque flacon gris est un toit qui fuit, un champ sans sceau de gel, une borne qui ne chante plus. À Sorbiers, la lavandière Mahaut Brisset l’a résumé en une phrase : « Elle n’a pas besoin de Source. Elle a seulement besoin qu’il reste quelque chose à effacer. »',
+  },
+  {
+    // Débloquée : fin de q7-la-voix-de-jessamine.
+    id: 'lore-voix-du-val',
+    title: 'La voix de la Lisière',
+    category: 'personnages',
+    text: 'Jessamine Drouet n’a jamais signé un registre de l’Ordre, et c’est précisément pour cela que le Val l’écoute. Quand la vérité sur la fondation est redescendue de la Cime, c’est à sa cabane de saule qu’on est venu la porter, pas à un atelier. Elle connaît les bateliers par leur prénom, les marchés par leur jour et les vieux sceaux d’écorce par leur chanson. Elle dit qu’une vérité est comme une graine : on ne choisit pas où elle tombe, mais on choisit de la semer, ou de la mettre à sécher la tête en bas, en attendant. Elle sait que les deux ont un prix.',
+  },
+  {
+    // Débloquée : drapeau chapitre-8 (scène s-concile) ou fin de q8-concile.
+    id: 'lore-concile',
+    title: 'Le Concile de la Cime',
+    category: 'histoire',
+    text: 'Dans les premiers siècles, les maîtres des sept Sources montaient chaque automne siéger dans la salle d’ardoise de la Cime, au-dessus du premier sceau. Le dernier Concile s’y tint en l’an 212, au lendemain de la Saignée : il écrivit le Premier Interdit et ratura la ligne des fondateurs. Personne n’y est remonté depuis. En 853, le Grand Archiviste le rouvre sous des bâches de toile cirée tendues par les gens du Col, sept sièges de pierre en demi-cercle et des lampes qu’on n’ose pas éteindre. La règle de l’an 1, jamais raturée, y reconnaît la parole de tout maître ou maîtresse d’encre, quel que soit son âge.',
+  },
+  {
+    // Débloquée : fin de q8-concile.
+    id: 'lore-second-ancrage',
+    title: 'Le second ancrage',
+    category: 'interdits',
+    text: 'La proposition du Grand Archiviste tient en une phrase : tracer, par-dessus le premier sceau, un second Cercle étoilé, Hald à chaque branche, ancré et permanent. Les Sources remonteraient, les lampes du Val brûleraient comme avant, et le réveil du Dormeur serait repoussé d’un siècle. Le calcul est juste, et c’est ce qui le rend terrible. Car un second ancrage, c’est exactement ce que les fondateurs ont fait, et ce que le Premier Interdit défend depuis 212. Isaure l’a dit au Concile sans détour : refaire la faute pour ne pas avoir à l’avouer. Lors du vote, trois maîtres ont dit oui, trois ont dit non. Le septième s’est abstenu.',
+  },
+  {
+    // Débloquée : fin de q8-le-grand-archiviste (duel d-grand-archiviste).
+    id: 'lore-archiviste',
+    title: 'Mathurin Lescure',
+    category: 'personnages',
+    text: 'Le Grand Archiviste de l’Ordre a soixante-dix ans, une robe noire qu’il brosse chaque matin et un trousseau de clefs qui n’ouvrent plus rien. En 803, à vingt ans, il tenait la porte de la salle des registres pendant que l’eau montait ; Basile Fanal l’a tiré par le col quand elle lui arrivait au menton. Depuis, chaque automne, il descend voir la Digue la nuit et compte les blocs. Il n’a jamais voulu de pouvoir. Il a voulu un siècle sans entendre l’eau. Désarmé au bord du cirque, il a tendu à l’apprenti·e de la Plume Haute une petite clef de laiton verdi.',
+  },
+  {
+    // Débloquée : fin de q8-le-grand-archiviste, ou drapeau sept-mains.
+    id: 'lore-sept-mains-tradition',
+    title: 'La levée à sept mains',
+    category: 'magie',
+    text: 'Le registre des procédures des Archives, folio 9, décrit un rituel que personne n’a jamais employé : la levée d’un sceau à plusieurs mains. Un sceau tracé à sept mains ne se défait qu’à sept mains, chacune reprenant une branche, trait par trait, au rythme des autres. Une huitième main, seule, trace le cœur du sceau neuf. Les copistes en ont tiré un proverbe : « Celui qu’on laisse compte autant que ceux qu’on prend. » Car choisir sept scribes parmi ceux qu’on aime, c’est toujours en laisser un sur le bord, et ce scribe-là porte, lui aussi, une part du sceau : celle de tenir ce qui reste en bas.',
+  },
+  {
+    // Débloquée : fin de q9-la-source (le lieu `source`).
+    id: 'lore-source-sous-cime',
+    title: 'La Source sous la Cime',
+    category: 'lieux',
+    text: 'Sous le cirque gelé, une faille descend en pente douce vers la vraie Source, celle dont la première n’est que l’affleurement. L’air y est tiède, humide, et sent le miel et le fer. Les parois ne sont pas de pierre : elles sont lisses, chaudes, et elles battent sous la main. Tout au fond, une eau dorée emplit une vasque si grande qu’on n’en voit pas l’autre bord, et sa lumière ne fait pas d’ombre. Tibo, le premier, a dit ce que tout le monde pensait : « C’est comme poser l’oreille sur le dos de quelqu’un qui dort. » Isaure y était descendue une fois. Elle n’avait pas osé aller au fond.',
+  },
+  {
+    // Débloquée : fin de q9-la-source.
+    id: 'lore-premier-sceau-de-pres',
+    title: 'Le premier sceau, par en dessous',
+    category: 'histoire',
+    text: 'Vu de la Source, le premier sceau est gravé à l’envers dans la voûte, comme un texte qu’on lirait au travers du papier. Ses sept branches s’enfoncent dans la chair de la montagne ; à chacune, un Hald tient comme un clou dans une poutre. Au cœur, Hora bat au même rythme que la Source, et l’on comprend enfin ce qu’Odon Bréchet avait noté en marge : le sceau ne fait pas dormir, il diffère. L’encre de huit siècles s’y craquelle. Les traits gris d’Isaure y font des cicatrices fraîches. Vu de dessous, a dit l’apprenti·e de la Plume Haute, ce n’est pas un sceau de sommeil : c’est une main posée sur une bouche.',
+  },
+  {
+    // Débloquée : leçon l-pacte.
+    id: 'lore-pacte-consenti',
+    title: 'Le pacte consenti',
+    category: 'magie',
+    text: 'Aucun registre ne contenait ce sceau avant 853. Les fondateurs avaient écrit un ordre ; le pacte consenti écrit une question. Dans un Cercle étoilé, Resonn porte la demande, Lim ménage une porte que l’autre peut refuser d’ouvrir, Sui fait du sceau une réponse plutôt qu’un commandement, Pesh garde la balance entre ce qu’on prend et ce qu’on rend, et Hora laisse au réveil le temps d’être un réveil, et non une crue. Ni Hald, ni Revers : on n’ancre pas, on n’arrache pas. Le sceau n’est complet que si l’autre répond. C’est le seul sceau du Val qui puisse échouer parce qu’on lui a dit non.',
+  },
+  {
+    // Débloquée : leçon l-pacte.
+    id: 'lore-deuxieme-interdit-consentement',
+    title: 'Le Deuxième Interdit, relu',
+    category: 'interdits',
+    text: '« Ne jamais effacer le sceau d’autrui. » Depuis la Querelle des Ateliers de 288, on lisait le Deuxième Interdit comme une règle de propriété : chaque scribe répond de ses sceaux, nul n’y touche. À la Source, Ysaline, Isaure et Anselme en ont proposé une autre lecture, plus vieille que l’Ordre : on ne défait pas ce qui tient quelqu’un sans le consentement de celui qu’il tient. Basile l’avait dit aux Archives sans le savoir : le seul sceau qu’on puisse effacer sans demander à personne, c’est le sien. Le premier sceau n’appartient plus aux fondateurs. Il appartient, d’abord, à Celui qui dort dessous. C’est à lui qu’on demande.',
   },
 ];
 

@@ -27,8 +27,8 @@ export const reglagesScreen: Screen = {
         ' ',
         label,
       );
-    const code = h('textarea', { class: 'code', rows: 4, readonly: true, 'aria-label': 'Code de sauvegarde' }, exportState(s));
-    const importArea = h('textarea', { class: 'code', rows: 4, placeholder: 'Colle ici un code de sauvegarde…', 'aria-label': 'Importer' });
+    const code = h('textarea', { class: 'code', rows: 4, readonly: true, 'aria-label': t('Code de sauvegarde') }, exportState(s));
+    const importArea = h('textarea', { class: 'code', rows: 4, placeholder: t('Colle ici un code de sauvegarde…'), 'aria-label': t('Importer') });
     const motion = h('input', {
       type: 'checkbox',
       checked: s.settings.reducedMotion,
@@ -41,7 +41,7 @@ export const reglagesScreen: Screen = {
     return h(
       'div',
       null,
-      screenHeader('Réglages'),
+      screenHeader(t('Réglages')),
       section(
         t('Confort et accessibilité'),
         h('label', { class: 'check-row' }, motion, ' ', t('Réduire les animations')),
@@ -62,7 +62,7 @@ export const reglagesScreen: Screen = {
               },
             },
             h('option', { value: 'fr', selected: (s.settings.lang ?? 'fr') === 'fr' }, 'Français'),
-            h('option', { value: 'en', selected: s.settings.lang === 'en' }, 'English (traduction partielle)'),
+            h('option', { value: 'en', selected: s.settings.lang === 'en' }, s.settings.lang === 'en' ? 'English (partial translation)' : 'English (traduction partielle)'),
           ),
         ),
       ),
@@ -90,10 +90,10 @@ export const reglagesScreen: Screen = {
         ),
       ),
       section(
-        'Sauvegarde',
-        h('p', { class: 'muted' }, 'La partie est enregistrée automatiquement dans ce navigateur. Pour la transférer, copie ce code :'),
+        t('Sauvegarde'),
+        h('p', { class: 'muted' }, t('La partie est enregistrée automatiquement dans ce navigateur. Pour la transférer, copie ce code :')),
         code,
-        h('div', { class: 'row' }, h('button', { class: 'btn', type: 'button', onclick: () => { (code as HTMLTextAreaElement).select(); navigator.clipboard?.writeText((code as HTMLTextAreaElement).value); app.toast('info', 'Code copié.'); } }, 'Copier')),
+        h('div', { class: 'row' }, h('button', { class: 'btn', type: 'button', onclick: () => { (code as HTMLTextAreaElement).select(); navigator.clipboard?.writeText((code as HTMLTextAreaElement).value); app.toast('info', t('Code copié.')); } }, t('Copier'))),
         importArea,
         h(
           'div',
@@ -108,41 +108,41 @@ export const reglagesScreen: Screen = {
                 try {
                   st = importState((importArea as HTMLTextAreaElement).value);
                 } catch {
-                  app.toast('erreur', 'Ce code de sauvegarde est illisible.');
+                  app.toast('erreur', t('Ce code de sauvegarde est illisible.'));
                   return;
                 }
                 app.modal(
-                  'Remplacer la partie ?',
-                  h('p', null, `La partie en cours (${s.playerName}, jour ${s.day}) sera remplacée par celle de ${st.playerName}, jour ${st.day}.`),
+                  t('Remplacer la partie ?'),
+                  h('p', null, t('La partie en cours ({name}, jour {day}) sera remplacée par celle de {other}, jour {otherDay}.', { name: s.playerName, day: s.day, other: st.playerName, otherDay: st.day })),
                   [
-                    { label: 'Annuler', primary: true },
-                    { label: 'Importer', onClick: () => { saveState(st); location.hash = ''; location.reload(); } },
+                    { label: t('Annuler'), primary: true },
+                    { label: t('Importer'), onClick: () => { saveState(st); location.hash = ''; location.reload(); } },
                   ],
                 );
               },
             },
-            'Importer',
+            t('Importer'),
           ),
         ),
       ),
       section(
-        'Recommencer',
-        h('p', { class: 'muted' }, 'Efface définitivement la partie en cours.'),
+        t('Recommencer'),
+        h('p', { class: 'muted' }, t('Efface définitivement la partie en cours.')),
         h(
           'button',
           {
             class: 'btn danger',
             type: 'button',
             onclick: () =>
-              app.modal('Effacer la partie ?', h('p', null, 'Ton grimoire, tes glyphes et ta progression seront perdus.'), [
-                { label: 'Annuler', primary: true },
-                { label: 'Tout effacer', onClick: () => { clearState(); location.hash = ''; location.reload(); } },
+              app.modal(t('Effacer la partie ?'), h('p', null, t('Ton grimoire, tes glyphes et ta progression seront perdus.')), [
+                { label: t('Annuler'), primary: true },
+                { label: t('Tout effacer'), onClick: () => { clearState(); location.hash = ''; location.reload(); } },
               ]),
           },
-          'Nouvelle partie',
+          t('Nouvelle partie'),
         ),
       ),
-      section('À propos', h('p', { class: 'small muted' }, 'L’Atelier des Sceaux — un RPG éducatif sur la magie dessinée. Code source et documentation dans le dépôt du projet.')),
+      section(t('À propos'), h('p', { class: 'small muted' }, t('L’Atelier des Sceaux — un RPG éducatif sur la magie dessinée. Code source et documentation dans le dépôt du projet.'))),
     );
   },
 };

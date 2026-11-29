@@ -13,7 +13,8 @@ import type { App } from './app';
 import type { SealDraft, SpellEffect, SpellRequirement } from '../core/types';
 import { h, s, clear, put } from './dom';
 import { audio } from './audio';
-import { glyphIcon, FAMILY_COLORS, FAMILY_NAMES } from './glyph';
+import { glyphIcon, FAMILY_COLORS, familyName } from './glyph';
+import { t } from '../i18n';
 import { GLYPHS, circleById, glyphById, inkById } from '../data/glyphs';
 import { ELEMENTS } from '../data/elements';
 import {
@@ -125,7 +126,7 @@ export class SealEditor {
     const circleSel = h(
       'select',
       {
-        'aria-label': 'Cercle',
+        'aria-label': t('Cercle'),
         onchange: (e: Event) => {
           this.setCircle((e.target as HTMLSelectElement).value);
           this.update();
@@ -138,7 +139,7 @@ export class SealEditor {
     const inkSel = h(
       'select',
       {
-        'aria-label': 'Encre',
+        'aria-label': t('Encre'),
         onchange: (e: Event) => {
           this.draft.ink = (e.target as HTMLSelectElement).value;
           this.update();
@@ -148,7 +149,7 @@ export class SealEditor {
         h(
           'option',
           { value: i.id, selected: i.id === this.draft.ink },
-          i.id === 'commune' ? i.name : `${i.name} (${game.state.specialInks[i.id] ?? 0} flacons)`,
+          i.id === 'commune' ? i.name : t('{name} ({n} flacons)', { name: i.name, n: game.state.specialInks[i.id] ?? 0 }),
         ),
       ),
     );
@@ -157,33 +158,33 @@ export class SealEditor {
         ? h(
             'select',
             {
-              'aria-label': 'Charger un sort du grimoire',
+              'aria-label': t('Charger un sort du grimoire'),
               onchange: (e: Event) => {
                 const sp = game.state.spells.find((x) => x.id === (e.target as HTMLSelectElement).value);
                 if (sp) this.load(sp.draft);
               },
             },
-            h('option', { value: '' }, '— Charger un sort du grimoire —'),
+            h('option', { value: '' }, t('— Charger un sort du grimoire —')),
             ...game.state.spells.map((sp) => h('option', { value: sp.id }, sp.name)),
           )
         : null;
     put(
       this.toolbar,
-      h('label', { class: 'field' }, h('span', null, 'Cercle'), circleSel),
-      h('label', { class: 'field' }, h('span', null, 'Encre'), inkSel),
-      savedSel ? h('label', { class: 'field grow' }, h('span', null, 'Grimoire'), savedSel) : null,
+      h('label', { class: 'field' }, h('span', null, t('Cercle')), circleSel),
+      h('label', { class: 'field' }, h('span', null, t('Encre')), inkSel),
+      savedSel ? h('label', { class: 'field grow' }, h('span', null, t('Grimoire')), savedSel) : null,
       h(
         'button',
         {
           class: 'btn ghost',
           type: 'button',
-          title: 'Effacer le sceau',
+          title: t('Effacer le sceau'),
           onclick: () => {
             this.draft = emptyDraft(this.draft.circle, this.draft.ink);
             this.update();
           },
         },
-        'Effacer',
+        t('Effacer'),
       ),
     );
   }
@@ -194,14 +195,14 @@ export class SealEditor {
     clear(this.paletteEl);
     const known = GLYPHS.filter((g) => game.knows(g.id));
     if (!known.length) {
-      this.paletteEl.append(h('p', { class: 'muted' }, 'Tu ne connais encore aucun glyphe. Commence par la première leçon.'));
+      this.paletteEl.append(h('p', { class: 'muted' }, t('Tu ne connais encore aucun glyphe. Commence par la première leçon.')));
       return;
     }
     for (const fam of ['coeur', 'forme', 'vecteur', 'modulateur'] as const) {
       const list = known.filter((g) => g.family === fam);
       if (!list.length) continue;
       this.paletteEl.append(
-        h('div', { class: 'palette-group' }, h('h4', { style: `color:${FAMILY_COLORS[fam]}` }, FAMILY_NAMES[fam]),
+        h('div', { class: 'palette-group' }, h('h4', { style: `color:${FAMILY_COLORS[fam]}` }, familyName(fam)),
           h(
             'div',
             { class: 'palette-items' },
@@ -213,8 +214,8 @@ export class SealEditor {
                   type: 'button',
                   class: 'palette-glyph',
                   draggable: 'true',
-                  title: `${g.name} (${g.runeName}) — ${g.summary}\nEncre ${g.ink} · Stabilité ${g.stability >= 0 ? '+' : ''}${g.stability}${g.power ? ` · Puissance ${g.power > 0 ? '+' : ''}${g.power}` : ''}`,
-                  'aria-label': `Placer ${g.name}`,
+                  title: `${g.name} (${g.runeName}) — ${g.summary}\n${t('Encre {n}', { n: g.ink })} · ${t('Stabilité {n}', { n: signed(g.stability) })}${g.power ? ` · ${t('Puissance {n}', { n: signed(g.power) })}` : ''}`,
+                  'aria-label': t('Placer {name}', { name: g.name }),
                   onclick: () => this.autoPlace(g.id),
                   ondragstart: (e: DragEvent) => {
                     this.dragFrom = null;
@@ -224,7 +225,7 @@ export class SealEditor {
                 },
                 glyphIcon(g.id, 34),
                 h('span', { class: 'pg-name' }, g.name),
-                h('span', { class: `pg-level lvl-${lvl}`, title: ['', 'appris', 'étudié', 'maîtrisé', 'virtuose'][lvl] }, lvl >= 4 ? '✦' : '•'.repeat(lvl)),
+                h('span', { class: `pg-level lvl-${lvl}`, title: ['', t('appris'), t('étudié'), t('maîtrisé'), t('virtuose')][lvl] }, lvl >= 4 ? '✦' : '•'.repeat(lvl)),
               );
               return btn;
             }),
@@ -238,7 +239,7 @@ export class SealEditor {
         h(
           'div',
           { class: 'palette-group' },
-          h('h4', { style: 'color:var(--accent)' }, 'Ligatures'),
+          h('h4', { style: 'color:var(--accent)' }, t('Ligatures')),
           h(
             'div',
             { class: 'palette-items' },
@@ -250,8 +251,8 @@ export class SealEditor {
                   type: 'button',
                   class: 'palette-glyph ligature',
                   draggable: 'true',
-                  title: `Ligature ${parts.map((g) => g.name).join(' ‿ ')} : deux glyphes dans un seul emplacement (+1 encre, −5 stabilité).`,
-                  'aria-label': `Placer la ligature ${parts.map((g) => g.name).join(' et ')}`,
+                  title: t('Ligature {names} : deux glyphes dans un seul emplacement (+1 encre, −5 stabilité).', { names: parts.map((g) => g.name).join(' ‿ ') }),
+                  'aria-label': t('Placer la ligature {a} et {b}', { a: parts[0]?.name ?? '', b: parts.slice(1).map((g) => g.name).join(', ') }),
                   onclick: () => this.autoPlace(l),
                   ondragstart: (e: DragEvent) => {
                     this.dragFrom = null;
@@ -281,7 +282,7 @@ export class SealEditor {
     else {
       const idx = this.draft.ring.indexOf(null);
       if (idx === -1) {
-        this.o.app.toast('erreur', 'L’anneau est plein : retire un glyphe ou choisis un cercle plus grand.');
+        this.o.app.toast('erreur', t('L’anneau est plein : retire un glyphe ou choisis un cercle plus grand.'));
         return;
       }
       this.draft.ring[idx] = id;
@@ -292,7 +293,7 @@ export class SealEditor {
   private place(slot: Slot, id: string | null) {
     if (slot.kind === 'core') {
       if (id && glyphById.get(id)?.family !== 'coeur') {
-        this.o.app.toast('erreur', 'Seul un glyphe-cœur peut occuper le centre du sceau.');
+        this.o.app.toast('erreur', t('Seul un glyphe-cœur peut occuper le centre du sceau.'));
         return false;
       }
       this.draft.core = id;
@@ -329,7 +330,7 @@ export class SealEditor {
       viewBox: `0 0 ${VB} ${VB}`,
       class: `seal-svg ${statusClass}${animate ? ' casting' : ''}`,
       role: 'img',
-      'aria-label': `Sceau : ${describeEffect(eff)}`,
+      'aria-label': t('Sceau : {effect}', { effect: describeEffect(eff) }),
     });
 
     // Cadre
@@ -390,7 +391,7 @@ export class SealEditor {
         class: `slot${id ? ' filled' : ''}${slot.kind === 'core' ? ' core' : ''}${this.picked && sameSlot(this.picked, slot) ? ' picked' : ''}`,
         tabindex: 0,
         role: 'button',
-        'aria-label': g ? `${g.name} — activer pour le prendre, puis choisir un emplacement ; activer deux fois pour le retirer` : slot.kind === 'core' ? 'Centre vide' : 'Emplacement vide',
+        'aria-label': g ? t('{name} — activer pour le prendre, puis choisir un emplacement ; activer deux fois pour le retirer', { name: g.name }) : slot.kind === 'core' ? t('Centre vide') : t('Emplacement vide'),
         transform: `translate(${x} ${y})`,
       });
       group.append(s('circle', { r, class: 'slot-bg' }));
@@ -411,7 +412,7 @@ export class SealEditor {
         });
         if (k > 1) group.append(s('path', { d: `M${-r * 0.3} ${r * 0.62} Q0 ${r * 0.85} ${r * 0.3} ${r * 0.62}`, class: 'lig-tie', style: `stroke:${inkStroke}` }));
       } else {
-        group.append(s('text', { class: 'slot-hint', 'text-anchor': 'middle', dy: '0.35em' }, slot.kind === 'core' ? 'cœur' : '+'));
+        group.append(s('text', { class: 'slot-hint', 'text-anchor': 'middle', dy: '0.35em' }, slot.kind === 'core' ? t('cœur') : '+'));
       }
       const remove = () => {
         this.picked = null;
@@ -490,7 +491,7 @@ export class SealEditor {
     // Repère de la tête du sceau (emplacement nord, lu en premier)
     const top = pos(0);
     svg.append(
-      s('g', { class: 'head-mark' }, s('title', null, 'Tête du sceau : le glyphe placé ici est tracé en premier (sa pénalité de stabilité est divisée par deux).'),
+      s('g', { class: 'head-mark' }, s('title', null, t('Tête du sceau : le glyphe placé ici est tracé en premier (sa pénalité de stabilité est divisée par deux).')),
         s('path', { d: `M${top.x - 7} ${top.y - 50} L${top.x + 7} ${top.y - 50} L${top.x} ${top.y - 41} Z` })),
     );
     svg.addEventListener('pointerup', () => setTimeout(() => (this.dragFrom = null), 0));
@@ -501,8 +502,8 @@ export class SealEditor {
         'p',
         { class: 'seal-hint small muted' },
         this.picked
-          ? 'Glyphe en main : choisis un autre emplacement pour l’y déplacer (échange), ou touche-le à nouveau pour le retirer.'
-          : 'Astuce : touche un glyphe posé pour le déplacer ; touche-le deux fois pour l’effacer.',
+          ? t('Glyphe en main : choisis un autre emplacement pour l’y déplacer (échange), ou touche-le à nouveau pour le retirer.')
+          : t('Astuce : touche un glyphe posé pour le déplacer ; touche-le deux fois pour l’effacer.'),
       ),
     );
   }
@@ -513,32 +514,32 @@ export class SealEditor {
     clear(this.reading);
     const eff = this.effect();
     const stab = eff.stability;
-    const label = { stable: 'Stable', instable: 'Instable', echec: 'Rupture', incomplet: 'Incomplet' }[eff.status];
-    this.live.textContent = `${label}, stabilité ${stab}. ${describeEffect(eff)} Encre ${eff.inkCost}.`;
+    const label = { stable: t('Stable'), instable: t('Instable'), echec: t('Rupture'), incomplet: t('Incomplet') }[eff.status];
+    this.live.textContent = t('{label}, stabilité {n}. {effect} Encre {ink}.', { label, n: stab, effect: describeEffect(eff), ink: eff.inkCost });
     this.reading.append(
-      h('h3', null, 'Lecture du sceau'),
+      h('h3', null, t('Lecture du sceau')),
       h(
         'div',
-        { class: 'gauge', role: 'meter', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': stab, 'aria-label': 'Stabilité' },
+        { class: 'gauge', role: 'meter', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': stab, 'aria-label': t('Stabilité') },
         h('div', { class: `gauge-fill st-${eff.status}`, style: `width:${stab}%` }),
         h('div', { class: 'gauge-mark', style: `left:${FAIL_THRESHOLD}%` }),
         h('div', { class: 'gauge-mark', style: `left:${STABLE_THRESHOLD}%` }),
       ),
-      h('p', { class: `status st-${eff.status}` }, `${label} — stabilité ${stab}`),
+      h('p', { class: `status st-${eff.status}` }, t('{label} — stabilité {n}', { label, n: stab })),
       h(
         'dl',
         { class: 'stats' },
-        h('dt', null, 'Élément'),
+        h('dt', null, t('Élément')),
         h('dd', null, eff.elements.length ? eff.elements.map((e) => ELEMENTS[e].name).join(' + ') : '—'),
-        h('dt', null, 'Forme'),
+        h('dt', null, t('Forme')),
         h('dd', null, eff.status === 'incomplet' ? '—' : formName(eff.form)),
-        h('dt', null, 'Vecteurs'),
+        h('dt', null, t('Vecteurs')),
         h('dd', null, eff.vectors.length ? eff.vectors.map(vectorName).join(', ') : '—'),
-        h('dt', null, 'Puissance'),
+        h('dt', null, t('Puissance')),
         h('dd', null, eff.status === 'incomplet' ? '—' : String(eff.power)),
-        h('dt', null, 'Durée'),
+        h('dt', null, t('Durée')),
         h('dd', null, eff.status === 'incomplet' ? '—' : durationName(eff.duration)),
-        h('dt', null, 'Encre'),
+        h('dt', null, t('Encre')),
         h('dd', { class: eff.inkCost > game.state.ink ? 'warn' : '' }, `${eff.inkCost} / ${game.state.ink}`),
       ),
     );
@@ -564,7 +565,7 @@ export class SealEditor {
         h(
           'div',
           { class: `requirement ${unmet.length ? '' : 'ok'}` },
-          h('strong', null, unmet.length ? 'Exigences :' : 'Toutes les exigences sont remplies.'),
+          h('strong', null, unmet.length ? t('Exigences :') : t('Toutes les exigences sont remplies.')),
           unmet.length ? h('ul', null, ...unmet.map((u) => h('li', null, u))) : null,
         ),
       );
@@ -573,7 +574,7 @@ export class SealEditor {
     if (this.o.castable !== false && this.o.onCast) {
       const err =
         eff.status === 'incomplet'
-          ? 'Place un glyphe-cœur au centre.'
+          ? t('Place un glyphe-cœur au centre.')
           : (this.o.free ? null : game.cannotPay(this.draft, eff)) ?? this.o.blocker?.(eff, this.draft) ?? null;
       actions.append(
         h(
@@ -592,7 +593,7 @@ export class SealEditor {
               setTimeout(() => this.renderAll(), 900);
             },
           },
-          this.o.free ? this.o.castLabel ?? 'Présenter' : `${this.o.castLabel ?? 'Lancer'} (${eff.inkCost} encre)`,
+          this.o.free ? this.o.castLabel ?? t('Présenter') : t('{action} ({n} encre)', { action: this.o.castLabel ?? t('Lancer'), n: eff.inkCost }),
         ),
       );
       if (err) actions.append(h('p', { class: 'cast-reason small' }, err));
@@ -614,14 +615,14 @@ export class SealEditor {
             class: 'btn',
             type: 'button',
             onclick: () => {
-              const name = window.prompt('Nom du sort à consigner au grimoire :', suggestName(eff));
+              const name = window.prompt(t('Nom du sort à consigner au grimoire :'), suggestName(eff));
               if (name !== null) {
                 game.saveSpell(name, this.draft);
                 this.renderToolbar();
               }
             },
           },
-          'Consigner au grimoire',
+          t('Consigner au grimoire'),
         ),
       );
     }
@@ -629,13 +630,15 @@ export class SealEditor {
   }
 }
 
+const signed = (n: number) => `${n >= 0 ? '+' : ''}${n}`;
+
 function sameSlot(a: Slot, b: Slot) {
   return a.kind === b.kind && (a.kind === 'core' || (b.kind === 'ring' && a.index === b.index));
 }
 
 export function suggestName(e: SpellEffect): string {
-  if (!e.elements.length) return 'Sort';
+  if (!e.elements.length) return t('Sort');
   const el = ELEMENTS[e.elements[0]].name;
-  const f = { contact: 'de contact', rayon: 'en rayon', sphere: 'en sphère', rempart: 'en rempart', courant: 'en courant' }[e.form];
+  const f = { contact: t('de contact'), rayon: t('en rayon'), sphere: t('en sphère'), rempart: t('en rempart'), courant: t('en courant') }[e.form];
   return `${el} ${f}${e.vectors.length ? ' ' + e.vectors.map(vectorName).join('-').toLowerCase() : ''}`;
 }
