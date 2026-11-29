@@ -39,6 +39,19 @@ export const journalScreen: Screen = {
       screenHeader('Journal', `${s.questsDone.length} quête${s.questsDone.length > 1 ? 's' : ''} accomplie${s.questsDone.length > 1 ? 's' : ''} sur ${QUESTS.length}`),
       section('Fil principal', main.length ? h('div', { class: 'cards' }, ...main.map((q) => card(q.id, false))) : h('p', { class: 'muted' }, 'Le fil principal reprendra bientôt.')),
       section('Quêtes secondaires', side.length ? h('div', { class: 'cards' }, ...side.map((q) => card(q.id, false))) : h('p', { class: 'muted' }, 'Aucune pour le moment.')),
+      g.hasFlag('chapitre-8')
+        ? section(
+            'Le Nouveau Pacte',
+            h(
+              'div',
+              { class: 'row' },
+              h('a', { class: 'btn', href: '#/mains' }, s.hands.length ? 'Les sept mains (choisies)' : 'Choisir les sept mains'),
+              g.hasFlag('sept-mains') ? h('a', { class: 'btn', href: '#/pacte' }, g.hasFlag('sceau-final-trace') ? 'Le sceau final (tracé)' : 'Tracer le sceau final') : null,
+              s.ending ? h('button', { class: 'btn primary', type: 'button', onclick: () => app.playEpilogue() }, 'Relire l’épilogue') : null,
+            ),
+            h('p', { class: 'small muted' }, `Interdits frôlés au cours de ton apprentissage : ${s.transgressions}.`),
+          )
+        : null,
       doneList.length ? section('Accomplies', h('details', null, h('summary', null, `Relire (${doneList.length})`), h('div', { class: 'cards' }, ...doneList.map((q) => card(q.id, true))))) : null,
     );
   },

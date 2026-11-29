@@ -11,7 +11,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:e2e": "node tests/e2e/smoke.mjs"
+    "test:e2e": "node tests/e2e/smoke.mjs",
+    "i18n:extract": "node scripts/i18n-extract.mjs"
   },
   "devDependencies": {
     "typescript": "^5.9.0",

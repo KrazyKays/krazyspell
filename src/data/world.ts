@@ -148,6 +148,30 @@ export const LOCATIONS: LocationDef[] = [
     x: 88,
     y: 10,
   },
+  {
+    id: 'hameaux',
+    name: 'Les Hameaux gris',
+    description: 'Trois hameaux de bergers qui ont choisi l’encre grise des Ratureurs : une encre sans Source, qui ne doit rien à personne — et qui pâlit un peu chaque jour.',
+    gather: { suie: 2, 'noix-galle': 1 },
+    x: 10,
+    y: 56,
+  },
+  {
+    id: 'concile',
+    name: 'Le Concile de la Cime',
+    description: 'La grande salle taillée dans la montagne où l’Ordre s’est réuni pour la première fois depuis un siècle. On y débat de la crue, et d’une faute qu’on serait tenté de refaire.',
+    gather: { 'poussiere-argent': 1, 'pierre-lune': 1 },
+    x: 94,
+    y: 26,
+  },
+  {
+    id: 'source',
+    name: 'La Source sous la Cime',
+    description: 'Sous la montagne, la sève du Dormeur affleure en une nappe d’encre vive qui respire. Le premier sceau y est gravé, immense, usé jusqu’à la trame.',
+    gather: { 'pierre-lune': 2 },
+    x: 78,
+    y: 4,
+  },
 ];
 
 export const RANKS: RankDef[] = [

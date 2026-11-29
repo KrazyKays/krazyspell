@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { LESSONS } from '../../src/data/lessons';
 import { GLYPHS, circleById, glyphById } from '../../src/data/glyphs';
 import { meetsRequirement, readSeal, unmetRequirements } from '../../src/core/spell';
-import type { LessonDef, SealDraft } from '../../src/core/types';
+import { PACT_REQUIREMENT, readPact } from '../../src/core/pact';
+import type { LessonDef, SealDraft, SpellRequirement } from '../../src/core/types';
 
 /** Tableau contractuel de docs/COUNCIL.md. */
 const BIBLE: { id: string; rank: number; requires: string[]; teaches: string[]; flags?: string[] }[] = [
@@ -24,6 +25,8 @@ const BIBLE: { id: string; rank: number; requires: string[]; teaches: string[]; 
   { id: 'l-echo-voile', rank: 3, requires: ['l-interdits'], teaches: ['echo', 'voile'], flags: ['chapitre-4'] },
   { id: 'l-duel', rank: 3, requires: ['l-echo-voile'], teaches: [], flags: ['chapitre-4'] },
   { id: 'l-memoire-temps', rank: 3, requires: ['l-echo-voile'], teaches: ['memoire', 'temps'], flags: ['chapitre-5'] },
+  // Acte 3
+  { id: 'l-pacte', rank: 4, requires: ['l-memoire-temps'], teaches: [], flags: ['chapitre-9'] },
 ];
 
 const ACT1 = BIBLE.filter((b) => !b.flags).map((b) => b.id);
@@ -35,6 +38,8 @@ const ACT1 = BIBLE.filter((b) => !b.flags).map((b) => b.id);
 const FLAG_GUARANTEES: Record<string, string[]> = {
   'chapitre-4': ACT1,
   'chapitre-5': [...ACT1, 'l-echo-voile'],
+  // Acte 3 : `chapitre-9` suit la fin de l’acte 2, dont les quêtes principales exigent l-echo-voile et l-memoire-temps.
+  'chapitre-9': [...ACT1, 'l-echo-voile', 'l-memoire-temps'],
 };
 
 const CHARACTERS = [
@@ -46,7 +51,10 @@ const CHARACTERS = [
 const SAVOIR_BY_RANK: Record<number, [number, number]> = { 0: [10, 14], 1: [14, 18], 2: [18, 22], 3: [22, 26] };
 /** Leçons de l’acte 2 (conditionnées par un drapeau) : 24 à 30 de savoir. */
 const SAVOIR_ACT2: [number, number] = [24, 30];
-const isAct2 = (l: LessonDef) => (l.requiresFlags?.length ?? 0) > 0;
+/** Leçon de l’acte 3 (rang 4) : 30 à 36 de savoir. */
+const SAVOIR_ACT3: [number, number] = [30, 36];
+const isAct3 = (l: LessonDef) => l.rank >= 4;
+const isAct2 = (l: LessonDef) => (l.requiresFlags?.length ?? 0) > 0 && !isAct3(l);
 
 const S = (core: string, ...ring: (string | null)[]): SealDraft => ({
   circle: 'simple',
@@ -58,6 +66,13 @@ const D = (core: string, ...ring: (string | null)[]): SealDraft => ({
   circle: 'double',
   core,
   ring: [...ring, null, null, null, null, null].slice(0, 5),
+  ink: 'commune',
+});
+
+const E = (core: string, ...ring: (string | null)[]): SealDraft => ({
+  circle: 'etoile',
+  core,
+  ring: [...ring, null, null, null, null, null, null, null].slice(0, 7),
   ink: 'commune',
 });
 
@@ -96,6 +111,9 @@ const SOLUTIONS: Record<string, SealDraft[]> = {
   'l-duel#1': [S('roche', 'inversion', 'equilibre'), D('echo', 'roche', 'liaison', 'equilibre')],
   'l-memoire-temps#0': [S('echo', 'memoire', 'sphere'), S('echo', 'sphere', 'memoire')],
   'l-memoire-temps#1': [S('lueur', 'temps', 'persistance')],
+  // Acte 3
+  'l-pacte#0': [E('echo', 'souffle', 'liaison', 'equilibre', 'sphere', 'persistance')],
+  'l-pacte#1': [E('echo', 'seuil', 'temps', 'equilibre', 'miroir'), E('echo', 'temps', 'seuil', 'miroir', 'equilibre')],
 };
 
 /**
@@ -220,6 +238,19 @@ const QUIZ_CHECKS: Record<string, QuizCheck[]> = {
   ],
   'l-memoire-temps#2': [{ draft: S('flamme', 'temps', 'persistance'), stability: 85, duration: 'durable' }],
   'l-memoire-temps#3': [{ draft: S('echo', 'memoire', 'temps'), stability: 70, status: 'stable' }],
+  // Acte 3 (Cercle étoilé)
+  'l-pacte#0': [
+    { draft: E('echo'), stability: 85, power: 4, ink: 4 },
+    { draft: S('echo'), stability: 90, power: 2, ink: 2 },
+  ],
+  'l-pacte#1': [
+    { draft: E('echo', 'equilibre', 'seuil', 'miroir', 'temps'), stability: 80, ink: 18, status: 'stable' },
+    { draft: E('echo', 'seuil', 'temps', 'equilibre', 'miroir'), stability: 100, ink: 18 },
+  ],
+  'l-pacte#2': [
+    { draft: E('echo', 'seuil', 'ancrage', 'persistance', 'miroir', 'equilibre', 'temps'), stability: 100, duration: 'permanent', ink: 28 },
+  ],
+  'l-pacte#3': [{ draft: E('echo', 'inversion', 'equilibre', 'miroir'), stability: 100, element: 'silence', ink: 14 }],
 };
 
 const byId = new Map(LESSONS.map((l) => [l.id, l]));
@@ -243,16 +274,20 @@ function knownGlyphs(l: LessonDef): Set<string> {
   return known;
 }
 
-/** Cercles disponibles : simple ; double seulement si l-double-cercle est garanti (ou en cours, ou acte 2). */
+/**
+ * Cercles disponibles : simple ; double seulement si l-double-cercle est garanti (ou en cours, ou acte 2) ;
+ * étoilé à partir du rang 4 (son rang dans `CIRCLES`).
+ */
 function allowedCircles(l: LessonDef): Set<string> {
   const c = new Set(['simple']);
   if (l.id === 'l-double-cercle' || ancestors(l).has('l-double-cercle')) c.add('double');
+  if (l.rank >= circleById.get('etoile')!.rank) c.add('etoile');
   return c;
 }
 
 describe('leçons — conformité à la bible', () => {
-  it('contient exactement les 17 leçons, dans l’ordre, avec rang, requires, drapeaux et teaches identiques', () => {
-    expect(LESSONS).toHaveLength(17);
+  it('contient exactement les 18 leçons, dans l’ordre, avec rang, requires, drapeaux et teaches identiques', () => {
+    expect(LESSONS).toHaveLength(18);
     expect(LESSONS.map((l) => l.id)).toEqual(BIBLE.map((b) => b.id));
     for (const b of BIBLE) {
       const l = byId.get(b.id)!;
@@ -290,7 +325,7 @@ describe('leçons — conformité à la bible', () => {
 
   it('récompenses : savoir selon le rang, sans glyphes enseignés', () => {
     for (const l of LESSONS) {
-      const [min, max] = isAct2(l) ? SAVOIR_ACT2 : SAVOIR_BY_RANK[l.rank];
+      const [min, max] = isAct3(l) ? SAVOIR_ACT3 : isAct2(l) ? SAVOIR_ACT2 : SAVOIR_BY_RANK[l.rank];
       expect(l.rewards.savoir, l.id).toBeGreaterThanOrEqual(min);
       expect(l.rewards.savoir, l.id).toBeLessThanOrEqual(max);
       if (l.rewards.ink !== undefined) {
@@ -303,10 +338,10 @@ describe('leçons — conformité à la bible', () => {
 });
 
 describe('leçons — structure pédagogique', () => {
-  it('8 à 14 étapes, textes non vides', () => {
+  it('8 à 14 étapes (16 pour l’acte 3), textes non vides', () => {
     for (const l of LESSONS) {
       expect(l.steps.length, l.id).toBeGreaterThanOrEqual(8);
-      expect(l.steps.length, l.id).toBeLessThanOrEqual(14);
+      expect(l.steps.length, l.id).toBeLessThanOrEqual(isAct3(l) ? 16 : 14);
       expect(l.title.length).toBeGreaterThan(0);
       expect(l.summary.length).toBeGreaterThan(0);
       for (const s of l.steps) {
@@ -333,14 +368,46 @@ describe('leçons — structure pédagogique', () => {
     }
   });
 
-  it('seule l-duel n’enseigne aucun glyphe : ni observe ni trace, mais des quiz et des défis', () => {
+  it('seules l-duel et l-pacte n’enseignent aucun glyphe : ni observe ni trace, mais des quiz et des défis', () => {
     const empty = LESSONS.filter((l) => l.teaches.length === 0);
-    expect(empty.map((l) => l.id)).toEqual(['l-duel']);
-    const duel = empty[0];
-    expect(duel.mentor).toBe('oriane');
-    expect(duel.steps.some((s) => s.type === 'trace' || s.type === 'observe')).toBe(false);
-    expect(duel.steps.filter((s) => s.type === 'quiz').length).toBeGreaterThanOrEqual(3);
-    expect(duel.steps.filter((s) => s.type === 'challenge')).toHaveLength(2);
+    expect(empty.map((l) => l.id)).toEqual(['l-duel', 'l-pacte']);
+    expect(byId.get('l-duel')!.mentor).toBe('oriane');
+    expect(byId.get('l-pacte')!.mentor).toBe('ysaline');
+    for (const l of empty) {
+      expect(l.steps.some((s) => s.type === 'trace' || s.type === 'observe'), l.id).toBe(false);
+      expect(l.steps.filter((s) => s.type === 'quiz').length, l.id).toBeGreaterThanOrEqual(3);
+      expect(l.steps.filter((s) => s.type === 'challenge'), l.id).toHaveLength(2);
+    }
+  });
+
+  it('acte 3 (l-pacte) : 12 à 16 étapes, 3 ou 4 quiz, 2 défis (Cercle étoilé, pacte consenti), Isaure et Anselme, fin vers la Source', () => {
+    const l = byId.get('l-pacte')!;
+    expect(l.steps.length).toBeGreaterThanOrEqual(12);
+    expect(l.steps.length).toBeLessThanOrEqual(16);
+    const quizzes = l.steps.filter((s) => s.type === 'quiz').length;
+    expect(quizzes).toBeGreaterThanOrEqual(3);
+    expect(quizzes).toBeLessThanOrEqual(4);
+    const speakers = l.steps.flatMap((s) => (s.type === 'dialogue' ? [s.speaker] : []));
+    expect(speakers).toContain('plume-grise');
+    expect(speakers).toContain('anselme');
+    const challenges = l.steps.filter((s) => s.type === 'challenge');
+    expect(challenges).toHaveLength(2);
+    // (a) Cercle étoilé sous contrainte d’encre et de stabilité ; (b) l’exigence du pacte consenti (pact.ts).
+    const [a, b] = challenges.map((c) => (c.type === 'challenge' ? c.requirement : {}));
+    expect(a.maxInk).toBeDefined();
+    expect(a.minStability).toBeDefined();
+    expect(b).toEqual(PACT_REQUIREMENT);
+    for (const d of SOLUTIONS['l-pacte#0']) expect(d.circle).toBe('etoile');
+    for (const d of SOLUTIONS['l-pacte#1']) expect(readPact(d, readSeal(d)).kind).toBe('pacte');
+    const last = l.steps[l.steps.length - 1];
+    expect(last.type === 'dialogue' && /Source/.test(last.text)).toBe(true);
+  });
+
+  it('le défi (a) de l-pacte exige le Cercle étoilé : ni le simple ni le double n’y suffisent', () => {
+    const [sol] = SOLUTIONS['l-pacte#0'];
+    const req = (byId.get('l-pacte')!.steps.find((s) => s.type === 'challenge') as { requirement: SpellRequirement }).requirement;
+    expect(meetsRequirement(readSeal({ ...sol, circle: 'double', ring: sol.ring.slice(0, 5) }), req)).toBe(false);
+    expect(meetsRequirement(readSeal(D('echo', 'souffle', 'liaison', 'sphere', 'persistance')), req)).toBe(false);
   });
 
   it('acte 2 : 10 à 14 étapes, 3 ou 4 quiz, 2 défis', () => {

@@ -165,3 +165,51 @@ Les 4 glyphes de l’acte 2 sont de **rang 3** (Scribe) : l’acte 2 commence au
 | `d-copiste-gris` | `monastere` | « Le copiste gris » | sceaux à lecture voilée |
 | `d-gardien-cime` | `cime` | « Le gardien de la Cime » | sceaux différés (Temps) |
 | `d-plume-grise` | `cime` | `plume-grise` | duel final |
+
+---
+
+# Acte 3 — « Le Nouveau Pacte » (jalon 0.5)
+
+## Systèmes (moteur, déjà implémentés)
+
+| Système | Règle | Fichiers |
+|---|---|---|
+| **Choix de scène** | `StoryScene.choice = { prompt, options: [{ id, text, flags, reply? }] }`. Le choix est proposé à la fin de la scène ; chaque option pose ses drapeaux ; un choix par scène, définitif. | `types.ts`, `game.ts` (`choose`) |
+| **Les sept mains** | on choisit **7** mains parmi 8 candidats : `ysaline`, `plume-grise` (Isaure), `oriane`, `basile`, `anselme`, `sentinelle` (Aubin), `jessamine`, `tibo`. Celui qu’on laisse compte autant. Drapeaux posés : `main:<id>` pour chaque main, et `sept-mains`. | `pact.ts`, `game.ts` (`setHands`), écran `#/mains` |
+| **Le sceau final** | tracé à la Source (écran `#/pacte`, Cercle étoilé). Sa NATURE est le choix moral : **pacte consenti** (contient Écho, Seuil, Miroir, Équilibre, Temps ; ni Ancrage ni Inversion ; stabilité ≥ 85) → drapeau `pacte-consenti` ; **second ancrage** (ancré et permanent) → `second-ancrage` ; **effacement** (contient l’Inversion, non ancré) → `effacement`. Dans tous les cas : `sceau-final-trace`. | `pact.ts`, `game.ts` (`traceFinalSeal`) |
+| **Respect des Interdits** | `state.transgressions` compte chaque fois que le joueur a frôlé le Premier Interdit (ancrer dans un vivant), sur toute la partie. | `game.ts` |
+| **Épilogue composé** | `src/data/endings.ts` : liste ordonnée de fragments `{ id, when, title?, lines }`. Conditions `when` : `flags`, `notFlags`, `handsInclude`, `handsExclude`, `maxTransgressions`, `minTransgressions`. Tous les fragments dont la condition est remplie sont joués, dans l’ordre, après le drapeau `fin-acte-3`. | `pact.ts` (`composeEnding`) |
+| **Objectif de quête** | `{ type: 'flag', flag, text }` (ex. `sept-mains`, `sceau-final-trace`). | `types.ts` |
+
+## Lieux
+
+| id | Nom | Déblocage |
+|---|---|---|
+| `hameaux` | Les Hameaux gris | quête `q7-retour` |
+| `concile` | Le Concile de la Cime | quête `q7-la-voix-de-jessamine` |
+| `source` | La Source sous la Cime | quête `q8-sept-mains` |
+
+## Personnages ajoutés
+
+| id | Nom | Rôle |
+|---|---|---|
+| `archiviste` | (nom à inventer par le siège Lore) | Grand Archiviste de l’Ordre, au Concile. Veut tracer le **second ancrage** pour gagner un siècle. Pas un monstre : un homme terrifié par la crue. On le désarme en duel. |
+
+## Chapitres, quêtes, drapeaux
+
+- **Chapitre 7 — Le Val divisé.** Scène d’ouverture sur `fin-acte-2` → pose `chapitre-7`. Quêtes : `q7-retour` (redescendre avec Isaure ; débloque `hameaux`), `q7-hameaux-gris` (énigmes des Hameaux, duel `d-hameau`), `q7-la-voix-de-jessamine` (la vérité se répand ; débloque `concile`). Fin : `chapitre-8`.
+- **Chapitre 8 — Le Concile.** `q8-concile` (le Concile hésite : second ancrage ?), `q8-le-grand-archiviste` (duel `d-grand-archiviste`), `q8-sept-mains` (objectif `flag: sept-mains` ; débloque `source`). Fin : `chapitre-9`.
+- **Chapitre 9 — Le Nouveau Pacte.** `q9-la-source` (énigmes de la Source), `q9-le-pacte` (leçon `l-pacte`, objectif `flag: sceau-final-trace`). La scène déclenchée par `sceau-final-trace` pose `fin-acte-3`, puis l’épilogue composé est joué.
+- Choix de scènes attendus (drapeaux contractuels, utilisés par l’épilogue) :
+  - `s-plume-d-isaure` : rendre sa plume à Isaure (`plume-rendue`) ou la garder (`plume-gardee`) ;
+  - `s-voix-de-jessamine` : répandre la vérité dans tout le Val (`verite-repandue`) ou la réserver au Concile (`verite-reservee`) ;
+  - `s-concile` : prendre la parole contre le second ancrage (`voix-au-concile`) ou laisser parler les maîtres (`silence-au-concile`) ;
+  - `s-plume-haute` : confier la Plume Haute à Oriane (`oriane-maitresse`) ou demander à Ysaline de rester (`ysaline-reste`).
+
+## Leçon, duels
+
+| id | type | détails |
+|---|---|---|
+| `l-pacte` | leçon | rang 4, requiert `l-memoire-temps`, drapeaux `['chapitre-9']`, n’enseigne aucun glyphe ; mentor `ysaline` (avec `plume-grise` et `anselme`) ; Cercle étoilé, composition d’un pacte consenti, relecture du Deuxième Interdit comme règle de consentement. |
+| `d-hameau` | duel | `hameaux`, un Ratureur des villages à l’encre grise |
+| `d-grand-archiviste` | duel | `concile`, adversaire `archiviste` |

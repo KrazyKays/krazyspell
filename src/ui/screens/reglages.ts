@@ -2,10 +2,31 @@ import type { App, Screen } from '../app';
 import { h } from '../dom';
 import { screenHeader, section } from '../common';
 import { clearState, exportState, importState, saveState } from '../../core/save';
+import { applySettings } from '../settings';
+import { audio } from '../audio';
+import { t } from '../../i18n';
 
 export const reglagesScreen: Screen = {
   render(app: App) {
     const s = app.game.state;
+    type Flag = 'highContrast' | 'voice' | 'sound' | 'music';
+    const toggle = (key: Flag, label: string) =>
+      h(
+        'label',
+        { class: 'check-row' },
+        h('input', {
+          type: 'checkbox',
+          checked: !!s.settings[key],
+          onchange: (e: Event) => {
+            s.settings[key] = (e.target as HTMLInputElement).checked;
+            applySettings(s.settings);
+            if (key === 'music' || key === 'sound') audio.unlock();
+            saveState(s);
+          },
+        }),
+        ' ',
+        label,
+      );
     const code = h('textarea', { class: 'code', rows: 4, readonly: true, 'aria-label': 'Code de sauvegarde' }, exportState(s));
     const importArea = h('textarea', { class: 'code', rows: 4, placeholder: 'Colle ici un code de sauvegarde…', 'aria-label': 'Importer' });
     const motion = h('input', {
@@ -22,8 +43,51 @@ export const reglagesScreen: Screen = {
       null,
       screenHeader('Réglages'),
       section(
-        'Confort',
-        h('label', { class: 'check-row' }, motion, ' Réduire les animations'),
+        t('Confort et accessibilité'),
+        h('label', { class: 'check-row' }, motion, ' ', t('Réduire les animations')),
+        toggle('highContrast', t('Contraste renforcé')),
+        toggle('voice', t('Lire les dialogues à voix haute (synthèse vocale du navigateur)')),
+        h(
+          'label',
+          { class: 'check-row' },
+          t('Langue') + ' : ',
+          h(
+            'select',
+            {
+              onchange: (e: Event) => {
+                s.settings.lang = (e.target as HTMLSelectElement).value as 'fr' | 'en';
+                try { localStorage.setItem('atelier-des-sceaux/lang', s.settings.lang); } catch { /* */ }
+                saveState(s);
+                location.reload();
+              },
+            },
+            h('option', { value: 'fr', selected: (s.settings.lang ?? 'fr') === 'fr' }, 'Français'),
+            h('option', { value: 'en', selected: s.settings.lang === 'en' }, 'English (traduction partielle)'),
+          ),
+        ),
+      ),
+      section(
+        t('Son'),
+        toggle('sound', t('Bruitages (plume, sceaux, pages)')),
+        toggle('music', t('Musique d’ambiance')),
+        h(
+          'label',
+          { class: 'check-row' },
+          t('Volume') + ' ',
+          h('input', {
+            type: 'range',
+            min: 0,
+            max: 1,
+            step: 0.05,
+            value: s.settings.volume ?? 0.5,
+            'aria-label': t('Volume'),
+            oninput: (e: Event) => {
+              s.settings.volume = Number((e.target as HTMLInputElement).value);
+              applySettings(s.settings);
+              saveState(s);
+            },
+          }),
+        ),
       ),
       section(
         'Sauvegarde',

@@ -1,8 +1,8 @@
 import type { LessonDef } from '../core/types';
 
 /**
- * Les 17 leçons (14 de l’acte 1 à la Plume Haute, 3 de l’acte 2 en route vers la Cime ;
- * ids contractuels : docs/COUNCIL.md).
+ * Les 18 leçons (14 de l’acte 1 à la Plume Haute, 3 de l’acte 2 en route vers la Cime,
+ * 1 de l’acte 3 avant la Source ; ids contractuels : docs/COUNCIL.md).
  *
  * Chaque leçon suit le cycle « découvrir → observer → tracer → comprendre → appliquer ».
  * Tous les chiffres cités (stabilité, puissance, encre) sont exacts au regard de
@@ -1628,6 +1628,119 @@ export const LESSONS: LessonDef[] = [
         type: 'dialogue',
         speaker: 'anselme',
         text: 'Vous apprenez vite. Trop vite pour un vieil homme qui a des choses à avouer. Venez demain aux archives du monastère : il y a un registre que je n’ai pas le courage d’ouvrir seul.',
+      },
+    ],
+  },
+  // ───────────────────────────── Acte 3 — Le Nouveau Pacte (rang 4) ─────────────────────────────
+  {
+    id: 'l-pacte',
+    title: 'Le Nouveau Pacte',
+    summary: 'Le Cercle étoilé, un grand anneau à ordonner ; et le sceau qu’on trace avec quelqu’un plutôt que sur lui.',
+    mentor: 'ysaline',
+    requires: ['l-memoire-temps'],
+    requiresFlags: ['chapitre-9'],
+    rank: 4,
+    teaches: [],
+    rewards: { savoir: 34, ink: 12 },
+    steps: [
+      {
+        type: 'dialogue',
+        speaker: 'narrateur',
+        text: 'La dernière nuit avant la Source, on vous a prêté une cellule du Concile. Sur la table, Ysaline a déroulé une feuille immense et tracé, d’un seul compas, un cercle où s’inscrit une étoile à sept branches. Isaure, la Plume grise, est assise au bord du lit, les bras croisés ; frère Anselme tient le registre raturé contre sa poitrine.',
+      },
+      {
+        type: 'dialogue',
+        speaker: 'ysaline',
+        text: 'Le Cercle étoilé. Sept emplacements, un à chaque pointe. L’étoile tire sur le trait : base 85 au lieu de 90. En échange, elle porte loin — +2 de puissance — et elle boit : tout ce que tu dessines dedans coûte le double d’encre, cœur compris. On ne le trace pas pour allumer une bougie. On le trace quand il faut tout dire dans un seul sceau.',
+      },
+      {
+        type: 'quiz',
+        question: 'Un Écho seul, au centre d’un Cercle étoilé, l’anneau vide. Que lit la table (stabilité, puissance, encre) ?',
+        choices: ['90, puissance 2, 2 d’encre', '85, puissance 4, 4 d’encre', '85, puissance 4, 2 d’encre', '90, puissance 4, 4 d’encre'],
+        answer: 1,
+        explanation: 'Base de l’étoile 85, Écho 0 : 85. Puissance : 2 (Écho) + 2 (étoile) = 4. Encre : 2 (Écho) × 2 = 4. Au cercle simple, le même Écho lit 90, puissance 2, 2 d’encre : l’étoile double la voix et double la note. Elle ne se justifie que si l’on a besoin de sa portée ou de ses sept places.',
+      },
+      {
+        type: 'dialogue',
+        speaker: 'plume-grise',
+        text: 'Sur un grand anneau, on se perd. Trois places, tout se touche ; sept, presque rien ne se touche, et chaque vide coupe le fil. Alors on choisit qui va au nord — le glyphe qui coûte le plus, puisque la tête divise sa pénalité par deux — et on fait une chaîne : chaque glyphe à côté de celui qui l’aime. Les Ratureurs m’ont appris ça. Pour effacer vite.',
+      },
+      {
+        type: 'quiz',
+        question: 'Isaure trace un Écho au centre de l’étoile ; au nord l’Équilibre, puis le Seuil, le Miroir et le Temps, et trois places vides. Le pacte en demande 85. Que lit la table, et que faut-il changer ?',
+        choices: [
+          '80 : l’Équilibre en tête ne rend rien et aucun voisin ne s’accorde. Seuil au nord, puis Temps, Équilibre, Miroir : 100.',
+          '95 : l’Équilibre en tête protège tout l’anneau.',
+          '80 : il faut ajouter une Atténuation, l’ordre ne change rien.',
+          '65 : instable, l’étoile est trop grande pour quatre glyphes.',
+        ],
+        answer: 0,
+        explanation: '85 + 0 (Écho) − 10 (Seuil) − 5 (Miroir) + 15 (Équilibre) − 5 (Temps) = 80. L’Équilibre n’a pas de pénalité à diviser : en tête, il ne rend rien ; Équilibre–Seuil, Seuil–Miroir, Miroir–Temps ne s’accordent pas : 80, trop peu. Seuil au nord : +5 (85) ; puis Seuil ⟷ Temps, Temps ⟷ Équilibre, Équilibre ⟷ Miroir : +8 trois fois, 109, plafonné à 100. Mêmes glyphes, même encre (9 × 2 = 18) : seul l’ordre a changé.',
+      },
+      {
+        type: 'challenge',
+        text: 'Avant de descendre, Ysaline veut laisser aux Hameaux une veille qui chante toute la nuit : un Chant en Sphère, durable, puissance 4 ou plus, stabilité 90 ou plus, et pas plus de 24 d’encre. Trace-la dans le Cercle étoilé.',
+        requirement: { element: 'chant', form: 'sphere', duration: 'durable', minPower: 4, minStability: 90, maxInk: 24 },
+        hint: 'Le Chant demande l’Écho, le Souffle et la Liaison ; la Persistance aime la Sphère. Au cercle double, ce Chant n’atteint que 3 de puissance : l’étoile donne le +2 qui manque, mais sans Équilibre (qui aime la Liaison) elle ne passe pas 90. Un sixième glyphe crèverait le plafond d’encre.',
+      },
+      {
+        type: 'dialogue',
+        speaker: 'anselme',
+        text: 'Le registre dit tout, maintenant que je l’ai lu jusqu’au bout. Les sept fondateurs n’ont pas demandé au Dormeur. Ils ont ancré, parce que la crue venait. Et le Deuxième Interdit — ne jamais effacer le sceau d’autrui sans son consentement —, nous l’avons appris comme une règle de propriété. C’est une règle de consentement. Elle ne protège pas le sceau. Elle protège celui qu’il engage.',
+      },
+      {
+        type: 'dialogue',
+        speaker: 'ysaline',
+        text: 'Alors nous ne traçons pas sur lui : nous traçons avec lui. Écho au centre, parce qu’un pacte commence par une question — on lui demande, on ne lui dit pas. Le Seuil, parce qu’un pacte est une porte qu’on ouvre ensemble : rien n’arrive s’il ne la franchit pas. Il peut refuser. Un sceau qui ne laisse pas refuser n’est pas un pacte.',
+      },
+      {
+        type: 'dialogue',
+        speaker: 'plume-grise',
+        text: 'Le Miroir, parce que le sceau revient d’abord sur celui qui le trace : on répond, on n’ordonne pas, et on s’engage soi-même avant d’engager l’autre. L’Équilibre, pour que personne ne prenne plus qu’il ne donne — ni lui, ni nous. Moi, j’ai effacé des sceaux toute ma vie sans demander à personne. Je ne savais pas qu’on pouvait en tracer un qui écoute.',
+      },
+      {
+        type: 'dialogue',
+        speaker: 'anselme',
+        text: 'Et le Temps. Si les Sources se libèrent d’un coup, c’est la crue que les fondateurs craignaient. Différé, c’est un réveil : il se fait après, à son heure, pas à la nôtre. Mais pas d’Ancrage : ce serait l’enchaîner une seconde fois. Et pas d’Inversion : ce serait effacer sans rien proposer.',
+      },
+      {
+        type: 'quiz',
+        question: 'Au Concile, le Grand Archiviste avait proposé : « Gardez vos cinq glyphes, et ajoutez seulement Ancrage et Persistance. » Seuil au nord, Ancrage, Persistance, Miroir, Équilibre, Temps. La table lit 100. Qu’a-t-il tracé ?',
+        choices: [
+          'Un pacte consenti, plus solide que le nôtre.',
+          'Un second ancrage : ancré et permanent. Les cinq glyphes n’y changent rien ; la stabilité ne dit pas si l’autre a consenti.',
+          'Un effacement : la Persistance retourne le cœur.',
+          'Rien : sept glyphes ne tiennent pas dans l’étoile.',
+        ],
+        answer: 1,
+        explanation: '85 − 10 − 5 − 5 − 5 + 15 − 5 = 70 ; Seuil en tête +5 (75) ; Seuil ⟷ Ancrage, Ancrage ⟷ Persistance, Miroir ⟷ Équilibre, Équilibre ⟷ Temps : +8 quatre fois, 107, plafonné à 100. Ancrage + Persistance : durée permanente. Un sceau ancré et permanent est un second ancrage, quelle que soit la beauté du reste : on y enferme le Seuil, la porte ne s’ouvre plus que d’un côté. Et il coûte 14 × 2 = 28 d’encre.',
+      },
+      {
+        type: 'quiz',
+        question: 'Un Ratureur des Hameaux trace dans l’étoile : Écho au centre ; Inversion au nord, puis Équilibre et Miroir. Il lit 100, et il dit : « Je ne fais que rendre le Dormeur à lui-même. » Pourquoi le Deuxième Interdit le condamne-t-il ?',
+        choices: [
+          'Il ne le condamne pas : à 100, un sceau ne fait de tort à personne.',
+          'Parce que l’Inversion est toujours interdite.',
+          'Parce que l’Inversion retourne le Son en Silence : il efface le premier sceau sans rien proposer, et sans avoir rien demandé à celui qu’il engage.',
+        ],
+        answer: 2,
+        explanation: '85 − 15 (Inversion) + 15 (Équilibre) − 5 (Miroir) = 80 ; Inversion en tête : +7 (87) ; Inversion ⟷ Équilibre, Équilibre ⟷ Miroir : +16, 103, plafonné à 100 — et 7 × 2 = 14 d’encre. L’Inversion fait du Son un Silence : c’est un effacement. L’Inversion n’est pas interdite en soi (tu as déjà tracé des Silences) ; ce qui l’est, c’est d’effacer ce qui engage autrui sans son consentement. Il n’y a pas d’Écho qui demande : il n’y a qu’un Silence.',
+      },
+      {
+        type: 'dialogue',
+        speaker: 'ysaline',
+        text: 'Trois sceaux, donc, et la table les distingue sans pitié. Ancré et permanent : un second ancrage. Une Inversion, sans ancre : un effacement. Écho, Seuil, Miroir, Équilibre, Temps, ni Ancrage ni Inversion, et une main assez sûre pour 85 : un pacte. La différence n’est pas dans la stabilité. Elle est dans la question qu’on pose.',
+      },
+      {
+        type: 'challenge',
+        text: 'Compose le pacte, ici, sur la feuille, avant de le tracer pour de vrai : un Son (ou un Chant) qu’on peut refuser (Seuil), qui revient sur toi (Miroir), différé (Temps), jamais ancré, stabilité 85 ou plus — avec l’Équilibre, et sans Inversion.',
+        requirement: { element: ['son', 'chant'], triggered: true, self: true, delayed: true, anchored: false, minStability: 85 },
+        hint: 'Le Seuil pénalise le plus : mets-le au nord. Puis fais une chaîne : le Seuil aime le Temps, le Temps aime l’Équilibre, l’Équilibre aime le Miroir. Pas de vide entre eux.',
+      },
+      {
+        type: 'dialogue',
+        speaker: 'ysaline',
+        text: 'C’est juste. Je n’ai plus rien à t’apprendre — seulement à te suivre. Prends les sept mains avec toi et descends à la Source. Là-bas, ce n’est plus une leçon : c’est une question. Et c’est lui qui répondra.',
       },
     ],
   },

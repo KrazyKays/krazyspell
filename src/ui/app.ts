@@ -4,6 +4,8 @@
 import { Game, type Notice } from '../core/game';
 import { saveState } from '../core/save';
 import { h, clear, rich, put, trapFocus } from './dom';
+import { audio, speak } from './audio';
+import { t } from '../i18n';
 import { CHARACTERS } from '../data/characters';
 import type { StoryScene } from '../core/types';
 
@@ -26,7 +28,9 @@ export type Route =
   | 'enigme'
   | 'duel'
   | 'defis'
-  | 'editeur';
+  | 'editeur'
+  | 'mains'
+  | 'pacte';
 
 const NAV: { route: Route; label: string; icon: string }[] = [
   { route: 'atelier', label: 'Atelier', icon: '⌂' },
@@ -117,7 +121,7 @@ export class App {
     const specials = Object.entries(s.specialInks).filter(([, n]) => n > 0);
     clear(this.header);
     this.header.append(
-      h('a', { class: 'brand', href: '#/atelier' }, h('span', { class: 'brand-mark' }, '✒'), h('span', null, 'L’Atelier des Sceaux')),
+      h('a', { class: 'brand', href: '#/atelier' }, h('span', { class: 'brand-mark' }, '✒'), h('span', null, t('L’Atelier des Sceaux'))),
       h(
         'div',
         { class: 'player' },
@@ -127,13 +131,13 @@ export class App {
           'div',
           { class: 'xp', title: next ? `${s.savoir} / ${next.savoir} savoir pour devenir ${next.title}` : `${s.savoir} savoir` },
           h('div', { class: 'xp-fill', style: `width:${pct}%` }),
-          h('span', { class: 'xp-label' }, next ? `${s.savoir} / ${next.savoir} savoir` : `${s.savoir} savoir`),
+          h('span', { class: 'xp-label' }, next ? t('{a} / {b} savoir', { a: s.savoir, b: next.savoir }) : t('{a} savoir', { a: s.savoir })),
         ),
       ),
       h(
         'div',
         { class: 'resources' },
-        h('span', { class: 'res', title: 'Jour' }, `☼ Jour ${s.day}`),
+        h('span', { class: 'res', title: 'Jour' }, `☼ ${t('Jour {n}', { n: s.day })}`),
         (() => {
           const w = this.game.weather();
           return h('span', { class: 'res weather', title: `${w.name} — ${w.text}` }, `${w.icon} ${w.name}`);
@@ -159,7 +163,7 @@ export class App {
           'a',
           { href: `#/${n.route}`, class: `navlink${active === n.route ? ' active' : ''}`, 'aria-current': active === n.route ? 'page' : null },
           h('span', { class: 'nav-icon', 'aria-hidden': 'true' }, n.icon),
-          h('span', { class: 'nav-label' }, n.label),
+          h('span', { class: 'nav-label' }, t(n.label)),
           badges[n.route] ? h('span', { class: 'badge' }, String(badges[n.route])) : null,
         ),
       );
@@ -170,6 +174,8 @@ export class App {
 
   /** Notifications : celles qui arrivent en rafale (un lancer, une quête…) sont regroupées en une seule. */
   toast(kind: Notice['kind'] | string, text: string) {
+    if (kind === 'erreur') audio.error();
+    else if (kind === 'decouverte' || kind === 'rang') audio.discover();
     const now = Date.now();
     const last = this.lastToast;
     if (last && now - last.at < 700 && last.el.isConnected && last.lines < 5 && kind !== 'erreur') {
@@ -195,30 +201,84 @@ export class App {
   playPendingScene() {
     if (this.overlay) return;
     const sc = this.game.nextScene();
-    if (sc) this.playScene(sc);
+    if (sc) return this.playScene(sc);
+    // Fin du jeu : l’épilogue composé se joue une fois, après la dernière scène.
+    if (this.game.hasFlag('fin-acte-3') && !this.game.state.ending) this.playEpilogue();
   }
 
-  playScene(sc: StoryScene, onEnd?: () => void) {
+  /** Joue l’épilogue composé (fragments retenus selon les choix, les mains et les Interdits). */
+  playEpilogue() {
+    const frags = this.game.computeEnding();
+    const lines = frags.flatMap((f) => [
+      ...(f.title ? [{ speaker: 'narrateur', text: `**${f.title}**` }] : []),
+      ...f.lines,
+    ]);
+    if (!lines.length) return;
+    this.playScene({ id: 'epilogue', title: 'Épilogue — Le Nouveau Pacte', trigger: { type: 'start' }, lines }, undefined, false);
+  }
+
+  playScene(sc: StoryScene, onEnd?: () => void, persist = true) {
     let i = 0;
+    const lines = [...sc.lines];
     const box = h('div', { class: 'dialogue', role: 'dialog', 'aria-modal': 'true', 'aria-label': sc.title });
     const overlay = h('div', { class: 'overlay scene-overlay' }, box);
     this.overlay = overlay;
     trapFocus(box);
     document.body.append(overlay);
+    const choicePending = () => !!sc.choice && !this.game.state.choices[sc.id];
+    let choosing = false;
     const finish = () => {
+      if (choicePending()) return showChoice();
       overlay.remove();
       this.overlay = null;
-      this.game.finishScene(sc.id);
+      audio.page();
+      speak('');
+      if (persist) this.game.finishScene(sc.id);
       onEnd?.();
       this.playPendingScene();
     };
+    const showChoice = () => {
+      if (choosing) return;
+      choosing = true;
+      clear(box);
+      put(
+        box,
+        h('p', { class: 'scene-title' }, sc.title),
+        h('p', { class: 'line choice-prompt' }, rich(this.fill(sc.choice!.prompt))),
+        h(
+          'div',
+          { class: 'choices scene-choices' },
+          ...sc.choice!.options.map((o) =>
+            h(
+              'button',
+              {
+                class: 'choice',
+                type: 'button',
+                onclick: () => {
+                  this.game.choose(sc.id, o.id);
+                  audio.seal(true);
+                  lines.push(...(o.reply ?? []));
+                  choosing = false;
+                  show();
+                },
+              },
+              rich(this.fill(o.text)),
+            ),
+          ),
+        ),
+        h('p', { class: 'small muted' }, t('Ce choix est définitif. Il comptera.')),
+      );
+      speak(this.fill(sc.choice!.prompt));
+      (box.querySelector('.choice') as HTMLElement | null)?.focus();
+    };
     const show = () => {
-      const line = sc.lines[i];
+      const line = lines[i];
       if (!line) return finish();
       clear(box);
       const ch = charById.get(line.speaker);
       const name = line.speaker === 'joueur' ? this.game.state.playerName : ch?.name ?? '';
       const narr = line.speaker === 'narrateur';
+      const last = i + 1 >= lines.length;
       put(
         box,
         h('p', { class: 'scene-title' }, sc.title),
@@ -227,15 +287,16 @@ export class App {
         h(
           'div',
           { class: 'dialogue-actions' },
-          h('button', { class: 'btn ghost small', type: 'button', onclick: finish }, 'Passer'),
-          h('span', { class: 'muted' }, `${i + 1} / ${sc.lines.length}`),
+          h('button', { class: 'btn ghost small', type: 'button', onclick: finish }, choicePending() ? t('Aller au choix') : t('Passer')),
+          h('span', { class: 'muted' }, `${i + 1} / ${lines.length}`),
           h(
             'button',
-            { class: 'btn primary', type: 'button', autofocus: true, onclick: () => { i++; show(); } },
-            i + 1 < sc.lines.length ? 'Continuer' : 'Fermer',
+            { class: 'btn primary', type: 'button', autofocus: true, onclick: () => { i++; audio.page(); show(); } },
+            !last ? t('Continuer') : choicePending() ? t('Choisir…') : t('Fermer'),
           ),
         ),
       );
+      speak(`${narr ? '' : name + '. '}${this.fill(line.text).replace(/\*/g, '')}`);
       (box.querySelector('.btn.primary') as HTMLElement | null)?.focus();
     };
     overlay.addEventListener('keydown', (e) => {
@@ -249,7 +310,7 @@ export class App {
   }
 
   /** Boîte modale générique. */
-  modal(title: string, content: Node, actions: { label: string; primary?: boolean; onClick?: () => void }[] = [{ label: 'Fermer', primary: true }]) {
+  modal(title: string, content: Node, actions: { label: string; primary?: boolean; onClick?: () => void }[] = [{ label: t('Fermer'), primary: true }]) {
     const opener = document.activeElement as HTMLElement | null;
     const close = () => {
       overlay.remove();

@@ -98,6 +98,8 @@ export function nextSteps(app: App): { text: string; route: string; param?: stri
       o.type === 'lesson' ? { route: 'lecon', param: o.lesson }
       : o.type === 'puzzle' ? { route: 'enigme', param: o.puzzle }
       : o.type === 'duel' ? { route: 'duel', param: o.duel }
+      : o.type === 'flag' && o.flag === 'sept-mains' ? { route: 'mains' }
+      : o.type === 'flag' && o.flag === 'sceau-final-trace' ? { route: 'pacte' }
       : o.type === 'visit' ? { route: 'lieu', param: o.location }
       : o.type === 'cast' || o.type === 'saveSpell' || o.type === 'discover' ? { route: 'table' }
       : o.type === 'commissions' || o.type === 'craft' ? { route: 'atelier' }

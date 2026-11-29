@@ -7,6 +7,7 @@
  * révéler une propriété de glyphe, débloquer un rang, qui débloque des leçons…
  */
 import type {
+  EndingFragment,
   DailyRecord,
   Commission,
   GameState,
@@ -23,6 +24,8 @@ import { readSeal, meetsRequirement, draftGlyphIds, parseEntry, type ReadContext
 import { WEATHERS, weatherById, type WeatherDef } from '../data/weather';
 import { TOOLS, toolById, toolSlots, type ToolEffect } from '../data/tools';
 import { masteryByGlyph } from '../data/mastery';
+import { ENDING_FRAGMENTS } from '../data/endings';
+import { readPact, composeEnding, HAND_CANDIDATES, HANDS_COUNT, type PactKind } from './pact';
 import { DAILY_TIERS, tierGlyphs } from '../data/archetypes';
 import { generatePuzzle, frenchDate } from './generator';
 import type { CustomPuzzle } from './share';
@@ -101,7 +104,7 @@ export function newState(playerName: string): GameState {
     commissionsDone: 0,
     pendingScenes: [],
     log: [],
-    settings: { reducedMotion: false, textSpeed: 1 },
+    settings: { reducedMotion: false, textSpeed: 1, sound: true, music: false, volume: 0.5, voice: false, highContrast: false, lang: 'fr' },
     tools: [],
     equipped: [],
     ligatures: [],
@@ -109,6 +112,10 @@ export function newState(playerName: string): GameState {
     duelsWon: {},
     dailyRecords: {},
     customPuzzles: [],
+    choices: {},
+    hands: [],
+    transgressions: 0,
+    ending: null,
   };
 }
 
@@ -523,6 +530,48 @@ export class Game {
     this.changed();
   }
 
+  // ─────────── Acte 3 : choix, sept mains, sceau final, épilogue (jalon 0.5) ───────────
+  choose(sceneId: string, optionId: string) {
+    const sc = sceneById.get(sceneId);
+    const opt = sc?.choice?.options.find((o) => o.id === optionId);
+    if (!opt || this.state.choices[sceneId]) return;
+    this.state.choices[sceneId] = optionId;
+    for (const f of opt.flags) this.setFlag(f);
+    this.changed();
+  }
+  setHands(ids: string[]): string | null {
+    const uniq = [...new Set(ids)].filter((x) => HAND_CANDIDATES.includes(x));
+    if (uniq.length !== HANDS_COUNT) return `Il faut exactement ${HANDS_COUNT} mains.`;
+    this.state.hands = uniq;
+    for (const h of HAND_CANDIDATES) this.state.flags = this.state.flags.filter((f) => f !== `main:${h}`);
+    for (const h of uniq) this.state.flags.push(`main:${h}`);
+    this.setFlag('sept-mains');
+    this.changed();
+    return null;
+  }
+  /** Trace le sceau final. Renvoie sa nature, ou ce qui manque à un pacte. */
+  traceFinalSeal(draft: SealDraft): { kind: PactKind | null; missing: string[]; error?: string } {
+    if (this.hasFlag('sceau-final-trace')) return { kind: null, missing: [], error: 'Le sceau final est déjà tracé.' };
+    const preview = this.read(draft, true);
+    const reading = readPact(draft, preview);
+    if (!reading.kind) return reading;
+    const res = this.cast(draft);
+    if (res.error) return { ...reading, error: res.error };
+    this.setFlag(reading.kind === 'pacte' ? 'pacte-consenti' : reading.kind === 'ancrage' ? 'second-ancrage' : 'effacement');
+    this.setFlag('sceau-final-trace');
+    this.changed();
+    return reading;
+  }
+  /** Compose et fige l’épilogue (une fois le drapeau `fin-acte-3` posé). */
+  computeEnding(): EndingFragment[] {
+    const frags = composeEnding(ENDING_FRAGMENTS, this.state);
+    if (!this.state.ending && this.hasFlag('fin-acte-3')) {
+      this.state.ending = frags.map((f) => f.id);
+      this.changed();
+    }
+    return frags;
+  }
+
   // ─────────── Duels ───────────
   duelAvailable(id: string) {
     const d = DUELS.find((x) => x.id === id);
@@ -581,6 +630,7 @@ export class Game {
   }
 
   discover(name: string) {
+    if (name === 'Le Premier Interdit') this.state.transgressions += 1;
     if (this.state.discoveries.includes(name)) return false;
     this.state.discoveries.push(name);
     this.notify('decouverte', `Découverte : ${name}`);
@@ -763,6 +813,8 @@ export class Game {
         return s.spells.length > 0;
       case 'duel':
         return (s.duelsWon[o.duel] ?? 0) > 0;
+      case 'flag':
+        return s.flags.includes(o.flag);
       case 'cast':
         return prog >= (o.count ?? 1);
     }

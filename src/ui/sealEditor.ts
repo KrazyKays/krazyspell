@@ -12,6 +12,7 @@
 import type { App } from './app';
 import type { SealDraft, SpellEffect, SpellRequirement } from '../core/types';
 import { h, s, clear, put } from './dom';
+import { audio } from './audio';
 import { glyphIcon, FAMILY_COLORS, FAMILY_NAMES } from './glyph';
 import { GLYPHS, circleById, glyphById, inkById } from '../data/glyphs';
 import { ELEMENTS } from '../data/elements';
@@ -61,6 +62,8 @@ export class SealEditor {
   private reading = h('div', { class: 'reading' });
   private paletteEl = h('div', { class: 'palette' });
   private toolbar = h('div', { class: 'seal-toolbar' });
+  /** Annonce pour les lecteurs d’écran : la lecture du sceau après chaque modification. */
+  private live = h('div', { class: 'sr-only', role: 'status', 'aria-live': 'polite' });
   private dragFrom: Slot | null = null;
   /** Dernier résultat de lancer, affiché juste sous le bouton (lisible sur mobile). */
   private lastResult: { lines: string[]; ok: boolean } | null = null;
@@ -78,6 +81,7 @@ export class SealEditor {
       { class: `seal-editor${o.compact ? ' compact' : ''}` },
       this.toolbar,
       h('div', { class: 'seal-main' }, this.paletteEl, h('div', { class: 'seal-center' }, this.sealHost), this.reading),
+      this.live,
     );
     this.renderAll();
   }
@@ -271,6 +275,7 @@ export class SealEditor {
   }
 
   private autoPlace(id: string) {
+    audio.quill();
     const g = glyphById.get(id);
     if (g?.family === 'coeur' && !this.draft.core) this.draft.core = id;
     else {
@@ -431,6 +436,14 @@ export class SealEditor {
       };
       group.addEventListener('click', activate);
       group.addEventListener('keydown', (e) => {
+        if (['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp'].includes(e.key)) {
+          e.preventDefault();
+          const all = [...this.sealHost.querySelectorAll<SVGGElement>('.slot')];
+          const i = all.indexOf(group);
+          const step = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : -1;
+          all[(i + step + all.length) % all.length]?.focus();
+          return;
+        }
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
           activate();
@@ -501,6 +514,7 @@ export class SealEditor {
     const eff = this.effect();
     const stab = eff.stability;
     const label = { stable: 'Stable', instable: 'Instable', echec: 'Rupture', incomplet: 'Incomplet' }[eff.status];
+    this.live.textContent = `${label}, stabilité ${stab}. ${describeEffect(eff)} Encre ${eff.inkCost}.`;
     this.reading.append(
       h('h3', null, 'Lecture du sceau'),
       h(
@@ -573,6 +587,7 @@ export class SealEditor {
               const d = structuredClone(this.draft);
               const e = this.effect();
               this.renderSeal(true);
+              audio.seal(e.status === 'stable' || e.status === 'instable');
               this.o.onCast!(d, e);
               setTimeout(() => this.renderAll(), 900);
             },

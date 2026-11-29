@@ -386,7 +386,8 @@ export type QuestObjective =
   | { type: 'commissions'; count: number; text: string }
   | { type: 'rank'; level: number; text: string }
   | { type: 'saveSpell'; text: string }
-  | { type: 'duel'; duel: string; text: string };
+  | { type: 'duel'; duel: string; text: string }
+  | { type: 'flag'; flag: string; text: string };
 
 export interface QuestDef {
   id: string;
@@ -466,6 +467,38 @@ export interface StoryScene {
   lines: { speaker: string; text: string }[];
   /** Drapeaux posés à la fin de la scène. */
   setsFlags?: string[];
+  /** Choix proposé à la fin de la scène (jalon 0.5) : chaque option pose ses drapeaux. */
+  choice?: SceneChoice;
+}
+
+export interface SceneChoice {
+  prompt: string;
+  options: {
+    id: string;
+    text: string;
+    flags: string[];
+    /** Répliques jouées juste après le choix. */
+    reply?: { speaker: string; text: string }[];
+  }[];
+}
+
+/** Condition d’un fragment d’épilogue (jalon 0.5). */
+export interface EndingCondition {
+  flags?: string[];
+  notFlags?: string[];
+  /** Les sept mains doivent inclure / exclure ces personnages. */
+  handsInclude?: string[];
+  handsExclude?: string[];
+  maxTransgressions?: number;
+  minTransgressions?: number;
+}
+
+/** Fragment d’épilogue : l’épilogue est composé des fragments dont la condition est remplie, dans l’ordre. */
+export interface EndingFragment {
+  id: string;
+  when: EndingCondition;
+  title?: string;
+  lines: { speaker: string; text: string }[];
 }
 
 // ───────────────────────────── Sauvegarde ─────────────────────────────
@@ -503,7 +536,17 @@ export interface GameState {
   pendingScenes: string[];
   /** Journal des derniers événements. */
   log: { day: number; text: string }[];
-  settings: { reducedMotion: boolean; textSpeed: number };
+  settings: {
+    reducedMotion: boolean;
+    textSpeed: number;
+    /** Jalon 0.5 : son, lecture à voix haute, contraste, langue. */
+    sound?: boolean;
+    music?: boolean;
+    volume?: number;
+    voice?: boolean;
+    highContrast?: boolean;
+    lang?: 'fr' | 'en';
+  };
   // ─── Jalon 0.2 ───
   /** Outils d'atelier fabriqués. */
   tools: string[];
@@ -521,6 +564,15 @@ export interface GameState {
   dailyRecords: Record<string, DailyRecord>;
   /** Énigmes créées ou importées par le joueur. */
   customPuzzles: import('./share').CustomPuzzle[];
+  // ─── Jalon 0.5 ───
+  /** Choix faits dans les scènes (id de scène → id d’option). */
+  choices: Record<string, string>;
+  /** Les sept mains choisies pour défaire le premier sceau. */
+  hands: string[];
+  /** Nombre de fois où le joueur a frôlé le Premier Interdit. */
+  transgressions: number;
+  /** Fin atteinte (ids des fragments d’épilogue), une fois l’acte 3 terminé. */
+  ending: string[] | null;
 }
 
 // ───────────────────────────── Duels de sceaux (jalon 0.3) ─────────────────────────────

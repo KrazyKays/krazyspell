@@ -1,7 +1,7 @@
 import type { Character } from '../core/types';
 
 /**
- * Personnages des actes 1 et 2 (ids contractuels, voir docs/COUNCIL.md).
+ * Personnages des actes 1 à 3 (ids contractuels, voir docs/COUNCIL.md).
  * Les couleurs sont des teintes d'encre, choisies pour rester lisibles
  * (contraste ≥ 7:1) sur le fond parchemin #f4ead5 ; en mode sombre,
  * main.css les éclaircit par `color-mix` sur `--who`.
@@ -87,6 +87,15 @@ export const CHARACTERS: Character[] = [
     description:
       'On ne le voit pas : on le devine, à la pente trop régulière d’un glacier, à une chaleur sous la neige, à une respiration qui passe dans la montagne toutes les heures. Les Sources du Val sont sa sève. Il ne parle presque jamais, et quand il parle, c’est par échos : il reprend vos propres mots, et leur donne un autre sens.',
     color: '#14424a',
+  },
+  // ─────────── Acte 3 — Le Nouveau Pacte ───────────
+  {
+    id: 'archiviste',
+    name: 'Mathurin Lescure',
+    title: 'Grand Archiviste de l’Ordre',
+    description:
+      'Soixante-dix ans, une robe noire brossée chaque matin, des lunettes cerclées de corne et un trousseau de clefs qui n’ouvrent plus rien depuis que les Archives sont sous l’eau. Jeune archiviste, il a tenu la porte des registres la nuit de la Grande Crue, jusqu’à ce que l’eau lui arrive au menton. Il n’a jamais cessé de l’entendre monter. Ce n’est pas un homme cruel : c’est un homme qui compte les années comme on compte des sacs de sable.',
+    color: '#463c2a',
   },
   {
     id: 'narrateur',

@@ -488,3 +488,32 @@ textarea.code { width: 100%; font-family: ui-monospace, monospace; font-size: 0.
   .editor-item { grid-template-columns: 2rem 1fr; }
   .editor-item select, .editor-item .btn { grid-column: 2; }
 }
+
+/* ───────── Jalon 0.5 : accessibilité, choix, sept mains, pacte ───────── */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+:root.high-contrast {
+  --paper: #fffdf7; --paper-2: #f3ecd9; --paper-3: #e4d8bb; --card: #ffffff;
+  --ink: #0d0a17; --ink-soft: #241d33; --muted: #3d3546; --line: #5c4d34; --line-soft: #8a7752;
+  --accent: #8a1f0c; --accent-2: #0b3f66; --ok: #11581f; --warn: #6b4400; --ko: #8f1406;
+}
+@media (prefers-color-scheme: dark) {
+  :root.high-contrast {
+    --paper: #07060b; --paper-2: #121019; --paper-3: #1d1a27; --card: #0d0b13;
+    --ink: #ffffff; --ink-soft: #ebe4d4; --muted: #cfc6b4; --line: #b9ac90; --line-soft: #8f846f;
+    --accent: #ffad94; --accent-2: #a8d4ff; --ok: #9ff0a8; --warn: #ffd27a; --ko: #ff9d8f;
+  }
+}
+:root.high-contrast :focus-visible { outline: 3px solid var(--accent-2); outline-offset: 3px; }
+:root.high-contrast .slot-bg { stroke-width: 2.5; }
+.lang-switch { display: flex; gap: 0.3rem; justify-content: center; }
+.lang-switch .btn.active { border-color: var(--ink); font-weight: 600; }
+.scene-choices .choice { font-size: 1.02rem; }
+.choice-prompt { font-weight: 600; }
+.hands { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 0.6rem; }
+.hand { text-align: left; font: inherit; color: var(--ink); border: 1px solid var(--line); background: var(--paper); border-radius: 10px; padding: 0.6rem 0.7rem; cursor: pointer; display: flex; flex-direction: column; gap: 0.2rem; }
+.hand[aria-pressed='true'] { border-color: var(--ok); box-shadow: inset 3px 0 0 var(--ok); }
+.hand[aria-pressed='false'] { opacity: 0.75; }
+.hand strong { font-family: var(--font-title); font-size: 1.1rem; }
+.pact-reading { border-radius: 10px; padding: 0.6rem 0.8rem; border: 1px dashed var(--line); margin-bottom: 0.6rem; }
+.pact-reading.pacte { border-style: solid; border-color: var(--ok); }
+.pact-reading.ancrage, .pact-reading.effacement { border-style: solid; border-color: var(--ko); }
