@@ -14,6 +14,7 @@
  */
 import type { EndingCondition, EndingFragment, GameState, SealDraft, SpellEffect, SpellRequirement } from './types';
 import { draftGlyphIds, unmetRequirements } from './spell';
+import { t } from '../i18n';
 
 export const PACT_GLYPHS = ['echo', 'seuil', 'miroir', 'equilibre', 'temps'];
 export const PACT_FORBIDDEN = ['ancrage', 'inversion'];
@@ -44,21 +45,22 @@ export function readPact(draft: SealDraft, effect: SpellEffect): PactReading {
   if (ok && effect.anchored && effect.duration === 'permanent') return { kind: 'ancrage', missing: [] };
   if (ok && ids.includes('inversion') && !effect.anchored) return { kind: 'effacement', missing: [] };
   const missing = [
-    ...PACT_GLYPHS.filter((g) => !ids.includes(g)).map((g) => `Le pacte demande le glyphe ${GLYPH_LABEL[g]}.`),
-    ...PACT_FORBIDDEN.filter((g) => ids.includes(g)).map((g) => `Le pacte refuse ${GLYPH_LABEL[g]}.`),
+    ...PACT_GLYPHS.filter((g) => !ids.includes(g)).map((g) => t('Le pacte demande le glyphe {glyph}.', { glyph: GLYPH_LABEL[g] })),
+    ...PACT_FORBIDDEN.filter((g) => ids.includes(g)).map((g) => t('Le pacte refuse {glyph}.', { glyph: GLYPH_LABEL[g] })),
     ...unmetRequirements(effect, PACT_REQUIREMENT),
   ];
   return { kind: missing.length ? null : 'pacte', missing: [...new Set(missing)] };
 }
 
+// Accesseurs : traduits à la lecture, une fois la langue choisie.
 const GLYPH_LABEL: Record<string, string> = {
-  echo: 'Écho (on lui demande)',
-  seuil: 'Seuil (une porte qu’on ouvre ensemble)',
-  miroir: 'Miroir (répondre plutôt qu’ordonner)',
-  equilibre: 'Équilibre',
-  temps: 'Temps (un réveil, pas une crue)',
-  ancrage: 'l’Ancrage',
-  inversion: 'l’Inversion',
+  get echo() { return t('Écho (on lui demande)'); },
+  get seuil() { return t('Seuil (une porte qu’on ouvre ensemble)'); },
+  get miroir() { return t('Miroir (répondre plutôt qu’ordonner)'); },
+  get equilibre() { return t('Équilibre'); },
+  get temps() { return t('Temps (un réveil, pas une crue)'); },
+  get ancrage() { return t('l’Ancrage'); },
+  get inversion() { return t('l’Inversion'); },
 };
 
 export function conditionMet(c: EndingCondition, s: Pick<GameState, 'flags' | 'hands' | 'transgressions'>): boolean {

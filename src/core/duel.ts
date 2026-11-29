@@ -24,6 +24,7 @@
 import type { DuelDef, SealDraft, SpellEffect } from './types';
 import { readSeal } from './spell';
 import { COUNTERS, ELEMENTS } from '../data/elements';
+import { t } from '../i18n';
 
 export const PERFECT_STABILITY = 90;
 
@@ -92,13 +93,13 @@ export interface ThreatResult {
 }
 
 /** Évalue un contre-sceau face à une menace (sans muter l’état). */
-export function judge(answer: SpellEffect | null, t: Threat, decoyUsed: boolean): ThreatResult {
-  const te = t.effect;
+export function judge(answer: SpellEffect | null, threat: Threat, decoyUsed: boolean): ThreatResult {
+  const te = threat.effect;
   const tel = te.elements[0];
   const name = ELEMENTS[tel]?.name ?? '?';
-  const base = { threat: t, resolutionLoss: 0, concentrationLoss: 0 };
+  const base = { threat, resolutionLoss: 0, concentrationLoss: 0 };
   const ok = answer && (answer.status === 'stable' || answer.status === 'instable');
-  if (!ok || !answer) return { ...base, verdict: 'touche', concentrationLoss: te.power, text: `Le sceau de ${name} t’atteint de plein fouet.` };
+  if (!ok || !answer) return { ...base, verdict: 'touche', concentrationLoss: te.power, text: t('Le sceau de {name} t’atteint de plein fouet.', { name }) };
   const ael = answer.elements[0];
   const counters = COUNTERS[tel] ?? [];
   const rightElement = counters.includes(ael);
@@ -109,24 +110,24 @@ export function judge(answer: SpellEffect | null, t: Threat, decoyUsed: boolean)
       verdict: perfect ? 'contre-parfait' : 'contre',
       resolutionLoss: perfect ? 2 : 1,
       text: perfect
-        ? `Contre parfait : ton ${ELEMENTS[ael].name} défait son ${name} sans une bavure. L’adversaire vacille.`
-        : `Contre : ton ${ELEMENTS[ael].name} dissipe son ${name}.`,
+        ? t('Contre parfait : ton {mine} défait son {name} sans une bavure. L’adversaire vacille.', { mine: ELEMENTS[ael].name, name })
+        : t('Contre : ton {mine} dissipe son {name}.', { mine: ELEMENTS[ael].name, name }),
     };
   }
   if (answer.self && ael === tel && answer.power >= te.power)
-    return { ...base, verdict: 'renvoi', resolutionLoss: 2, text: `Renvoi : ton Miroir lui retourne son propre ${name}. Sa plume tremble.` };
+    return { ...base, verdict: 'renvoi', resolutionLoss: 2, text: t('Renvoi : ton Miroir lui retourne son propre {name}. Sa plume tremble.', { name }) };
   if (answer.form === 'rempart' && answer.power >= te.power && !te.vectors.includes('spirale'))
-    return { ...base, verdict: 'parade', text: `Parade : ton rempart arrête son ${name}.` };
+    return { ...base, verdict: 'parade', text: t('Parade : ton rempart arrête son {name}.', { name }) };
   if (answer.illusory && answer.status === 'stable' && !decoyUsed)
-    return { ...base, verdict: 'leurre', text: `Leurre : son ${name} s’abat sur ton illusion. Il ne s’y laissera pas prendre deux fois.` };
+    return { ...base, verdict: 'leurre', text: t('Leurre : son {name} s’abat sur ton illusion. Il ne s’y laissera pas prendre deux fois.', { name }) };
   if (rightElement)
     return {
       ...base,
       verdict: 'partiel',
       concentrationLoss: Math.ceil(te.power / 2),
-      text: `Bon élément, mais trop faible (${answer.power} contre ${te.power}) : son ${name} passe à moitié.`,
+      text: t('Bon élément, mais trop faible ({mine} contre {theirs}) : son {name} passe à moitié.', { mine: answer.power, theirs: te.power, name }),
     };
-  return { ...base, verdict: 'touche', concentrationLoss: te.power, text: `Ton sceau ne répond pas à son ${name}, qui t’atteint.` };
+  return { ...base, verdict: 'touche', concentrationLoss: te.power, text: t('Ton sceau ne répond pas à son {name}, qui t’atteint.', { name }) };
 }
 
 const rank = (r: ThreatResult) => r.resolutionLoss * 100 - r.concentrationLoss;
@@ -183,12 +184,12 @@ export function playRound(state: DuelState, def: DuelDef, answer: SpellEffect | 
   }
   if (answer?.delayed && answer.status !== 'echec') {
     state.guard = answer;
-    state.log.unshift('⧗ Ton contre-sceau reste en garde pour la passe suivante.');
+    state.log.unshift(t('⧗ Ton contre-sceau reste en garde pour la passe suivante.'));
   }
   if (answer?.memorized && answerDraft && answer.status !== 'echec') state.memory = answerDraft;
 
   state.incomingLate = cur.effect.delayed ? [cur] : [];
-  if (cur.effect.delayed) state.log.unshift('⧗ Son sceau ne s’est pas encore abattu : il arrivera à la passe suivante.');
+  if (cur.effect.delayed) state.log.unshift(t('⧗ Son sceau ne s’est pas encore abattu : il arrivera à la passe suivante.'));
   state.round += 1;
   if (state.resolution <= 0) {
     state.resolution = 0;
@@ -198,7 +199,7 @@ export function playRound(state: DuelState, def: DuelDef, answer: SpellEffect | 
     state.outcome = 'defaite';
   } else if (state.round >= maxRounds(def)) {
     state.outcome = 'defaite';
-    state.log.unshift('Le duel s’éternise : tu cèdes à l’épuisement.');
+    state.log.unshift(t('Le duel s’éternise : tu cèdes à l’épuisement.'));
   }
   return results;
 }

@@ -412,7 +412,8 @@ export class Game {
   learnGlyph(id: string) {
     const g = glyphById.get(id);
     if (!g || this.knows(id)) return;
-    this.state.glyphs[id] = 1;
+    // Nouvelle partie + : la main se souvient du niveau atteint au cycle précédent.
+    this.state.glyphs[id] = Math.max(1, Math.min(4, this.state.glyphMemory?.[id] ?? 1));
     // Premier glyphe : les commissions du jour 1 (vides faute de glyphe connu) sont tirées
     // tout de suite, plutôt que d’annoncer « toutes honorées » jusqu’au lendemain.
     if (this.knownGlyphs().length === 1 && this.state.commissions.length === 0 && this.state.commissionsDone === 0) this.generateCommissions();
@@ -495,6 +496,15 @@ export class Game {
     if (!this.generated.has(id))
       this.generated.set(id, generatePuzzle(`libre#${seed}#${tier}`, tierGlyphs(tier), { id, title: `Énigme du Val n° ${seed}` }));
     return this.generated.get(id) ?? null;
+  }
+  /** Énigme remixée (Nouvelle partie +) : première réussite récompensée, puis records. */
+  completeRemix(id: string, stars: number, reward: Reward) {
+    const done = (this.state.remixDone ??= {});
+    if (!done[id]) {
+      done[id] = stars;
+      this.grant(reward, 'Énigme remixée');
+    } else if (stars > done[id]) done[id] = stars;
+    this.changed();
   }
   completeDaily(date: string, rec: DailyRecord) {
     const prev = this.state.dailyRecords[date];

@@ -2014,6 +2014,144 @@ export const PUZZLES: PuzzleDef[] = [
       'L’eau tombe dans la nappe, et ton Chant te revient au même instant, à Seuil, sans trembler. Sous la montagne, un souffle immense s’arrête, puis reprend, un peu plus lent. Ysaline te regarde longtemps. « Tu es prêt·e. Le vrai sceau ne sera pas plus difficile que celui-ci. Il sera seulement définitif. »',
     hint: 'Sept emplacements : Chant (Souffle, Liaison), sur toi (Miroir), à Seuil, qui dure, différé (Temps) — et l’Équilibre pour que rien ne tremble. Puis l’offrande.',
   },
+
+  // ─────────── Jalon 0.6 : la main sûre (règles à stabilité minimale) ───────────
+  {
+    id: 'p-stab-lettrine',
+    title: 'La lettrine d’or',
+    location: 'atelier',
+    intro:
+      'Ysaline a sorti de l’armoire un psautier enluminé, vieux de trois siècles. L’or de la grande lettrine est éteint ; une lumière le réveillerait. « Mais l’or ancien ne pardonne pas une main qui tremble, *{player}*. Une lumière parfaitement nette, ou rien. » Le pupitre, lui, est plongé dans l’ombre.',
+    entities: [
+      { id: 'lettrine', name: 'Lettrine enluminée', description: 'Un grand « V » d’or terni. Il ne supporte qu’une lumière d’une stabilité parfaite (95 ou plus).', zone: 'proche', tags: ['enluminure'], icon: '𝔙' },
+      { id: 'pupitre', name: 'Pupitre de lecture', description: 'Trop sombre pour lire quoi que ce soit.', zone: 'proche', tags: ['sombre'], icon: '📖' },
+    ],
+    goals: [
+      { entity: 'lettrine', hasTags: ['doree'], lacksTags: ['ternie'], text: 'Réveiller l’or de la lettrine sans le ternir.' },
+      { entity: 'pupitre', hasTags: ['eclaire'], text: 'Éclairer le pupitre.' },
+    ],
+    inkBudget: 10,
+    parInk: 5,
+    rules: [
+      {
+        id: 'p-stab-lettrine-nette',
+        element: ['lumiere', 'eclat'],
+        requires: ['enluminure'],
+        minStability: 95,
+        remove: ['enluminure'],
+        add: ['doree', 'lisible'],
+        text: 'Sous une lumière sans un frémissement, l’or de {name} s’éveille, ligne après ligne.',
+        discovery: 'La main sûre',
+      },
+      {
+        id: 'p-stab-lettrine-tremble',
+        element: ['lumiere', 'eclat'],
+        requires: ['enluminure'],
+        remove: ['enluminure'],
+        add: ['ternie'],
+        text: 'La lumière tremble à peine… mais assez pour que l’or de {name} se ternisse. Il fallait un sceau plus stable (95).',
+      },
+    ],
+    solution: [
+      { draft: seal('lueur', ['attenuation']), target: 'lettrine' },
+      { draft: seal('lueur'), target: 'pupitre' },
+    ],
+    requiresGlyphs: ['lueur', 'attenuation'],
+    rewards: { savoir: 25, ink: 4 },
+    conclusion:
+      'L’or a repris vie, et pas une écaille n’a sauté. Ysaline referme le psautier avec une infinie douceur : « La puissance, tout le monde en veut. La netteté, presque personne. C’est pourtant elle qui ouvre les livres anciens. »',
+    hint: 'Une Sphère de Lueur toucherait aussi la lettrine, avec une stabilité trop faible. Pour la lettrine, cherche un sceau à 95 de stabilité ou plus : l’Atténuation stabilise.',
+  },
+  {
+    id: 'p-stab-meule-fendue',
+    title: 'La meule de silex',
+    location: 'moulin',
+    intro:
+      'La meule dormante du moulin est fendue d’un bord à l’autre. Mère Galoche ne veut pas d’un bricolage : « Un Rempart de pierre, solide — quatre de puissance au moins — et tracé sans trembler, sinon le silex éclate. » L’auge de la roue, elle, est à sec.',
+    entities: [
+      { id: 'meule', name: 'Meule fendue', description: 'Une meule de silex fendue. Elle exige une pierre en Rempart de puissance 4, d’une stabilité d’au moins 90.', zone: 'proche', tags: ['fendue'], icon: '◍' },
+      { id: 'auge', name: 'Auge de la roue', description: 'Une auge de bois, vide.', zone: 'loin', tags: ['vide-eau'], icon: '⊔' },
+    ],
+    goals: [
+      { entity: 'meule', hasTags: ['reparee'], lacksTags: ['eclatee'], text: 'Réparer la meule sans la faire éclater.' },
+      { entity: 'auge', hasTags: ['plein'], text: 'Remplir l’auge de la roue.' },
+    ],
+    inkBudget: 18,
+    parInk: 11,
+    rules: [
+      {
+        id: 'p-stab-meule-fendue-reparee',
+        element: ['pierre'],
+        form: ['rempart'],
+        requires: ['fendue'],
+        minPower: 4,
+        minStability: 90,
+        remove: ['fendue'],
+        add: ['reparee'],
+        text: 'La pierre coule dans la fente de {name} et la referme sans une bulle.',
+        discovery: 'Réparer sans trembler',
+      },
+      {
+        id: 'p-stab-meule-fendue-eclatee',
+        element: ['pierre', 'magma', 'racine'],
+        requires: ['fendue'],
+        remove: ['fendue'],
+        add: ['eclatee'],
+        text: '{name} éclate sous un tracé trop faible ou trop tremblé. Il faudra recommencer.',
+      },
+    ],
+    solution: [
+      { draft: seal('roche', ['rempart'], 'double'), target: 'meule' },
+      { draft: seal('onde', ['rayon']), target: 'auge' },
+    ],
+    requiresGlyphs: ['roche', 'rempart', 'onde', 'rayon'],
+    rewards: { savoir: 30, materials: { 'noix-galle': 2 } },
+    conclusion:
+      'La meule tourne de nouveau, d’un bloc. Galoche passe le pouce sur la soudure et ne trouve rien. « Voilà du travail. Pas de l’esbroufe : du travail. »',
+    hint: 'Le Cercle double ajoute 1 de puissance sans faire trembler le sceau. Roche et Rempart s’entendent bien.',
+  },
+  {
+    id: 'p-stab-sceau-du-gardien',
+    title: 'Le sceau du gardien',
+    location: 'archives',
+    intro:
+      'Au fond des Archives, une porte porte un sceau de lumière ancien : il ne s’ouvre qu’à une Lueur lointaine, puissante (5) et d’une stabilité PARFAITE (100). Basile sourit dans le noir : « Les gardiens de l’Ordre n’ouvraient qu’aux mains sans défaut. Ou aux mains qui connaissent l’Équilibre. »',
+    entities: [
+      { id: 'porte', name: 'Porte au sceau de lumière', description: 'Elle n’accepte qu’une lumière de puissance 5 et de stabilité 100, venue de loin.', zone: 'loin', tags: ['sceau-gardien'], icon: '🚪' },
+      { id: 'registres', name: 'Registres moisis', description: 'Fragiles : ne les touche pas d’un sort trop puissant.', zone: 'proche', tags: ['fragile'], icon: '📚' },
+    ],
+    goals: [
+      { entity: 'porte', hasTags: ['ouverte'], text: 'Ouvrir la porte du gardien.' },
+      { entity: 'registres', lacksTags: ['brise'], text: 'Épargner les registres.' },
+    ],
+    inkBudget: 18,
+    parInk: 11,
+    rules: [
+      {
+        id: 'p-stab-sceau-du-gardien-ouvre',
+        element: ['lumiere', 'eclat'],
+        requires: ['sceau-gardien'],
+        minPower: 5,
+        minStability: 100,
+        remove: ['sceau-gardien'],
+        add: ['ouverte'],
+        text: 'La lumière parfaite épouse le vieux sceau de {name}, qui s’ouvre comme on reconnaît un ami.',
+        discovery: 'Le sceau parfait',
+      },
+      {
+        id: 'p-stab-sceau-du-gardien-refuse',
+        element: '*',
+        requires: ['sceau-gardien'],
+        text: '{name} reste close : le sceau du gardien exige une Lueur de puissance 5 ET une stabilité de 100.',
+      },
+    ],
+    solution: [{ draft: seal('lueur', ['amplification', 'rayon', 'equilibre'], 'double'), target: 'porte' }],
+    requiresGlyphs: ['lueur', 'amplification', 'rayon', 'equilibre'],
+    rewards: { savoir: 35, lore: [] },
+    conclusion:
+      'La porte s’ouvre sans un bruit. Derrière, des rayonnages intacts depuis la crue. Basile murmure : « Ce n’est pas la force qui ouvre. C’est la justesse. Retiens-le pour la Cime. »',
+    hint: 'Il faut de la puissance (Amplification, Cercle double) SANS perdre un point de stabilité : l’Équilibre divise les pénalités, et la tête du sceau adoucit le glyphe le plus instable.',
+  },
 ];
 
 export const puzzleById = new Map(PUZZLES.map((p) => [p.id, p]));

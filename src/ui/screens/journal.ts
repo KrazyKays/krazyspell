@@ -1,5 +1,6 @@
 import type { App, Screen } from '../app';
 import { h } from '../dom';
+import { newGamePlusButton } from '../ngplus';
 import { describeReward, screenHeader, section } from '../common';
 import { QUESTS } from '../../data/quests';
 import { t } from '../../i18n';
@@ -49,6 +50,7 @@ export const journalScreen: Screen = {
               h('a', { class: 'btn', href: '#/mains' }, s.hands.length ? t('Les sept mains (choisies)') : t('Choisir les sept mains')),
               g.hasFlag('sept-mains') ? h('a', { class: 'btn', href: '#/pacte' }, g.hasFlag('sceau-final-trace') ? t('Le sceau final (tracé)') : t('Tracer le sceau final')) : null,
               s.ending ? h('button', { class: 'btn primary', type: 'button', onclick: () => app.playEpilogue() }, t('Relire l’épilogue')) : null,
+              newGamePlusButton(app),
             ),
             h('p', { class: 'small muted' }, t('Interdits frôlés au cours de ton apprentissage : {n}.', { n: s.transgressions })),
           )

@@ -951,6 +951,24 @@ export const QUESTS: QuestDef[] = [
       'Sur la première page du septième carnet, Tibo a dessiné ton sceau, et sept mains autour. Il en a ajouté une huitième, toute petite, dans un coin. « C’est moi, au cas où. »',
     main: false,
   },
+  {
+    id: 'qs-main-sure',
+    title: 'La main sûre',
+    chapter: 3,
+    giver: 'basile',
+    description:
+      'Basile a une théorie : les plus vieux sceaux de l’Ordre ne réclament pas de la force, mais de la justesse. Il te propose trois épreuves où un tracé qui tremble, même un peu, gâche tout.',
+    requires: ['q3-sous-les-eaux'],
+    objectives: [
+      { type: 'puzzle', puzzle: 'p-stab-lettrine', text: 'Réveiller la lettrine d’or à l’atelier.' },
+      { type: 'puzzle', puzzle: 'p-stab-meule-fendue', text: 'Réparer la meule de silex du moulin.' },
+      { type: 'puzzle', puzzle: 'p-stab-sceau-du-gardien', text: 'Ouvrir le sceau du gardien, aux Archives.' },
+    ],
+    rewards: { savoir: 40, ink: 10 },
+    epilogue:
+      'Basile tâte ton dernier sceau du bout des doigts, comme on lit une page en relief. « Pas une bavure. Tu traces maintenant comme on tenait la plume avant la crue. »',
+    main: false,
+  },
 ];
 
 export const questById = new Map(QUESTS.map((q) => [q.id, q]));

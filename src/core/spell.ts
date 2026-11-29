@@ -37,6 +37,7 @@ import type {
 } from './types';
 import { circleById, glyphById, inkById } from '../data/glyphs';
 import { ELEMENTS, INVERSIONS, fuse } from '../data/elements';
+import { t } from '../i18n';
 
 export const STABLE_THRESHOLD = 70;
 export const FAIL_THRESHOLD = 40;
@@ -129,11 +130,11 @@ export function readSeal(draft: SealDraft, ctx: ReadContext = {}): SpellEffect {
   };
 
   if (!core) {
-    notes.push({ kind: 'erreur', text: 'Le centre du sceau est vide : il faut un glyphe-cœur.' });
+    notes.push({ kind: 'erreur', text: t('Le centre du sceau est vide : il faut un glyphe-cœur.') });
     return base;
   }
   if (core.family !== 'coeur') {
-    notes.push({ kind: 'erreur', text: `${core.name} n’est pas un cœur : il ne peut occuper le centre.` });
+    notes.push({ kind: 'erreur', text: t('{name} n’est pas un cœur : il ne peut occuper le centre.', { name: core.name }) });
     return { ...base, status: 'echec' };
   }
 
@@ -151,16 +152,16 @@ export function readSeal(draft: SealDraft, ctx: ReadContext = {}): SpellEffect {
     stability += ctx.inkAge.stability;
     notes.push({ kind: 'info', text: ctx.inkAge.label, delta: ctx.inkAge.stability });
   }
-  if (balanced) notes.push({ kind: 'info', text: 'L’Équilibre divise les pénalités de conflit par deux.' });
+  if (balanced) notes.push({ kind: 'info', text: t('L’Équilibre divise les pénalités de conflit par deux.') });
 
   // Ligatures
   for (const lig of ligatures) {
     if (lig.length > 2 || lig.some((g) => g.family === 'coeur')) {
       fatal = true;
-      notes.push({ kind: 'erreur', text: 'Une ligature unit exactement deux glyphes, et jamais un cœur.' });
+      notes.push({ kind: 'erreur', text: t('Une ligature unit exactement deux glyphes, et jamais un cœur.') });
     } else {
       stability += LIGATURE_STABILITY;
-      notes.push({ kind: 'info', text: `Ligature ${lig.map((g) => g.name).join('‿')} (tracé serré)`, delta: LIGATURE_STABILITY });
+      notes.push({ kind: 'info', text: t('Ligature {names} (tracé serré)', { names: lig.map((g) => g.name).join('‿') }), delta: LIGATURE_STABILITY });
     }
   }
 
@@ -170,7 +171,7 @@ export function readSeal(draft: SealDraft, ctx: ReadContext = {}): SpellEffect {
     const bonus = Math.floor(-head.stability / HEAD_DIVISOR);
     if (bonus) {
       stability += bonus;
-      notes.push({ kind: 'info', text: `Tête du sceau : ${head.name}, tracé en premier`, delta: bonus });
+      notes.push({ kind: 'info', text: t('Tête du sceau : {name}, tracé en premier', { name: head.name }), delta: bonus });
     }
   }
 
@@ -180,35 +181,35 @@ export function readSeal(draft: SealDraft, ctx: ReadContext = {}): SpellEffect {
   if (virtuosos.length) {
     const b = VIRTUOSO_STABILITY * virtuosos.length;
     stability += b;
-    notes.push({ kind: 'harmonie', text: `Virtuosité : ${virtuosos.map((g) => g.name).join(', ')}`, delta: b });
+    notes.push({ kind: 'harmonie', text: t('Virtuosité : {names}', { names: virtuosos.map((g) => g.name).join(', ') }), delta: b });
   }
 
   // Outils d’atelier
   if (ctx.tools?.largeCircleStability && circle.slots >= 5) {
     stability += ctx.tools.largeCircleStability;
-    notes.push({ kind: 'info', text: 'Compas d’argent (grand cercle)', delta: ctx.tools.largeCircleStability });
+    notes.push({ kind: 'info', text: t('Compas d’argent (grand cercle)'), delta: ctx.tools.largeCircleStability });
   }
 
   // 1. Structure
   const forms = present.filter((g) => g.family === 'forme');
   if (forms.length > 1) {
     fatal = true;
-    notes.push({ kind: 'erreur', text: 'Formes rivales : un sceau ne peut avoir qu’une seule forme.' });
+    notes.push({ kind: 'erreur', text: t('Formes rivales : un sceau ne peut avoir qu’une seule forme.') });
   }
   const ringCores = present.filter((g) => g.family === 'coeur');
   const liaison = has('liaison');
   if (ringCores.length > 1) {
     fatal = true;
-    notes.push({ kind: 'erreur', text: 'Trop de cœurs : un sceau ne marie que deux éléments.' });
+    notes.push({ kind: 'erreur', text: t('Trop de cœurs : un sceau ne marie que deux éléments.') });
   } else if (ringCores.length === 1 && !liaison) {
     fatal = true;
     notes.push({
       kind: 'erreur',
-      text: `Un second cœur (${ringCores[0].name}) sans Liaison déchire le sceau.`,
+      text: t('Un second cœur ({name}) sans Liaison déchire le sceau.', { name: ringCores[0].name }),
     });
   } else if (liaison && ringCores.length === 0) {
     stability -= 5;
-    notes.push({ kind: 'info', text: 'Liaison sans second cœur : le nœud ne retient rien.', delta: -5 });
+    notes.push({ kind: 'info', text: t('Liaison sans second cœur : le nœud ne retient rien.'), delta: -5 });
   }
 
   // 2. Relations adjacentes (anneau cyclique, un vide rompt l’adjacence)
@@ -234,11 +235,11 @@ export function readSeal(draft: SealDraft, ctx: ReadContext = {}): SpellEffect {
   for (const g of present) {
     if (related(core, g, 'harmonies')) {
       stability += CORE_HARMONY_BONUS;
-      notes.push({ kind: 'harmonie', text: `${core.name} (cœur) ⟷ ${g.name}`, delta: CORE_HARMONY_BONUS });
+      notes.push({ kind: 'harmonie', text: t('{core} (cœur) ⟷ {glyph}', { core: core.name, glyph: g.name }), delta: CORE_HARMONY_BONUS });
     } else if (related(core, g, 'conflicts')) {
       const p = penalty(CORE_TENSION_PENALTY);
       stability -= p;
-      notes.push({ kind: 'conflit', text: `Tension : ${core.name} (cœur) ✕ ${g.name}`, delta: -p });
+      notes.push({ kind: 'conflit', text: t('Tension : {core} (cœur) ✕ {glyph}', { core: core.name, glyph: g.name }), delta: -p });
     }
   }
 
@@ -248,33 +249,33 @@ export function readSeal(draft: SealDraft, ctx: ReadContext = {}): SpellEffect {
   if (amp > 1) {
     const p = 10 * (amp - 1);
     stability -= p;
-    notes.push({ kind: 'info', text: `Amplifications empilées (×${amp})`, delta: -p });
+    notes.push({ kind: 'info', text: t('Amplifications empilées (×{n})', { n: amp }), delta: -p });
   }
   if (amp && att) {
     stability -= 10;
-    notes.push({ kind: 'contradiction', text: 'Amplification et Atténuation s’annulent.', delta: -10 });
+    notes.push({ kind: 'contradiction', text: t('Amplification et Atténuation s’annulent.'), delta: -10 });
   }
   const persist = has('persistance');
   const ephem = has('ephemere');
   if (persist && ephem) {
     stability -= 10;
-    notes.push({ kind: 'contradiction', text: 'Persistance et Éphémère se contredisent : durée brève.', delta: -10 });
+    notes.push({ kind: 'contradiction', text: t('Persistance et Éphémère se contredisent : durée brève.'), delta: -10 });
   }
   const vectorGlyphs = present.filter((g) => g.family === 'vecteur');
   let vectors = [...new Set(vectorGlyphs.map((g) => g.vector!))] as VectorId[];
   if (vectorGlyphs.length > vectors.length) {
     stability -= 5;
-    notes.push({ kind: 'info', text: 'Vecteur redondant : le second ne fait rien.', delta: -5 });
+    notes.push({ kind: 'info', text: t('Vecteur redondant : le second ne fait rien.'), delta: -5 });
   }
   if (vectors.includes('elan') && vectors.includes('attraction')) {
     stability -= 10;
     if (head?.family === 'vecteur' && (head.vector === 'elan' || head.vector === 'attraction')) {
       const loser = head.vector === 'elan' ? 'attraction' : 'elan';
       vectors = vectors.filter((v) => v !== loser);
-      notes.push({ kind: 'contradiction', text: `Élan et Attraction s’opposent : ${head.name}, en tête, l’emporte.`, delta: -10 });
+      notes.push({ kind: 'contradiction', text: t('Élan et Attraction s’opposent : {name}, en tête, l’emporte.', { name: head.name }), delta: -10 });
     } else {
       vectors = vectors.filter((v) => v !== 'elan' && v !== 'attraction');
-      notes.push({ kind: 'contradiction', text: 'Élan et Attraction se neutralisent.', delta: -10 });
+      notes.push({ kind: 'contradiction', text: t('Élan et Attraction se neutralisent.'), delta: -10 });
     }
   }
   const otherDupes = present.filter(
@@ -283,19 +284,19 @@ export function readSeal(draft: SealDraft, ctx: ReadContext = {}): SpellEffect {
   if (otherDupes.length) {
     const p = 5 * otherDupes.length;
     stability -= p;
-    notes.push({ kind: 'info', text: 'Modulateur en double : redondance.', delta: -p });
+    notes.push({ kind: 'info', text: t('Modulateur en double : redondance.'), delta: -p });
   }
 
   // Faveur du jour
   const favored = (ctx.favored ?? []).filter((el) => core.element === el || ringCores.some((g) => g.element === el));
   if (favored.length) {
     stability += FAVOR_STABILITY;
-    notes.push({ kind: 'harmonie', text: `Faveur du jour${ctx.favorLabel ? ` (${ctx.favorLabel})` : ''}`, delta: FAVOR_STABILITY });
+    notes.push({ kind: 'harmonie', text: ctx.favorLabel ? t('Faveur du jour ({label})', { label: ctx.favorLabel }) : t('Faveur du jour'), delta: FAVOR_STABILITY });
   }
   // Accord parfait (outil) : aucun conflit ni tension
   if (ctx.tools?.harmonyStability && !notes.some((x) => x.kind === 'conflit' || x.kind === 'contradiction')) {
     stability += ctx.tools.harmonyStability;
-    notes.push({ kind: 'info', text: 'Diapason de cristal : aucun conflit', delta: ctx.tools.harmonyStability });
+    notes.push({ kind: 'info', text: t('Diapason de cristal : aucun conflit'), delta: ctx.tools.harmonyStability });
   }
 
   // 5. Inversion puis fusion
@@ -305,7 +306,7 @@ export function readSeal(draft: SealDraft, ctx: ReadContext = {}): SpellEffect {
     if (inv) {
       notes.push({
         kind: 'inversion',
-        text: `Inversion : ${ELEMENTS[element].name} → ${ELEMENTS[inv].name}`,
+        text: t('Inversion : {from} → {to}', { from: ELEMENTS[element].name, to: ELEMENTS[inv].name }),
       });
       element = inv;
     }
@@ -317,7 +318,7 @@ export function readSeal(draft: SealDraft, ctx: ReadContext = {}): SpellEffect {
       stability -= 10;
       notes.push({
         kind: 'fusion',
-        text: `Fusion : ${ELEMENTS[element].name} + ${ELEMENTS[second].name} → ${ELEMENTS[fused].name}`,
+        text: t('Fusion : {a} + {b} → {result}', { a: ELEMENTS[element].name, b: ELEMENTS[second].name, result: ELEMENTS[fused].name }),
         delta: -10,
       });
       element = fused;
@@ -325,7 +326,7 @@ export function readSeal(draft: SealDraft, ctx: ReadContext = {}): SpellEffect {
       stability -= 35;
       notes.push({
         kind: 'conflit',
-        text: `Dissonance : ${ELEMENTS[element].name} et ${ELEMENTS[second].name} ne se marient pas.`,
+        text: t('Dissonance : {a} et {b} ne se marient pas.', { a: ELEMENTS[element].name, b: ELEMENTS[second].name }),
         delta: -35,
       });
     }
@@ -333,7 +334,7 @@ export function readSeal(draft: SealDraft, ctx: ReadContext = {}): SpellEffect {
 
   // 6. Puissance, forme, durée
   let power = circle.power + ink.power + (ctx.inkAge?.power ?? 0) + (core.power ?? 0);
-  if (ctx.inkAge?.power) notes.push({ kind: 'info', text: `${ctx.inkAge.label} : puissance ${ctx.inkAge.power > 0 ? '+' : ''}${ctx.inkAge.power}` });
+  if (ctx.inkAge?.power) notes.push({ kind: 'info', text: t('{label} : puissance {power}', { label: ctx.inkAge.label, power: `${ctx.inkAge.power > 0 ? '+' : ''}${ctx.inkAge.power}` }) });
   for (const g of present) {
     if (g.family === 'coeur') continue; // le second cœur ne s’additionne pas : il se fond
     if (g.id === 'liaison' && ringCores.length === 0) continue; // un nœud vide ne renforce rien
@@ -373,7 +374,7 @@ export function readSeal(draft: SealDraft, ctx: ReadContext = {}): SpellEffect {
   else status = 'stable';
   if (status === 'instable') {
     power -= 1;
-    notes.push({ kind: 'info', text: 'Sceau instable : l’encre tremble, –1 de puissance.' });
+    notes.push({ kind: 'info', text: t('Sceau instable : l’encre tremble, –1 de puissance.') });
   }
   power = Math.max(1, power);
 
@@ -421,32 +422,32 @@ const asArray = <T>(v: T | T[] | undefined): T[] | undefined =>
 /** Liste des raisons pour lesquelles un effet ne satisfait pas une exigence (vide = satisfait). */
 export function unmetRequirements(e: SpellEffect, r: SpellRequirement): string[] {
   const out: string[] = [];
-  if (e.status === 'echec' || e.status === 'incomplet') out.push('Le sceau doit fonctionner.');
+  if (e.status === 'echec' || e.status === 'incomplet') out.push(t('Le sceau doit fonctionner.'));
   const els = asArray(r.element);
   if (els && !els.some((x) => e.elements.includes(x)))
-    out.push(`Élément attendu : ${els.map((x) => ELEMENTS[x].name).join(' ou ')}.`);
+    out.push(t('Élément attendu : {list}.', { list: els.map((x) => ELEMENTS[x].name).join(t(' ou ')) }));
   const forms = asArray(r.form);
-  if (forms && !forms.includes(e.form)) out.push(`Forme attendue : ${forms.map(formName).join(' ou ')}.`);
-  if (r.vector && !e.vectors.includes(r.vector)) out.push(`Vecteur attendu : ${vectorName(r.vector)}.`);
-  if (r.minPower !== undefined && e.power < r.minPower) out.push(`Puissance d’au moins ${r.minPower}.`);
-  if (r.maxPower !== undefined && e.power > r.maxPower) out.push(`Puissance d’au plus ${r.maxPower}.`);
+  if (forms && !forms.includes(e.form)) out.push(t('Forme attendue : {list}.', { list: forms.map(formName).join(t(' ou ')) }));
+  if (r.vector && !e.vectors.includes(r.vector)) out.push(t('Vecteur attendu : {name}.', { name: vectorName(r.vector) }));
+  if (r.minPower !== undefined && e.power < r.minPower) out.push(t('Puissance d’au moins {n}.', { n: r.minPower }));
+  if (r.maxPower !== undefined && e.power > r.maxPower) out.push(t('Puissance d’au plus {n}.', { n: r.maxPower }));
   const durs = asArray(r.duration);
-  if (durs && !durs.includes(e.duration)) out.push(`Durée attendue : ${durs.map(durationName).join(' ou ')}.`);
+  if (durs && !durs.includes(e.duration)) out.push(t('Durée attendue : {list}.', { list: durs.map(durationName).join(t(' ou ')) }));
   if (r.minStability !== undefined && e.stability < r.minStability)
-    out.push(`Stabilité d’au moins ${r.minStability}.`);
-  if (r.maxInk !== undefined && e.inkCost > r.maxInk) out.push(`Au plus ${r.maxInk} d’encre.`);
+    out.push(t('Stabilité d’au moins {n}.', { n: r.minStability }));
+  if (r.maxInk !== undefined && e.inkCost > r.maxInk) out.push(t('Au plus {n} d’encre.', { n: r.maxInk }));
   if (r.anchored !== undefined && e.anchored !== r.anchored)
-    out.push(r.anchored ? 'L’effet doit être ancré.' : 'L’effet ne doit pas être ancré.');
+    out.push(r.anchored ? t('L’effet doit être ancré.') : t('L’effet ne doit pas être ancré.'));
   if (r.triggered !== undefined && e.triggered !== r.triggered)
-    out.push(r.triggered ? 'L’effet doit avoir un Seuil.' : 'Pas de Seuil.');
+    out.push(r.triggered ? t('L’effet doit avoir un Seuil.') : t('Pas de Seuil.'));
   if (r.illusory !== undefined && e.illusory !== r.illusory)
-    out.push(r.illusory ? 'L’effet doit être voilé (Voile).' : 'L’effet ne doit pas être une illusion.');
+    out.push(r.illusory ? t('L’effet doit être voilé (Voile).') : t('L’effet ne doit pas être une illusion.'));
   if (r.memorized !== undefined && e.memorized !== r.memorized)
-    out.push(r.memorized ? 'L’effet doit porter la Mémoire.' : 'Pas de Mémoire.');
+    out.push(r.memorized ? t('L’effet doit porter la Mémoire.') : t('Pas de Mémoire.'));
   if (r.delayed !== undefined && e.delayed !== r.delayed)
-    out.push(r.delayed ? 'L’effet doit être différé (Temps).' : 'L’effet ne doit pas être différé.');
+    out.push(r.delayed ? t('L’effet doit être différé (Temps).') : t('L’effet ne doit pas être différé.'));
   if (r.self !== undefined && e.self !== r.self)
-    out.push(r.self ? 'L’effet doit viser le lanceur (Miroir).' : 'L’effet ne doit pas viser le lanceur.');
+    out.push(r.self ? t('L’effet doit viser le lanceur (Miroir).') : t('L’effet ne doit pas viser le lanceur.'));
   return out;
 }
 
@@ -458,43 +459,44 @@ export function meetsRequirement(e: SpellEffect, r: SpellRequirement): boolean {
 export function describeRequirement(r: SpellRequirement): string {
   const parts: string[] = [];
   const els = asArray(r.element);
-  if (els) parts.push(els.map((x) => ELEMENTS[x].name).join(' ou '));
+  if (els) parts.push(els.map((x) => ELEMENTS[x].name).join(t(' ou ')));
   const forms = asArray(r.form);
-  if (forms) parts.push(`en ${forms.map(formName).join(' ou ')}`);
-  if (r.vector) parts.push(`avec ${vectorName(r.vector)}`);
-  if (r.minPower !== undefined) parts.push(`puissance ≥ ${r.minPower}`);
-  if (r.maxPower !== undefined) parts.push(`puissance ≤ ${r.maxPower}`);
+  if (forms) parts.push(t('en {forms}', { forms: forms.map(formName).join(t(' ou ')) }));
+  if (r.vector) parts.push(t('avec {vector}', { vector: vectorName(r.vector) }));
+  if (r.minPower !== undefined) parts.push(t('puissance ≥ {n}', { n: r.minPower }));
+  if (r.maxPower !== undefined) parts.push(t('puissance ≤ {n}', { n: r.maxPower }));
   const durs = asArray(r.duration);
-  if (durs) parts.push(`durée ${durs.map(durationName).join(' ou ')}`);
-  if (r.minStability !== undefined) parts.push(`stabilité ≥ ${r.minStability}`);
-  if (r.maxInk !== undefined) parts.push(`encre ≤ ${r.maxInk}`);
-  if (r.anchored) parts.push('ancré');
-  if (r.triggered) parts.push('à Seuil');
-  if (r.self) parts.push('sur soi');
-  if (r.illusory) parts.push('voilé');
-  if (r.memorized) parts.push('mémorisé');
-  if (r.delayed) parts.push('différé');
+  if (durs) parts.push(t('durée {list}', { list: durs.map(durationName).join(t(' ou ')) }));
+  if (r.minStability !== undefined) parts.push(t('stabilité ≥ {n}', { n: r.minStability }));
+  if (r.maxInk !== undefined) parts.push(t('encre ≤ {n}', { n: r.maxInk }));
+  if (r.anchored) parts.push(t('ancré'));
+  if (r.triggered) parts.push(t('à Seuil'));
+  if (r.self) parts.push(t('sur soi'));
+  if (r.illusory) parts.push(t('voilé'));
+  if (r.memorized) parts.push(t('mémorisé'));
+  if (r.delayed) parts.push(t('différé'));
   return parts.join(', ');
 }
 
+// Accesseurs : le libellé est traduit à la lecture (la langue est choisie après le chargement des modules).
 export const FORM_NAMES: Record<FormId, string> = {
-  contact: 'Contact',
-  rayon: 'Rayon',
-  sphere: 'Sphère',
-  rempart: 'Rempart',
-  courant: 'Courant',
+  get contact() { return t('Contact'); },
+  get rayon() { return t('Rayon'); },
+  get sphere() { return t('Sphère'); },
+  get rempart() { return t('Rempart'); },
+  get courant() { return t('Courant'); },
 };
 export const VECTOR_NAMES: Record<VectorId, string> = {
-  ascension: 'Ascension',
-  elan: 'Élan',
-  attraction: 'Attraction',
-  spirale: 'Spirale',
+  get ascension() { return t('Ascension'); },
+  get elan() { return t('Élan'); },
+  get attraction() { return t('Attraction'); },
+  get spirale() { return t('Spirale'); },
 };
 export const DURATION_NAMES: Record<DurationClass, string> = {
-  instant: 'instantanée',
-  bref: 'brève',
-  durable: 'durable',
-  permanent: 'permanente',
+  get instant() { return t('instantanée'); },
+  get bref() { return t('brève'); },
+  get durable() { return t('durable'); },
+  get permanent() { return t('permanente'); },
 };
 export const formName = (f: FormId) => FORM_NAMES[f];
 export const vectorName = (v: VectorId) => VECTOR_NAMES[v];
@@ -502,19 +504,25 @@ export const durationName = (d: DurationClass) => DURATION_NAMES[d];
 
 /** Résumé en une phrase de l’effet (affiché sous le sceau). */
 export function describeEffect(e: SpellEffect): string {
-  if (e.status === 'incomplet') return 'Sceau incomplet.';
-  if (e.status === 'echec') return 'Le sceau ne tiendra pas : l’encre se rompra au lancer.';
+  if (e.status === 'incomplet') return t('Sceau incomplet.');
+  if (e.status === 'echec') return t('Le sceau ne tiendra pas : l’encre se rompra au lancer.');
   const el = e.elements.map((x) => ELEMENTS[x].name).join(' + ');
-  const vec = e.vectors.length ? `, ${e.vectors.map(vectorName).join(' et ')}` : '';
-  const target = e.self ? ' sur toi-même' : '';
+  const vec = e.vectors.length ? `, ${e.vectors.map(vectorName).join(t(' et '))}` : '';
+  const target = e.self ? t(' sur toi-même') : '';
   const extra = [
-    e.anchored ? 'ancré' : '',
-    e.triggered ? 'à déclenchement' : '',
-    e.illusory ? 'illusoire' : '',
-    e.memorized ? 'mémorisé' : '',
-    e.delayed ? 'différé' : '',
+    e.anchored ? t('ancré') : '',
+    e.triggered ? t('à déclenchement') : '',
+    e.illusory ? t('illusoire') : '',
+    e.memorized ? t('mémorisé') : '',
+    e.delayed ? t('différé') : '',
   ].filter(Boolean).join(', ');
-  return `${el} en ${formName(e.form)}${vec}${target} — puissance ${e.power}, durée ${durationName(e.duration)}${
-    extra ? `, ${extra}` : ''
-  }.`;
+  return t('{el} en {form}{vec}{target} — puissance {power}, durée {duration}{extra}.', {
+    el,
+    form: formName(e.form),
+    vec,
+    target,
+    power: e.power,
+    duration: durationName(e.duration),
+    extra: extra ? `, ${extra}` : '',
+  });
 }

@@ -8,6 +8,7 @@ import type { EntityDef, PuzzleDef, PuzzleGoal, SealDraft, Zone } from './types'
 import { hashString } from './rng';
 import { circleById, glyphById, inkById } from '../data/glyphs';
 import { archetypeById } from '../data/archetypes';
+import { t } from '../i18n';
 
 const toB64 = (s: string) => btoa(unescape(encodeURIComponent(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const fromB64 = (s: string) => decodeURIComponent(escape(atob(s.replace(/-/g, '+').replace(/_/g, '/'))));
@@ -20,12 +21,12 @@ function pack(prefix: string, data: unknown): string {
 function unpack(prefix: string, code: string): unknown {
   const clean = code.trim().replace(/\s+/g, '');
   const m = clean.match(new RegExp(`^${prefix}-([A-Za-z0-9_-]+)-([A-Z0-9]{4})$`));
-  if (!m) throw new Error(`Ce n’est pas un code ${prefix === 'SCEAU' ? 'de sceau' : 'd’énigme'}.`);
-  if (check(m[1]) !== m[2]) throw new Error('Le code semble abîmé (somme de contrôle incorrecte).');
+  if (!m) throw new Error(prefix === 'SCEAU' ? t('Ce n’est pas un code de sceau.') : t('Ce n’est pas un code d’énigme.'));
+  if (check(m[1]) !== m[2]) throw new Error(t('Le code semble abîmé (somme de contrôle incorrecte).'));
   try {
     return JSON.parse(fromB64(m[1]));
   } catch {
-    throw new Error('Le code est illisible.');
+    throw new Error(t('Le code est illisible.'));
   }
 }
 
@@ -43,13 +44,13 @@ export function encodeSeal(s: SharedSeal): string {
 export function decodeSeal(code: string): SharedSeal {
   const d = unpack('SCEAU', code) as Record<string, unknown>;
   const circle = circleById.get(String(d.c));
-  if (d.v !== 1 || !circle) throw new Error('Cercle inconnu.');
+  if (d.v !== 1 || !circle) throw new Error(t('Cercle inconnu.'));
   const validEntry = (e: unknown) => e === null || (typeof e === 'string' && e.split('+').every((g) => glyphById.has(g)));
-  if (!(d.k === null || (typeof d.k === 'string' && glyphById.get(d.k)?.family === 'coeur'))) throw new Error('Cœur inconnu.');
-  if (!Array.isArray(d.r) || d.r.length !== circle.slots || !d.r.every(validEntry)) throw new Error('Anneau invalide.');
+  if (!(d.k === null || (typeof d.k === 'string' && glyphById.get(d.k)?.family === 'coeur'))) throw new Error(t('Cœur inconnu.'));
+  if (!Array.isArray(d.r) || d.r.length !== circle.slots || !d.r.every(validEntry)) throw new Error(t('Anneau invalide.'));
   const ink = inkById.has(String(d.i)) ? String(d.i) : 'commune';
   return {
-    name: String(d.n ?? 'Sceau partagé').slice(0, 60),
+    name: String(d.n ?? t('Sceau partagé')).slice(0, 60),
     author: d.a ? String(d.a).slice(0, 30) : undefined,
     draft: { circle: circle.id, core: (d.k as string | null) ?? null, ring: d.r as (string | null)[], ink },
   };
@@ -79,17 +80,17 @@ export function encodePuzzle(p: CustomPuzzle): string {
 
 export function decodePuzzle(code: string): CustomPuzzle {
   const d = unpack('ENIGME', code) as Record<string, unknown>;
-  if (d.v !== 1 || !Array.isArray(d.e) || d.e.length < 1 || d.e.length > 8) throw new Error('Énigme invalide.');
+  if (d.v !== 1 || !Array.isArray(d.e) || d.e.length < 1 || d.e.length > 8) throw new Error(t('Énigme invalide.'));
   const items: CustomItem[] = (d.e as unknown[]).map((raw) => {
     const [arch, z, g] = raw as [string, number, number];
     const a = archetypeById.get(arch);
-    if (!a) throw new Error(`Objet inconnu : ${arch}.`);
+    if (!a) throw new Error(t('Objet inconnu : {id}.', { id: arch }));
     const goal = typeof g === 'number' && g >= 0 && g < a.goals.length ? g : null;
     return { arch, zone: z === 1 ? 'loin' : 'proche', goal };
   });
   return {
     id: `perso-${hashString(code).toString(36)}`,
-    title: String(d.t ?? 'Énigme partagée').slice(0, 60),
+    title: String(d.t ?? t('Énigme partagée')).slice(0, 60),
     author: d.a ? String(d.a).slice(0, 30) : undefined,
     items,
     budget: Number(d.b) || undefined,
@@ -99,7 +100,7 @@ export function decodePuzzle(code: string): CustomPuzzle {
 
 /** Construit la scène jouable d’une énigme créée par le joueur. */
 export function buildCustomPuzzle(p: CustomPuzzle): PuzzleDef {
-  const entities: EntityDef[] = [{ id: 'soi', name: 'Toi', description: 'Toi-même, plume à la main.', zone: 'proche', tags: ['joueur'], icon: '☺' }];
+  const entities: EntityDef[] = [{ id: 'soi', name: t('Toi'), description: t('Toi-même, plume à la main.'), zone: 'proche', tags: ['joueur'], icon: '☺' }];
   const goals: PuzzleGoal[] = [];
   const used = new Map<string, number>();
   for (const it of p.items) {
@@ -112,15 +113,17 @@ export function buildCustomPuzzle(p: CustomPuzzle): PuzzleDef {
       const g = a.goals[it.goal];
       goals.push({ entity: id, hasTags: g.hasTags, lacksTags: g.lacksTags, zone: g.zone, text: n > 1 ? `${g.text} (${n})` : g.text });
     }
-    if (a.decoy && a.tags.includes('fragile')) goals.push({ entity: id, lacksTags: ['brise'], text: `Ne pas briser : ${a.name.toLowerCase()}.` });
-    if (a.decoy && a.tags.includes('inflammable')) goals.push({ entity: id, lacksTags: ['brule'], text: `Ne pas brûler : ${a.name.toLowerCase()}.` });
+    if (a.decoy && a.tags.includes('fragile')) goals.push({ entity: id, lacksTags: ['brise'], text: t('Ne pas briser : {name}.', { name: a.name.toLowerCase() }) });
+    if (a.decoy && a.tags.includes('inflammable')) goals.push({ entity: id, lacksTags: ['brule'], text: t('Ne pas brûler : {name}.', { name: a.name.toLowerCase() }) });
   }
   const par = p.par ?? 0;
   return {
     id: p.id,
     title: p.title,
     location: 'atelier',
-    intro: `Une énigme ${p.author ? `tracée par ${p.author}` : 'faite main'}. ${p.items.filter((i) => i.goal !== null).length} objectif(s).`,
+    intro: p.author
+      ? t('Une énigme tracée par {author}. {n} objectif(s).', { author: p.author, n: p.items.filter((i) => i.goal !== null).length })
+      : t('Une énigme faite main. {n} objectif(s).', { n: p.items.filter((i) => i.goal !== null).length }),
     entities,
     goals,
     inkBudget: p.budget ?? (par ? par + Math.max(4, Math.ceil(par * 0.5)) : 30),
@@ -129,7 +132,7 @@ export function buildCustomPuzzle(p: CustomPuzzle): PuzzleDef {
     solution: [],
     requiresGlyphs: [],
     rewards: {},
-    conclusion: par ? `Résolu ! La solution la plus économe connue coûte ${par} encres.` : 'Résolu !',
-    hint: 'Lis chaque objet : quels tags porte-t-il, et quelle réaction les changerait ?',
+    conclusion: par ? t('Résolu ! La solution la plus économe connue coûte {par} encres.', { par }) : t('Résolu !'),
+    hint: t('Lis chaque objet : quels tags porte-t-il, et quelle réaction les changerait ?'),
   };
 }

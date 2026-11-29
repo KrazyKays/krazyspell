@@ -4,6 +4,7 @@ import { commissionCard, describeReward, screenHeader, section } from '../common
 import { LOCATIONS, locationById, materialById } from '../../data/world';
 import { CHARACTERS } from '../../data/characters';
 import { duelCard } from './duel';
+import { remixPuzzle, REMIX_PER_LOCATION } from '../../core/newgameplus';
 import { t } from '../../i18n';
 
 export const carteScreen: Screen = {
@@ -84,6 +85,7 @@ export const lieuScreen: Screen = {
             ),
           ),
           comms.length ? section(t('Commissions ici'), h('div', { class: 'cards' }, ...comms.map((c) => commissionCard(app, c)))) : null,
+          remixSection(app, l.id),
           duels.length ? section(t('Duels de sceaux'), h('div', { class: 'cards' }, ...duels.map((d) => duelCard(app, d)))) : null,
         ),
         section(
@@ -111,3 +113,31 @@ export const lieuScreen: Screen = {
     );
   },
 };
+
+
+/** Nouvelle partie + : deux énigmes remixées par lieu, différentes à chaque cycle. */
+function remixSection(app: App, location: string) {
+  const g = app.game;
+  const cycle = g.state.cycle ?? 1;
+  if (cycle < 2 || !g.puzzlesAt(location).length) return null;
+  const tier = g.dailyTier();
+  if (!tier) return section(t('Énigmes remixées'), h('p', { class: 'muted small' }, t('Réapprends les glyphes du palier Apprenti·e pour débloquer les variations de ce cycle.')));
+  const cards = Array.from({ length: REMIX_PER_LOCATION }, (_, i) => remixPuzzle(cycle, location, i + 1, tier)).filter((p): p is NonNullable<typeof p> => !!p);
+  return section(
+    t('Énigmes remixées — cycle {n}', { n: cycle }),
+    h(
+      'div',
+      { class: 'cards' },
+      ...cards.map((p) => {
+        const stars = g.state.remixDone?.[p.id] ?? 0;
+        return h(
+          'article',
+          { class: 'card puzzle-card' },
+          h('header', null, h('strong', null, p.title), h('span', { class: 'stars small' }, stars ? '★'.repeat(stars) + '☆'.repeat(3 - stars) : '')),
+          h('p', { class: 'small' }, p.goals.map((goal) => goal.text).join(' · ')),
+          h('a', { class: 'btn small primary', href: `#/enigme/${p.id}` }, stars ? t('Rejouer') : t('Examiner')),
+        );
+      }),
+    ),
+  );
+}

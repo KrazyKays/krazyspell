@@ -127,7 +127,7 @@ export class App {
         'div',
         { class: 'player' },
         h('span', { class: 'pname' }, s.playerName),
-        h('span', { class: 'prank' }, rank.title),
+        h('span', { class: 'prank' }, (s.cycle ?? 1) > 1 ? `${rank.title} · ${t('Cycle {n}', { n: s.cycle ?? 1 })}` : rank.title),
         h(
           'div',
           { class: 'xp', title: next ? t('{a} / {b} savoir pour devenir {rank}', { a: s.savoir, b: next.savoir, rank: next.title }) : t('{a} savoir', { a: s.savoir }) },

@@ -575,6 +575,13 @@ export interface GameState {
   transgressions: number;
   /** Fin atteinte (ids des fragments d’épilogue), une fois l’acte 3 terminé. */
   ending: string[] | null;
+  // ─── Jalon 0.6 : Nouvelle partie + ───
+  /** Cycle de jeu (1 = première partie). */
+  cycle?: number;
+  /** Souvenir des glyphes des cycles précédents : niveau de compréhension retrouvé en les réapprenant. */
+  glyphMemory?: Record<string, number>;
+  /** Énigmes remixées résolues (id → étoiles). */
+  remixDone?: Record<string, number>;
 }
 
 // ───────────────────────────── Duels de sceaux (jalon 0.3) ─────────────────────────────

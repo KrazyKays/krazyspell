@@ -79,8 +79,9 @@ export const enigmeScreen: Screen = {
       run.solved = true;
       const stars = starsFor(run.scene, p, run.failed);
       const first =
-        src.kind === 'officielle' ? !(g.state.puzzlesDone[p.id] > 0) : src.kind === 'jour' ? !g.state.dailyRecords[src.date!] : false;
+        src.kind === 'officielle' ? !(g.state.puzzlesDone[p.id] > 0) : src.kind === 'jour' ? !g.state.dailyRecords[src.date!] : src.kind === 'remix' ? !g.state.remixDone?.[p.id] : false;
       if (src.kind === 'officielle') g.completePuzzle(p.id, stars);
+      else if (src.kind === 'remix') g.completeRemix(p.id, stars, p.rewards);
       else if (src.kind === 'jour')
         g.completeDaily(src.date!, { tier: src.tier!, ink: run.scene.inkSpent, casts: run.scene.casts, stars, par: p.parInk });
       app.modal(
@@ -168,7 +169,7 @@ export const enigmeScreen: Screen = {
     return h(
       'div',
       { class: 'puzzle-screen' },
-      screenHeader(p.title, `${loc?.name ?? { officielle: '', jour: t('Défi du jour — commun à tous les joueurs de ton palier'), aleatoire: t('Énigme générée — entraînement'), perso: t('Énigme faite main') }[src.kind]}${best ? t(' — meilleur résultat : {stars}', { stars: '★'.repeat(best) }) : ''}`),
+      screenHeader(p.title, `${loc?.name ?? { officielle: '', jour: t('Défi du jour — commun à tous les joueurs de ton palier'), aleatoire: t('Énigme générée — entraînement'), perso: t('Énigme faite main'), remix: t('Énigme remixée — Nouvelle partie +') }[src.kind]}${best ? t(' — meilleur résultat : {stars}', { stars: '★'.repeat(best) }) : ''}`),
       h(
         'div',
         { class: 'grid-2 puzzle-top' },

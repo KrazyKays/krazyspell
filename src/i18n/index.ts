@@ -7,6 +7,9 @@
  *   appliquée au démarrage. Ce qui n’est pas encore traduit reste en français.
  */
 import { UI_EN } from './en/ui';
+import { UI_EN_06 } from './en/ui-06';
+import { CONTENT_EN } from './en/content';
+import { applyContent } from './content';
 import { DATA_EN, type DataOverlay } from './en/data';
 import { GLYPHS, CIRCLES, INKS } from '../data/glyphs';
 import { ELEMENTS } from '../data/elements';
@@ -19,7 +22,7 @@ import type { Element } from '../core/types';
 export type Lang = 'fr' | 'en';
 let current: Lang = 'fr';
 
-const DICTS: Record<Lang, Record<string, string>> = { fr: {}, en: UI_EN };
+const DICTS: Record<Lang, Record<string, string>> = { fr: {}, en: { ...UI_EN, ...UI_EN_06 } };
 
 /** Traduit une chaîne d’interface. `{x}` est remplacé par `vars.x`. */
 export function t(fr: string, vars?: Record<string, string | number>): string {
@@ -42,6 +45,7 @@ function patch<T extends { id: string }>(list: T[], overlay: Record<string, obje
 export function applyLanguage(l: Lang) {
   current = l;
   if (l === 'fr') return;
+  applyContent(CONTENT_EN);
   const d: DataOverlay = DATA_EN;
   patch(GLYPHS, d.glyphs);
   patch(LOCATIONS, d.locations);
