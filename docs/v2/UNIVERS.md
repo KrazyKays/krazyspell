@@ -307,12 +307,13 @@ moral mais une propriété des cartes, connue de tous : les jeunes joueurs sont 
 Cas limites, à écrire ainsi : les **végétaux cultivés** (pousses, semis, ronces) sont du terrain,
 on peut les inclure dans une zone ; les **animaux** sont des repères mobiles dont la carte montre le
 prochain pas (la flèche fantôme de Magie § 5.6 est, dans le monde, la « trace de passage » que les
-bergers dessinent). Voir §9 pour le seul cas qui frotte encore (Élan sur la chèvre, É10-C).
+bergers dessinent). Corollaire, retenu par Magie : le Halage (Élan) n’emporte que le non-vivant ; on
+ne pousse pas une bête, on lui ouvre ou on lui ferme un chemin.
 
 ### 5.2 Géographie
 
 L’Atlas est découpé en **feuilles** numérotées. Chaque feuille est une scène du jeu, avec son
-carroyage de 9×9 cases (a–i / 1–9, A1), avec la case centrale e5 comme point de visée.
+carroyage de 9×9 cases (a–i / 1–9, A1 ; repli 7×7, a–g / 1–7, qui garde un centre), avec la case centrale e5 comme point de visée.
 Les énigmes se jouent sur des **feuilles de détail** (grande échelle) rattachées à une feuille
 d’ensemble : la feuille 12 (Val-Croisé) a ses feuilles 12-a à 12-j (§5.15). C’est aussi la porte
 d’entrée de la compétence d’échelle G4 de Pédagogie.
@@ -557,7 +558,7 @@ carnet). D’où **deux couches de noms** :
 | 5 | Lumière | l’**Étoile d’un trait** | **Fanal** | signe des phares et des points de visée ; distincte du Foyer, comme Magie le demande (Ombre = contraire) |
 | 6 | Sève | le **Trident** | **Pousse** | signe d’arbre en trois branches des cartes forestières ; « Pousse » dit le geste (germer, grimper), pas l’objet |
 | 7 | Inversion | le **Huit couché** | **Négatif** | les plaques de cuivre se gravent en négatif : ce qui est creux imprime en relief. Ilse, ancienne graveuse, en est la porteuse |
-| 8 | Élan | la **Fourche barrée** | **Halage** | les haleurs tirent les barges le long d’un trait : la flèche dit où, le Halage fait aller. Voir §9 sur la chèvre |
+| 8 | Élan | la **Fourche barrée** | **Halage** | les haleurs tirent les barges le long d’un trait : la flèche dit où, le Halage fait aller. Il n’emporte que le non-vivant (A9) : on hale une barge, pas une bête |
 | 9 | Tourbillon | la **Spirale** (*de gauche* / *de droite*) | **Pivot** | l’alidade de la planchette pivote sur une épingle : on vise en tournant autour d’un point. Les deux sens portent deux noms de forme, comme les deux gabarits d’A11 |
 | 10 | Tenue | le **Fer-à-cheval** | **Épingle** | on épingle une feuille pour qu’elle tienne le temps du levé, pas pour toujours ; les trois encoches de durée de Magie sont trois épingles qui sautent une à une |
 | 11 | Guet | l’**Œil** | **Guet** | le signe « point de vue » des cartes est un œil ; un repère qui attend qu’on passe. Nom gardé tel quel, il ne dit pas l’effet exact (déclenchement) |
@@ -634,7 +635,7 @@ visant la moitié/moitié de PEDAGOGIE.md § 2.2.
 | 7 | 12-g, le moulin à vent | Les ronces descendues de la lisière envahissent la crête ; le moulin à vent, en bois, est au bas du pré sec. | Pousse : geste d’une Passeuse qui marchande au village (elle fait germer une graine) |
 | 8 | 12-h, la table d’orientation | Les deux statues de bornage doivent regarder la **table d’orientation** du belvédère, sans quitter leur socle. | Pivot et Pliure : cours de Jo (*le Pivot*) ; Pliure trouvée sur une feuille ancienne pliée en deux (le décalque est visible) |
 | 9 | 12-i, le jardin d’Ilse | Première nuit de gel : sauver les semis d’Ilse jusqu’à l’aube (3 tours), avec deux braseros de jardin. | Épingle : Ilse épingle ses feuilles sur la planchette, le patron est sur la tête des épingles |
-| 10 | 12-j, le potager | La chèvre de la cuisinière (la mère de Sacha) file vers le potager ; l’enclos est ouvert. Elle doit être enfermée avant d’arriver. | Guet : patron de l’Œil sur une borne du belvédère, d’où l’on voit tout le village |
+| 10 | 12-j, le potager | La chèvre de la cuisinière (la mère de Sacha) file vers le potager ; l’enclore en chemin, d’un piège posé d’avance ou en l’attendant (le vieil enclos du coin, ouvert, n’est que décor). | Guet : patron de l’Œil sur une borne du belvédère, d’où l’on voit tout le village |
 
 Absents des dix énigmes, comme chez Magie : **Fanal** (Lumière), gardé pour la Ligne des Bornes (visées
 de borne à borne, cristaux, nuit) au lot suivant. Sur les 13 glyphes des dix énigmes, 6 viennent d’un
@@ -695,7 +696,6 @@ la tranche verticale par un moment de Sacha.
 **Envers Magie (`MAGIE.md`)**
 - Valider les **noms de forme** et **noms de légende** des 14 glyphes (§5.11) ; ce siège ne touche ni
   aux formes ni aux effets.
-- Trancher le cas **Halage (Élan) sur un être vivant** (É10, solution C) au regard d’A9 (§9).
 - Garder les entités vivantes comme **repères** : jamais `vivant` dans un objectif du type « appliquer
   X à l’être », toujours « l’être est enclos / à l’abri / de l’autre côté ».
 - Lot suivant : énigmes de Fanal (Lumière) sur la Ligne des Bornes (visées, cristaux, nuit).
@@ -762,7 +762,7 @@ narratifs, ou une seule fin avec variations d’épilogue (réutilisation du sys
 `endings.ts`) ? Recommandation : trois issues + tableaux, l’infrastructure existe.
 
 **D6. Loi du vivant** : réglée par A9 (le vivant n’est jamais une cible, il réagit au terrain, il
-figure sur la carte comme repère relevé) ; reste au porteur le cas Halage sur la chèvre (§9).
+figure sur la carte comme repère relevé) ; le Halage n’emporte que le non-vivant (É10-C retirée par Magie).
 
 **D7. Titre** (Q9) : garder *KrazySpell* comme nom de projet, et proposer un titre de jeu (*Le Canevas*,
 *Les Arpenteurs*, *La Minute*) ? À arbitrer après D1.
@@ -791,14 +791,11 @@ figure sur la carte comme repère relevé) ; reste au porteur le cas Halage sur 
   fixés pour Interaction et Prototype ; D2 à D4 et D6 marqués comme réglés.
 
 **Contradictions restantes**
-1. **É10, solution C (MAGIE.md)** : `○1[Élan²] →S 3` déplace la chèvre, ce qui revient à cibler un être
-   (contraire à A9). Deux sorties : (a) le Halage **n’emporte que les entités non vivantes** (É10 garde
-   ses solutions A et B, donc ≥ 2) ; (b) on l’habille comme « le sol glisse sous elle ». Je recommande
-   (a), plus net pour le jeune public et pour la règle « jamais une cible ». À trancher par Magie ou le
-   porteur.
-2. **PEDAGOGIE.md § 8** raisonne encore en 10×10 (coordonnées D5, J10) avec des noms de glyphes d’avant
+1. ~~É10, solution C~~ **Réglé** : Magie a retiré la solution C (le Halage n’emporte plus que le
+   non-vivant) ; É10 garde A (Guet + relais) et B (attendre puis encercler). Habillage de §5.15 mis à jour.
+2. **PEDAGOGIE.md § 8 et § 5.3** raisonnent encore en 10×10 (coordonnées D5, J10) avec des noms de glyphes d’avant
    Magie (Chaleur, Souffle) et des sorts nommés (*Feu de camp*, *Averse*) différents de ceux de MAGIE.md
-   § 3.6 (*Étincelle*, *Brasier*). Rendu caduc par A1, mais la première heure doit être réécrite en
+   § 3.6 (*Étincelle*, *Brasier*), et citent Retour, Double, Centre, Durer, Inverse (absents ou renommés : Épingle, Négatif, Pivot). Rendu caduc par A1 et A8, mais la première heure doit être réécrite en
    9×9 avec un seul jeu de noms ; je propose de garder les noms de sorts de Magie et *Averse* comme
    paire minimale d’*Étincelle*.
 3. **Échelle G4 (PEDAGOGIE.md § 1.3)** suppose une « carte 5×5 qui commande un terrain 10×10 ». Le
