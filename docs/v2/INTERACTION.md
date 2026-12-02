@@ -593,23 +593,26 @@ Ce qu’on peut raisonnablement promettre pour un jeu dont le cœur est le dessi
 
 ### 8.1 Clavier (tous publics, et lecteur d’écran)
 
-La grille est un `role="grid"` de 64 cellules, curseur aux flèches, position annoncée (« C4, dans la
-zone 1 »).
+La grille est un `role="grid"` de 81 cellules (9×9), curseur aux flèches, position annoncée (« c4,
+dans la zone 1 »).
 - **Contour au clavier** : `C` démarre un contour à la case du curseur ; les flèches ajoutent des
   sommets ; Entrée ferme. Le contour suit les bords de cases (exactement rastérisé).
 - **Glyphe** : `G` ouvre la palette des timbres (formes vues, numérotées dans l’ordre de découverte),
-  chiffre pour choisir, flèches pour placer, `+`/`−` taille (3 paliers), `R` / `Maj+R` rotation par
-  45°.
-- **Flèche** : `F` à la case de départ, flèches pour orienter et allonger, Entrée.
+  chiffre pour choisir, flèches pour placer, `+`/`−` taille (3 paliers), `R` / `Maj+R` : orientation
+  (axe : 4 crans ; Tourbillon : inverse le sens).
+- **Flèche** : `F` à la case de départ, flèches pour orienter et allonger (cases entières), Entrée.
+- **Axe** : `A` à une ligne de la grille, flèches pour orienter (H, V, diagonales) et déplacer par
+  demi‑case, Entrée.
 - `Suppr` supprime l’élément sous le curseur, `Ctrl+Z` annule, `L` lit la lecture à voix haute
   (région `aria-live`), `Entrée` deux fois lance.
 - Qualité des éléments posés au clavier = qualité timbre (§ 9) : mêmes règles, mêmes sorts.
 
 ### 8.2 Lecteur d’écran : honnêteté
 
-- La **lecture** du sort est intégralement textuelle et annoncée : « Zone : 6 cases, de B3 à D4.
-  Glyphes : *Braise* (ton nom), moyen, orienté est ; glyphe n° 7 du carnet, petit. Flèche : depuis
-  D4 vers l’est, 3 cases. Effet prévu : … ». Les glyphes y sont nommés par **le nom que le joueur
+- La **lecture** du sort est intégralement textuelle et annoncée : « Zone : 6 cases, de b3 à d4.
+  Glyphes : *Braise* (ton nom), moyen ; glyphe n° 7 du carnet, petit, effet inconnu. Flèche :
+  depuis d4 vers l’est, 3 cases. Effet prévu : … » (mêmes règles de dévoilement que la lecture
+  visuelle, A6). Les glyphes y sont nommés par **le nom que le joueur
   leur a donné**, sinon par leur numéro de carnet — jamais par un nom du jeu.
 - Les patrons trouvés dans le monde ont un **texte alternatif descriptif de forme** (« une spirale
   qui tourne trois fois vers l’intérieur ») rédigé par Univers, sans dire ce qu’ils font. Pour un
@@ -623,7 +626,8 @@ zone 1 »).
 Entrée : stabilisateur (0–40 px), lissage (bas/moyen/fort), reconnaissance tolérante, dessiner au
 doigt avec un stylet, rature on/off, loupe d’écriture on/off. Lancement : maintien / tap + confirmation
 / double Entrée. Affichage : thème, contraste élevé, épaisseur des traits, filigrane du tracé brut,
-notes de qualité en nombres. Sons et haptique : séparés. Grille : repères A–H on/off.
+notes de qualité en nombres. Sons et haptique : séparés. Grille : repères a–i / 1–9 on/off. Patrons : temps avant l’amorce
+(6 / 12 / 20 s).
 Les réglages d’accessibilité **ne sont jamais présentés comme une difficulté** et n’ont aucun effet
 sur la progression ou les succès.
 
@@ -640,10 +644,19 @@ sur la progression ou les succès.
   (idem), polygone (toucher des sommets de case, toucher le premier pour fermer). Le joueur fixe donc
   forme, position et taille de la zone **comme au tracé**, aux cases près.
 - **Glyphes** : toucher un timbre l’arme, toucher dans un contour le pose (placement armé, QA § 5.1) ;
-  ou glisser‑déposer. Poignées : taille (3 paliers relatifs au contour, comme au tracé), rotation
-  par crans de 45° (8 directions, comme la quantification du tracé).
-- **Flèche** : glisser depuis une case de départ ; elle s’aimante aux 8 directions et aux
-  demi‑cases.
+  ou glisser‑déposer. Poignée de taille à 3 crans (paliers relatifs au contour, A4, comme au tracé).
+  Pas de poignée de rotation pour les glyphes `aucune` (leur rotation ne compte pas : la proposer
+  laisserait croire le contraire).
+- **Flèche** : glisser depuis une case de départ ; elle s’aimante aux 8 directions et aux cases
+  entières (L = 1–8).
+- **Axe** : outil dédié (pas un timbre de glyphe à poser hors zone), glisser le long d’une ligne de
+  la grille ; il s’aimante aux 4 orientations et aux demi‑cases. Le Miroir figure dans la palette
+  des formes vues comme les autres ; le poser hors de tout contour crée l’axe, comme au tracé.
+- **Tourbillon** : la palette montre une seule forme ; le sens se choisit par la poignée ⟳
+  (inversion), comme on choisirait la forme gauche ou droite au tracé.
+- Techniquement (PROTOTYPE § 3.8), le timbre produit des traits synthétiques qui passent par la
+  **même chaîne** de segmentation et de lecture ; sa qualité n’est pas mesurée sur ces traits, elle
+  est **fixée** à 0,6.
 - Mélange libre : on peut tracer le contour et timbrer les glyphes, ou l’inverse. Chaque élément
   porte son origine (tracé / timbre) dans la lecture.
 
@@ -654,71 +667,79 @@ mêmes quantifications. Il n’offre **ni** sorts complets, **ni** combinaisons 
 suggestion. Le joueur peut sauvegarder ses propres sorts dans le carnet (comme en tracé). Le carnet
 en mode timbre n’en dit pas plus qu’en mode tracé.
 
-### 9.3 Qualité « moyenne honnête »
+### 9.3 Qualité « moyenne honnête » (A5)
 
-Proposition : qualité timbre = **0,6 fixe** pour chaque élément, valeur à recaler sur la **médiane**
-de qualité des testeurs au tracé manuel, à maîtrise moyenne (palier P1), mesurée au § 12.
-Encre timbre = longueur canonique × **1,1** (≈ la médiane du surplus manuel mesuré, à recaler).
+Arbitré : qualité timbre = **0,6 fixe** pour chaque élément (palier « correct » de MAGIE § 4.5 :
+ni « tremblé », ni « net ») ; encre timbre = **×1,0**, mêmes longueurs canoniques que le tracé
+(contour simplifié, glyphe canonique × palier, flèche redressée). J’ai retiré mon surcoût ×1,1 :
+le timbre n’obtient jamais le rabais « net » (−20 %), il est donc déjà plus cher qu’un bon tracé ;
+un surcoût de plus punirait l’accessibilité.
 
 Pourquoi fixe et pas « la médiane du joueur » : un joueur qui passe au timbre parce que le geste lui
-est impossible n’a pas de médiane, ou une médiane basse dont il n’est pas responsable.
+est impossible n’a pas de médiane, ou une médiane basse dont il n’est pas responsable. La valeur 0,6
+doit rester dans le palier « correct » après recalage des seuils 0,35 / 0,85 (§ 5.2, § 12).
 
-**Contrainte que j’impose à Magie et Pédagogie : aucun contenu ne doit exiger une qualité > 0,6.**
-La qualité module l’efficacité (portée, stabilité, encre), elle ne débloque rien. Sinon le mode
-timbre cesse d’être un mode d’accessibilité et devient un mode « bloqué ».
+**Garantie (A5) : aucun contenu n’exige une qualité > 0,6** ; les budgets d’énigme sont calibrés à
+q = 0,6 (MAGIE § 4.7), et chaque solution de référence est rejouée en timbre (test Prototype).
+Écart maximal timbre / tracé parfait : 20 % d’encre, jamais une solution de plus.
 
 ---
 
 ## 10. Maquettes (texte)
 
-### 10.1 Tracé sur grille — téléphone portrait (≈ 390×844)
+### 10.1 Tracé sur grille — téléphone portrait (≈ 390×844, grille 9×9, case ≈ 6,7 mm)
 
 ```
-┌───────────────────────────────────┐
-│ ◂ Carnet        Encre ▮▮▮▮▮▯▯ 11  │
-├───────────────────────────────────┤
-│   A   B   C   D   E   F   G   H   │
-│ 1 ·   ·   ·   ·   ·   ·   ·   ·   │
-│ 2 ·   ·   ·   ·   ·   ·   ·   ·   │
-│ 3 ·  ╭━━━━━━━━━━━╮·   ·   ·   ·   │   ╭━╮ contour (trait épais)
-│ 4 ·  ┃▨▨▨ ∿∿ ▨▨▨▨┃━━━━━━━━━➤ ·   │   ▨  case de la zone (hachures)
-│ 5 ·  ┃▨▨▨ ✕ ▨▨▨▨▨┃·   ·   ·   ·   │   ∿∿ glyphe nettoyé
-│ 6 ·  ╰━━━━━━━━━━━╯·   ·   ·   ·   │   ✕  glyphe tracé (filigrane brut)
-│ 7 ·   ·  ┊?┊  ·   ·   ·   ·   ·   │   ┊?┊ trait non lu (tirets + ?)
-│ 8 ·   ·   ·   ·   ·   ·   ·   ·   │   ➤  flèche (direction = pointe)
-├───────────────────────────────────┤
-│ ↶  ↷   ⌫ gomme   ▦ patron   ⊕ vue │
-├───────────────────────────────────┤
-│ ▴ Zone 8 cases · 2 glyphes · ⚠ 1  │  ← feuille de lecture repliée
-│      ◯ Maintenir pour lancer      │  ← bouton hors grille, anneau 500 ms
-└───────────────────────────────────┘
+┌─────────────────────────────────────┐
+│ ◂ Carnet         Encre ━━━━━━━━┄┄┄  │  ← jauge de trait (A15), chiffres au toucher
+├─────────────────────────────────────┤
+│   a   b   c   d   e   f   g   h   i │
+│ 1 ·   ·   ·   ·   ·   ·   ·   ·   · │
+│ 2 ·   ·   ·   ·   ·   ·   ·   ·   · │
+│ 3 ·  ╭━━━━━━━━━━━╮·   ·   ·   ·   · │   ╭━╮ contour (trait épais)
+│ 4 ·  ┃▨▨▨ ∿∿ ▨▨▨▨┃━━━━━━━━━━━➤   · │   ▨  case de la zone (hachures)
+│ 5 ·  ┃▨▨▨ ✕ ▨▨▨▨▨┃·   · ┼ ·   ·   · │   ∿∿ glyphe nettoyé  ●●○ palier
+│ 6 ·  ╰━━━━━━━━━━━╯·   ·   ·   ·   · │   ✕  glyphe tracé (filigrane brut)
+│ 7 ·   ·  ┊?┊  ·   ·   ·   ·   ·   · │   ┊?┊ trait non lu (tirets + ?)
+│ 8 ·   ·   ·   ·   ·   ·   ·   ·   · │   ➤  flèche (direction = pointe)
+│ 9 ·   ·   ·   ·   ·   ·   ·   ·   · │   ┼  repère de la case centrale e5
+├─────────────────────────────────────┤
+│ ↶  ↷   ⌫ gomme   ▦ patron   ⊕ vue   │
+├─────────────────────────────────────┤
+│ ▴ ▨ zone · 2 glyphes · ⚠ 1          │  ← feuille de lecture repliée
+│       ◯ Maintenir pour lancer       │  ← bouton hors grille, anneau 500 ms
+└─────────────────────────────────────┘
 ```
+
+Loupe d’écriture : dès que le contour b3–c5 se ferme, la vue zoome ×2 sur lui (côté ≈ 3 c ≈ 20 mm
+→ 40 mm) ; deux cadres pâles montrent les seuils de palier pendant que le joueur écrit.
 
 ### 10.2 Lecture avant lancement — feuille dépliée
 
 ```
-┌───────────────────────────────────┐
-│ (grille réduite, cases touchées   │
-│  surlignées : ▨ zone, ⁘ effet)    │
-├───────────────────────────────────┤
-│ LECTURE                         ▾ │
-│ Zone      B3–D5 · 8 cases         │
-│           2 cases limites ┈ (C5,D3)│
-│ Glyphes   ∿∿ « Vague » · moyen    │
-│              qualité : un peu ouvert│
-│           ✕  n° 7 · petit · ↗ NE   │
-│ Flèche    D4 → est · 4 cases      │
-│ ⚠ 1 trait non lu en C7 [montrer]  │
-│ Effet prévu                       │
-│   (formulation de Magie : quoi,   │
-│    où, combien — cases ⁘ E4–H4)    │
-│ Stabilité ▮▮▮▮▮▮▯▯▯▯  forme, angles│
-│ Encre     9 / 11                  │
-│ [Pourquoi ?]  (explication pas à  │
-│   pas : chaque ligne → élément)   │
-├───────────────────────────────────┤
-│      ◯ Maintenir pour lancer      │
-└───────────────────────────────────┘
+┌─────────────────────────────────────┐
+│ (grille réduite : ▨ zone, ⁘ canal,  │
+│  ? cases où l’effet est inconnu)    │
+├─────────────────────────────────────┤
+│ LECTURE                           ▾ │
+│ Zone 1   b3–c5 ▨ (cases surlignées) │
+│          2 cases limites ┈ c5, b3   │
+│ Glyphes  ∿∿ « Vague » ●●○           │
+│             tracé net : encre −20 % │
+│          ✕  n° 7 ●○○ · effet ? (jamais│
+│             observé : lance pour voir)│
+│ Flèche   d4 → est · canal ⁘ e4–h4   │
+│ ⚠ 1 trait non lu en c7 [montrer]    │
+│ Effet prévu                         │
+│   ∿∿ sur la zone et le canal        │
+│   (formulation de Magie)            │
+│   Conséquences : ? (règle « ∿∿ +    │
+│   braise » pas encore validée)      │
+│ Encre ━━━━━━━━┄┄┄  [nombres]        │
+│ [Pourquoi ?] (chaque ligne → élément)│
+├─────────────────────────────────────┤
+│       ◯ Maintenir pour lancer       │
+└─────────────────────────────────────┘
 ```
 
 ### 10.3 Carnet — tablette paysage
@@ -735,7 +756,7 @@ timbre cesse d’être un mode d’accessibilité et devient un mode « bloqué 
 │ ▸ Hypothèses │            grille]            │ ✕ « refroidit » │
 │              │  Mes notes : ___________      │  à vérifier     │
 │              │  Nom donné : [Vague      ]    │                 │
-│              │  Maîtrise : patron partiel P1 │                 │
+│              │  Patron : points clés (N1)    │                 │
 └──────────────┴───────────────────────────────┴─────────────────┘
 ```
 
@@ -746,20 +767,21 @@ Aucun nom de jeu, aucun effet affiché par le jeu ; les colonnes « Nom donné �
 
 ```
 ┌───────────────────────────────────┐
-│   A   B   C   D   E   F   G   H   │
-│ 3 ·  ┌───────────┐·   ·   ·   ·   │
-│ 4 ·  │▨▨▨ ∿∿ ▨▨▨▨│═══════════▶ ·  │  ═▶ flèche glissée, aimantée
-│ 5 ·  │▨▨▨[✕]▨▨▨▨▨│·   ·   ·   ·   │  [✕] timbre sélectionné
-│ 6 ·  └───────────┘·   ·   ·   ·   │       ◰ taille  ⟳ rotation 45°
-│               ◰   ⟳              │
-├───────────────────────────────────┤
-│ Contour : ▭  ◯  ⬠(sommets)        │
-│ Formes vues : ∿∿  ✕  ⌇  ◌  ⋯  ▸   │  ← sans noms du jeu, ordre de
-│ Flèche : ➚                         │     découverte
-├───────────────────────────────────┤
-│ ▴ Zone 8 cases · qualité timbre   │
-│      ◯ Maintenir pour lancer      │
-└───────────────────────────────────┘
+│   a   b   c   d   e   f   g   h   i │
+│ 3 ·  ┌───────────┐·   ·   ·   ·   · │
+│ 4 ·  │▨▨▨ ∿∿ ▨▨▨▨│═══════════▶   · │  ═▶ flèche glissée, cases entières
+│ 5 ·  │▨▨▨[✕]▨▨▨▨▨│·   ·   ·   ·   · │  [✕] timbre sélectionné
+│ 6 ·  └───────────┘·   ·   ·   ·   · │       ◰ taille : 3 crans ●○○
+│               ◰                     │       (pas de rotation : sans effet)
+│ ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ │  ╌ axe posé (outil Axe), copie en filigrane
+├─────────────────────────────────────┤
+│ Contour : ▭  ◯  ⬠(sommets)   Axe : ╌ │
+│ Formes vues : ∿∿  ✕  ⌇  ◌  ⋯  ▸     │  ← sans noms du jeu, ordre de
+│ Flèche : ➚                           │     découverte
+├─────────────────────────────────────┤
+│ ▴ ▨ zone · qualité timbre (correct) │
+│       ◯ Maintenir pour lancer       │
+└─────────────────────────────────────┘
 ```
 
 ---
@@ -777,7 +799,7 @@ Aucun nom de jeu, aucun effet affiché par le jeu ; les colonnes « Nom donné �
 | C5 | Aucun glyphe n’est une **boucle fermée simple convexe** (cercle, carré, triangle seuls) ni un **trait droit avec pointe**. | réservés au contour et à la flèche |
 | C6 | Le sens d’un glyphe ne dépend **ni de l’ordre ni du sens** de ses traits. | principe directeur |
 | C7 | Chaque paire diffère par **au moins une** caractéristique structurelle : nombre de traits, ouvert/fermé, nombre d’angles vifs (±2), nombre de croisements, courbe/anguleux. | filtre structurel + explication |
-| C8 | Un glyphe `orienté` a un élément **asymétrique** visible ; un glyphe symétrique n’a pas de paramètre d’orientation. | sinon ambiguïté de 180° |
+| C8 | Un glyphe `orienté` n’a de paramètre d’orientation que **modulo sa symétrie** (axe « = » : modulo 180°) ; s’il faut 8 directions, un élément **asymétrique** visible. | sinon ambiguïté de 180° |
 | C9 | Le rapport hauteur/largeur n’est pas sémantique (sauf « allongé » explicite d’au moins ×2). | proportions = qualité, pas classe |
 | C10 | La taille d’un glyphe ne porte au plus que **3 paliers relatifs au contour**. | écrans de téléphone (§ 6.3) |
 | C11 | Toute paire dont la confusion mesurée dépasse **3 %** (§ 12) est redessinée. | critère de sortie |

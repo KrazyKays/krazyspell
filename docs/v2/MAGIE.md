@@ -147,7 +147,7 @@ dans un contour ou sur son bord. Le moteur reçoit : contour source A, direction
 | Si… | La flèche est un… | Effet |
 |---|---|---|
 | la pointe tombe dans un autre contour B | **relais** | B est **dormant** ; il se déclenche chaque fois que A se déclenche (utile avec Guet, § 5.7) |
-| A contient **Élan** | **vecteur** | les entités entièrement dans A glissent de L cases selon d (§ 5.5) |
+| A contient **Élan** | **vecteur** | les objets (jamais un être, A9) entièrement dans A glissent de L cases selon d (§ 5.5) |
 | sinon | **canal** | la matière de A s’applique aussi aux L cases de la demi-droite partant de la case voisine de A, dans la direction d ; le canal s’arrête **sur** la première case bloquante (elle reçoit l’effet) ou au bord ; la Lumière se réfléchit sur les entités *miroir* |
 
 - La case de départ du canal = première case hors de A sur la droite issue du centre de la case de queue.
@@ -284,7 +284,7 @@ une **flèche courbe** tracée dans le contour (et le Tourbillon devient sans pa
    (elles fusionnent, s’annulent ou se brouillent).
 4. Un contour doublé est plus fort d’un cran.
 5. Une flèche fait couler l’effet en ligne droite, jusqu’au premier obstacle.
-6. Avec l’Élan, la flèche déplace ce qui est **entièrement** entouré — si ce n’est pas trop lourd.
+6. Avec l’Élan, la flèche déplace les objets **entièrement** entourés — si ce n’est pas trop lourd ; jamais un être.
 7. Le Tourbillon fait tourner d’un quart de tour ce qui est entièrement entouré, autour du glyphe.
 8. L’Inversion change chaque matière en son contraire.
 9. Le Bord n’agit que sur le tour de la zone ; la Garde protège sa zone de tout.
@@ -687,7 +687,7 @@ positions d’arrivée en fantôme.
 
 **Tourbillon (rotation)** : pivot = centre de la spirale (Interaction § 3), aimanté au point de réseau le plus proche (centre
 de case ou coin) ; seuls ces deux types de pivot envoient la grille sur elle-même par quart de tour.
-Chaque entité entièrement dans la zone tourne de 90° (sens = chiralité de la spirale ; 180° si double
+Chaque objet (non vivant, A9) entièrement dans la zone tourne de 90° (sens = chiralité de la spirale ; 180° si double
 contour) : emprise **et** orientation. Si une case d’arrivée est bloquée ou hors grille, **cette** entité
 ne bouge pas (avertissement), les autres si. Le terrain ne tourne pas.
 
@@ -1263,7 +1263,7 @@ Par / budget après recalcul : É1 15/29 · É2 10/18 · É3 12/28 · É4 14/22 
 | UNIVERS.md | § 5.1 (l. ~310), § 5.11 (l. ~560) | renvoi au « cas qui frotte encore (Élan sur la chèvre, É10-C) » | sans objet : É10-C retirée |
 | UNIVERS.md | § 12 (l. ~637) | « l’enclos est ouvert » | compatible : l’enclos reste sur la carte d’É10, mais aucune solution ne l’utilise (décor, ou énigme « bis ») |
 
-Accords constatés sans action : Univers adopte mes 14 glyphes (noms de légende Foyer, Eau, Vent, Roc,
+Accords constatés sans action : Univers adopte mes 14 glyphes (je garde mes noms de travail ; noms de légende Foyer, Eau, Vent, Roc,
 Fanal, Pousse, Négatif, Halage, Pivot, Épingle, Guet, Bordure, Réserve, Pliure) et les 10 énigmes ;
 Interaction adopte le pivot en demi-cases (`pivot2`) et la mesure de chiralité indépendante du sens du geste.
 
