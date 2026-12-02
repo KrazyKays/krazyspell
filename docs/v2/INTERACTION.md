@@ -1,6 +1,8 @@
 # Interaction, reconnaissance de tracé & accessibilité (v2)
 
-Siège **Interaction, reconnaissance & accessibilité**. Construit sur `docs/v2/BRIEF.md`.
+Siège **Interaction, reconnaissance & accessibilité**. Construit sur `docs/v2/BRIEF.md`, aligné sur
+les arbitrages de `docs/v2/CONSEIL.md` (A1–A16, qui font autorité) et sur les 14 glyphes de
+`docs/v2/MAGIE.md` (relecture croisée en fin de document). Vocabulaire : « mode timbre » (ex‑tampon, A5).
 Ce que je reprends du code actuel : `core/trace.ts` (rééchantillonnage, couverture/précision, borne
 d’encre anti‑gribouillis B1 de `docs/QA.md`) devient le **moteur de suivi de patron** (§ 4), pas le
 reconnaisseur. Ce que j’abandonne : la couleur par famille de glyphe (`ui/glyph.ts`,
@@ -11,22 +13,23 @@ Principe directeur, d’où découle presque tout le reste :
 > **Rien de ce qui a un sens dans le sort ne dépend d’une information invisible sur le dessin final.**
 > Ni l’ordre des traits, ni leur sens de parcours, ni la vitesse, ni la pression, ni le temps.
 > Ce qui compte se voit sur la grille ; donc la lecture est toujours explicable (brief, point 3), et
-> le mode tampon, le clavier et le tracé manuel produisent des sorts identiques.
+> le mode timbre, le clavier et le tracé manuel produisent des sorts identiques.
 
 ---
 
 ## 1. Ce que doit reconnaître le jeu
 
-Un dessin sur la grille contient trois **types d’éléments** :
+Un dessin sur la grille (9×9, A1) contient quatre **types d’éléments** :
 
 | Élément | Ce qui compte (paramètres) | Reconnaissance |
 |---|---|---|
 | **Contour** | région de cases couverte (position, taille, forme) ; éventuellement famille de forme (rond / anguleux / allongé) | géométrique : fermeture + rastérisation, **pas** de gabarit |
 | **Glyphe** (12–15 classes) | classe ; orientation si la classe en a une ; position (dans quel contour, quelle case) ; taille relative au contour (au plus 3 paliers) | **classification** par nuage de points ($Q) |
-| **Flèche** | case de départ, direction (8 directions), longueur en cases | géométrique : trait ouvert + pointe |
+| **Flèche** | case de départ, direction (8 directions), longueur L en cases **entières** (1–8), cible éventuelle (relais) | géométrique : trait ouvert + pointe |
+| **Axe** (A10) | orientation (H, V, deux diagonales) et position (ligne de centres ou de bords de cases) | glyphe *Miroir* (« = ») reconnu par $Q **et** posé hors de tout contour → promu élément de premier rang |
 
-Conséquence : le classifieur ne voit **que** les glyphes. Le contour et la flèche sont mesurés, pas
-classés. Cela retire les deux formes les plus « grosses » du problème de confusion et rend la taille
+Conséquence : le classifieur ne voit **que** les glyphes (l’axe est un glyphe dont la *position*
+change le rôle). Le contour et la flèche sont mesurés, pas classés. Cela retire les deux formes les plus « grosses » du problème de confusion et rend la taille
 et l’orientation de ces éléments **directement** paramètres, sans invariance à défaire.
 
 ---
@@ -97,8 +100,9 @@ Chaque glyphe déclare dans les données (contrainte pour Magie) :
 
 | Politique | Exemple | Recherche | Paramètre rendu |
 |---|---|---|---|
-| `aucune` (symétrique ou sans sens) | spirale, croix | 360° par pas de 15°, puis affinage ±7,5° (section dorée) | aucun |
-| `orientée` | crochet, trident | idem | angle, **quantifié à 8 directions** avec hystérésis de 10° |
+| `aucune` (symétrique ou sans sens) | Garde (+), Feu, Eau, Bord… | 360° par pas de 15°, puis affinage ±7,5° (section dorée) | aucun |
+| `orientée` | Miroir (axe, modulo 180° → 4 orientations) | idem | angle, **quantifié** (8 directions, ou 4 pour un axe) avec hystérésis de 10° |
+| `chirale` (A11) | Tourbillon | idem, contre **deux gabarits miroirs** | sens (horaire / antihoraire), § 2.4 |
 | `fixe` (interdit, sauf exception argumentée) | — | ±30° | — |
 
 Pourquoi tester 360° même pour les glyphes orientés : la classe doit être la même quel que soit
@@ -108,7 +112,28 @@ rendu modulo 360/k ; un glyphe orienté **doit** donc avoir un élément asymét
 
 Interdiction ferme : **deux glyphes ne diffèrent jamais seulement par une rotation ou un miroir**
 (Z/N, d/b/p/q). Sinon il faut une rotation `fixe`, et un joueur qui tient sa tablette de travers, ou
-un enfant qui écrit en miroir, se trompe de sort : punitif, inexplicable.
+un enfant qui écrit en miroir, se trompe de sort : punitif, inexplicable. Seule exception admise
+(A11) : le Tourbillon, où le miroir ne change pas la **classe** mais un **paramètre** affiché.
+
+Dans les 14 glyphes de MAGIE.md, seuls Miroir (axe) et Tourbillon (sens) rendent un paramètre
+d’orientation ; tous les autres sont `aucune` : leur rotation est ignorée.
+
+### 2.4 Chiralité du Tourbillon (A11)
+
+Une seule classe, deux gabarits (spirale horaire, spirale antihoraire). La classe est décidée contre
+les deux gabarits réunis ; le **sens** est un paramètre, mesuré de deux façons qui doivent concorder :
+1. le gabarit le plus proche ($Q, après recherche de rotation — une rotation ne transforme jamais une
+   spirale gauche en droite) ;
+2. un indice géométrique **indépendant du sens du geste** : signe(Σ angles de virage signés) ×
+   signe(r_début − r_fin), où r est la distance au centre de la spirale. Tracer la même spirale de
+   l’extérieur vers le centre ou du centre vers l’extérieur inverse les deux signes : le produit
+   reste le même. C’est le principe directeur appliqué à la chiralité.
+
+Si les deux mesures divergent, ou si la spirale fait moins de 1,25 tour (sens mal défini) : glyphe
+accepté, **sens incertain** ; la lecture montre la grosse flèche de rotation au pivot avec un « ? » et
+un toucher l’inverse. Pivot = centre de la spirale, aimanté au centre ou au coin de case le plus
+proche (demi‑cases, comme `pivot2` de MAGIE § 1.8). Point de contrôle P1 : sens mal lu > 3 % → repli
+décidé par le conseil (flèche courbe à la place de la chiralité).
 
 ---
 
@@ -122,10 +147,12 @@ pointerdown ─► trait brut (x, y, t, type d’entrée)
 pointerup ─► trait lissé
    │
    ├─ 1. Rature ? (gribouillis serré sur un élément existant) ──► suppression + « Annuler » (§ 6.4)
-   ├─ 2. Contour ? (fermé, grand, rastérisable)                ──► région de cases
-   ├─ 3. Flèche ?  (ouvert, peu courbé, pointe à une extrémité) ──► (case, direction, longueur)
+   ├─ 2. Contour ? (fermé, grand, ET pas un glyphe fermé, § 3.2) ──► région de cases (≤ 4 contours,
+   │                                                                 double contour = renfort)
+   ├─ 3. Flèche ?  (ouvert, peu courbé, pointe à une extrémité) ──► (case, direction, L entière)
    └─ 4. sinon : rattaché à un GROUPE de glyphe (§ 3.3)
             └─ reconnaissance du groupe ($Q) ─► accepté / ambigu / en attente / non lu
+                     ├─ Miroir hors de tout contour ─► AXE (§ 3.4 b)
                      └─ « nettoyage » visuel après 350 ms sans trait voisin (§ 3.6)
    ▼
 Lecture du sort recalculée (déterministe, < 16 ms) ─► panneau de lecture (§ 7)
@@ -141,16 +168,31 @@ Critères (unité : la case, notée c) :
   de **2 à 4 traits** dont les extrémités se rejoignent à ≤ 0,35 c (on lève le doigt au milieu : ça
   arrive sans cesse sur téléphone).
 - Taille : boîte englobante ≥ 1,5 c de côté (en dessous, c’est un glyphe).
+- **Glyphes fermés** (Lumière, Inversion, Guet ; MAGIE § 2.2) : un trait fermé passe d’abord par le
+  classifieur. S’il est accepté (s ≥ 0,55) comme glyphe fermé **et** que son centroïde est dans un
+  contour existant, c’est un glyphe ; sinon c’est un contour, avec l’avertissement « ce contour
+  ressemble à un glyphe » et un toucher pour le requalifier. Une étoile ou un huit tracés en grand
+  seuls sur la grille sont donc des zones (lisible : les cases se hachurent).
+- **Plusieurs contours** (A7 : jusqu’à 4, introduits à l’énigme 5) : chaque contour est une zone ;
+  les chevauchements sont lus par le moteur (ensembles, MAGIE § 3.3). **Double contour (renfort)** :
+  deux contours emboîtés dont l’écart reste ≤ 0,75 c sur ≥ 80 % du périmètre et sans centroïde de
+  glyphe entre eux (MAGIE § 1.4) ; affiché comme un seul contour doublé, badge « renfort ».
+- **Cases non inscriptibles** (eau courante, verre… selon la scène) : la partie du trait qui les
+  traverse est rendue en pointillé pâle, « l’encre ne prend pas » ; un contour peut passer à côté.
 - Pendant le tracé, dès que le trait s’approche de son point de départ (< 0,6 c), on affiche
   l’**aperçu des cases** qui seraient couvertes : le joueur voit la zone se former avant de lever.
 - Rastérisation : une case appartient à la zone si **≥ 50 % de son aire** est dans le polygone.
-  Règle visible, montrée dans l’aide de lecture. Les cases à 35–65 % sont marquées « limites » d’un
+  Règle visible, montrée dans l’aide de lecture (calcul entier en 1/64 c, MAGIE § 1.3). Les cases à
+  **40–60 %** (A2) sont marquées « limites » d’un
   liseré pointillé dans la lecture : c’est là qu’une erreur de quelques pixels change le sort, il
   faut le dire.
 - Contour ouvert (écart trop grand) : il n’est **pas** rejeté, il reste affiché avec l’écart marqué
   d’un repère « ⌒ ouvert » ; la lecture dit « contour non fermé : aucune zone ». Le joueur referme
   d’un petit trait qui joint les extrémités (fusion automatique).
-- Famille de forme du contour (si Magie en a besoin) : compacité 4πA/P² (cercle ≈ 1, carré ≈ 0,79,
+- Contour fermé qui ne prend aucune case : « zone vide », avec la case la plus couverte et son %.
+- Encre du contour (A3) : périmètre après simplification Douglas–Peucker (ε = 0,1 c ; 0,15 c au
+  doigt) : le tremblement ne coûte rien, le détour voulu coûte ce qu’il mesure.
+- Famille de forme du contour (si Magie en a besoin ; MAGIE n’en demande pas à ce jour) : compacité 4πA/P² (cercle ≈ 1, carré ≈ 0,79,
   triangle ≈ 0,6) + nombre d’angles vifs. Trois familles au plus, sinon les seuils sont fragiles.
 
 ### 3.3 Glyphes : à quel élément appartient un trait
@@ -169,8 +211,17 @@ Repli : si un groupe de 2–3 traits n’est reconnu à aucun seuil, on essaie s
 (au plus 4 pour 3 traits) ; si une partition donne deux glyphes acceptés, on la retient. Cela
 rattrape deux glyphes écrits trop près et trop vite.
 
-Appartenance au contour : un glyphe appartient au contour qui contient son centroïde. Glyphe hors
-de tout contour : **flottant**, affiché, non lu (« ce glyphe n’est dans aucune zone »).
+Appartenance au contour : un glyphe appartient au **plus petit** contour qui contient son centroïde
+(MAGIE § 1.4). Glyphe hors de tout contour : **flottant**, affiché, non lu (« ce glyphe n’est dans
+aucune zone »), **sauf Miroir**, qui devient l’axe (§ 3.4 b). Au plus 4 glyphes par contour ; un
+5ᵉ est affiché et non lu (« zone pleine »).
+
+**Palier de taille (A4)** : dès la reconnaissance, un badge à trois crans (●○○ / ●●○ / ●●●) s’affiche
+contre le glyphe : taille = plus grand côté du glyphe / plus petit côté de la boîte du contour
+(< 35 % petit, > 70 % grand). Pendant le tracé, deux cadres fantômes très pâles centrés sur le doigt
+montrent les seuils 35 % et 70 % du contour hôte : le joueur voit le palier qu’il vise **avant** de
+lever. Hystérésis de 3 points de % pour qu’un glyphe à la limite ne clignote pas entre deux paliers.
+Encre du glyphe = longueur canonique × palier (A3), jamais la longueur tracée.
 
 ### 3.4 Flèches
 
@@ -180,9 +231,24 @@ de tout contour : **flottant**, affiché, non lu (« ce glyphe n’est dans aucu
 - **La direction vient de la pointe, pas du sens du tracé.** Une flèche tracée de la pointe vers la
   queue est la même flèche. Pas de pointe → trait « direction inconnue », marqué, non lu, avec
   l’indice visuel d’une pointe fantôme aux deux bouts à toucher pour choisir.
-- Paramètres : case de la queue (doit être dans un contour ou sur son bord, ≤ 0,5 c), direction
-  quantifiée à 8 (hystérésis 10°), longueur en cases arrondie à la demi‑case (ou à la case, selon
-  Magie). La flèche **redessinée** apparaît alignée sur la grille, la longueur affichée en cases.
+- Pointe ≤ 40 % de la hampe : sinon c’est un « V » (risque de confusion avec Élan ∀, § 11.3).
+- Paramètres (MAGIE § 1.5) : contour source (queue dans un contour ou sur son bord, ≤ 0,5 c),
+  direction quantifiée à 8 (hystérésis 10°), **L = cases entières traversées hors du contour source**
+  (1–8), contour cible si la pointe tombe dans un autre contour (relais). La flèche **redessinée**
+  apparaît alignée sur la grille, les L cases du canal marquées. Au plus 2 flèches par contour.
+- Encre (A3) : longueur de la flèche redressée (L, ou L√2 en diagonale, + 1,3 c).
+- Un trait droit sans pointe reste **en attente** 1,5 s (ce peut être la 1ʳᵉ barre d’un Miroir).
+
+### 3.4 b Axe (A10)
+
+Un groupe reconnu comme *Miroir* (« = ») dont le centroïde est hors de tout contour devient l’axe :
+droite médiane entre les deux barres, orientation quantifiée H / V / ↗ / ↘ (hystérésis 10°),
+position aimantée à la ligne de centres ou de bords de cases la plus proche (diagonale : point de
+réseau le plus proche). Affichage : la droite se prolonge en tireté sur toute la grille, la copie
+reflétée du sceau apparaît en filigrane, recalculée à chaque levée. Un seul axe : un second Miroir
+hors contour est affiché et non lu (« un seul axe par sceau »). Un Miroir **dans** un contour est non
+lu, avec « pose‑le hors des zones pour en faire un axe ». Au clavier et en timbre : outil « axe »
+qui pose directement la droite.
 
 ### 3.5 Confiance, ambiguïté, rejet
 
@@ -235,7 +301,9 @@ gabarits de référence (sinon il est refusé). Réinitialisable dans les régla
 ### 4.1 Ce qu’est un patron à l’écran
 
 Un patron trouvé dans le monde est consigné dans le carnet **comme une image** (la page, le mur, le
-geste vu), sans nom ni effet. Le joueur peut le **poser** sur la grille comme calque fantôme :
+geste vu), sans nom ni effet. Au niveau N0 de Pédagogie (copier un sort nommé), le jeu pose le
+calque **à la bonne place et à la bonne taille** et anime l’ordre des traits une fois (exemple
+résolu). À partir de N1, c’est le joueur qui le **pose** sur la grille comme calque fantôme :
 
 1. Glisser la vignette du carnet sur la grille (ou la toucher puis toucher une case : placement
    « armé », même interaction au doigt, à la souris et au clavier, cf. QA § 5.1).
@@ -258,28 +326,32 @@ Le code actuel sert ici : `scoreTrace` (couverture / précision / rapport d’en
   d’encre : on voit ce qui manque. C’est exactement l’étape « compléter » du brief.
 - Ce score ne bloque rien et ne remplace pas la reconnaissance ; il alimente la maîtrise (§ 4.4).
 
-### 4.3 Estompage
+### 4.3 Estompage (rendu des niveaux de PEDAGOGIE.md § 2)
 
-| Palier | Le calque montre | Taille des repères |
+Pédagogie fixe les niveaux et leurs règles de passage ; je fixe leur rendu.
+
+| Niveau Pédagogie | Le calque montre | Rendu |
 |---|---|---|
-| P0 complet | tout le chemin pointillé + chevrons | 100 % |
-| P1 partiel | points de départ, angles et extrémités (≈ 30 % du chemin, segments de 0,15 c autour des sommets) | 60 % |
-| P2 amorce | point de départ de chaque trait + direction initiale | 1 repère par trait |
-| P3 absent | rien ; vignette consultable dans le carnet | — |
+| N0 Copier | sort complet posé par le jeu, ordre des traits animé une fois | pointillé 1:6, chevrons, 100 % |
+| N1 Compléter (1ᵉʳ succès) | glyphe complet **flottant**, posé par le joueur | idem, poignées de placement |
+| N1 (après le 2ᵉ succès) | premier trait + points clés (départs, angles, extrémités ; segments de 0,15 c) | 60 % d’épaisseur |
+| N2 Rappeler | rien ; après **6 s** sans trait sur la grille, **amorce** : point de départ du premier trait | un point pulsé une fois, pas d’animation continue |
+| N3–N4 | rien | vignette consultable dans le carnet |
 
-Le calque est **toujours** disponible au palier P0 sur demande (bouton « montrer le patron »), sans
-coût de ressource. Le palier proposé par défaut descend avec la maîtrise ; le joueur peut toujours
-remonter. Pas de pénalité : l’aide n’est pas une faute (brief point 9). Ce que l’aide change :
-la maîtrise ne progresse que sur les tracés faits à un palier ≤ au palier courant (retirer l’aide
-fait progresser, la reprendre ne fait pas régresser).
+Le calque complet reste **toujours** disponible sur demande (bouton « montrer le patron »), sans coût
+de ressource ; le solliciter est un signal de ré‑étayage pour Pédagogie (local, temporaire, sans
+message d’échec). Les 6 s d’amorce sont mesurées depuis le dernier contact **avec la grille** ; le
+réglage « temps de réflexion » les porte à 12 ou 20 s (joueurs lents, dyspraxie : 6 s c’est court).
 
-### 4.4 Lien avec la maîtrise (proposition, à arbitrer avec Pédagogie)
+### 4.4 Lien avec la maîtrise
 
-Maîtrise d’un glyphe = moyenne glissante de la qualité (§ 5) sur ses **8 derniers usages en sort
-lancé** (pas en exercice à vide). Passage de palier proposé : P0→P1 après 3 usages de qualité ≥ 0,5 ;
-P1→P2 après 3 usages ≥ 0,6 à P1 ; P2→P3 après 3 usages ≥ 0,6 à P2. Soit ~9 sorts réels pour
-retirer complètement un patron. Ces seuils sont **à mesurer** (§ 12) : si la moitié des joueurs
-n’atteint pas P3 en 15 usages, ils sont trop durs.
+Règle de Pédagogie (fait foi) : **l’estompage suit la reconnaissance, pas la qualité**. La qualité
+(§ 5) ne retarde jamais un passage de niveau ; seul le passage N0→N1 en tient compte (1 réussite si
+la qualité ≥ médiane, sinon 2). Je retire donc ma proposition initiale (paliers conditionnés à
+q ≥ 0,5–0,6). Ce que la reconnaissance fournit à Pédagogie, par tentative : reconnu du premier coup
+(oui/non), état (accepté / ambigu / non lu), corrigé à la main (oui/non), amorce ou calque sollicité,
+hésitation (délai entre l’entrée sur la grille et le premier trait), nombre de cycles lire‑modifier.
+La qualité se voit ailleurs : rabais d’encre « net » et filigrane du tracé brut.
 
 ---
 
@@ -313,8 +385,14 @@ régularité 0,15, économie 0,15). Géométrique pour qu’un défaut grave ne 
 composantes parfaites — même logique que les seuils séparés de `trace.ts`.
 
 À l’écran : **trois mots au plus**, ceux des composantes les plus basses (« un peu ouvert »,
-« angle mou », « trait repassé »), pas de nombre par défaut ; un réglage affiche les nombres.
+« angle mou », « trait repassé »), pas de nombre par défaut (A15) ; un réglage affiche les nombres.
 Toucher le glyphe nettoyé montre ses marques sur le filigrane du tracé brut.
+
+**Effets (MAGIE § 4.5, adoptés)** : q < 0,35 « tremblé » → force du glyphe −1 (min 1), aucun effet
+sur contour et flèche ; 0,35–0,85 « correct » → rien ; q ≥ 0,85 « net » → encre de l’élément −20 %.
+La lecture le dit en clair contre l’élément (« tracé net : encre −20 % », « tremblé : force 3 → 2 »).
+Les seuils 0,35 et 0,85 sont à recaler au corpus (§ 12) pour que ~10 % des tracés soigneux du public
+cible soient « nets » et < 10 % des tracés ordinaires « tremblés ».
 
 ### 5.3 Non‑exploitabilité
 
@@ -325,7 +403,7 @@ Toucher le glyphe nettoyé montre ses marques sur le filigrane du tracé brut.
 | Tracé géant pour « diluer » les défauts | les métriques sont relatives ; taille plafond = taille du contour hôte. |
 | Repasser jusqu’à ce que ce soit beau | l’économie baisse ; et effacer‑refaire est gratuit, donc repasser n’a pas d’intérêt. |
 | Lenteur extrême pour la précision | autorisée et non pénalisée : c’est un style, pas un abus. |
-| Stabilisateur au maximum (§ 8) | autorisé, non pénalisé (outil légitime, comme une règle). Voir Décisions. |
+| Stabilisateur au maximum (§ 8) | autorisé, non pénalisé (outil légitime, comme une règle) ; il aide à atteindre « net » (−20 % d’encre) : assumé, voir Décisions. |
 
 ### 5.4 Qualité du contour et de la flèche
 
@@ -372,19 +450,35 @@ d’avance prédite (extrapolation linéaire), coupée si la prédiction s’éc
 
 ### 6.3 Petits et grands écrans, portrait et paysage
 
-Calcul critique : téléphone 360–390 px CSS ≈ 60–65 mm de large. Grille 8×8 sur 328 px utiles →
-case de 41 px ≈ **6,8 mm**. Un contour au doigt s’y trace bien (précision demandée : la case). Un
-glyphe dans une zone de 2×2 cases ferait 13 mm : **limite** pour 3 traits au doigt.
+Grille **9×9** (A1). Calcul, à 0,165 mm par px CSS (téléphone 390 px ≈ 64 mm de large ; à
+remesurer sur l’appareil de référence en P0) :
 
-Recommandation :
-- Grille **8×8** sur téléphone sans zoom ; 10×10 seulement si la case reste ≥ 6 mm (tablette,
-  bureau) ou avec zoom.
-- **Loupe d’écriture** : quand un contour se ferme sur téléphone, la vue zoome automatiquement
-  (×1,5–2, 300 ms) pour cadrer la zone ; retour automatique après 2,5 s sans trait ou au geste deux
-  doigts. Désactivable. Ainsi un glyphe tracé dans une zone de 2×2 fait 20–26 mm à l’écran.
-- La taille d’un glyphe n’a donc de sens que **relativement au contour** (au plus 3 paliers :
-  petit < 35 %, moyen, grand > 70 % de la plus petite dimension du contour) — jamais en cases
-  absolues. Contrainte pour Magie.
+| Écran (largeur CSS) | Utile (marges 2×12 px) | Case 9×9 | Case 7×7 (repli) |
+|---|---|---|---|
+| 390 px (iPhone 12–15, Android courant) | 366 px | 40,7 px ≈ **6,7 mm** | 52 px ≈ 8,6 mm |
+| 360 px (Android d’entrée de gamme, ~0,17 mm/px) | 336 px | 37,3 px ≈ **6,3 mm** | 48 px ≈ 8,2 mm |
+| 320 px (petits anciens appareils, ~0,156 mm/px) | 296 px | 32,9 px ≈ **5,1 mm** | 42 px ≈ 6,6 mm |
+| Tablette 768 px (~0,2 mm/px), bureau | ≥ 600 px | ≥ 66 px ≈ 13 mm | — |
+
+- **Contour sans loupe** : la précision demandée est la case (règle des 50 %) ; ≥ 6 mm par case
+  suffit au doigt. 9×9 passe sur 390 et 360 px, pas sur 320 px.
+- **Glyphes : loupe d’écriture adaptative.** Quand un contour se ferme (ou quand un trait commence
+  dans un contour existant) sur écran < 900 px, la vue zoome (300 ms) pour que le **plus petit côté
+  du contour fasse ≥ 30 mm à l’écran**, facteur plafonné à ×3. Retour après 2,5 s sans trait ou au
+  geste deux doigts ; désactivable. Exemples à 6,7 mm/case : zone d’une case (boîte 1,5 c ≈ 10 mm)
+  → ×3 → 30 mm, un glyphe « petit » (< 35 %) y fait jusqu’à 10,5 mm (≥ plancher 8 mm), un « grand »
+  ≥ 21 mm ; zone 3×3 (20 mm) → ×1,5. Sans loupe, un glyphe « petit » dans une zone d’une case ferait
+  3,5 mm : illisible au doigt. La loupe n’est donc pas un confort, c’est une **condition** du
+  palier « petit » sur téléphone.
+- **Critère de repli 7×7 (A1)** : la lettre de l’arbitrage (« < 6 mm par case avec loupe ») ne se
+  déclenche pratiquement jamais (la loupe donne ≥ 10 mm). Je propose de mesurer en P0 **deux**
+  critères : case ≥ 6 mm **sans** loupe (tracé des contours) et plus petit côté d’une zone d’une
+  case ≥ 25 mm **avec** loupe ×3. Échec du premier seul → 7×7 pour cet appareil, ou zoom ×1,25
+  permanent avec défilement ; à trancher par le conseil avec les mesures (320 px est le cas limite).
+- La taille d’un glyphe n’a de sens que **relativement au contour** (3 paliers, A4 ; C10) — jamais
+  en cases absolues ; le plancher physique (8 mm doigt, 6 mm souris) s’applique à la taille **à
+  l’écran**, loupe comprise, et le plancher d’encre (0,5 c) à la taille sur la grille.
+
 - Portrait téléphone : grille en haut (pleine largeur), barre d’outils au‑dessous, lecture en
   **feuille repliable** en bas (une ligne repliée, 50 % de hauteur dépliée) ; le bouton Lancer est
   toujours visible, hors de la grille (corrige D4 de QA : le résultat s’affiche dans la feuille, au
@@ -414,6 +508,18 @@ Recommandation :
 
 - La lecture est **recalculée à chaque levée de doigt** et toujours visible (§ 7). Pas de bouton
   « Lire » : lire est un état, pas une action.
+- **Ce que montre la lecture (A6, fait autorité)** :
+  1. *toujours* : les cases touchées (zones, canaux, copie par l’axe, positions d’arrivée en
+     fantôme), la force par zone, l’encre, les avertissements ;
+  2. *l’effet* d’un glyphe seulement s’il a **déjà été observé** en jeu ; sinon un « ? » sur ses
+     cases (« effet inconnu : lance pour voir ») ;
+  3. *les conséquences en chaîne* (réactions, propagation) seulement pour les **règles validées au
+     carnet** ; sinon « ? » sur les cases où une réaction pourrait se produire.
+  4. *Épreuves de prédiction* (Pédagogie, facultatives) : lecture **voilée** pour l’effet, les cases
+     restent visibles ; un bandeau « épreuve : la lecture de l’effet est cachée » l’annonce.
+  L’erreur reste explicable : le lancer, gratuit à rembobiner, montre et explique case par case.
+- **Quantités visuelles (A15)** : encre en jauge de trait, aire en cases surlignées, force en crans ;
+  chiffres sur demande (toucher la jauge, ou réglage « afficher les nombres »).
 - **Lancer** : bouton dédié, hors de la zone de dessin, à ≥ 12 mm de tout outil, **maintenu 500 ms**
   (anneau de progression). Aucun geste sur la grille ne lance jamais. Alternative dans les
   réglages : appui simple + confirmation « Lancer ? » (pour qui ne peut pas maintenir), ou Entrée
@@ -430,13 +536,14 @@ Recommandation :
 ### 7.1 Visuel
 
 - Cases de la zone : **hachures diagonales** + liseré épais, pas seulement une teinte. Cases
-  limites (35–65 %) : liseré pointillé. Cases touchées par l’effet prévu (si différent de la zone,
+  limites (40–60 %, A2) : liseré pointillé. Cases touchées par l’effet prévu (si différent de la zone,
   ex. propagation par flèche) : motif à points.
 - Éléments : contour = trait plein épais ; glyphe = encre normale ; flèche = trait + pointe ; non
   lu = tirets + icône « ? » ; ambigu = icône « ? » cerclée. **Chaque état a une forme**, la couleur
   ne fait que doubler (critère WCAG 1.4.1).
-- Repères de grille : lettres A–H en colonnes, chiffres 1–8 en lignes, sur deux bords ; ils servent
-  à la lecture écrite (« zone B3–D5 ») et au clavier.
+- Repères de grille : lettres a–i en colonnes, chiffres 1–9 en lignes (comme MAGIE.md), sur deux
+  bords ; ils servent à la lecture écrite (« zone b3–d5 ») et au clavier. Case centrale e5 marquée
+  d’un petit repère (pivots, axes : A1). En 7×7 : a–g / 1–7, centre d4.
 - Contrastes : traits de grille ≥ 3:1 contre le fond (WCAG 1.4.11) mais plus fins que l’encre
   (1 px vs 4–7 px) pour ne pas concurrencer le dessin ; encre ≥ 7:1.
 
@@ -476,11 +583,11 @@ Ce qu’on peut raisonnablement promettre pour un jeu dont le cœur est le dessi
 
 | Public | Niveau visé | Moyens |
 |---|---|---|
-| Motricité réduite, fatigue | **complet** | mode tampon (§ 9) ; maintien de Lancer remplaçable ; pas de chronomètre dans le tracé ; cibles ≥ 44 px CSS (≥ 9 mm) ; aucune action à double geste obligatoire |
+| Motricité réduite, fatigue | **complet** | mode timbre (§ 9) ; maintien de Lancer remplaçable ; pas de chronomètre dans le tracé ; cibles ≥ 44 px CSS (≥ 9 mm) ; aucune action à double geste obligatoire |
 | Tremblements | **complet** | stabilisateur « à corde » réglable 0–40 px (le pinceau suit le doigt avec retard, absorbant le tremblement) ; lissage renforcé ; rature désactivable ; régularité calculée **après** stabilisateur (non pénalisant) |
-| Dyspraxie | **complet** | ordre et sens des traits libres ; multitrait ; patron P0 toujours disponible avec chevrons d’ordre suggéré ; tolérances élargies (réglage « reconnaissance tolérante » : seuil 0,45 au lieu de 0,55) ; tampon |
+| Dyspraxie | **complet** | ordre et sens des traits libres ; multitrait ; patron P0 toujours disponible avec chevrons d’ordre suggéré ; tolérances élargies (réglage « reconnaissance tolérante » : seuil 0,45 au lieu de 0,55) ; timbre |
 | Malvoyance | **bon** | zoom ×3 ; épaisseurs ×1,5 ; thème contraste élevé ; lecture textuelle complète ; sons par type ; repères de grille |
-| Lecteur d’écran, cécité | **partiel, assumé** | jouable au clavier en mode tampon avec lecture vocale ; les **formes** des glyphes restent un savoir visuel (description verbale possible, voir ci‑dessous) |
+| Lecteur d’écran, cécité | **partiel, assumé** | jouable au clavier en mode timbre avec lecture vocale ; les **formes** des glyphes restent un savoir visuel (description verbale possible, voir ci‑dessous) |
 | Daltonisme | **complet** | § 7.2 |
 | Troubles de l’attention | **bon** | pas d’animation d’interface non sollicitée ; `prefers-reduced-motion` respecté ; une seule feuille de lecture |
 
@@ -490,13 +597,13 @@ La grille est un `role="grid"` de 64 cellules, curseur aux flèches, position an
 zone 1 »).
 - **Contour au clavier** : `C` démarre un contour à la case du curseur ; les flèches ajoutent des
   sommets ; Entrée ferme. Le contour suit les bords de cases (exactement rastérisé).
-- **Glyphe** : `G` ouvre la palette des tampons (formes vues, numérotées dans l’ordre de découverte),
+- **Glyphe** : `G` ouvre la palette des timbres (formes vues, numérotées dans l’ordre de découverte),
   chiffre pour choisir, flèches pour placer, `+`/`−` taille (3 paliers), `R` / `Maj+R` rotation par
   45°.
 - **Flèche** : `F` à la case de départ, flèches pour orienter et allonger, Entrée.
 - `Suppr` supprime l’élément sous le curseur, `Ctrl+Z` annule, `L` lit la lecture à voix haute
   (région `aria-live`), `Entrée` deux fois lance.
-- Qualité des éléments posés au clavier = qualité tampon (§ 9) : mêmes règles, mêmes sorts.
+- Qualité des éléments posés au clavier = qualité timbre (§ 9) : mêmes règles, mêmes sorts.
 
 ### 8.2 Lecteur d’écran : honnêteté
 
@@ -522,7 +629,7 @@ sur la progression ou les succès.
 
 ---
 
-## 9. Mode tampon
+## 9. Mode timbre (ex‑« tampon », arbitrage A5)
 
 ### 9.1 Interaction
 
@@ -532,33 +639,33 @@ sur la progression ou les succès.
 - **Contours** : trois outils — rectangle (glisser d’une case à l’autre, aimanté aux cases), ellipse
   (idem), polygone (toucher des sommets de case, toucher le premier pour fermer). Le joueur fixe donc
   forme, position et taille de la zone **comme au tracé**, aux cases près.
-- **Glyphes** : toucher un tampon l’arme, toucher dans un contour le pose (placement armé, QA § 5.1) ;
+- **Glyphes** : toucher un timbre l’arme, toucher dans un contour le pose (placement armé, QA § 5.1) ;
   ou glisser‑déposer. Poignées : taille (3 paliers relatifs au contour, comme au tracé), rotation
   par crans de 45° (8 directions, comme la quantification du tracé).
 - **Flèche** : glisser depuis une case de départ ; elle s’aimante aux 8 directions et aux
   demi‑cases.
-- Mélange libre : on peut tracer le contour et tamponner les glyphes, ou l’inverse. Chaque élément
-  porte son origine (tracé / tampon) dans la lecture.
+- Mélange libre : on peut tracer le contour et timbrer les glyphes, ou l’inverse. Chaque élément
+  porte son origine (tracé / timbre) dans la lecture.
 
 ### 9.2 « Retire le geste, pas le savoir »
 
-Le tampon ne donne accès qu’à ce que le tracé donnerait : mêmes formes (vues), mêmes paramètres,
+Le timbre ne donne accès qu’à ce que le tracé donnerait : mêmes formes (vues), mêmes paramètres,
 mêmes quantifications. Il n’offre **ni** sorts complets, **ni** combinaisons mémorisées par le jeu, **ni**
 suggestion. Le joueur peut sauvegarder ses propres sorts dans le carnet (comme en tracé). Le carnet
-en mode tampon n’en dit pas plus qu’en mode tracé.
+en mode timbre n’en dit pas plus qu’en mode tracé.
 
 ### 9.3 Qualité « moyenne honnête »
 
-Proposition : qualité tampon = **0,6 fixe** pour chaque élément, valeur à recaler sur la **médiane**
+Proposition : qualité timbre = **0,6 fixe** pour chaque élément, valeur à recaler sur la **médiane**
 de qualité des testeurs au tracé manuel, à maîtrise moyenne (palier P1), mesurée au § 12.
-Encre tampon = longueur canonique × **1,1** (≈ la médiane du surplus manuel mesuré, à recaler).
+Encre timbre = longueur canonique × **1,1** (≈ la médiane du surplus manuel mesuré, à recaler).
 
-Pourquoi fixe et pas « la médiane du joueur » : un joueur qui passe au tampon parce que le geste lui
+Pourquoi fixe et pas « la médiane du joueur » : un joueur qui passe au timbre parce que le geste lui
 est impossible n’a pas de médiane, ou une médiane basse dont il n’est pas responsable.
 
 **Contrainte que j’impose à Magie et Pédagogie : aucun contenu ne doit exiger une qualité > 0,6.**
 La qualité module l’efficacité (portée, stabilité, encre), elle ne débloque rien. Sinon le mode
-tampon cesse d’être un mode d’accessibilité et devient un mode « bloqué ».
+timbre cesse d’être un mode d’accessibilité et devient un mode « bloqué ».
 
 ---
 
@@ -635,14 +742,14 @@ tampon cesse d’être un mode d’accessibilité et devient un mode « bloqué 
 Aucun nom de jeu, aucun effet affiché par le jeu ; les colonnes « Nom donné », « Mes notes » et
 « Hypothèses » sont écrites par le joueur (validation des hypothèses : siège Pédagogie/Magie).
 
-### 10.4 Mode tampon — téléphone portrait
+### 10.4 Mode timbre — téléphone portrait
 
 ```
 ┌───────────────────────────────────┐
 │   A   B   C   D   E   F   G   H   │
 │ 3 ·  ┌───────────┐·   ·   ·   ·   │
 │ 4 ·  │▨▨▨ ∿∿ ▨▨▨▨│═══════════▶ ·  │  ═▶ flèche glissée, aimantée
-│ 5 ·  │▨▨▨[✕]▨▨▨▨▨│·   ·   ·   ·   │  [✕] tampon sélectionné
+│ 5 ·  │▨▨▨[✕]▨▨▨▨▨│·   ·   ·   ·   │  [✕] timbre sélectionné
 │ 6 ·  └───────────┘·   ·   ·   ·   │       ◰ taille  ⟳ rotation 45°
 │               ◰   ⟳              │
 ├───────────────────────────────────┤
@@ -650,7 +757,7 @@ Aucun nom de jeu, aucun effet affiché par le jeu ; les colonnes « Nom donné �
 │ Formes vues : ∿∿  ✕  ⌇  ◌  ⋯  ▸   │  ← sans noms du jeu, ordre de
 │ Flèche : ➚                         │     découverte
 ├───────────────────────────────────┤
-│ ▴ Zone 8 cases · qualité tampon   │
+│ ▴ Zone 8 cases · qualité timbre   │
 │      ◯ Maintenir pour lancer      │
 └───────────────────────────────────┘
 ```
@@ -747,7 +854,7 @@ Analyse :
 - Matrice de confusion 15×15 publiée dans `docs/v2/` ; toute paire ≥ 3 % renvoyée à Magie avec les
   tracés fautifs en image.
 - Calibration des `d95` par classe, des seuils 0,55 / 0,12, des tolérances par mode, de la qualité
-  tampon (médiane P1) et de l’encre tampon (surplus médian).
+  timbre (médiane P1) et de l’encre timbre (surplus médian).
 - **Augmentation synthétique** pour les tests de non‑régression (Vitest) : affinités aléatoires
   (rotation 0–360°, échelle ×0,5–×2, cisaillement ±10 %), bruit de tremblement (Perlin, 0,5–2 mm),
   permutation de l’ordre et du sens des traits (doit donner **exactement** la même classe — test de
@@ -776,8 +883,8 @@ compréhension des cases limites. Répéter à chaque palier de prototype.
    le tremblement coûte de l’encre — discrimination directe des joueurs à tremblements.
 2. **« Le glyphe se nettoie »** et **« qualité continue »** tirent en sens inverse : un nettoyage
    total cache l’imperfection que la qualité punit. D’où le filigrane du tracé brut (§ 3.6).
-3. **« Mode tampon … jamais meilleur que le tracé manuel » (point 11)** — à reformuler :
-   « jamais meilleur que la **médiane** du tracé manuel ». Un tampon moins bon que le pire tracé
+3. **« Mode timbre … jamais meilleur que le tracé manuel » (point 11)** — à reformuler :
+   « jamais meilleur que la **médiane** du tracé manuel ». Un timbre moins bon que le pire tracé
    manuel serait une punition du handicap. Et la contrainte « aucun contenu n’exige > 0,6 » est la
    condition pour que la promesse tienne.
 4. **Grille 8×8 à 10×10 (point 1)** : 10×10 n’est pas jouable au doigt sur téléphone sans zoom
@@ -835,19 +942,19 @@ compréhension des cases limites. Répéter à chaque palier de prototype.
 | Lancer accidentel | basse | fort (perte d’encre, frustration) | maintien 500 ms hors grille |
 | Collecte de tracés d’enfants (RGPD) | certaine si public enfant | juridique | anonymat, consentement parental, stockage hors dépôt |
 | Haptique absente sur iOS | certaine | faible | jamais d’information exclusive |
-| Le mode tampon devient le mode « optimal » | moyenne | moyen | qualité 0,6 < médiane des bons tracés ; encre ×1,1 |
+| Le mode timbre devient le mode « optimal » | moyenne | moyen | qualité 0,6 < médiane des bons tracés ; encre ×1,1 |
 
 ## Décisions à trancher par le porteur du projet
 
 1. **Direction de la flèche** : (a) par la pointe dessinée ; (b) par le sens du tracé.
-   **Recommandé : (a)** — visible, explicable, identique au tampon et au clavier.
+   **Recommandé : (a)** — visible, explicable, identique au timbre et au clavier.
 2. **Grille sur téléphone** : (a) 8×8 fixe ; (b) 10×10 avec zoom obligatoire ; (c) taille variable
    par niveau. **Recommandé : (a)**, (c) possible ensuite si chaque niveau reste ≥ 6 mm/case.
 3. **Encre des glyphes** : (a) longueur réelle tracée ; (b) longueur canonique × économie bornée.
    **Recommandé : (b)** (§ 13.1) ; longueur réelle conservée pour contour et flèche.
 4. **Stabilisateur et qualité** : (a) aucun effet ; (b) plafond de qualité quand il est actif.
    **Recommandé : (a)** — c’est un outil d’accessibilité, le pénaliser rompt la promesse.
-5. **Qualité tampon** : (a) 0,6 fixe recalée sur la médiane P1 ; (b) médiane personnelle du joueur
+5. **Qualité timbre** : (a) 0,6 fixe recalée sur la médiane P1 ; (b) médiane personnelle du joueur
    plafonnée. **Recommandé : (a)**, avec la règle « aucun contenu n’exige > 0,6 ».
 6. **Rature comme geste d’effacement** : oui (désactivable) / non. **Recommandé : oui.**
 7. **Lancement** : maintien 500 ms (alternative en réglage) / tap + confirmation par défaut.
