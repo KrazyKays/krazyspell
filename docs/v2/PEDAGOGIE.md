@@ -540,11 +540,12 @@ l’Inversion de la première heure (É4-A reste une revisite après É6, comme 
 
 ### 8.3 Protocole de test
 
-Celui de PROTOTYPE § 7 (12-16 testeurs, ≥ 8 dans la tranche d’âge, 40 min), avec en plus :
+Celui de PROTOTYPE § 7, 40 min par testeur. Effectif (A30) : **10 testeurs au minimum** (seuil des critères
+go/no-go), **cible 12-16** si le recrutement le permet, dont au moins 8 de 10-13 ans. En plus :
 - les 6 items du § 6.5 en début et en fin ;
 - 3 questions hors jeu : « que fait ce signe ? » pour Vent, Élan, Pierre (sens jamais écrit nulle part) ;
-- critère pédagogique propre : ≥ 7/10 testeurs donnent le sens juste du Vent **sans l’avoir lu**, et ≥ 6/10
-  choisissent une forme économe dans la dernière énigme jouée.
+- critère pédagogique propre : ≥ 70 % des testeurs (7 sur 10 au minimum) donnent le sens juste du Vent **sans
+  l’avoir lu**, et ≥ 60 % choisissent une forme économe dans la dernière énigme jouée.
 
 ---
 
@@ -619,5 +620,5 @@ Déjà tranchées par le conseil ou soumises par lui (non reprises ici) : âge (
 - **Mode timbre** : paramètres d’A5, palette d’INTERACTION § 9.1 ; accessibilité : chiralité du Tourbillon (A11).
 - **Plan du prototype** : 10 premières minutes sur l’*Étincelle*, la *Goutte* et É1 ; première heure sur É2-É5
   et une épreuve de création ; **6 items de test de prédiction** pour C6.
-- **Second passage (A24–A29)** : noms de tracés-types conformes à A29 ; points 1, 2, 3, 5, 7 marqués réglés.
+- **Second passage (A24–A30)** : noms de tracés-types conformes à A29 ; points 1, 2, 3, 5, 7 marqués réglés (4 réglé par A5) ; effectif du test aligné sur A30 (§ 8.3).
 - **Décisions** : retrait de celles tranchées par le conseil ; restent DP1-DP5 (renommées pour ne pas se confondre avec les jalons P0-P5).
