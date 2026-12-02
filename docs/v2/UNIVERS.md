@@ -371,7 +371,7 @@ d’entrée de la compétence d’échelle G4 de Pédagogie.
 ### 5.5 Personnages (7), avec leur fonction pédagogique
 
 Chaque personnage a **une fonction pédagogique principale**. Les cours sont ceux de PEDAGOGIE.md § 3.2
-(dix cours calés sur É1–É10, 8 glyphes portés par des tracés-types) ; **aucun mentor ne nomme ni ne
+(dix cours calés sur É1–É10, 7 glyphes portés par des tracés-types, 7 trouvés ; A33) ; **aucun mentor ne nomme ni ne
 définit un glyphe isolé** : il montre un tracé-type entier, et c’est le joueur qui décompose.
 
 | Personnage | Rôle dans le récit | Fonction pédagogique | Cours qu’il ou elle donne (PEDAGOGIE.md § 3.2) |
@@ -380,7 +380,7 @@ définit un glyphe isolé** : il montre un tracé-type entier, et c’est le jou
 | **Joachim « Jo » Vernet** (35 ans), porte-mire et calculateur | sceptique, maniaque de la mesure, drôle malgré lui | **Fait expérimenter** : « change une seule chose à la fois », prédis puis vérifie | cours 3 (*Traînée de feu*, *Poussée* : Élan), 4 (*Muret*, bande, bloc : Pierre), 8 (*Pivot* : Tourbillon) |
 | **Pia Lestrade** (24 ans), dessinatrice depuis deux ans | enthousiaste, rapide, imprécise ; jamais rivale ; endettée auprès du Bureau pour ses instruments, elle a intérêt à l’Achèvement | **Fait rater** : ses erreurs montrent les confusions fréquentes (contour trop grand, flèche à l’envers, encre épuisée) que le joueur diagnostique | cours 10 (lire le tracé d’un autre : ses propres tracés ratés servent de matière) |
 | **Sacha** (11 ans), enfant de la cuisinière | curieux·se, suit partout, genre non précisé ; la seule personne de la compagnie qui n’a rien à gagner au contrat, d’où des questions sans arrière-pensée | **Questionne** : « pourquoi là ? », « et si c’était plus petit ? » ; le joueur doit expliquer (effet d’apprentissage par l’explication) | — (pose les questions de chaque cours ; c’est à lui·elle que le joueur explique) |
-| **Ilse Marrot** (78 ans), ancienne dessinatrice, retirée à Val-Croisé | a tracé la carte fausse de Val-Croisé il y a quarante ans, le **dit dès la première rencontre** ; trace au normographe à cause d’un tremblement | **Incarne l’erreur** comme apprentissage et le **mode tampon** comme outil digne | cours 6 (*Enclos* : Bord), 7 (anneau, *Abri* : Garde), 9 (*Veilleuse*, *Abri tenu* : Tenue) ; elle borne, protège, épingle |
+| **Ilse Marrot** (78 ans), ancienne dessinatrice, retirée à Val-Croisé | a tracé la carte fausse de Val-Croisé il y a quarante ans, le **dit dès la première rencontre** ; trace au normographe à cause d’un tremblement | **Incarne l’erreur** comme apprentissage et le **mode tampon** comme outil digne | cours 6 (*Enclos* : Bord), 7 (anneau, *Abri* : ce qu’on fait de la Garde, **trouvée** juste avant), 9 (*Veilleuse*, *Abri tenu* : Tenue) ; elle borne, protège, épingle |
 | **Ném** (âge inconnu, vers la trentaine), Passeur·e | guide dans la Marge ; parle peu notre langue au début, **montre par gestes** | **Transmet sans étiquette** : patrons par geste, contexte comme seul indice ; la connaissance passe dans la tête du joueur | aucun cours : incarne les glyphes **trouvés** dans la Marge (lot suivant) ; à l’acte 1, une Passeuse de passage fait le geste de la Pousse (É7) |
 | **Aurèle Battant** (60 ans), commissaire du Bureau à l’Achèvement | adversaire honnête ; enfant, sa caravane s’est perdue dans la Marge et sa sœur a eu les pieds gelés pendant trois jours | **Contre-argumente** : chaque acte, il pose la meilleure objection au joueur | — |
 
@@ -576,7 +576,7 @@ carnet). D’où **deux couches de noms** :
 | 10 | Tenue | le **Fer-à-cheval** | **Épingle** | on épingle une feuille pour qu’elle tienne le temps du levé, pas pour toujours ; les trois encoches de durée de Magie sont trois épingles qui sautent une à une |
 | 11 | Guet | l’**Œil** | **Guet** | le signe « point de vue » des cartes est un œil ; un repère qui attend qu’on passe. Nom gardé tel quel, il ne dit pas l’effet exact (déclenchement) |
 | 12 | Bord | le **Crochet** | **Bordure** | mot de métier pour le tour d’une zone (le « périmètre » sans référence scolaire, Q2) ; lisière, liseré |
-| 13 | Garde | la **Croisée** | **Réserve** | une *réserve* est une zone où l’on ne trace pas : c’est le « non » des Passeurs devenu signe. Porte le thème du consentement (acte 2) |
+| 13 | Garde | la **Croisée** | **Réserve** | une *réserve* est une zone où l’on ne trace pas : c’est le « non » des Passeurs devenu signe. Porte le thème du consentement (acte 2). **Trouvée**, jamais enseignée : sur la borne de lisière des Passeurs |
 | 14 | Miroir | les **Deux Barres** | **Pliure** | on plie la feuille fraîche et l’encre décalque de l’autre côté : la **contre-épreuve**, vraie technique de dessinateur. Elle inverse le sens, d’où le reflet qui inverse la rotation (É8) |
 
 **Matières inversées** (aucun glyphe en plus) : dans le monde, on dit « le Foyer en négatif », « l’Eau
@@ -636,7 +636,7 @@ blanc** :
 Vérification : les dix énigmes tiennent dans un seul village, chacune sur une **feuille de détail**
 (12-a à 12-j) à grande échelle. Aucune ne demande de changer la carte d’énigme de Magie : l’habillage
 renomme seulement les entités. Les glyphes arrivent selon PEDAGOGIE.md § 5.3 et l’arbitrage A27 (Pierre
-au cours 4 avant É4, Inversion facultative ; Garde au cours 7 après É6 ; Miroir trouvé après É8). La
+au cours 4 avant É4, Inversion facultative ; Garde **trouvée** après É6, puis exploitée au cours 7 (A33) ; Miroir trouvé après É8). La
 dernière colonne dit s’ils viennent d’un **cours** (tracé-type entier, à décomposer) ou d’un **patron
 trouvé** sans étiquette, et où.
 
@@ -647,7 +647,7 @@ trouvé** sans étiquette, et où.
 | 3 | 12-c, la cour du moulin | La vanne du bief s’ouvre quand on charge sa dalle de contrepoids ; il y a une caisse et un rocher dans la cour. | cours 3 de Jo (*Poussée*) : Halage |
 | 4 | 12-d, la rivière | La rivière d’Ilse coupe le village : rejoindre l’autre rive (la maison d’Ilse), avec un tronc de bois flotté échoué. | cours 4 de Jo (*Muret*) : Roc, avant É4 ; **trouvé** : Négatif, plaque de cuivre gravée en creux sur la pile du vieux pont, côté où l’eau gèle même en courant (facultatif) |
 | 5 | 12-e, la boulangerie | Rallumer le four, dégripper la roue du moulin à eau et arroser la jardinière, sans toucher le tonneau de poudre du feu d’artifice. | cours 5 d’Aube (*Lentille de vapeur*) : rien de neuf, le chevauchement |
-| 6 | 12-f, le pré communal | Les moutons dorment ; un loup de la Marge observe depuis la lisière. Les enclore sans les déplacer. | cours 6 d’Ilse (*Enclos*) : Bordure (déjà aperçue gravée autour de la margelle du puits, PEDAGOGIE.md § 8.1) ; après É6, cours 7 d’Ilse : Réserve (revisite É6-C) |
+| 6 | 12-f, le pré communal | Les moutons dorment ; un loup de la Marge observe depuis la lisière. Les enclore sans les déplacer. | cours 6 d’Ilse (*Enclos*) : Bordure (déjà aperçue gravée autour de la margelle du puits, PEDAGOGIE.md § 8.1) ; après É6, **trouvé** : Réserve, la Croisée peinte à la chaux par les Passeurs sur la dernière borne avant la lisière de la Marge, là où ils refusent d’être relevés (le « non » devenu signe) ; le cours 7 d’Ilse montre ensuite ce qu’on en fait (revisite É6-C) |
 | 7 | 12-g, le moulin à vent | Les ronces descendues de la lisière envahissent la crête ; le moulin à vent, en bois, est au bas du pré sec. | **trouvé** : Pousse, geste d’une Passeuse au marché qui fait germer une graine dans un pot |
 | 8 | 12-h, la table d’orientation | Les deux statues de bornage doivent regarder la **table d’orientation** du belvédère, sans quitter leur socle. | cours 8 de Jo (*Pivot*) : Pivot ; **trouvé après É8** : Pliure, minute ancienne pliée en deux dans un tiroir de la Planchette, décalque visible (revisite É8-B) |
 | 9 | 12-i, le jardin d’Ilse | Première nuit de gel : sauver les semis d’Ilse jusqu’à l’aube (3 tours), avec deux braseros de jardin. | cours 9 d’Ilse (*Veilleuse*, *Abri tenu*) : Épingle |
@@ -655,9 +655,9 @@ trouvé** sans étiquette, et où.
 
 Absents des dix énigmes, comme chez Magie : **Fanal** (Lumière), gardé pour la Ligne des Bornes (visées
 de borne à borne, cristaux, nuit) au lot suivant, où il est **trouvé**. Bilan conforme à Pédagogie :
-**8 glyphes par les cours** (Foyer, Eau, Halage, Roc, Bordure, Réserve, Pivot, Épingle) et **6 trouvés
-sans étiquette** (Vent au lavoir, Négatif sur le pont, Pousse au marché, Pliure dans la Planchette, Guet
-au potager, Fanal sur la Ligne des Bornes).
+**7 glyphes par les cours** (Foyer, Eau, Halage, Roc, Bordure, Pivot, Épingle) et **7 trouvés sans
+étiquette** (Vent au lavoir, Négatif sur le pont, Réserve sur la borne de lisière, Pousse au marché,
+Pliure dans la Planchette, Guet au potager, Fanal sur la Ligne des Bornes) ; A33.
 
 Le récit de l’acte 1 s’appuie dessus : É4 (la rivière), É6 et É7 (le pré et le moulin que la rivière a
 fragilisés) sont les conséquences visibles de l’erreur d’Ilse ; É9 crée le lien avec elle ; É10 ferme
@@ -729,7 +729,7 @@ la tranche verticale par un moment de Sacha.
 **Envers Pédagogie (`PEDAGOGIE.md`)**
 - Ordre des familles par acte ; réaffectation éventuelle des enseignants (§5.5) ; « la mentore » de
   PEDAGOGIE.md § 8 est jouée par **Aube** (démonstration), relayée par Jo et Ilse.
-- Répartition cours / patrons trouvés de §5.15 (6 / 7) à confirmer avec la courbe de découverte § 5.3.
+- Répartition cours / patrons trouvés de §5.15 : 7 / 7, alignée sur PEDAGOGIE.md § 2.3 et A33.
 - Seuils de « vérité terrain » pour valider une hypothèse du carnet.
 - Place des notions de géométrie que le monde rend naturelles : coordonnées, échelle, orientation,
   aire contre périmètre, triangulation (Ligne des Bornes). Lesquelles sont visées, lesquelles décoratives ?
@@ -815,7 +815,7 @@ figure sur la carte comme repère relevé) ; le Halage n’emporte que le non-vi
 - Le **pointillé** de l’acte 3 n’est plus un glyphe : c’est une composition créée et nommée par le
   joueur (14 glyphes, pas 15).
 - Personnages (§5.5) : chaque mentor donne des **cours** de PEDAGOGIE.md § 3.2 (Aube 1, 2, 5 ; Jo 3, 4, 8 ;
-  Ilse 6, 7, 9 ; Pia 10), jamais un glyphe isolé ; les 6 glyphes trouvés ont chacun un lieu (§5.15),
+  Ilse 6, 7, 9 ; Pia 10), jamais un glyphe isolé ; les 7 glyphes trouvés (dont la Réserve, A33) ont chacun un lieu (§5.15),
   selon A27. Aube tient le rôle de « la mentore ». Les noms de forme ne sont plus dans la bouche des
   mentors (alt et carnet seulement).
 - Capture au carnet (frottis, croquis, geste) et support du trait (graphite / sépia, papier clair)
