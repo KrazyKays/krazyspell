@@ -1284,7 +1284,9 @@ Par / budget après recalcul : É1 15/29 · É2 10/18 · É3 12/28 · É4 12/22 
 | 5 — `○1[Feu², Inversion]` sur flaque (B : `○1[Eau², Inversion]` sur boue) | juste : Givre → glace ; Sécheresse sur boue demande force 2, Eau² suffit | — |
 | 6 — `○2[Feu] ∩ ○2[Eau]` sur trois objets (B : recouvrement vertical) | juste : Feu ∩ Eau = annulation (croix) sur l’intersection seule | — |
 
-### 13.3 Contradictions restantes dans les autres documents
+### 13.3 Contradictions relevées dans les autres documents
+
+> **État final (coordination)** : toutes les lignes ci-dessous ont été corrigées par les sièges concernés lors de la relecture croisée ; le tableau est conservé comme trace. Voir CONSEIL.md § 2.
 
 | Document | Endroit | Contradiction | Ce qu’il faudrait |
 |---|---|---|---|

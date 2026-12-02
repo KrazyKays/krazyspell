@@ -375,7 +375,7 @@ définit un glyphe isolé** : il montre un tracé-type entier, et c’est le jou
 | **Joachim « Jo » Vernet** (35 ans), porte-mire et calculateur | sceptique, maniaque de la mesure, drôle malgré lui | **Fait expérimenter** : « change une seule chose à la fois », prédis puis vérifie | cours 3 (*Traînée de feu*, *Poussée* : Élan), 4 (*Muret*, bande, bloc : Pierre), 8 (*Pivot* : Tourbillon) |
 | **Pia Lestrade** (14 ans), aide-dessinatrice depuis deux ans | enthousiaste, rapide, imprécise ; jamais rivale | **Fait rater** : ses erreurs montrent les confusions fréquentes (contour trop grand, flèche à l’envers, encre épuisée) que le joueur diagnostique | cours 10 (lire le tracé d’un autre : ses propres tracés ratés servent de matière) |
 | **Sacha** (10 ans), enfant de la cuisinière | curieux·se, suit partout, genre non précisé | **Questionne** : « pourquoi là ? », « et si c’était plus petit ? » ; le joueur doit expliquer (effet d’apprentissage par l’explication) | — (pose les questions de chaque cours ; c’est à lui·elle que le joueur explique) |
-| **Ilse Marrot** (78 ans), ancienne dessinatrice, retirée à Val-Croisé | a tracé la carte fausse de Val-Croisé il y a quarante ans, le **dit dès la première rencontre** ; trace au normographe à cause d’un tremblement | **Incarne l’erreur** comme apprentissage et le **mode tampon** comme outil digne | cours 6 (*Enclos* : Bord), 7 (anneau, *Abri* : Garde), 9 (*Foyer tenu*, *Abri tenu* : Tenue) ; elle borne, protège, épingle |
+| **Ilse Marrot** (78 ans), ancienne dessinatrice, retirée à Val-Croisé | a tracé la carte fausse de Val-Croisé il y a quarante ans, le **dit dès la première rencontre** ; trace au normographe à cause d’un tremblement | **Incarne l’erreur** comme apprentissage et le **mode tampon** comme outil digne | cours 6 (*Enclos* : Bord), 7 (anneau, *Abri* : Garde), 9 (*Veilleuse*, *Abri tenu* : Tenue) ; elle borne, protège, épingle |
 | **Ném** (âge inconnu, vers la trentaine), Passeur·e | guide dans la Marge ; parle peu notre langue au début, **montre par gestes** | **Transmet sans étiquette** : patrons par geste, contexte comme seul indice ; la connaissance passe dans la tête du joueur | aucun cours : incarne les glyphes **trouvés** dans la Marge (lot suivant) ; à l’acte 1, une Passeuse de passage fait le geste de la Pousse (É7) |
 | **Aurèle Battant** (60 ans), commissaire du Bureau à l’Achèvement | adversaire honnête ; enfant, sa caravane s’est perdue dans la Marge et sa sœur a eu les pieds gelés pendant trois jours | **Contre-argumente** : chaque acte, il pose la meilleure objection au joueur | — |
 
@@ -639,7 +639,7 @@ trouvé** sans étiquette, et où.
 | 6 | 12-f, le pré communal | Les moutons dorment ; un loup de la Marge observe depuis la lisière. Les enclore sans les déplacer. | cours 6 d’Ilse (*Enclos*) : Bordure (déjà aperçue gravée autour de la margelle du puits, PEDAGOGIE.md § 8.1) ; après É6, cours 7 d’Ilse : Réserve (revisite É6-C) |
 | 7 | 12-g, le moulin à vent | Les ronces descendues de la lisière envahissent la crête ; le moulin à vent, en bois, est au bas du pré sec. | **trouvé** : Pousse, geste d’une Passeuse au marché qui fait germer une graine dans un pot |
 | 8 | 12-h, la table d’orientation | Les deux statues de bornage doivent regarder la **table d’orientation** du belvédère, sans quitter leur socle. | cours 8 de Jo (*Pivot*) : Pivot ; **trouvé après É8** : Pliure, minute ancienne pliée en deux dans un tiroir de la Planchette, décalque visible (revisite É8-B) |
-| 9 | 12-i, le jardin d’Ilse | Première nuit de gel : sauver les semis d’Ilse jusqu’à l’aube (3 tours), avec deux braseros de jardin. | cours 9 d’Ilse (*Foyer tenu*, *Abri tenu*) : Épingle |
+| 9 | 12-i, le jardin d’Ilse | Première nuit de gel : sauver les semis d’Ilse jusqu’à l’aube (3 tours), avec deux braseros de jardin. | cours 9 d’Ilse (*Veilleuse*, *Abri tenu*) : Épingle |
 | 10 | 12-j, le potager | La chèvre de la cuisinière (la mère de Sacha) file vers le potager ; l’enclore en chemin, d’un piège posé d’avance ou en l’attendant (le vieil enclos du coin, ouvert, n’est que décor). | **trouvé** : Guet, l’Œil gravé sur le poteau de l’épouvantail du potager ; cours 10 (lire le tracé d’un autre, matière : tracés de Pia) |
 
 Absents des dix énigmes, comme chez Magie : **Fanal** (Lumière), gardé pour la Ligne des Bornes (visées
@@ -802,24 +802,24 @@ figure sur la carte comme repère relevé) ; le Halage n’emporte que le non-vi
 **Contradictions restantes**
 1. ~~É10, solution C~~ **Réglé** : Magie a retiré la solution C (le Halage n’emporte plus que le
    non-vivant) ; É10 garde A (Guet + relais) et B (attendre puis encercler). Habillage de §5.15 mis à jour.
-2. **PEDAGOGIE.md § 8 et § 5.3** raisonnent encore en 10×10 (coordonnées D5, J10) avec des noms de glyphes d’avant
+2. **Réglé** (PEDAGOGIE.md réaligné en 9×9 sur les 14 glyphes de MAGIE). *Historique :* PEDAGOGIE.md § 8 et § 5.3 raisonnaient en 10×10 (coordonnées D5, J10) avec des noms de glyphes d’avant
    Magie (Chaleur, Souffle) et des sorts nommés (*Feu de camp*, *Averse*) différents de ceux de MAGIE.md
    § 3.6 (*Étincelle*, *Brasier*), et citent Retour, Double, Centre, Durer, Inverse (absents ou renommés : Épingle, Négatif, Pivot). Rendu caduc par A1 et A8, mais la première heure doit être réécrite en
    9×9 avec un seul jeu de noms ; je propose de garder les noms de sorts de Magie et *Averse* comme
    paire minimale d’*Étincelle*.
-3. **Échelle G4 (PEDAGOGIE.md § 1.3)** suppose une « carte 5×5 qui commande un terrain 10×10 ». Le
+3. **Réglé** : l'échelle carte ↔ terrain est sortie du prototype (PEDAGOGIE.md, compétence « hors prototype », lot suivant) ; G4 désigne maintenant le rapport de taille glyphe/contour. *Historique :* Échelle G4 (PEDAGOGIE.md § 1.3) suppose une « carte 5×5 qui commande un terrain 10×10 ». Le
    conseil a retenu « la scène **est** la carte » : il n’y a pas de terrain séparé. Dans mon lore,
    l’échelle existe entre feuille d’ensemble et feuilles de détail (navigation, pas mécanique de
    tracé). Si Pédagogie tient à G4 comme compétence active, il faut une énigme dédiée (tracer sur la
    feuille 12 pour agir sur une feuille de détail) : à arbitrer, hors prototype.
-4. **INTERACTION.md** propose un thème « craie/ardoise sombre par défaut » : je recommande papier clair
+4. **Réglé par A20** (papier clair par défaut si *Arpenteurs*). *Historique :* INTERACTION.md proposait un thème « craie/ardoise sombre par défaut » : je recommande papier clair
    par défaut et « calque bleu de nuit » en sombre (la craie est le registre des Passeurs). Mineur.
 5. **MAGIE.md § 2.3** suggérait d’habiller la Tenue en « pointillé » ; je réserve le pointillé à la
    création de l’acte 3 et nomme la Tenue **Épingle**, pour qu’une notion (durée de 3 tours) n’hérite pas
    du sens politique « ici, ça peut changer ».
 6. Tout ce document reste **conditionnel à Q1** : si le porteur choisit *La Craie*, les noms de §5.11 et
    l’habillage de §5.15 sont à refaire (les règles A9, A14, A16 tiennent dans les deux univers).
-7. **Nom de tracé-type *Foyer tenu*** (PEDAGOGIE.md § 3.2) : « Foyer » est le nom de légende que je propose
+7. **Réglé par A29** (*Veilleuse*). *Historique :* nom de tracé-type *Foyer tenu* (PEDAGOGIE.md § 3.2) : « Foyer » est le nom de légende que je propose
    pour le glyphe Feu ; un cours qui dit « *Foyer tenu* » soufflerait le sens du glyphe. Je propose de
    renommer le tracé-type (*Veilleuse*, par exemple) plutôt que de changer la légende. À régler avec
    Pédagogie.

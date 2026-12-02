@@ -3,7 +3,7 @@
 Coordination du conseil. Ce document fait autorité quand deux sièges se contredisent. Il ne remplace
 pas les documents des sièges : il dit lequel l'emporte, et pourquoi.
 
-| Siège | Document | Taille |
+| Siège | Document | Contenu |
 |---|---|---|
 | Magie & systèmes | [MAGIE.md](MAGIE.md) | grille, 14 glyphes, grammaire d'ensembles, économie, monde, 10 énigmes |
 | Pédagogie & progression | [PEDAGOGIE.md](PEDAGOGIE.md) | compétences, boucle N0–N4, cours, carnet, évaluation furtive, première heure |
@@ -12,6 +12,12 @@ pas les documents des sièges : il dit lequel l'emporte, et pourquoi.
 | Technique & prototype | [PROTOTYPE.md](PROTOTYPE.md) | inventaire du code, architecture `src/v2/`, tests, jalons P0–P5, go/no-go |
 
 ---
+
+**État** : deux tours de travail (rédaction, puis relecture croisée alignée sur les arbitrages
+ci-dessous). Chaque document se termine par une section de relecture croisée qui trace ce qui a changé.
+Aucune contradiction connue ne subsiste entre documents ; les décisions de direction restent au porteur
+(§ 3). Rien n'a encore été implémenté ni mesuré : tous les chiffres (coûts, seuils, taux de
+reconnaissance) sont des cibles calculées à la main, à vérifier par le code et les tests de P0–P2.
 
 ## 1. Ce sur quoi les cinq sièges s'accordent
 
@@ -98,10 +104,10 @@ Jalons de [PROTOTYPE.md](PROTOTYPE.md), § Plan, mis à jour par les arbitrages 
 
 | Jalon | Contenu | Critère de sortie |
 |---|---|---|
-| **P0** Tracé + grille | capture souris/doigt/stylet, grille 9×9 avec loupe, rendu Canvas en calques | mesure du mm par case sur les 3 appareils (décide A1) ; 60 fps pendant le tracé |
+| **P0** Tracé + grille | capture souris/doigt/stylet, grille 9×9 avec loupe, rendu Canvas en calques | mesure du mm par case sur les 3 appareils, sans loupe, et part des contours tracés à la loupe (décide le repli 7×7, A1 bis) ; 60 fps pendant le tracé |
 | **P1** Reconnaissance | $Q + filtre structurel, 14 glyphes, corpus de tracés, matrice de confusion | ≥ 90 % souris, ≥ 85 % doigt au premier coup ; **arrêt si < 80 % au doigt** ; chiralité (A11) |
 | **P2** Lecture + simulation | rastérisation 50 % en entiers, un contour, lecture avant lancement (A6), monde en 4-voisinage | tests de rastérisation sur les fixtures de MAGIE.md annexe A |
-| **P3** 10 énigmes | énigmes de MAGIE.md § 7, multi-contours dès l'énigme 5 | chaque énigme ≥ 2 solutions trouvées par le solveur et rejouées par tracé synthétisé |
+| **P3** 10 énigmes | énigmes de MAGIE.md § 7 dans l'ordre d'introduction d'A27, multi-contours dès l'énigme 5, revisites (É6 avec Garde, É8 avec Miroir) | chaque énigme ≥ 2 solutions trouvées par le solveur et rejouées par tracé synthétisé |
 | **P4** Patrons, carnet, timbre | estompage N0–N4, carnet par pages, mode timbre (A5), première heure de PEDAGOGIE.md | partie complète de la première heure en timbre comme en tracé |
 | **P5** Test utilisateur | 10 joueurs (protocoles PEDAGOGIE.md et INTERACTION.md § 12) | critères go/no-go de PROTOTYPE.md |
 
