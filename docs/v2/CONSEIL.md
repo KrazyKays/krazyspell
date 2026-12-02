@@ -56,7 +56,7 @@ reconnaissance) sont des cibles calculées à la main, à vérifier par le code 
 | A9 | **Le vivant** | Univers : « la carte ne montre pas les vivants », aucun tracé ne les vise ; Magie : « on ne blesse pas, on écarte » | **Synthèse** : le vivant n'est jamais une cible — un sort agit sur le terrain, jamais sur un être. Les êtres *réagissent au terrain* (ils s'écartent du Feu, contournent l'eau). Sur la carte, ils apparaissent comme des repères relevés, pas comme des cases ciblables | Garde les énigmes de Magie (chèvre, mouton), donne sa loi au monde, protège le jeune public |
 | A10 | **Miroir hors contour** | Magie : l'axe se pose hors de tout contour ; Interaction le lirait « flottant » | **Autorisé** : un axe est un élément de premier rang du sceau (comme un contour), pas un glyphe rattaché. Interaction ajoute la catégorie « axe » au pipeline de segmentation | Un axe *doit* pouvoir être entre deux contours, sinon la symétrie perd son sens |
 | A11 | **Chiralité du Tourbillon** | Magie : le sens de la spirale donne le sens de rotation ; Interaction : pas de paires qui ne diffèrent que par un miroir (C1) | **Une seule classe, deux gabarits** (gauche et droite) ; la chiralité est un **paramètre** mesuré, comme l'orientation d'une flèche, affiché à la lecture. Point de contrôle en P1 : si la chiralité est mal lue > 3 %, on passe à une flèche courbe | Pas de confusion de classe possible ; reste un risque de mesure, testable tôt |
-| A12 | **Âge cible** | Pédagogie : 10–13 noyau, jouable 9+ ; Univers : 10–14 + adultes | **Noyau 10–13**, jouable dès 9 ans avec voix, adultes servis par l'estompage rapide | Les deux convergent ; Pédagogie a la charge de la preuve |
+| A12 | **Public** | Pédagogie : 10–13 noyau ; Univers : 10–14 + adultes | **Tranché par le porteur (Q2) : adultes, joueurs occasionnels à réguliers.** L'éducatif devient le plaisir de comprendre (famille *Euclidea*, *Outer Wilds*, *Chants of Sennaar*), sans programme scolaire. Le jeu reste accessible aux adolescents sans les viser | Décision du porteur ; conséquences en § 2 bis |
 | A13 | **Candidats de reconnaissance** | Interaction : tous les glyphes ; Prototype : seulement ceux connus du joueur | **Tous les glyphes du jeu**, mais les alternatives d'ambiguïté proposées au joueur sont limitées à ceux qu'il a vus | Restreindre aux connus ferait reconnaître un glyphe jamais vu comme un glyphe connu : faux positifs silencieux |
 | A14 | **Le cercle optimal** | Magie signale que le cercle est le contour le plus économe, donc l'économie pousse vers le « cercle à signes » que l'Univers veut éviter | **On l'assume comme leçon** (isopérimétrie : à périmètre égal, le cercle couvre le plus), mais la rastérisation à 50 % rend un carré aligné presque aussi rentable, et beaucoup d'énigmes demandent des formes non circulaires (bandes, L, losanges). Aucun ornement circulaire dans la direction artistique | La découverte « le rond est le plus économe » est une victoire pédagogique, pas un cliché ; le cliché, c'est l'esthétique, et elle est de ressort Univers |
 | A15 | **Nombres à l'écran** | Pédagogie : quantités visuelles, chiffres sur demande | Adopté pour tout le prototype (encre en jauge de trait, aire en cases surlignées) | La règle ×4 se voit avant de se calculer |
@@ -72,13 +72,25 @@ reconnaissance) sont des cibles calculées à la main, à vérifier par le code 
 | A24 | **Nom de la matière dans la lecture** | Magie § 6 nomme et colore la matière ; Pédagogie : ça donne la réponse avant le carnet | **Tant que la page du carnet n'est pas validée**, la lecture montre la *forme* du glyphe ou l'étiquette que le joueur lui a lui-même donnée, jamais son nom. La couleur d'effet n'apparaît qu'après une observation (c'est un fait vu, pas une révélation) | Prolonge A6 : l'interface ne dit jamais ce que le joueur n'a pas encore découvert |
 | A25 | **Ce qui fait reculer l'aide** | Interaction § 4.4 : la qualité du tracé ; Pédagogie : la reconnaissance et la réussite | **Reconnaissance et réussite** ; la qualité n'intervient jamais dans l'estompage | La qualité est du *comment* ; l'estompage mesure le *savoir* (brief, décision 4) |
 | A26 | **Unité de validation du carnet** | Prototype § 3.8 : par hypothèse ; Pédagogie et § 1 : par page | **Par page** (3–4 glyphes), nouvelle observation exigée après échec | Seule parade à la force brute (§ 1) |
-| A27 | **Rythme d'introduction des glyphes** | Magie : É4, É6, É8 introduisent deux glyphes chacune | **Proposition de Pédagogie adoptée** : Pierre avant É4 (Inversion y devient facultative), Garde après É6, Miroir après É8. Les énigmes ne changent pas, seul le moment où le glyphe est trouvé | Un glyphe nouveau toutes les ~12 minutes, c'est trop dense pour 10–13 ans |
+| A27 | **Rythme d'introduction des glyphes** | Magie : É4, É6, É8 introduisent deux glyphes chacune | **Proposition de Pédagogie adoptée** : Pierre avant É4 (Inversion y devient facultative), Garde après É6, Miroir après É8. Les énigmes ne changent pas, seul le moment où le glyphe est trouvé | Un glyphe nouveau toutes les ~12 minutes, c'est trop dense pour un joueur occasionnel qui joue par sessions courtes |
 | A28 | **Loi « côté ×2 → aire ×4 »** | Pédagogie note qu'elle n'est qu'approchée avec la règle des 50 % | **Assumée** : les épreuves demandent de *comparer* (« environ 4 fois plus »), pas de calculer | La grille rend la loi visible ; l'exactitude n'est pas l'objectif |
 | A29 | **Noms des sorts enseignés** | Pédagogie nomme un sort *Foyer tenu*, Univers appelle le glyphe Feu « Foyer » dans la légende | **Aucun nom de sort ne contient un nom de légende de glyphe** (*Foyer tenu* devient *Veilleuse*) | Sinon le nom du sort donne le sens du glyphe avant le carnet |
-| A30 | **Nombre de testeurs** | Conseil et Prototype : 10 ; Pédagogie : 12–16 | **10 au minimum** (seuil des critères go/no-go), **cible 12–16** si le recrutement le permet, dont au moins 8 de 10–13 ans | Le minimum rend le test faisable ; la cible rend les écarts de compréhension lisibles |
+| A30 | **Nombre de testeurs** | Conseil et Prototype : 10 ; Pédagogie : 12–16 | **10 au minimum** (seuil des critères go/no-go), **cible 12–16** si le recrutement le permet, adultes, moitié joueurs occasionnels, moitié réguliers | Le minimum rend le test faisable ; la cible rend les écarts de compréhension lisibles |
 | A31 | **Simplification du contour selon l'appareil** | Prototype note que la tolérance (ε 0,10 c souris, 0,15 c doigt) fait varier légèrement l'encre d'un même dessin selon l'appareil | **Conservé**, ε enregistré dans le contexte de capture | Un doigt tremble plus qu'une souris : c'est le même principe que « le tremblement ne coûte rien ». L'écart est inférieur à une goutte sur les contours de référence |
 | A32 | **Budget de l'énigme 8 avant Miroir** | Avec A27, É8 se joue d'abord sans Miroir : la solution « trois quarts de tour » coûte 32, le budget passe de 18 à 34 | **Budget 34 au premier passage, par 16** ; l'énigme revient après la découverte du Miroir avec budget 18 et par 10 (le reflet) | Rembobinage gratuit et médailles indépendantes : un budget large ne coûte rien à l'apprentissage, et la revisite fait *sentir* ce que le Miroir économise |
 | A16 | **Vocabulaire du jeu** | Univers : « tracé », « tracé-type », « mode timbre » | **Adopté dans le texte du jeu si Q1 = *Arpenteurs*** ; les termes du brief restent dans le code et la doc technique | Dépend du choix d'univers |
+
+## 2 bis. Conséquences du public adulte (Q2)
+
+| Domaine | Avant | Après |
+|---|---|---|
+| **Éducatif** | géométrie de cycle 3–4, lexique-pont scolaire, mode classe envisagé | **plaisir de comprendre** : la géométrie intuitive et la démarche expérimentale restent le cœur, mais sans référence scolaire ni mode classe ; le jeu se range près d'*Euclidea* ou d'*Outer Wilds*, pas des jeux éducatifs |
+| **Rythme** | sessions guidées, voix pour les 9 ans | **sessions courtes** (10–20 min) qui se ferment sur une découverte, reprise facile ; profondeur pour les réguliers (défis, revisites, création, partage) |
+| **Cours** | démonstrations explicites, ton bienveillant | plus brefs, plus elliptiques ; le joueur adulte infère vite, l'estompage démarre plus tôt |
+| **Carnet** | 5 niveaux d'aide, pages courtes | même mécanique, ton moins scolaire ; il devient le principal outil de **reprise** après une pause |
+| **Ton et univers** | chaleureux, lisible par un enfant | lucide, nuancé ; enjeux moraux adultes (*Arpenteurs* : qui a le droit de redessiner la terre des autres) |
+| **Difficulté** | courbe très douce | courbe douce au départ (occasionnels), plafond haut (réguliers) : médailles, contraintes facultatives, énigmes de création |
+| **Test et données** | mineurs, consentement parental | adultes volontaires ; testeurs moitié occasionnels, moitié réguliers |
 
 ## 3. Ce qui reste au porteur du projet
 
@@ -88,12 +100,12 @@ tant que le porteur ne dit pas autre chose.
 
 | # | Question | Recommandation du conseil |
 |---|---|---|
-| Q1 | **Univers** : *Arpenteurs* (+ greffes Craie/Épure), *Arpenteurs* purs, *La Craie*, *L'Épure* | ***Les Arpenteurs* + greffes** (66/70) ; *La Craie* si le public visé descend vers 8–11 ans |
-| Q2 | **Public** : noyau 10–13 ans (jouable 9+, adultes) | Oui |
+| Q1 | **Univers** : *Arpenteurs* (+ greffes Craie/Épure), *Arpenteurs* purs, *La Craie*, *L'Épure* | ***Les Arpenteurs* + greffes** (66/70), renforcé par Q2 : son ton lucide et ses enjeux (frontières, propriété) parlent à des adultes ; *La Craie*, pensée pour un public plus jeune, recule |
+| Q2 | **Public** | **Tranché** : adultes, joueurs occasionnels à réguliers |
 | Q3 | **Exception au brief sur la lecture avant lancement** (A6 : effet « ? » pour un glyphe jamais observé, épreuves voilées facultatives) | Oui |
 | Q4 | **Encre des glyphes** (A3 : longueur canonique × palier, et non longueur réelle) | Oui |
 | Q5 | **Moyens** : environ 46 jours-développeur après arbitrages, soit 1 développeur ~11–12 semaines ou 2 développeurs ~7 semaines ; appareils de référence (Android milieu de gamme, iPad, ordinateur + souris) | Selon disponibilité ; acquérir les appareils avant P0 |
-| Q6 | **Données de tracés d'enfants** (calibration de la reconnaissance, RGPD) | Adultes + 2–3 enfants de l'entourage avec accord parental écrit au prototype ; corpus complet avant une bêta |
+| Q6 | **Données de tracés** (calibration de la reconnaissance, RGPD) | **Simplifié par Q2** : corpus d'adultes volontaires, consentement écrit, tracés anonymes ; plus de collecte auprès de mineurs |
 | Q7 | **Télémétrie** du test utilisateur | Locale, opt-in, export manuel ; aucune donnée envoyée à un serveur |
 | Q8 | **Sort de la 0.6** si le prototype est retenu | Archive jouable figée (`legacy/0.6/`), code retiré de `main` |
 | Q9 | **Titre du jeu** | À décider après Q1 |
@@ -119,7 +131,8 @@ des testeurs (P5).
 | Risque | Sièges | Parade |
 |---|---|---|
 | La reconnaissance au doigt n'atteint pas 85 % | Interaction, Prototype | point d'arrêt en P1 ; redessin des paires confondues > 3 % ; gabarits personnels |
-| Le jeu se lit comme un exercice scolaire | Pédagogie, Univers | aucun chiffre par défaut, pas de quiz, cours dispensables, métier diégétique |
+| Le jeu se lit comme un exercice scolaire ou un « jeu éducatif » pour enfants | Pédagogie, Univers | aucun chiffre par défaut, pas de quiz, cours dispensables, métier diégétique ; on vend le plaisir de comprendre, jamais une leçon |
+| Un jeu de savoir perd le joueur occasionnel entre deux sessions | Pédagogie, Interaction | carnet de reprise, aide graduée, sessions de 10–20 min qui se ferment sur une découverte |
 | Le carnet décourage les plus jeunes | Pédagogie | 5 niveaux d'aide graduée, pages courtes |
 | Sous-texte colonial de la cartographie (*Arpenteurs*) | Univers | garde-fous d'écriture d'UNIVERS.md ; les Passeurs ont raison sur des points essentiels |
 | Proximité avec *Carto* | Univers | différenciation par la magie dessinée et la géométrie ; à surveiller en direction artistique |
