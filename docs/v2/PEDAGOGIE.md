@@ -115,7 +115,7 @@ imposé en jeu, mais un **lexique-pont optionnel** dans le carnet, débloqué *a
 |---|---|---|
 | Phrase toute faite | **Tracé-type** démontré par un personnage | *Étincelle* `○1[Feu²]` |
 | Décomposition | **Paires minimales** de tracés-types | *Étincelle* vs *Goutte* `○1[Eau²]` : même contour, glyphe différent → le glyphe dit *quoi* |
-| Variation | Changer **un** constituant | *Étincelle* → *Brasier* `○1[Feu³]` (taille du glyphe), *Traînée de feu* `○1[Feu²] →E 4` (flèche), *Gelure* `○1[Feu², Inversion]` |
+| Variation | Changer **un** constituant | *Étincelle* → *Brasier* `○1[Feu³]` (taille du glyphe), *Traînée ardente* `○1[Feu²] →E 4` (flèche), *Gelure* `○1[Feu², Inversion]` |
 | Expression libre | Combinaison jamais montrée | *Conduite de vapeur* `○1[Feu, Eau] →E 3`, *Couronne froide* `◇13[Feu, Inversion, Bord]` |
 
 Les tracés-types sont des **exemples résolus** (Sweller & Cooper ; synthèse Atkinson, Derry, Renkl & Wortham).
@@ -129,26 +129,26 @@ Schwartz & Bransford, « contrasting cases »). Règle de conception (adoptée p
 ### 2.2 Paires minimales, glyphe par glyphe
 
 « Source » : **cours** (démontré par un personnage) ou **monde** (deux relevés trouvés : inscription, geste,
-dessin dans la poussière). Les noms marqués * sont des noms de travail de ce siège, à valider par Magie.
+dessin dans la poussière). Les noms marqués * sont des noms de travail de ce siège, à valider par Magie. Règle A29 : **aucun nom de tracé-type ne contient un nom de légende** d’UNIVERS § 5.11 (Foyer, Eau, Vent, Roc, Fanal, Pousse, Négatif, Halage, Pivot, Épingle, Guet, Bordure, Réserve, Pliure), sinon le nom donne le sens du glyphe ; d’où *Veilleuse* (ex-*Foyer tenu*), *Germoir* (ex-*Pousse*), *Bourrade* (ex-*Poussée* de MAGIE § 3.6), *Volte* (ex-*Pivot*), *Traînée ardente* (ex-*Traînée de feu*). Contrôle à automatiser (test sur les données).
 
 | Glyphe | Tracé-type A | Tracé-type B (ne diffère que par le glyphe) | Ce que la paire fait voir | Source |
 |---|---|---|---|---|
 | Feu | *Étincelle* `○1[Feu²]` sur une lanterne | *Goutte* `○1[Eau²]` sur une braise | Le glyphe dit quoi ; le contour dit où | cours 1 |
 | Eau | *Goutte* | *Étincelle* | idem | cours 1 |
 | Vent | *Souffle** `○1[Vent²]` sur des bûches mouillées (elles sèchent) | *Goutte* sur les mêmes bûches (rien ne change, elles restent mouillées) | Vent sèche, Eau mouille | monde (dessin dans la poussière + girouette peinte) |
-| Pierre | *Muret* `○1[Pierre²] →E 4` | *Traînée de feu* `○1[Feu²] →E 4` | Même canal, autre matière : une ligne de murets | cours 4 |
-| Lumière | *Lanterne* `○1[Lumière², Tenue]` | *Foyer tenu* `○1[Feu², Tenue]` | Éclaire sans brûler | monde (lot suivant) |
-| Sève | *Pousse** `○1[Sève²]` sur une jardinière | *Goutte* sur la même jardinière | Sève fait pousser, Eau seulement abreuve | monde (trident gravé sur un mur de jardin) |
+| Pierre | *Muret* `○1[Pierre²] →E 4` | *Traînée ardente* `○1[Feu²] →E 4` | Même canal, autre matière : une ligne de murets | cours 4 |
+| Lumière | *Lanterne* `○1[Lumière², Tenue]` | *Veilleuse* `○1[Feu², Tenue]` | Éclaire sans brûler | monde (lot suivant) |
+| Sève | *Germoir** `○1[Sève²]` sur une jardinière | *Goutte* sur la même jardinière | Sève fait pousser, Eau seulement abreuve | monde (trident gravé sur un mur de jardin) |
 | Inversion | *Gelure* `○1[Feu², Inversion]` sur une flaque | *Étincelle* sur la même flaque | Le contraire de la matière | monde (borne gravée près d’une glace qui ne fond pas) |
-| Élan | *Poussée* `○1[Élan²] →E 2` sur une caisse | *Ruisseau** `○1[Eau²] →E 2` sur la même caisse | La flèche **déplace** au lieu de **faire couler** | cours 3 |
-| Tourbillon | *Pivot* `○1[Tourbillon]` sur une statue | *Étincelle* sur la même statue | La statue tourne au lieu de chauffer | cours 8 |
+| Élan | *Bourrade** `○1[Élan²] →E 2` sur une caisse | *Ruisseau** `○1[Eau²] →E 2` sur la même caisse | La flèche **déplace** au lieu de **faire couler** | cours 3 |
+| Tourbillon | *Volte* `○1[Tourbillon]` sur une statue | *Étincelle* sur la même statue | La statue tourne au lieu de chauffer | cours 8 |
 | Miroir | *Jumeaux* = *Étincelle* + axe | *Étincelle* seule | Une copie de l’autre côté de l’axe, sans encre | monde (façade symétrique, axe gravé) |
-| Tenue | *Foyer tenu* `○1[Feu², Tenue]` | *Étincelle* | L’effet est réappliqué 3 tours | cours 9 |
+| Tenue | *Veilleuse* `○1[Feu², Tenue]` | *Étincelle* | L’effet est réappliqué 3 tours | cours 9 |
 | Guet | *Flaque dormante** `○1[Eau², Guet]` sur un sentier | *Goutte* sur le sentier | L’effet attend qu’on entre | monde (œil gravé sur un vieux piège) |
 | Bord | *Enclos* `◇13[Pierre, Bord]` | *Dalle** `◇13[Pierre]` | Le tour (8 cases) vs tout (13) | cours 6 |
 | Garde | `□25[Pierre] ∩ ○9[Garde]` (anneau) | `□25[Pierre]` (bloc plein) | La Garde retire des cases : une différence | cours 7 |
 | Paramètre force | *Brasier* `○1[Feu³]` | *Étincelle* `○1[Feu²]` | Plus le glyphe remplit le contour, plus c’est fort | cours 2 |
-| Paramètre flèche | *Traînée de feu* `○1[Feu²] →E 4` | *Étincelle* | La flèche fait couler en ligne | cours 3 |
+| Paramètre flèche | *Traînée ardente* `○1[Feu²] →E 4` | *Étincelle* | La flèche fait couler en ligne | cours 3 |
 | Paramètre chevauchement | *Lentille de vapeur* `○2[Feu] ∩ ○2[Eau]` | `○2[Feu, Eau]` (mélange partout) | Le mélange n’a lieu que dans le chevauchement | cours 5 |
 
 ### 2.3 Ce qui est dit, ce qui est trouvé
@@ -228,13 +228,13 @@ Le reste de la pratique se fait dans l’énigme qui suit (le levé).
 |---|---|---|---|---|---|
 | 1 | Le contour dit *où*, le glyphe dit *quoi* | *Étincelle*, *Goutte* | Feu, Eau | É1 | L2, G2 |
 | 2 | La force : la part du contour | *Étincelle*, *Brasier* | — | É2 | G4 |
-| 3 | La flèche : faire couler, faire bouger | *Traînée de feu*, *Ruisseau**, *Poussée* | Élan | É3 | G7, L2 |
+| 3 | La flèche : faire couler, faire bouger | *Traînée ardente*, *Ruisseau**, *Bourrade** | Élan | É3 | G7, L2 |
 | 4 | La forme coûte : ligne, bande, bloc | *Muret*, bande `○5[Pierre]`, bloc 3×3 | Pierre | É4 | G1 |
 | 5 | Deux zones qui se chevauchent | *Lentille de vapeur*, `○2[Feu, Eau]` | — | É5 | G8 |
 | 6 | Le tour et le dedans | *Enclos*, *Dalle** | Bord | É6 | G1, G9 |
 | 7 | Protéger, soustraire | anneau par différence, *Abri* `○4[Garde]` | Garde | revisite É6 (C), É7 (B) | G8 |
-| 8 | Tourner sur place | *Pivot* horaire / antihoraire | Tourbillon | É8 | G6 |
-| 9 | Durer, maintenir, transformer | *Foyer tenu*, *Abri* vs *Abri tenu* | Tenue | É9 | D5 |
+| 8 | Tourner sur place | *Volte* horaire / antihoraire | Tourbillon | É8 | G6 |
+| 9 | Durer, maintenir, transformer | *Veilleuse*, *Abri* vs *Abri tenu* | Tenue | É9 | D5 |
 | 10 | Lire le tracé d’un autre | relevés anciens, tracés de Pia | — | É10 et suite | L4, D6 |
 
 Hors prototype : un cours « Changer d’échelle » (minute ↔ feuille) si *Arpenteurs* est retenu.
@@ -528,7 +528,7 @@ la remarque de Jo).
 | Tranche | Contenu | Nouveau | Étapes | Compétences |
 |---|---|---|---|---|
 | 10-20 min | **Cours 2 « La force »** : *Étincelle* vs *Brasier* sur des bûches mouillées (le moyen « siffle », le grand allume). **É2 Le brasero trempé** (budget 18, par 9) : A *Brasier* ; B (facultatif) le **Vent** relevé à 9:30, essayé pour sécher puis allumer. | Paramètre force ; Vent en essai libre | N1-N3 ; hypothèse testée | G4, D3 |
-| 20-30 min | **Cours 3 « La flèche »** : *Traînée de feu* vs *Ruisseau** (canal), puis *Poussée* vs *Ruisseau* (l’Élan fait bouger au lieu de couler). **É3 La dalle** (budget 28, par 12) : pousser le rocher, ou contourner la caisse en diagonale. | Élan ; flèche | N0-N3 | G7, L2 |
+| 20-30 min | **Cours 3 « La flèche »** : *Traînée ardente* vs *Ruisseau** (canal), puis *Bourrade** vs *Ruisseau* (l’Élan fait bouger au lieu de couler). **É3 La dalle** (budget 28, par 12) : pousser le rocher, ou contourner la caisse en diagonale. | Élan ; flèche | N0-N3 | G7, L2 |
 | 30-34 min | Carnet, page « Moulin » (Vent, Élan + leurres « sèche », « mouille », « pousse », « tourne »). Première **vérification ratée** probable ; il faut un nouveau relevé. | — | D4 | Réviser |
 | 34-46 min | **Cours 4 « La forme coûte »** : *Muret* (flèche, 12) vs bande `○5[Pierre]` (13) ; bloc 3×3 (9,2) vs bande 1×9 (19) → règle à trous « pour la même zone, la forme la plus __ coûte le moins ». Au gué, une **borne gravée** (lemniscate : Inversion) près d’une plaque de glace qui ne fond pas. **É4 Le gué** (budget 22, par 14) : B le tronc (Élan connu) ou A *Gué de givre* (Inversion, à tester). Piège du muret en c5 montré par la lecture. | Pierre ; Inversion (facultative) | N0-N1 Pierre ; hypothèse Inversion | G1, D2-D3 |
 | 46-56 min | **Cours 5 « Deux zones »** : *Lentille de vapeur* vs `○2[Feu, Eau]`. **É5 Le four, la roue et la jardinière** (budget 27, par 17) : premier sceau à deux contours. | Chevauchement | N1-N3 | G8 |
@@ -591,15 +591,15 @@ Déjà tranchées par le conseil ou soumises par lui (non reprises ici) : âge (
 
 ### 12.1 Contradictions restantes
 
-| # | Avec | Contradiction | Proposition |
-|---|---|---|---|
-| 1 | MAGIE § 6 (L1) ; INTERACTION § 10.2 | La lecture L1 **teinte par matière et nomme** (« Feu 3 sur 1 case »). Dès le premier relevé, le jeu dit lui-même ce qu’est le glyphe : la légende du carnet devient une formalité, contre la décision 7 et l’esprit d’A6. | Tant que la page du glyphe n’est pas encrée, L1 affiche les cases avec un **motif tiré du glyphe** (sa forme en trame), et pour l’effet la **vignette du relevé observé** ou la **carte posée par le joueur, au crayon** (« selon ton carnet : mouille ? »). Nom et couleur conventionnelle après l’encrage. À arbitrer (complète A6). |
-| 2 | INTERACTION § 4.4 | Les paliers du calque descendent selon la **qualité moyenne** (8 derniers usages) ; ici, selon **reconnaissance + réussite en contexte nouveau** (§ 2.4). Faire dépendre le savoir de la qualité contredit la décision 4 et pénalise les mains tremblantes. | Paliers pilotés par la reconnaissance et la réussite ; la qualité reste sur force et encre. Seuils à mesurer en P5. |
-| 3 | PROTOTYPE § 3.8 | `validate(hyp)` hypothèse par hypothèse, avec retour `contredite` et `k` concordantes : contredit la validation par pages (§ 1 du conseil) et permet la force brute. | Page entière, retour binaire, nouveau relevé exigé après échec ; seuils § 4.3 (k = 2, 2 contextes, 1 lancer du joueur). |
-| 4 | PROTOTYPE § 3.8 (timbre) | `quality = min(0,6, médiane manuelle)` ; A5 fixe 0,6. | Suivre A5 (pas de mon ressort, signalé). |
-| 5 | MAGIE § 7.3 (ordre) | É4, É6 et É8 introduisent chacune 2 glyphes ; 13 glyphes en 10 énigmes, soit environ 1 toutes les 12 min. | Découplage § 5.3 (Pierre au cours 4, Inversion facultative ; Garde après É6 ; Miroir après É8) et réinvestissement entre É5 et É10 dans le jeu complet. Le prototype peut garder l’ordre, il mesure le rythme. |
-| 6 | UNIVERS § 5.5 | Familles proposées par enseignant (Aube : zones, Jo : modificateurs, Ilse : éléments, Ném : directions) : les familles d’Univers ne sont plus celles de MAGIE (matières / opérateurs). | Réaffectation : Aube démontre les cours de grammaire (1-5, 8) ; Jo mène les épreuves et les cours 6, 7, 9 ; Ilse la *Goutte* et le timbre ; Ném transmet les glyphes **trouvés** par geste ; Pia, les erreurs ; Sacha, le cours 10 inversé. |
-| 7 | MAGIE § 4.3-4.4 | La loi « ×2 côté → ×4 cases, ×2 encre » n’est qu’approchée avec la règle des 50 % et la boîte minimale (×2,2 en encre sur 3×3 → 6×6). | Accepté : épreuves comparatives (§ 4.3, règle 6) ; Magie peut choisir pour les épreuves des tailles où l’approximation est bonne (≥ 4×4). |
+| # | Avec | Contradiction | Proposition | Statut |
+|---|---|---|---|---|
+| 1 | MAGIE § 6 (L1) ; INTERACTION § 10.2 | La lecture L1 **teinte par matière et nomme** (« Feu 3 sur 1 case »). Dès le premier relevé, le jeu dit lui-même ce qu’est le glyphe : la légende du carnet devient une formalité, contre la décision 7 et l’esprit d’A6. | Tant que la page du glyphe n’est pas encrée, L1 affiche les cases avec un **motif tiré du glyphe** (sa forme en trame), et pour l’effet la **vignette du relevé observé** ou la **carte posée par le joueur, au crayon** (« selon ton carnet : mouille ? »). Nom et couleur conventionnelle après l’encrage. À arbitrer (complète A6). | **Réglé (A24)** |
+| 2 | INTERACTION § 4.4 | Les paliers du calque descendent selon la **qualité moyenne** (8 derniers usages) ; ici, selon **reconnaissance + réussite en contexte nouveau** (§ 2.4). Faire dépendre le savoir de la qualité contredit la décision 4 et pénalise les mains tremblantes. | Paliers pilotés par la reconnaissance et la réussite ; la qualité reste sur force et encre. Seuils à mesurer en P5. | **Réglé (A25)** |
+| 3 | PROTOTYPE § 3.8 | `validate(hyp)` hypothèse par hypothèse, avec retour `contredite` et `k` concordantes : contredit la validation par pages (§ 1 du conseil) et permet la force brute. | Page entière, retour binaire, nouveau relevé exigé après échec ; seuils § 4.3 (k = 2, 2 contextes, 1 lancer du joueur). | **Réglé (A26)** |
+| 4 | PROTOTYPE § 3.8 (timbre) | `quality = min(0,6, médiane manuelle)` ; A5 fixe 0,6. | Suivre A5 (pas de mon ressort, signalé). | Réglé par A5 (hors de mon ressort) |
+| 5 | MAGIE § 7.3 (ordre) | É4, É6 et É8 introduisent chacune 2 glyphes ; 13 glyphes en 10 énigmes, soit environ 1 toutes les 12 min. | Découplage § 5.3 (Pierre au cours 4, Inversion facultative ; Garde après É6 ; Miroir après É8) et réinvestissement entre É5 et É10 dans le jeu complet. Le prototype peut garder l’ordre, il mesure le rythme. | **Réglé (A27)** |
+| 6 | UNIVERS § 5.5 | Familles proposées par enseignant (Aube : zones, Jo : modificateurs, Ilse : éléments, Ném : directions) : les familles d’Univers ne sont plus celles de MAGIE (matières / opérateurs). | Réaffectation : Aube démontre les cours de grammaire (1-5, 8) ; Jo mène les épreuves et les cours 6, 7, 9 ; Ilse la *Goutte* et le timbre ; Ném transmet les glyphes **trouvés** par geste ; Pia, les erreurs ; Sacha, le cours 10 inversé. | Ouvert (Univers) |
+| 7 | MAGIE § 4.3-4.4 | La loi « ×2 côté → ×4 cases, ×2 encre » n’est qu’approchée avec la règle des 50 % et la boîte minimale (×2,2 en encre sur 3×3 → 6×6). | Accepté : épreuves comparatives (§ 4.3, règle 6) ; Magie peut choisir pour les épreuves des tailles où l’approximation est bonne (≥ 4×4). | **Réglé (A28)** |
 
 ### 12.2 Ce qui a changé dans ce document
 
@@ -619,4 +619,5 @@ Déjà tranchées par le conseil ou soumises par lui (non reprises ici) : âge (
 - **Mode timbre** : paramètres d’A5, palette d’INTERACTION § 9.1 ; accessibilité : chiralité du Tourbillon (A11).
 - **Plan du prototype** : 10 premières minutes sur l’*Étincelle*, la *Goutte* et É1 ; première heure sur É2-É5
   et une épreuve de création ; **6 items de test de prédiction** pour C6.
+- **Second passage (A24–A29)** : noms de tracés-types conformes à A29 ; points 1, 2, 3, 5, 7 marqués réglés.
 - **Décisions** : retrait de celles tranchées par le conseil ; restent DP1-DP5 (renommées pour ne pas se confondre avec les jalons P0-P5).

@@ -864,21 +864,20 @@ Réglées par CONSEIL.md (ne demandent plus rien) :
 5. ~~Longueur de flèche~~ — **réglé (A19)** : cases entières partout, timbre compris.
 6. ~~Carroyage d’UNIVERS en A–H / 1–8~~ — **réglé côté Univers** (vérifié : UNIVERS.md utilise a–i / 1–9
    et le repli a–g / 1–7).
-
 7. ~~Première heure de PEDAGOGIE~~ — **réglé** (vérifié : PEDAGOGIE § 8 est en 9×9, encre de MAGIE en
    jauge, sans réserve globale, avec les 14 glyphes réels, et suit É1 → É5) ; rythme des glyphes fixé par
    **A27**, appliqué à la saisie des énigmes (P3).
-10. ~~Validation du carnet par hypothèse, plafond de qualité du timbre, nom de matière dans la lecture,
-    estompage par la qualité~~ — **réglé (A26, A5, A24, A25)** et appliqué en § 3.7, § 3.10, § 3.11.
+8. ~~Validation du carnet par hypothèse, plafond de qualité du timbre, nom de matière dans la lecture,
+   estompage par la qualité~~ — **réglé (A26, A5, A24, A25)** et appliqué en § 3.7, § 3.10, § 3.11.
 
 Restent ouvertes :
 
-11. **Nombre de testeurs à P5** : CONSEIL § 4 dit 10 joueurs ; PEDAGOGIE § 8.3 renvoie encore à « 12-16
-    testeurs, 40 min » (ma première version) tout en exprimant ses seuils sur 10. Ce document suit le
-    CONSEIL (10, seuils sur 10) ; à harmoniser dans PEDAGOGIE.
-8. **Plancher de taille et ε de Douglas–Peucker dépendent de l’appareil** (INTERACTION § 6.1, MAGIE
-   § 4.1), alors que MAGIE promet qu’un sort ne coûte pas différemment au doigt et à la souris : l’écart
-   est faible (ε 0,10 vs 0,15 c, contours seulement depuis A3 bis) mais réel ; il est enregistré dans le
-   contexte de capture (R5).
-9. **Données de `src/data`** : UNIVERS juge réutilisable la structure de `story.ts`, `characters.ts`,
-   `endings.ts` ; ce document les laisse hors prototype (pas de contradiction de fond, un report).
+9. **Nombre de testeurs à P5** : CONSEIL § 4 dit 10 joueurs ; PEDAGOGIE § 8.3 renvoie encore à « 12-16
+   testeurs, 40 min » (ma première version) tout en exprimant ses seuils sur 10. Ce document suit le
+   CONSEIL (10, seuils sur 10) ; à harmoniser dans PEDAGOGIE.
+10. **Plancher de taille et ε de Douglas–Peucker dépendent de l’appareil** (INTERACTION § 6.1, MAGIE
+    § 4.1), alors que MAGIE promet qu’un sort ne coûte pas différemment au doigt et à la souris : l’écart
+    est faible (ε 0,10 vs 0,15 c, contours seulement depuis A3 bis) mais réel ; il est enregistré dans le
+    contexte de capture (R5).
+11. **Données de `src/data`** : UNIVERS juge réutilisable la structure de `story.ts`, `characters.ts`,
+    `endings.ts` ; ce document les laisse hors prototype (pas de contradiction de fond, un report).

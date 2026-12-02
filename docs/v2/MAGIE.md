@@ -848,7 +848,7 @@ Piège : pousser la caisse vers l’est : elle s’arrête en d6 contre le roche
 moyen sur le rocher : `trop-lourd` (« poids 3 > force 2 »). Notions : l’objectif est « du poids sur la
 dalle », pas « la caisse » ; une diagonale de 2 cases coûte 2√2 ≈ 2,8 gouttes mais économise un lancer.
 
-#### É4 — Le gué · *flèche-canal, cases non inscriptibles, Inversion*
+#### É4 — Le gué · *flèche-canal, cases non inscriptibles (Inversion facultative)*
 
 ```
     a b c d e f g h i
@@ -856,24 +856,27 @@ dalle », pas « la caisse » ; une diagonale de 2 cases coûte 2√2 ≈ 2,8 go
  2  . . . ~ ~ ~ . . .
  3  N N N ~ ~ ~ . . .
  4  . . . ~ ~ ~ . . .
- 5  . . . ~ ~ ~ . . .
+ 5  . . m ~ ~ ~ . . .
  6  . . . ~ ~ ~ . . .
  7  . . . ~ ~ ~ . . .
  8  . . . ~ ~ ~ . . .
  9  . . . ~ ~ ~ . . .
 ```
-~ = eau courante (non inscriptible) · N = tronc 1×3 (a3–c3, mobile, poids 2, `flotte`).
+~ = eau courante (non inscriptible) · m = mare (eau dormante, **inscriptible**, non praticable) ·
+N = tronc 1×3 (a3–c3, mobile, poids 2, `flotte`).
 **Objectif** : un chemin 4-connexe praticable de la colonne a à la colonne i.
-**Glyphes** : Inversion (nouveau), Feu, Élan, Pierre. **Budget** 22 · **par** 14.
+**Glyphes** : Pierre (trouvée avant É4, A27), Élan, Feu ; Inversion **facultative** (trouvée ici ou plus
+tard). **Budget** 22 · **par** 12.
 
 | Solution | Sceau | Encre |
 |---|---|---|
-| A — gué de givre | `○1[Feu², Inversion] →E 3` depuis c5 : Givre sur c5, glace en d5–f5 | **16** |
+| A — gué de pierre depuis la mare | `○1[Pierre²] →E 3` sur la mare c5 : la Pierre comble la mare (`sol`), gué en d5–f5 | 4,7 + 2,5 + 4,3 → **12** |
 | B — le tronc | `○3[Élan²] →E 3` autour de a3–c3 : le tronc flotte en d3–f3 | 7 + 2,6 + 4,3 → **14** |
-| C — (revisite, après É6) pierre gardée | `○1[Pierre] →E 3` en c5 **et** `○1[Garde]` sur c5 | **19** |
+| C — (si Inversion connue) gué de givre | `○1[Feu², Inversion] →E 3` depuis c5 : la mare gèle, glace en d5–f5 | **16** |
 
-Piège : `○1[Pierre] →E 3` depuis c5 fait un gué d5–f5… et un **muret en c5** : le gué est inaccessible
-(L1 montre le muret, l’objectif reste rouge). Notion : la zone reçoit aussi la matière ; un contour ne
+Piège : `○1[Pierre] →E 3` depuis c4 (ou toute case de `sol`) fait un gué… et un **muret** sur la case de
+départ : le gué est inaccessible (L1 montre le muret, l’objectif reste rouge). Il faut choisir une
+origine que la Pierre **améliore** (la mare). Notion : la zone reçoit aussi la matière ; un contour ne
 peut pas se poser sur l’eau, une flèche si.
 
 #### É5 — Le four, la roue et la jardinière · *intersection = mélange*
@@ -921,17 +924,19 @@ chevauchement est une **intersection** ; ce qui n’est que d’un côté garde 
 ```
 L = loup (immobile pendant l’énigme) · M = mouton endormi (`vivant`).
 **Objectif** : aucun chemin 4-connexe du loup à un mouton ; aucun mouton déplacé.
-**Glyphes** : Bord, Garde (nouveaux), Pierre. **Budget** 33 · **par** 16.
+**Glyphes** : Bord (nouveau), Pierre ; Garde **trouvée après É6** (A27). **Budget** 33 · **par** 16.
 
 | Solution | Sceau | Encre |
 |---|---|---|
 | A — losange | `◇13[Pierre, Bord]` centré e5 : murets sur les 8 cases \|dx\|+\|dy\| = 2 ; ils ne se touchent que par les coins, mais le 4-voisinage ne passe pas ; Pierre petite (force 1 suffit) | 12,8 + 1,25 + 1,8 → **16** |
 | B — carré | `□25[Pierre, Bord]` c3–g7 : 16 murets | 17,7 + 1,25 + 1,8 → **21** |
-| C — plein moins gardé | `□25[Pierre]` c3–g7 ∩ `○9[Garde]` d4–f6 | 17,7 + 1,25 + 9,2 + 2,0 → **31** |
+| C — murets en diagonale | `○1[Pierre²]` sur c5 avec `→NE 2` (d4, e3) et `→SE 2` (d6, e7) + `○1[Pierre²]` sur g5 avec `→NO 1` (f4) et `→SO 1` (f6) : le même anneau de 8 cases, fait de lignes | 15,5 + 12,6 → **29** |
+| D — (revisite, Garde connue) plein moins gardé | `□25[Pierre]` c3–g7 ∩ `○9[Garde]` d4–f6 | 17,7 + 1,25 + 9,2 + 2,0 → **31** |
 
 Piège : `□9[Pierre, Bord]` d4–f6 : le bord passe **par** les cases où dorment les moutons (d5, f5, e4) : le terrain y est occupé, aucun muret ne s’y dresse (`pierre-occupee` — les moutons ne sont pas visés, A9),
 trois brèches. Notions : bord (8 cases) contre intérieur (5) ; le losange, plus petit que le carré,
-suffit grâce au 4-voisinage ; l’anneau peut s’obtenir par **différence**.
+suffit grâce au 4-voisinage ; des lignes diagonales ferment autant qu’un mur plein ; l’anneau peut
+aussi s’obtenir par **différence** (au retour, avec la Garde).
 
 #### É7 — Le coupe-feu · *propagation, connexité, plusieurs voies*
 
@@ -978,17 +983,19 @@ change de matière.
 ```
 S = statue (fixe pour l’Élan, orientée ; les deux regardent **l’est**) · A = autel.
 **Objectif** : les deux statues regardent l’autel (c3 vers le sud, c7 vers le nord), sans bouger de case.
-**Glyphes** : Tourbillon, Miroir (nouveaux). **Budget** 18 · **par** 10.
+**Glyphes** : Tourbillon (nouveau) ; Miroir **trouvé après É8** (A27). **Budget** 34 · **par** 10 (16 sans Miroir).
 
 | Solution | Sceau | Encre |
 |---|---|---|
 | A — deux tourbillons | `○1[Tourbillon horaire]` sur c3 + `○1[Tourbillon antihoraire]` sur c7 | **16** |
-| B — un tourbillon et son reflet | `○1[Tourbillon horaire]` sur c3 + Miroir horizontal posé sur la ligne 5 : la copie sur c7 tourne en **antihoraire** | 4,7 + 3,1 + 2,0 → **10** |
+| B — trois quarts de tour | lancer 1 : `○1[Tourbillon horaire]` sur c3 et sur c7 ; lancers 2 et 3 : `○1[Tourbillon horaire]` sur c7. Trois quarts de tour horaires = un quart de tour antihoraire | 16 + 8 + 8 = **32** |
+| C — (revisite, Miroir connu) un tourbillon et son reflet | `○1[Tourbillon horaire]` sur c3 + Miroir horizontal posé sur la ligne 5 : la copie sur c7 tourne en **antihoraire** | 4,7 + 3,1 + 2,0 → **10** |
 
 Piège : un seul Tourbillon sur une bande c3–c7, pivot c5 : les statues **se déplacent** (en e5 et a5 —
 a5 est un mur : celle-là ne bouge pas, avertissement). Piège 2 : deux Tourbillons horaires : la statue c7
 finit tournée vers le sud, dos à l’autel — la lecture le montre avant. Notions : pivot sur l’objet pour
-tourner sans déplacer ; une symétrie axiale inverse le sens de rotation.
+tourner sans déplacer ; 3 × 90° dans un sens = 90° dans l’autre ; une symétrie axiale inverse le sens
+de rotation.
 
 #### É9 — La nuit de gel · *tours, Tenue, ce qui dure et ce qui se maintient*
 
@@ -1056,17 +1063,22 @@ avait une 3ᵉ solution qui poussait la chèvre par Élan : retirée, contraire 
 | 1 | contour = zone, périmètre | Feu | aire / périmètre | 1 |
 | 2 | taille relative = force | Vent | proportion | 1 |
 | 3 | translation, poids | Élan | vecteur, diagonale √2 | 1 |
-| 4 | canal, non inscriptible | Inversion, Pierre | ligne, contraire | 1 |
+| 4 | canal, non inscriptible, choisir l’origine | (Pierre trouvée juste avant) ; Inversion facultative | ligne, contraire | 1 |
 | 5 | intersection | Eau | ensembles | 2 |
-| 6 | bord, différence | Bord, Garde | périmètre en cases, 4-connexité | 1–2 |
+| 6 | bord, 4-connexité | Bord (Garde trouvée juste après) | périmètre en cases, 4-connexité ; différence au retour | 1–2 |
 | 7 | propagation | Sève | connexité | 2 |
-| 8 | rotation, symétrie | Tourbillon, Miroir | quart de tour, symétrie axiale | 1 + axe |
+| 8 | rotation (symétrie au retour) | Tourbillon (Miroir trouvé juste après) | quart de tour, 270° = −90°, symétrie axiale | 1–2 (+ axe) |
 | 9 | durée | Tenue | — (démarche : variable contrôlée) | 1–2 |
 | 10 | déclenchement, temps | Guet | planification | 2 |
 
 Glyphes **absents** des 10 énigmes : Lumière (et l’Ombre), réservés au lot suivant (miroirs, cristaux,
 guetteurs) — et Vent n’est qu’une voie secondaire en É2. Les 4 premières énigmes n’exigent qu’un contour
 par sceau (Prototype H3 tenable pour P2).
+
+**Vérification A27** (glyphes disponibles au **premier** passage) : É1 A, B · É2 A, B · É3 A, B ·
+É4 A, B (sans Inversion) · É5 A, B, C · É6 A, B, C (sans Garde) · É7 A, B, C (Garde trouvée après É6,
+Inversion trouvée en É4 ou plus tard ; B et C suffisent sans elle) · É8 A, B (sans Miroir) · É9 A, B ·
+É10 A, B. Chaque énigme garde ≥ 2 solutions distinctes ; les solutions « revisite » ouvrent le retour.
 
 ---
 
