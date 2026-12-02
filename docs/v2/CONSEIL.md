@@ -93,6 +93,17 @@ reconnaissance) sont des cibles calculées à la main, à vérifier par le code 
 | **Difficulté** | courbe très douce | courbe douce au départ (occasionnels), plafond haut (réguliers) : médailles, contraintes facultatives, énigmes de création |
 | **Test et données** | mineurs, consentement parental | adultes volontaires ; testeurs moitié occasionnels, moitié réguliers |
 
+## 2 ter. Le téléphone comme appareil principal (Q10)
+
+| Domaine | Conséquence |
+|---|---|
+| **Écran** | conçu d'abord en **portrait** sur un téléphone de 390 px de large ; paysage et grands écrans viennent ensuite |
+| **Grille** | 9×9 avec loupe d'écriture ; la mesure de P0 sur le téléphone Android de référence décide du repli 7×7 (A1 bis). C'est maintenant le risque n° 1 du projet |
+| **Reconnaissance** | le **doigt** est l'entrée de référence : le seuil de sortie de P1 au doigt (≥ 85 %) devient le critère principal, la souris passe au second plan |
+| **Sessions** | 10–20 min, interruption à tout moment (appel, notification) sans rien perdre : sauvegarde à chaque trait (INTERACTION.md § 6.6) |
+| **Appareils de test** | téléphone Android de milieu de gamme d'abord, iPhone ensuite ; tablette et ordinateur gardés pour vérifier que rien ne casse |
+| **Distribution** | le prototype reste une page web (jouable sur téléphone, installable comme application web) ; la question des magasins d'applications vient après le go |
+
 ## 3. Ce qui reste au porteur du projet
 
 Les décisions ci-dessous changent la direction du jeu : elles ne sont pas arbitrables par le conseil.
@@ -101,7 +112,7 @@ tant que le porteur ne dit pas autre chose.
 
 | # | Question | Recommandation du conseil |
 |---|---|---|
-| Q1 | **Univers** : *Arpenteurs* (+ greffes Craie/Épure), *Arpenteurs* purs, *La Craie*, *L'Épure* | ***Les Arpenteurs* + greffes** (68/70 après Q2) : ton lucide, enjeux adultes (propriété, dettes, frontières) ; l'alternative devient *L'Épure* (55), devant *La Craie* (54) |
+| Q1 | **Univers** | **Tranché : *Les Arpenteurs*** (avec les greffes Craie et Épure d'UNIVERS.md) ; vocabulaire « tracé », « tracé-type », « mode timbre » adopté dans le texte du jeu (A16) |
 | Q2 | **Public** | **Tranché** : adultes, joueurs occasionnels à réguliers |
 | Q3 | **Exception au brief sur la lecture avant lancement** (A6 : effet « ? » pour un glyphe jamais observé, épreuves voilées facultatives) | Oui |
 | Q4 | **Encre des glyphes** (A3 : longueur canonique × palier, et non longueur réelle) | Oui |
@@ -109,7 +120,8 @@ tant que le porteur ne dit pas autre chose.
 | Q6 | **Données de tracés** (calibration de la reconnaissance, RGPD) | **Simplifié par Q2** : corpus d'adultes volontaires, consentement écrit, tracés anonymes ; plus de collecte auprès de mineurs |
 | Q7 | **Télémétrie** du test utilisateur | Locale, opt-in, export manuel ; aucune donnée envoyée à un serveur |
 | Q8 | **Sort de la 0.6** si le prototype est retenu | Archive jouable figée (`legacy/0.6/`), code retiré de `main` |
-| Q9 | **Titre du jeu** | À décider après Q1 |
+| Q9 | **Titre du jeu** | À décider maintenant que Q1 est tranché (pistes d'UNIVERS.md : *Les Arpenteurs*, *La Minute*, *Le Canevas*) |
+| Q10 | **Appareil principal** | **Tranché : téléphone** (§ 2 ter) |
 
 ## 4. Plan proposé
 
