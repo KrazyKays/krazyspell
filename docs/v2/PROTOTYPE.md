@@ -21,12 +21,13 @@ choix réels ; les écarts sont listés en § 13.
 | Encre | contour et flèche : **longueur du trait nettoyé** (Douglas–Peucker) ; glyphe à force (matières, Élan) : **L₁ × palier** (×0,5 / ×1 / ×1,5), opérateur : **L₁ fixe** ; plancher de taille ; tracé net (q ≥ 0,85) −20 % ; arrondi au supérieur par lancer | A3, A3 bis, MAGIE § 4.1–4.2 |
 | Qualité | q ∈ [0, 1] par élément ; ne change **jamais** classe, cases, direction ; tremblé (< 0,35) −1 force ; net −20 % encre | MAGIE § 4.5, INTERACTION § 5 |
 | Mode timbre (ex-tampon) | **q = 0,6 fixe, encre ×1,0** ; aucun contenu n’exige q > 0,6 | A5 |
-| Lecture avant lancement | cases **toujours** ; effet d’un glyphe jamais observé : **« ? »** ; conséquences en chaîne seulement pour les **règles validées au carnet** ; épreuves à lecture voilée facultatives | A6 (exception au brief, Q3) |
+| Lecture avant lancement | cases **toujours** ; effet d’un glyphe jamais observé : **« ? »** ; **aucun nom de matière avant validation de sa page** (forme ou étiquette du joueur), couleur d’effet seulement après une observation (A24) ; conséquences en chaîne seulement pour les **règles validées au carnet** ; épreuves à lecture voilée facultatives | A6 (exception au brief, Q3), A24 |
 | Monde | terrain + entités multi-cases ; 4-voisinage (propagation), 8 directions (flèches) ; tour en 8 phases ; propagation jusqu’à stabilité (≤ 16 pas) ; Tenue, Guet, créatures déterministes | MAGIE § 5 |
 | Vivant | jamais ciblé ; il **réagit au terrain** (s’écarte) | A9 |
 | Énigmes | **10 énigmes 9×9** (MAGIE § 7), une notion chacune, ≥ 2 solutions, budget ≥ 1,5 × par ; É1–É4 à un contour | MAGIE § 7 |
-| Carnet | validation **par page** de 3–4 glyphes, nouvelle observation exigée après échec ; cartes de sens + leurres ; épreuves de prédiction pour les règles | PEDAGOGIE § 4 |
-| Étayage | N0 copier → N4 créer, par glyphe et par construction ; filigrane à 5 niveaux | PEDAGOGIE § 2.3 |
+| Carnet | validation **par page** de 3–4 glyphes (jamais hypothèse par hypothèse), nouvelle observation exigée après échec ; cartes de sens + leurres ; épreuves de prédiction pour les règles | A26, PEDAGOGIE § 4 |
+| Étayage | N0 copier → N4 créer, par glyphe et par construction ; filigrane à 5 niveaux ; l’aide recule sur **reconnaissance + réussite, jamais sur la qualité** | A25, PEDAGOGIE § 2.3 |
+| Rythme des glyphes | Pierre trouvée avant É4 (Inversion y devient facultative), Garde après É6, Miroir après É8 ; les énigmes ne changent pas | A27 |
 | Entrées | souris, doigt, stylet **et clavier** (mode de premier rang) ; deux doigts = vue ; annulation **par trait**, appui long = effacer l’élément entier (A21) ; rature ; lancer par maintien 500 ms hors grille | INTERACTION § 6, § 8.1 |
 | Public | noyau 10–13 ans, jouable dès 9 ans, adultes | A12 |
 | Univers (si Q1 = *Arpenteurs*) | scène = feuille vue du dessus, papier/aquarelle/sépia ; lecture = « minute » au crayon, lancement = « mise au net » à l’encre ; tranche verticale **Val-Croisé, feuille 12** | UNIVERS § 5.10, CONSEIL § 5 |
@@ -325,11 +326,12 @@ aucune dépendance au contour à recalculer quand le contour change.
 ### 3.7 Lecture avant lancement (A6)
 
 `read(sortLu, preview, knowledge) → Lecture`, pure. `preview` = résultat de `simulate()` sur une copie ;
-`knowledge` = glyphes observés, règles validées au carnet, niveau d’étayage, épreuve voilée en cours.
+`knowledge` = glyphes observés, **pages validées**, étiquettes données par le joueur, règles validées
+au carnet, niveau d’étayage, épreuve voilée en cours.
 
 | Niveau | Contenu | Masquage |
 |---|---|---|
-| **L1 le sort** | cases par zone (teinte par matière), mélanges (fusion / annulation / brouillé), cases gardées, **cases limites avec %**, canaux, fantômes des entités déplacées/tournées, pivot et sens, axe et copie, force **décomposée**, encre **décomposée**, avertissements | jamais masqué (sauf l’effet matériel d’un glyphe jamais observé : « ? ») |
+| **L1 le sort** | cases par zone (teinte par matière), mélanges (fusion / annulation / brouillé), cases gardées, **cases limites avec %**, canaux, fantômes des entités déplacées/tournées, pivot et sens, axe et copie, force **décomposée**, encre **décomposée**, avertissements | jamais masqué, sauf : **nom** de la matière (forme du glyphe ou étiquette du joueur tant que sa page n’est pas validée, A24) ; **couleur d’effet** et effet d’un glyphe jamais observé : « ? » |
 | **L2 les contacts** | entités et terrains touchés, refus mécaniques (`trop-lourd`, `pas-entierement`, `pierre-occupee`) | jamais |
 | **L3 les conséquences** | résultat des règles **validées au carnet** ; « ? » sur la case pour une règle non validée | selon étayage ; absent en épreuve voilée |
 
@@ -469,9 +471,20 @@ export interface Observation { id: string; source: 'lancer' | 'demonstration' | 
 
 // ── Lecture (A6) ───────────────────────────────────────
 export type Visible<T> = { shown: true; value: T } | { shown: false };   // « ? »
+/** Comment la lecture désigne une matière ou un glyphe (A24) : jamais le nom du jeu avant validation de la page. */
+export type Designation =
+  | { kind: 'forme'; glyph: GlyphId }                // vignette de la forme, sans nom ni couleur
+  | { kind: 'etiquette'; text: string }              // nom donné par le joueur dans son carnet
+  | { kind: 'nom'; matiere: Matiere };               // seulement si la page du glyphe est validée
+export interface EffetLu {
+  zone: string;
+  designation: Designation;
+  couleur: Visible<Matiere>;                         // teinte d’effet : après ≥ 1 observation
+  effet: Visible<string>;                            // « ? » pour un glyphe jamais observé
+}
 export interface Lecture {
-  sort: SortLu;                                      // L1, jamais masqué…
-  effets: { zone: string; matiere: Visible<Matiere> }[];   // …sauf l’effet d’un glyphe jamais observé
+  sort: SortLu;                                      // géométrie L1 (cases, force, encre), jamais masquée
+  effets: EffetLu[];                                 // désignation et effet filtrés par le savoir (A6, A24)
   contacts: { cible: string; matieres: Matiere[]; refus?: string }[];             // L2
   consequences: { cible: CellIndex | string; changement: Visible<Changement> }[];  // L3
   voilee: boolean;                                   // épreuve de prédiction
@@ -496,7 +509,10 @@ export interface Contenu { glyphes: readonly GlyphDef[]; regles: readonly Regle[
 ```
 
 Deux choix de typage utiles : `solutions` est un tuple d’au moins deux éléments (l’exigence ≥ 2 se voit
-à la saisie) ; `Visible<T>` force chaque écran à traiter le cas « ? » au lieu de l’oublier.
+à la saisie) ; `Visible<T>` et `Designation` forcent chaque écran à traiter le cas « ? » et le cas
+« pas encore nommé » au lieu de les oublier. Corollaire : `SortLu` (qui contient les identifiants de
+matière) **ne sort jamais du moteur vers le DOM** ; l’interface ne reçoit que la `Lecture` filtrée (la
+télémétrie, elle, enregistre le `SortLu`, hors de portée du joueur).
 
 ### 3.11 Patrons, étayage, carnet, timbre, clavier
 
@@ -504,15 +520,21 @@ Deux choix de typage utiles : `solutions` est un tuple d’au moins deux éléme
   (vérifié par type). Le joueur fixe position et taille ; le patron est rendu au niveau de filigrane
   demandé par `scaffold.ts` : complet, flottant, premier trait + points clés, amorce après 6 s, rien.
 - **`scaffold.ts`** : niveaux N0–N4 par glyphe et par construction, transitions de PEDAGOGIE § 2.3
-  (succès, ré-étayage local, retour après 14 jours), ordonnanceur d’espacement minimal. Pur, testé
-  par tables de transitions.
-- **`notebook.ts`** : observations automatiques, pages de 3–4 glyphes, cartes de sens (débloquées par un
-  effet observé, toujours plus de cartes que de glyphes), statut `vide → supposée → étayée → confirmée`,
-  validation automatique de page, **garde anti-force-brute** (revérification seulement après une
-  nouvelle observation), épreuves de prédiction à 3 vignettes pour les règles (lecture voilée). Aucun
+  (succès, ré-étayage local, retour après 14 jours), ordonnanceur d’espacement minimal. Entrées des
+  transitions : **reconnaissance du glyphe et réussite de la situation** (contexte nouveau, peu de cycles
+  lire-modifier) ; la qualité de tracé **n’est pas un paramètre** de `scaffold.ts` (A25, vérifié par sa
+  signature de type). Pur, testé par tables de transitions.
+- **`notebook.ts`** (A26) : l’unité de validation est la **page** (3–4 glyphes), jamais l’hypothèse
+  isolée. Observations automatiques ; cartes de sens (débloquées par un effet observé, toujours plus de
+  cartes que de glyphes) ; chaque attribution est `vide → supposée → étayée` ; quand **tous** les glyphes
+  d’une page sont étayés, la page est vérifiée automatiquement : tout juste → page `confirmée` (et ses
+  matières deviennent nommables, A24) ; une erreur au moins → « Pas encore », sans dire laquelle ni
+  combien ; **garde anti-force-brute** : la page ne se revérifie qu’après **une nouvelle observation
+  impliquant un de ses glyphes** (changer les cartes ne suffit pas) ; épreuves de prédiction à 3 vignettes pour les règles (lecture voilée). Aucun
   texte libre interprété.
 - **Timbre** : produit des `PlacedElement` (rectangle / ellipse / polygone aimantés aux cases, glyphes à
-  3 paliers et 8 rotations, flèches aimantées) ; q = 0,6, encre ×1,0, jamais « net ». Il saute la
+  3 paliers et 8 rotations, flèches aimantées) ; **q = 0,6 fixe**, encre ×1,0, jamais « net » ; aucun autre
+  plafond ni ajustement de qualité (A5). Il saute la
   reconnaissance mais **passe par `rasterize` → `compose` → `simulate` → `read`** : même chemin pour tout
   ce qui compte.
 - **Clavier** : même mécanisme que le timbre (curseur de case, `C` contour, `G` glyphe, `F` flèche) ; il
@@ -550,8 +572,12 @@ Par module pur : `smooth`, `classify`, `recognize`, `quality`, `rasterize`, `com
   annulation des contraires ; force = max, jamais somme ; double contour +1 une fois.
 - **Encre** : coûts de référence de MAGIE § 4.2 et des 10 sorts canoniques de § 3.6, à ±0,5 goutte avant
   arrondi.
-- **Lecture** : un glyphe jamais observé → `effets[].matiere.shown === false` ; règle non validée →
+- **Lecture** : un glyphe jamais observé → `effet.shown === false` ; page non validée →
+  `designation.kind !== 'nom'` ; aucune observation → `couleur.shown === false` ; règle non validée →
   conséquence masquée ; épreuve voilée → `consequences` vide.
+- **Carnet** : page avec une erreur → « Pas encore » sans détail ; revérification refusée sans nouvelle
+  observation d’un glyphe de la page ; confirmée → irréversible.
+- **Étayage** : à reconnaissance et réussite égales, deux qualités différentes donnent la même transition.
 - **Simulation** : une table par phase ; propagation bornée à 16 pas ; créatures (égalités N > E > S > O).
 
 ### 5.2 Corpus de tracés et reconnaissance
@@ -611,7 +637,8 @@ Même harnais que la 0.6.
   deux doigts → vue sans trait, tap deux doigts → annuler.
 - **Clavier** : une énigme complète au clavier (rapide et parfaitement déterministe).
 - Rature, gribouillis rejeté, glyphe flottant signalé, multi-contours (É5), timbre, carnet (une
-  observation apparaît ; une page se vérifie), « ? » affiché pour un glyphe jamais observé, rechargement.
+  observation apparaît ; une page se vérifie), « ? » affiché pour un glyphe jamais observé, **aucun nom de matière dans le DOM** avant validation
+  de la page (recherche des 23 noms dans `document.body.innerText` et les attributs `aria-*`), rechargement.
 - Durée cible < 45 s ; ajouté à `deploy.yml`.
 
 ### 5.5 Mesures de performance
@@ -630,8 +657,8 @@ finit par une démonstration sur `v2.html` en CI verte.
 | **P0 — Tracé + grille** | `v2.html`, entrée Vite, `src/v2` (copies), test d’isolation, étiquette `v0.6.0` ; capture souris/doigt/stylet (coalesced, One Euro, quantification, deux doigts = vue, rejet de paume) ; grille **9×9** avec **loupe** ; rendu Canvas 3 calques ; contour → aperçu des cases (rastérisation 50 % par balayage) ; jauge d’encre ; annulation par trait et effacement d’élément par appui long (A21) ; `#/perf` ; statistique d’usage de la loupe ; e2e souris + doigt (CDP) | **Mesure du mm par case sur les 3 appareils → décide A1 bis** : repli **7×7** si la case fait **< 5,5 mm sans loupe** sur le téléphone de référence, **ou** si la loupe sert à **> 50 % des contours tracés au doigt** (session de 3 testeurs internes, compteur de `#/perf`) ; sinon 9×9 ; p95 frame ≤ 16,7 ms pendant le tracé ; 6 cas dorés de rastérisation verts | **5 j** |
 | **P1 — Reconnaissance** | Gabarits générés au build ; `#/calibration` ; collecte (en parallèle, 1–2 semaines calendaires, à lancer **avant P0**) ; classement (rature / contour / flèche / groupe / axe) ; $Q + filtres + rotations tabulées ; palier, orientation, chiralité ; qualité 6 composantes ; ambiguïté et « ce n’est pas ça » ; gabarits personnels ; morphose ; matrice de confusion ; tests de propriété | **Top-1 au premier coup ≥ 90 % souris, ≥ 85 % doigt** (CONSEIL) ; toute paire < 3 % ; chiralité < 3 % d’erreur ; décision < 30 ms p95 sur entrée de gamme. **Arrêt si < 80 % au doigt** après deux itérations : retour au porteur (redessin des paires avec Magie, plancher de taille, gabarits personnels obligatoires) avant P2 | **8 j** + collecte |
 | **P2 — Lecture + simulation** | Composition **à un contour** (glyphes, palier → force, flèches canal/vecteur, encre A3) ; `SortLu` ; simulation 8 phases (sans Tenue/Guet/créatures) ; ~15 règles d’É1–É4 ; lecture L1/L2/L3 avec « ? » (A6) et explications ; minute → mise au net ; feuille de lecture repliable ; lancer par maintien | Tests dorés de MAGIE annexe A et des 10 sorts canoniques à un contour verts ; É1–É4 jouables de bout en bout et prouvées par le solveur (≥ 2 signatures) ; levée de doigt < 16 ms p95 sur milieu de gamme | **8 j** |
-| **P3 — 10 énigmes** | **Multi-contours** (≤ 4, union / intersection / différence, double contour, relais), **axe** Miroir et reflets, Tourbillon (pivot, sens), Élan multi-cases, Tenue, Guet, créatures, propagation 4/8 ; catalogue ~40 règles ; solveur complet ; synthétiseur de tracé ; saisie des **10 énigmes de MAGIE § 7** ; écran d’énigme, rembobinage gratuit, médailles | `puzzles.test.ts` vert pour 10/10 (tests 1–7 de § 5.3) ; 3 personnes de l’équipe finissent les 10 énigmes sans aide | **10 j** |
-| **P4 — Patrons, carnet, timbre** | Patrons et filigranes à 5 niveaux ; `scaffold.ts` (N0–N4, ordonnanceur) ; carnet par pages (cartes, leurres, garde anti-force-brute, épreuves voilées) ; **mode timbre** (A5) et **clavier** ; **première heure de PEDAGOGIE § 8** comme tranche verticale (Val-Croisé, feuille 12, si Q1 = *Arpenteurs*) ; son ; télémétrie opt-in (§ 7.2) ; ~150 chaînes FR via `t()` | La première heure se joue **en tracé comme en timbre** (CONSEIL) sans intervention ; e2e couvre timbre, clavier, carnet ; aucune télémétrie écrite sans consentement (test) | **10 j** |
+| **P3 — 10 énigmes** | **Multi-contours** (≤ 4, union / intersection / différence, double contour, relais), **axe** Miroir et reflets, Tourbillon (pivot, sens), Élan multi-cases, Tenue, Guet, créatures, propagation 4/8 ; catalogue ~40 règles ; solveur complet ; synthétiseur de tracé ; saisie des **10 énigmes de MAGIE § 7**, avec les patrons placés selon A27 (Pierre avant É4, Garde après É6, Miroir après É8) ; écran d’énigme, rembobinage gratuit, médailles | `puzzles.test.ts` vert pour 10/10 (tests 1–7 de § 5.3) ; 3 personnes de l’équipe finissent les 10 énigmes sans aide | **10 j** |
+| **P4 — Patrons, carnet, timbre** | Patrons et filigranes à 5 niveaux ; `scaffold.ts` (N0–N4, ordonnanceur) ; carnet **par pages** (A26 : cartes, leurres, garde anti-force-brute, épreuves voilées) ; lecture sans nom avant validation (A24) ; **mode timbre** (A5) et **clavier** ; **première heure de PEDAGOGIE § 8** (É1 → É5 + épreuve ouverte) comme tranche verticale (Val-Croisé, feuille 12, si Q1 = *Arpenteurs*) ; son ; télémétrie opt-in (§ 7.2) ; ~150 chaînes FR via `t()` | La première heure se joue **en tracé comme en timbre** (CONSEIL) sans intervention ; e2e couvre timbre, clavier, carnet ; aucune télémétrie écrite sans consentement (test) | **10 j** |
 | **P5 — Test utilisateur** | Préparation (consentements, questionnaires, appareils, script d’animation), **10 joueurs** (5 enfants 10–12 ans, 5 adultes : PEDAGOGIE § 8.3) + test d’usage d’INTERACTION § 12.3, analyse, rapport | `docs/v2/TEST-P5.md` : chaque critère § 7.1 mesuré, décision proposée | **5 j** + 2 semaines calendaires |
 
 **Total : ≈ 46 jours-développeur**, soit **≈ 11–12 semaines calendaires** pour un développeur seul, ou
@@ -663,7 +690,8 @@ observations qualitatives.
 | C2 | Corrections manuelles | « ce n’est pas ça » + annulations dues à une mauvaise lecture | < 1 pour 10 sorts | INTERACTION § 12.1 |
 | C3 | Lancers accidentels | lancers rembobinés dans les 3 s et signalés « pas voulu » par l’animateur | 0 | INTERACTION § 12.3 |
 | C4 B | Création | part des joueurs qui résolvent ≥ 1 situation avec une **signature non répertoriée** (médaille *Inventif*, MAGIE § 9.1) ou une combinaison jamais montrée (PEDAGOGIE N4) | ≥ 50 % | brief pt 5 |
-| C5 B | Compréhension (vérité terrain) | questions hors jeu en fin de séance (PEDAGOGIE § 8.3) : sens de **Bord** donné juste sans l’avoir lu nulle part | ≥ 7/10 | PEDAGOGIE |
+| C5 B | Compréhension (vérité terrain) | questions hors jeu en fin de séance (PEDAGOGIE § 8.3) : sens du **Vent** (et d’Élan, Pierre) donné juste sans l’avoir lu nulle part | ≥ 7/10 pour le Vent | PEDAGOGIE § 8.3 |
+| C5 bis B | Prédiction | 6 items de PEDAGOGIE § 6.5 (versions A/B équivalentes, grille papier 9×9) en début et en fin | ≥ 70 % en fin et ≥ +20 points | PEDAGOGIE § 6.5 |
 | C6 | Géométrie | contour économe choisi spontanément dans la dernière situation | ≥ 6/10 | PEDAGOGIE |
 | C7 | Démarche | au moins une page du carnet confirmée sans souffleur ; épreuves de prédiction justes ≥ 60 % | ≥ 8/10 joueurs | PEDAGOGIE § 4 |
 | C8 B | Plaisir | échelle à 5 visages « J’ai aimé » + « Je voudrais continuer » | médiane ≥ 4 ; ≥ 7/10 « continuer » | — |
@@ -730,7 +758,7 @@ Traduction anglaise après le go.
 | R3 | Segmentation multi-contours (contours imbriqués, double contour vs deux zones, glyphe près d’un bord) | Moyenne | Fort | Phasage A7 ; classement affiché en couleur à chaque trait ; fixtures de cas limites ; repli MAGIE R10 (un contour + flèches) |
 | R4 | Ampleur du moteur de monde (8 phases, entités, créatures, Tenue/Guet) | Moyenne | Moyen | Phase par phase, É1–É4 d’abord ; É9–É10 reportables (§ 6) |
 | R5 | Dépendance de la lecture au contexte (plancher physique en mm, ε selon l’appareil, gabarits personnels) : un même dessin peut se lire différemment sur deux appareils | Certaine | Moyen | Contexte de capture enregistré avec le dessin ; le partage et le solveur travaillent sur `SortLu`, jamais sur le dessin |
-| R6 | Fuite de la lecture masquée (A6) par le DOM, l’accessibilité ou la télémétrie | Moyenne | Moyen | Masquage dans `read` (type `Visible<T>`) ; test e2e qui cherche le nom de l’effet dans le DOM |
+| R6 | Fuite de la lecture masquée (A6, A24) par le DOM, l’accessibilité ou la télémétrie | Moyenne | Moyen | Masquage dans `read` (type `Visible<T>`) ; test e2e qui cherche les noms de matières dans le DOM |
 | R7 | Non-déterminisme inter-navigateurs | Faible | Fort | Entiers, tables, fonctions transcendantes interdites, suite dorée sur 3 moteurs |
 | R8 | Explosion combinatoire du solveur avec ≤ 4 zones | Moyenne | Moyen | Bibliothèque de zones, dominance, ≤ 3 lancers ; à défaut, preuve par solutions documentées + aller-retour |
 | R9 | Échantillon de 10 joueurs trop petit | Forte | Moyen | Seuils larges, lecture qualitative, retest court |
@@ -747,10 +775,9 @@ Traduction anglaise après le go.
 - Vérifier quelles énigmes survivent au repli 7×7.
 
 **Envers Pédagogie**
-- Réécrire la première heure (§ 8) sur la **grille 9×9** et le **vocabulaire de MAGIE** (Feu, Eau, Vent,
-  Pierre, Bord), sans réserve d’encre globale (MAGIE D6), et l’articuler avec l’ordre des énigmes (Bord
-  y est trouvé à 40 min, É6 l’introduit en 6e énigme).
-- Items exacts des questions hors jeu et des épreuves de prédiction de la tranche verticale.
+- (Réglé : première heure réalignée sur 9×9, encre de MAGIE, 14 glyphes, É1 → É5 ; items de
+  prédiction fournis en § 6.5.)
+- Seuils d’estompage (reconnaissance + réussite, A25) à calibrer en P5 ; nombre de testeurs (§ 13.2).
 
 **Envers Univers**
 - Tuiles de la feuille Val-Croisé, styles « minute » et « mise au net », textes alternatifs des patrons.
@@ -815,8 +842,13 @@ première version. Restent :
   signatures ; faisabilité en timbre et clavier ; corpus hors dépôt.
 - **Jalons et estimation** : 35 → **46 jours** (11–12 semaines seul, ~7 à deux) ; P0 mesure la grille,
   P2 à un contour, P3 multi-contours et monde complet, P4 première heure de PEDAGOGIE.
-- **Go/no-go** : 12–16 → **10 joueurs** ; critères pédagogiques de PEDAGOGIE § 8.3 (Bord, contour
-  économe) intégrés ; « non canonique » défini par la signature de MAGIE.
+- **Go/no-go** : 12–16 → **10 joueurs** (CONSEIL § 4) ; critères pédagogiques de PEDAGOGIE § 8.3 (Vent,
+  contour économe) et test de prédiction § 6.5 (C5 bis) intégrés ; « non canonique » défini par la
+  signature de MAGIE.
+- **Savoir et lecture** (A24–A26) : `Designation` (pas de nom de matière avant validation de la page,
+  couleur après observation), `SortLu` jamais transmis au DOM ; carnet validé par page avec nouvelle
+  observation exigée ; étayage piloté par reconnaissance + réussite, jamais par la qualité ; timbre à
+  q = 0,6 sans autre plafond ; rythme des glyphes A27 dans la saisie des énigmes.
 
 ### 13.2 Contradictions entre documents
 
@@ -833,12 +865,17 @@ Réglées par CONSEIL.md (ne demandent plus rien) :
 6. ~~Carroyage d’UNIVERS en A–H / 1–8~~ — **réglé côté Univers** (vérifié : UNIVERS.md utilise a–i / 1–9
    et le repli a–g / 1–7).
 
+7. ~~Première heure de PEDAGOGIE~~ — **réglé** (vérifié : PEDAGOGIE § 8 est en 9×9, encre de MAGIE en
+   jauge, sans réserve globale, avec les 14 glyphes réels, et suit É1 → É5) ; rythme des glyphes fixé par
+   **A27**, appliqué à la saisie des énigmes (P3).
+10. ~~Validation du carnet par hypothèse, plafond de qualité du timbre, nom de matière dans la lecture,
+    estompage par la qualité~~ — **réglé (A26, A5, A24, A25)** et appliqué en § 3.7, § 3.10, § 3.11.
+
 Restent ouvertes :
 
-7. **PEDAGOGIE § 8** raisonne encore en **10×10**, avec des glyphes nommés Chaleur/Souffle, une **réserve
-   d’encre limitée** au cours 2 (contraire à MAGIE D6) et **Bord dès la première heure** alors que MAGIE
-   l’introduit en É6 : la tranche verticale (P4) et l’ordre des 10 énigmes (P3) ne sont pas encore le
-   même parcours.
+11. **Nombre de testeurs à P5** : CONSEIL § 4 dit 10 joueurs ; PEDAGOGIE § 8.3 renvoie encore à « 12-16
+    testeurs, 40 min » (ma première version) tout en exprimant ses seuils sur 10. Ce document suit le
+    CONSEIL (10, seuils sur 10) ; à harmoniser dans PEDAGOGIE.
 8. **Plancher de taille et ε de Douglas–Peucker dépendent de l’appareil** (INTERACTION § 6.1, MAGIE
    § 4.1), alors que MAGIE promet qu’un sort ne coûte pas différemment au doigt et à la souris : l’écart
    est faible (ε 0,10 vs 0,15 c, contours seulement depuis A3 bis) mais réel ; il est enregistré dans le

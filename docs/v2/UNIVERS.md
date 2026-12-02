@@ -365,16 +365,18 @@ d’entrée de la compétence d’échelle G4 de Pédagogie.
 
 ### 5.5 Personnages (7), avec leur fonction pédagogique
 
-Chaque personnage a **une fonction pédagogique principale**. Le siège Pédagogie peut les réaffecter.
+Chaque personnage a **une fonction pédagogique principale**. Les cours sont ceux de PEDAGOGIE.md § 3.2
+(dix cours calés sur É1–É10, 8 glyphes portés par des tracés-types) ; **aucun mentor ne nomme ni ne
+définit un glyphe isolé** : il montre un tracé-type entier, et c’est le joueur qui décompose.
 
-| Personnage | Rôle dans le récit | Fonction pédagogique | Glyphes qu’il ou elle porte (sorts nommés en cours, ou gestes) |
+| Personnage | Rôle dans le récit | Fonction pédagogique | Cours qu’il ou elle donne (PEDAGOGIE.md § 3.2) |
 |---|---|---|---|
-| **Aube Ferrandière** (52 ans), cheffe de levé | dirige la compagnie, pragmatique, chaleureuse, sans secret | **Démontre** : exemples résolus, tracés-types propres, patron complet à copier | contour, Feu, Eau, Pierre (sorts nommés des cours : *Étincelle*, *Brasier*, *Muret*) |
-| **Joachim « Jo » Vernet** (35 ans), porte-mire et calculateur | sceptique, maniaque de la mesure, drôle malgré lui | **Fait expérimenter** : « change une seule chose à la fois », prédis puis vérifie | Halage (Élan), Pivot (Tourbillon), Pliure (Miroir) : tout ce qui se mesure |
-| **Pia Lestrade** (14 ans), aide-dessinatrice depuis deux ans | enthousiaste, rapide, imprécise ; jamais rivale | **Fait rater** : ses erreurs montrent les confusions fréquentes (contour trop grand, flèche à l’envers, encre épuisée) que le joueur diagnostique | — (erreurs exemplaires) |
-| **Sacha** (10 ans), enfant de la cuisinière | curieux·se, suit partout, genre non précisé | **Questionne** : « pourquoi là ? », « et si c’était plus petit ? » ; le joueur doit expliquer (effet d’apprentissage par l’explication) | — |
-| **Ilse Marrot** (78 ans), ancienne dessinatrice, retirée à Val-Croisé | a tracé la carte fausse de Val-Croisé il y a quarante ans, le **dit dès la première rencontre** ; trace au normographe à cause d’un tremblement | **Incarne l’erreur** comme apprentissage et le **mode tampon** comme outil digne | Négatif (Inversion), Épingle (Tenue) : elle a gravé des plaques en négatif |
-| **Ném** (âge inconnu, vers la trentaine), Passeur·e | guide dans la Marge ; parle peu notre langue au début, **montre par gestes** | **Transmet sans étiquette** : patrons par geste, contexte comme seul indice ; la connaissance passe dans la tête du joueur | les glyphes **trouvés** de la Marge (lot suivant) ; à l’acte 1, des Passeurs de passage à Val-Croisé préfigurent son rôle (Réserve, Pousse) |
+| **Aube Ferrandière** (52 ans), cheffe de levé | dirige la compagnie, pragmatique, chaleureuse, sans secret | **Démontre** : exemples résolus, tracés-types propres, patron complet à copier | cours 1 (*Étincelle*, *Goutte* : Feu, Eau), 2 (*Brasier*), 5 (*Lentille de vapeur*) |
+| **Joachim « Jo » Vernet** (35 ans), porte-mire et calculateur | sceptique, maniaque de la mesure, drôle malgré lui | **Fait expérimenter** : « change une seule chose à la fois », prédis puis vérifie | cours 3 (*Traînée de feu*, *Poussée* : Élan), 4 (*Muret*, bande, bloc : Pierre), 8 (*Pivot* : Tourbillon) |
+| **Pia Lestrade** (14 ans), aide-dessinatrice depuis deux ans | enthousiaste, rapide, imprécise ; jamais rivale | **Fait rater** : ses erreurs montrent les confusions fréquentes (contour trop grand, flèche à l’envers, encre épuisée) que le joueur diagnostique | cours 10 (lire le tracé d’un autre : ses propres tracés ratés servent de matière) |
+| **Sacha** (10 ans), enfant de la cuisinière | curieux·se, suit partout, genre non précisé | **Questionne** : « pourquoi là ? », « et si c’était plus petit ? » ; le joueur doit expliquer (effet d’apprentissage par l’explication) | — (pose les questions de chaque cours ; c’est à lui·elle que le joueur explique) |
+| **Ilse Marrot** (78 ans), ancienne dessinatrice, retirée à Val-Croisé | a tracé la carte fausse de Val-Croisé il y a quarante ans, le **dit dès la première rencontre** ; trace au normographe à cause d’un tremblement | **Incarne l’erreur** comme apprentissage et le **mode tampon** comme outil digne | cours 6 (*Enclos* : Bord), 7 (anneau, *Abri* : Garde), 9 (*Foyer tenu*, *Abri tenu* : Tenue) ; elle borne, protège, épingle |
+| **Ném** (âge inconnu, vers la trentaine), Passeur·e | guide dans la Marge ; parle peu notre langue au début, **montre par gestes** | **Transmet sans étiquette** : patrons par geste, contexte comme seul indice ; la connaissance passe dans la tête du joueur | aucun cours : incarne les glyphes **trouvés** dans la Marge (lot suivant) ; à l’acte 1, une Passeuse de passage fait le geste de la Pousse (É7) |
 | **Aurèle Battant** (60 ans), commissaire du Bureau à l’Achèvement | adversaire honnête ; enfant, sa caravane s’est perdue dans la Marge et sa sœur a eu les pieds gelés pendant trois jours | **Contre-argumente** : chaque acte, il pose la meilleure objection au joueur | — |
 
 Le joueur, **recrue** de la compagnie (pas « apprenti·e », pas élu·e), est engagé·e pour une raison
@@ -542,14 +544,16 @@ Contrainte croisée : Pédagogie veut qu’aucun personnage n’énonce le **sen
 veut que la lecture nomme un glyphe par **le nom que le joueur lui donne** (sinon son numéro de
 carnet). D’où **deux couches de noms** :
 
-- **Nom de forme** : ce que disent les personnages et le texte alternatif des patrons. C’est un nom de
-  métier qui décrit le dessin sans trahir l’effet (comme un tailleur de pierre nomme une moulure). On
-  peut dire « trace les Trois Dents » sans avoir dit « ça brûle ».
+- **Nom de forme** : le texte alternatif des patrons et l’index du carnet avant validation. C’est un nom
+  de métier qui décrit le dessin sans trahir l’effet (comme un tailleur de pierre nomme une moulure).
+  **Les personnages ne l’emploient pas** pour désigner un glyphe isolé : ils nomment des tracés-types
+  entiers (« refais l’*Étincelle* ») et montrent du doigt (« ce trait-là ») ; seuls les Passeurs, qui
+  n’ont pas de légende, nomment parfois une forme (« les trois dents »), sans en dire l’effet.
 - **Nom de légende** : le mot proposé sur les **cartes de sens** du carnet (vocabulaire demandé par
   Pédagogie) et retenu par la légende officielle du Bureau. Le joueur peut le remplacer par le sien ;
   la lecture affiche le nom du joueur.
 
-| # | Nom de travail (Magie) | Nom de forme (dit dans le monde) | Nom de légende (carte de sens) | Justification diégétique |
+| # | Nom de travail (Magie) | Nom de forme (alt, index du carnet) | Nom de légende (carte de sens) | Justification diégétique |
 |---|---|---|---|---|
 | 1 | Feu | les **Trois Dents** | **Foyer** | sur les vieilles cartes on comptait les villages en *feux* ; le zigzag est la flamme stylisée des fours à chaux |
 | 2 | Eau | la **Double Onde** | **Eau** | signe hydrographique universel ; le plus évident de la légende, utile comme premier « j’ai compris » |
@@ -557,7 +561,7 @@ carnet). D’où **deux couches de noms** :
 | 4 | Pierre | l’**Escalier** | **Roc** | les gradins du relief et les marches taillées des bornes ; « Roc » pour ne pas doubler la « Pierre » des bornes elles-mêmes |
 | 5 | Lumière | l’**Étoile d’un trait** | **Fanal** | signe des phares et des points de visée ; distincte du Foyer, comme Magie le demande (Ombre = contraire) |
 | 6 | Sève | le **Trident** | **Pousse** | signe d’arbre en trois branches des cartes forestières ; « Pousse » dit le geste (germer, grimper), pas l’objet |
-| 7 | Inversion | le **Huit couché** | **Négatif** | les plaques de cuivre se gravent en négatif : ce qui est creux imprime en relief. Ilse, ancienne graveuse, en est la porteuse |
+| 7 | Inversion | le **Huit couché** | **Négatif** | les plaques de cuivre se gravent en négatif : ce qui est creux imprime en relief. trouvé, jamais enseigné |
 | 8 | Élan | la **Fourche barrée** | **Halage** | les haleurs tirent les barges le long d’un trait : la flèche dit où, le Halage fait aller. Il n’emporte que le non-vivant (A9) : on hale une barge, pas une bête |
 | 9 | Tourbillon | la **Spirale** (*de gauche* / *de droite*) | **Pivot** | l’alidade de la planchette pivote sur une épingle : on vise en tournant autour d’un point. Les deux sens portent deux noms de forme, comme les deux gabarits d’A11 |
 | 10 | Tenue | le **Fer-à-cheval** | **Épingle** | on épingle une feuille pour qu’elle tienne le temps du levé, pas pour toujours ; les trois encoches de durée de Magie sont trois épingles qui sautent une à une |
@@ -620,27 +624,29 @@ blanc** :
 
 Vérification : les dix énigmes tiennent dans un seul village, chacune sur une **feuille de détail**
 (12-a à 12-j) à grande échelle. Aucune ne demande de changer la carte d’énigme de Magie : l’habillage
-renomme seulement les entités. Les glyphes nouveaux arrivent dans l’ordre de MAGIE.md § 7.3 ; la colonne
-« Source » dit s’ils viennent d’un **cours** (sort nommé, à décoder) ou d’un **patron trouvé**, en
-visant la moitié/moitié de PEDAGOGIE.md § 2.2.
+renomme seulement les entités. Les glyphes arrivent selon PEDAGOGIE.md § 5.3 et l’arbitrage A27 (Pierre
+au cours 4 avant É4, Inversion facultative ; Garde au cours 7 après É6 ; Miroir trouvé après É8). La
+dernière colonne dit s’ils viennent d’un **cours** (tracé-type entier, à décomposer) ou d’un **patron
+trouvé** sans étiquette, et où.
 
 | É | Feuille | Habillage diégétique (une ligne) | Nouveau glyphe, source |
 |---|---|---|---|
-| 1 | 12-a, la place | Veille de la fête du relevé : allumer les trois lanternes de la place sans brûler les guirlandes de papier qui les encadrent. | Foyer : cours d’Aube (*Étincelle*) |
-| 2 | 12-b, le lavoir | Le four du lavoir a ses bûches trempées par la rivière déplacée ; les sacs de grain du meunier sont posés juste à côté. | Vent : patron peint sur la girouette du lavoir |
-| 3 | 12-c, la cour du moulin | La vanne du bief s’ouvre quand on charge sa dalle de contrepoids ; il y a une caisse et un rocher dans la cour. | Halage : cours de Jo (*Poussée*) |
-| 4 | 12-d, la rivière | La rivière d’Ilse coupe le village : rejoindre l’autre rive (la maison d’Ilse), avec un tronc de bois flotté échoué. | Négatif : Ilse, au normographe ; Roc : cours d’Aube (*Muret*) |
-| 5 | 12-e, la boulangerie | Rallumer le four, dégripper la roue du moulin à eau et arroser la jardinière, sans toucher le tonneau de poudre du feu d’artifice. | Eau : cours d’Aube (*Averse*, paire minimale de *Étincelle*) |
-| 6 | 12-f, le pré communal | Les moutons dorment ; un loup de la Marge observe depuis la lisière. Les enclore sans les déplacer. | Bordure : patron gravé autour de la margelle du puits ; Réserve : peinte sur la porte du pré par les Passeurs de passage |
-| 7 | 12-g, le moulin à vent | Les ronces descendues de la lisière envahissent la crête ; le moulin à vent, en bois, est au bas du pré sec. | Pousse : geste d’une Passeuse qui marchande au village (elle fait germer une graine) |
-| 8 | 12-h, la table d’orientation | Les deux statues de bornage doivent regarder la **table d’orientation** du belvédère, sans quitter leur socle. | Pivot et Pliure : cours de Jo (*le Pivot*) ; Pliure trouvée sur une feuille ancienne pliée en deux (le décalque est visible) |
-| 9 | 12-i, le jardin d’Ilse | Première nuit de gel : sauver les semis d’Ilse jusqu’à l’aube (3 tours), avec deux braseros de jardin. | Épingle : Ilse épingle ses feuilles sur la planchette, le patron est sur la tête des épingles |
-| 10 | 12-j, le potager | La chèvre de la cuisinière (la mère de Sacha) file vers le potager ; l’enclore en chemin, d’un piège posé d’avance ou en l’attendant (le vieil enclos du coin, ouvert, n’est que décor). | Guet : patron de l’Œil sur une borne du belvédère, d’où l’on voit tout le village |
+| 1 | 12-a, la place | Veille de la fête du relevé : allumer les trois lanternes de la place sans brûler les guirlandes de papier qui les encadrent. | cours 1 d’Aube (*Étincelle*, *Goutte*) : Foyer, Eau |
+| 2 | 12-b, le lavoir | Le four du lavoir a ses bûches trempées par la rivière déplacée ; les sacs de grain du meunier sont posés juste à côté. | **trouvé** : Vent, peint sur la girouette du lavoir (facultatif en É2) |
+| 3 | 12-c, la cour du moulin | La vanne du bief s’ouvre quand on charge sa dalle de contrepoids ; il y a une caisse et un rocher dans la cour. | cours 3 de Jo (*Poussée*) : Halage |
+| 4 | 12-d, la rivière | La rivière d’Ilse coupe le village : rejoindre l’autre rive (la maison d’Ilse), avec un tronc de bois flotté échoué. | cours 4 de Jo (*Muret*) : Roc, avant É4 ; **trouvé** : Négatif, plaque de cuivre gravée en creux sur la pile du vieux pont, côté où l’eau gèle même en courant (facultatif) |
+| 5 | 12-e, la boulangerie | Rallumer le four, dégripper la roue du moulin à eau et arroser la jardinière, sans toucher le tonneau de poudre du feu d’artifice. | cours 5 d’Aube (*Lentille de vapeur*) : rien de neuf, le chevauchement |
+| 6 | 12-f, le pré communal | Les moutons dorment ; un loup de la Marge observe depuis la lisière. Les enclore sans les déplacer. | cours 6 d’Ilse (*Enclos*) : Bordure (déjà aperçue gravée autour de la margelle du puits, PEDAGOGIE.md § 8.1) ; après É6, cours 7 d’Ilse : Réserve (revisite É6-C) |
+| 7 | 12-g, le moulin à vent | Les ronces descendues de la lisière envahissent la crête ; le moulin à vent, en bois, est au bas du pré sec. | **trouvé** : Pousse, geste d’une Passeuse au marché qui fait germer une graine dans un pot |
+| 8 | 12-h, la table d’orientation | Les deux statues de bornage doivent regarder la **table d’orientation** du belvédère, sans quitter leur socle. | cours 8 de Jo (*Pivot*) : Pivot ; **trouvé après É8** : Pliure, minute ancienne pliée en deux dans un tiroir de la Planchette, décalque visible (revisite É8-B) |
+| 9 | 12-i, le jardin d’Ilse | Première nuit de gel : sauver les semis d’Ilse jusqu’à l’aube (3 tours), avec deux braseros de jardin. | cours 9 d’Ilse (*Foyer tenu*, *Abri tenu*) : Épingle |
+| 10 | 12-j, le potager | La chèvre de la cuisinière (la mère de Sacha) file vers le potager ; l’enclore en chemin, d’un piège posé d’avance ou en l’attendant (le vieil enclos du coin, ouvert, n’est que décor). | **trouvé** : Guet, l’Œil gravé sur le poteau de l’épouvantail du potager ; cours 10 (lire le tracé d’un autre, matière : tracés de Pia) |
 
 Absents des dix énigmes, comme chez Magie : **Fanal** (Lumière), gardé pour la Ligne des Bornes (visées
-de borne à borne, cristaux, nuit) au lot suivant. Sur les 13 glyphes des dix énigmes, 6 viennent d’un
-cours (Foyer, Eau, Roc, Halage, Négatif, Pivot) et 7 d’un patron ou d’un geste (Vent, Bordure, Réserve,
-Pousse, Pliure, Épingle, Guet) : l’équilibre visé par Pédagogie.
+de borne à borne, cristaux, nuit) au lot suivant, où il est **trouvé**. Bilan conforme à Pédagogie :
+**8 glyphes par les cours** (Foyer, Eau, Halage, Roc, Bordure, Réserve, Pivot, Épingle) et **6 trouvés
+sans étiquette** (Vent au lavoir, Négatif sur le pont, Pousse au marché, Pliure dans la Planchette, Guet
+au potager, Fanal sur la Ligne des Bornes).
 
 Le récit de l’acte 1 s’appuie dessus : É4 (la rivière), É6 et É7 (le pré et le moulin que la rivière a
 fragilisés) sont les conséquences visibles de l’erreur d’Ilse ; É9 crée le lien avec elle ; É10 ferme
@@ -786,7 +792,10 @@ figure sur la carte comme repère relevé) ; le Halage n’emporte que le non-vi
   (devenue impossible : l’eau courante n’est pas inscriptible).
 - Le **pointillé** de l’acte 3 n’est plus un glyphe : c’est une composition créée et nommée par le
   joueur (14 glyphes, pas 15).
-- Personnages : glyphes portés réalignés sur l’ordre de Magie ; Aube tient le rôle de « la mentore ».
+- Personnages (§5.5) : chaque mentor donne des **cours** de PEDAGOGIE.md § 3.2 (Aube 1, 2, 5 ; Jo 3, 4, 8 ;
+  Ilse 6, 7, 9 ; Pia 10), jamais un glyphe isolé ; les 6 glyphes trouvés ont chacun un lieu (§5.15),
+  selon A27. Aube tient le rôle de « la mentore ». Les noms de forme ne sont plus dans la bouche des
+  mentors (alt et carnet seulement).
 - Capture au carnet (frottis, croquis, geste) et support du trait (graphite / sépia, papier clair)
   fixés pour Interaction et Prototype ; D2 à D4 et D6 marqués comme réglés.
 
@@ -810,4 +819,7 @@ figure sur la carte comme repère relevé) ; le Halage n’emporte que le non-vi
    du sens politique « ici, ça peut changer ».
 6. Tout ce document reste **conditionnel à Q1** : si le porteur choisit *La Craie*, les noms de §5.11 et
    l’habillage de §5.15 sont à refaire (les règles A9, A14, A16 tiennent dans les deux univers).
-
+7. **Nom de tracé-type *Foyer tenu*** (PEDAGOGIE.md § 3.2) : « Foyer » est le nom de légende que je propose
+   pour le glyphe Feu ; un cours qui dit « *Foyer tenu* » soufflerait le sens du glyphe. Je propose de
+   renommer le tracé-type (*Veilleuse*, par exemple) plutôt que de changer la légende. À régler avec
+   Pédagogie.

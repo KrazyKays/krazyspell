@@ -68,6 +68,7 @@ pas les documents des sièges : il dit lequel l'emporte, et pourquoi.
 | A26 | **Unité de validation du carnet** | Prototype § 3.8 : par hypothèse ; Pédagogie et § 1 : par page | **Par page** (3–4 glyphes), nouvelle observation exigée après échec | Seule parade à la force brute (§ 1) |
 | A27 | **Rythme d'introduction des glyphes** | Magie : É4, É6, É8 introduisent deux glyphes chacune | **Proposition de Pédagogie adoptée** : Pierre avant É4 (Inversion y devient facultative), Garde après É6, Miroir après É8. Les énigmes ne changent pas, seul le moment où le glyphe est trouvé | Un glyphe nouveau toutes les ~12 minutes, c'est trop dense pour 10–13 ans |
 | A28 | **Loi « côté ×2 → aire ×4 »** | Pédagogie note qu'elle n'est qu'approchée avec la règle des 50 % | **Assumée** : les épreuves demandent de *comparer* (« environ 4 fois plus »), pas de calculer | La grille rend la loi visible ; l'exactitude n'est pas l'objectif |
+| A29 | **Noms des sorts enseignés** | Pédagogie nomme un sort *Foyer tenu*, Univers appelle le glyphe Feu « Foyer » dans la légende | **Aucun nom de sort ne contient un nom de légende de glyphe** (*Foyer tenu* devient *Veilleuse*) | Sinon le nom du sort donne le sens du glyphe avant le carnet |
 | A16 | **Vocabulaire du jeu** | Univers : « tracé », « tracé-type », « mode timbre » | **Adopté dans le texte du jeu si Q1 = *Arpenteurs*** ; les termes du brief restent dans le code et la doc technique | Dépend du choix d'univers |
 
 ## 3. Ce qui reste au porteur du projet
