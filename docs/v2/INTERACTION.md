@@ -112,7 +112,7 @@ rendu modulo 360/k ; un glyphe orienté **doit** donc avoir un élément asymét
 
 Interdiction ferme : **deux glyphes ne diffèrent jamais seulement par une rotation ou un miroir**
 (Z/N, d/b/p/q). Sinon il faut une rotation `fixe`, et un joueur qui tient sa tablette de travers, ou
-un enfant qui écrit en miroir, se trompe de sort : punitif, inexplicable. Seule exception admise
+un joueur qui écrit en miroir (fréquent chez les dyspraxiques), se trompe de sort : punitif, inexplicable. Seule exception admise
 (A11) : le Tourbillon, où le miroir ne change pas la **classe** mais un **paramètre** affiché.
 
 Dans les 14 glyphes de MAGIE.md, seuls Miroir (axe) et Tourbillon (sens) rendent un paramètre
@@ -496,7 +496,7 @@ remesurer sur l’appareil de référence en P0) :
 - **Gomme** (outil) : touche un trait → le supprime entier. Pas de gomme au pixel : les éléments
   sont discrets, une gomme partielle créerait des traits ouverts incompréhensibles.
 - **Rature** (geste, sans changer d’outil) : un gribouillis serré (≥ 3 allers‑retours) **par‑dessus**
-  un élément l’efface, avec un bandeau « Effacé — Annuler » 4 s. Naturel pour un enfant, cohérent
+  un élément l’efface, avec un bandeau « Effacé — Annuler » 4 s. Geste naturel (on rature ce qu’on veut effacer), cohérent
   avec le rejet des gribouillis comme glyphes. Désactivable (risque d’effacement accidentel chez les
   joueurs à tremblements).
 - **Appui long** (500 ms, < 6 px de mouvement) sur un élément = menu : supprimer, « ce n’est pas
@@ -528,6 +528,23 @@ remesurer sur l’appareil de référence en P0) :
   lecture incertaine) : le bouton reste actif mais l’anneau dure 1 s et la ligne d’avertissement
   clignote une fois. On ne bloque pas : rater est permis et instructif (brief point 5) ; on empêche
   seulement de rater **par accident**.
+
+### 6.6 Sessions courtes et reprise (public adulte, Q2)
+
+Sessions visées de 10–20 min (CONSEIL § 2 bis). L’interface doit donc **se quitter à tout moment**
+et **se reprendre sans relecture** :
+- Sauvegarde continue du sceau en cours (chaque levée de doigt) ; on reprend la grille telle quelle,
+  traits bruts et filigranes compris.
+- **Écran de reprise** (après ≥ 1 jour d’absence, 1 seule vue, passable) : « Ce que tu savais » —
+  les formes vues, **dessinées avec les tracés du joueur lui‑même** (pas les gabarits du jeu), avec les
+  noms qu’il leur a donnés, ses 3 dernières hypothèses validées et le dernier sort lancé rejoué en
+  accéléré (3 s) sur sa grille. Aucun nom ni effet ajouté par le jeu : on rappelle le savoir du
+  joueur, on ne le lui donne pas.
+- Premier tracé après une absence de > 14 jours : le calque redescend d’un niveau pour ce seul tracé
+  (règle de Pédagogie), sans message.
+- Les réglages (stabilisateur, lancement, loupe) et les gabarits personnels sont retrouvés tels quels.
+- Fin de session : le bouton « Pause » referme proprement sur l’état courant ; aucune perte, aucune
+  pénalité à quitter au milieu d’une énigme.
 
 ---
 
@@ -589,7 +606,8 @@ Ce qu’on peut raisonnablement promettre pour un jeu dont le cœur est le dessi
 | Malvoyance | **bon** | zoom ×3 ; épaisseurs ×1,5 ; thème contraste élevé ; lecture textuelle complète ; sons par type ; repères de grille |
 | Lecteur d’écran, cécité | **partiel, assumé** | jouable au clavier en mode timbre avec lecture vocale ; les **formes** des glyphes restent un savoir visuel (description verbale possible, voir ci‑dessous) |
 | Daltonisme | **complet** | § 7.2 |
-| Jeunes lecteurs (9–10 ans, A12) | **bon** | lecture et dialogues lus à voix haute (synthèse vocale du navigateur, réglage) ; lecture du sort en pictogrammes et cases avant le texte ; aucun texte obligatoire pour tracer |
+| Dyslexie, fatigue de lecture | **bon** | lecture du sort en pictogrammes et cases avant le texte ; synthèse vocale du navigateur en option ; police et interlignage réglables ; aucun texte obligatoire pour tracer |
+| Joueurs occasionnels, retour après pause | **complet** | sessions courtes et reprise visuelle (§ 6.6) ; aucune action chronométrée ; tout réglage retrouvé tel quel |
 | Troubles de l’attention | **bon** | pas d’animation d’interface non sollicitée ; `prefers-reduced-motion` respecté ; une seule feuille de lecture |
 
 ### 8.1 Clavier (tous publics, et lecteur d’écran)
@@ -844,7 +862,7 @@ angles au doigt, que j’ajoute au filtre structurel (§ 2.1) à cause de ce tab
 | 2 | Eau (vague 2 périodes) | aucune | **risque** | C7 avec Feu : seule la netteté des angles les sépare, et elle s’émousse au doigt | vague **ronde et basse** (amplitude ≤ 0,35 × longueur) ; caractéristique « pics de courbure » au filtre ; paire n° 1 de la matrice P1 |
 | 3 | Vent (boucle sur tige ℓ) | aucune | **risque** | C7 avec Bord (crochet refermé = boucle) et avec Inversion (huit mal fermé = ouvert à 1 croisement) | boucle nettement croisée, tige ≥ 1,5 × la boucle ; Inversion « fermé » toléré seulement à ≤ 10 % de la longueur |
 | 4 | Pierre (escalier 2 marches) | aucune | **à redessiner (léger)** | C1/C2 de fait avec Feu (voir 1) : angles 90° contre 45°, au doigt l’écart fond | marches **inégales** : giron ≥ 2 × contremarche (le zigzag a des segments égaux) ; virage total ≈ 270° contre ≈ 540° pour Feu. Mesure P1 ; repli : échanger avec le ressort écarté si la paire dépasse 3 % |
-| 5 | Lumière (étoile 5 branches d’un trait) | aucune | conforme, **risque de segmentation** | C5 : fermée (pas convexe) ; tracée grande et seule, elle a les critères d’un contour | règle § 3.2 (glyphe fermé dans un contour = glyphe, sinon contour + avertissement). Geste le plus difficile du jeu (dyspraxie, 9 ans) : prévoir son patron plus longtemps |
+| 5 | Lumière (étoile 5 branches d’un trait) | aucune | conforme, **risque de segmentation** | C5 : fermée (pas convexe) ; tracée grande et seule, elle a les critères d’un contour | règle § 3.2 (glyphe fermé dans un contour = glyphe, sinon contour + avertissement). Geste le plus difficile du jeu (dyspraxie, tremblements) : prévoir son patron plus longtemps |
 | 6 | Sève (trident, 2 traits) | aucune | **risque** | C7 avec Élan (∀) et Garde (+) : un dépassement du doigt transforme un contact en croisement | branches **courbes** vers le haut (ψ), tige qui s’arrête au contact ; caractéristique « 3 extrémités libres du même côté » |
 | 7 | Inversion (huit couché) | aucune | conforme | C5 / segmentation comme Lumière ; C7 avec Vent (voir 3) | — |
 | 8 | Élan (∀, 2 traits) | aucune | conforme | flèche : la pointe d’une flèche est un « V » ; ∀ n’a pas de hampe | règle § 3.4 « pointe ≤ 40 % de la hampe » |
@@ -852,7 +870,7 @@ angles au doigt, que j’ajoute au filtre structurel (§ 2.1) à cause de ce tab
 | 10 | Tenue (arc sur barre, Ω) | aucune | **à redessiner (léger)** | C5 : si les pieds de l’arc tombent sur la barre sans la dépasser, c’est un dôme **fermé convexe** (contour) ; C7 avec Guet : un arc qui traverse la barre = œil aplati (2 croisements) | **barre dépassant de ≥ 30 % de chaque côté** et arc posé **sans traverser** (ou disjoint, écart ≤ 0,2 × hauteur : le groupage § 3.3 le rattrape) |
 | 11 | Guet (œil + trait traversant) | aucune | conforme | segmentation (fermé) ; C7 avec Tenue réglé par 10 | trait traversant qui dépasse nettement des deux côtés |
 | 12 | Bord (crochet J) | aucune | **risque** | forme la plus simple : « attrape‑tout » des traits courbes ratés et des préfixes (1ᵉʳ trait de Tenue) ; C7 avec Vent et Tourbillon | seuil d’acceptation propre plus haut (s ≥ 0,65) ; tige droite ≥ 50 % de la longueur ; virage total 150–210° |
-| 13 | Garde (croix +) | aucune | conforme, **risque d’usage** | un enfant **barre** ce qu’il veut effacer d’une croix : une croix sur un glyphe serait lue Garde | la rature reste le gribouillis (§ 6.4) ; une croix superposée à un glyphe → avertissement « deux glyphes superposés : effacer ? » avec bouton |
+| 13 | Garde (croix +) | aucune | conforme, **risque d’usage** | beaucoup de joueurs **barrent** d’une croix ce qu’ils veulent effacer : une croix sur un glyphe serait lue Garde | la rature reste le gribouillis (§ 6.4) ; une croix superposée à un glyphe → avertissement « deux glyphes superposés : effacer ? » avec bouton |
 | 14 | Miroir (= ) | orientée mod 180° (axe) | conforme, **risque de segmentation** | chaque barre seule, longue de ≥ 1 c, ressemble à une flèche sans pointe ; deux barres tracées à > 1,5 s d’intervalle ne se groupent pas | trait droit sans pointe mis **en attente** (§ 3.4) ; parallélisme ± 15° et écart ≤ 0,6 × longueur pour grouper même au‑delà de 1,5 s |
 
 Bilan : **0 glyphe bloquant, 2 à redessiner légèrement (Pierre, Tenue), 6 à risque mesurable** ;
@@ -891,13 +909,15 @@ doigt au premier coup, **arrêt si < 80 % au doigt**. Le tableau ci‑dessous do
 Outil : page cachée `/calibration` (même pipeline d’entrée que le jeu) qui enregistre les
 événements bruts : `x, y, t, pressure, pointerType`, taille d’écran CSS, `devicePixelRatio`,
 orientation, réglages actifs. Export JSON. **Aucune donnée personnelle** : identifiant aléatoire,
-tranche d’âge, main dominante, appareil. Mineurs : consentement parental écrit, données stockées
-hors dépôt, effacement sur demande (RGPD).
+tranche d’âge, main dominante, appareil, profil (occasionnel / régulier). **Adultes volontaires
+seulement** (Q2, Q6) : consentement écrit, tracés anonymes, stockés hors dépôt, effacement sur
+demande (RGPD).
 
 Corpus :
-- **24 participants minimum**, dont ≥ 12 dans le public cible (noyau 10–13 ans, dont 2–3 de 9 ans ;
-  A12, Q6 : au prototype, adultes + 2–3 enfants de l’entourage avec accord parental écrit), ≥ 4
-  gauchers, ≥ 3 avec trouble moteur ou dyspraxie déclaré.
+- **24 adultes minimum** : **moitié joueurs occasionnels, moitié réguliers** (CONSEIL § 2 bis),
+  âges étalés (dont ≥ 4 de plus de 55 ans : précision et vue baissent, c’est là que les tolérances
+  cassent), ≥ 4 gauchers, ≥ 3 avec tremblements, trouble moteur ou dyspraxie déclarés, ≥ 2
+  malvoyants (correction forte ou basse vision).
 - Appareils : téléphone au doigt, tablette au stylet, souris — chaque participant sur 2 au moins.
 - Par participant : 14 glyphes × 5 répétitions, dont 2 **sous rotation imposée** (cible affichée
   tournée de 90° et 225°) et 1 **petite** (palier « petit » dans une zone d’une case, loupe active)
@@ -906,7 +926,9 @@ Corpus :
   + 4 axes ; + 10 gribouillis libres « fais n’importe quoi » ; + 5 croix « pour effacer ».
 - Deux conditions : **avec patron** (copie) et **de mémoire** après 10 min d’une autre tâche — la
   forme de mémoire est la vraie cible, elle est plus dégradée.
-- Soit ~120 tracés × 24 = ~2 900 tracés, ~25 min par participant.
+- Soit ~120 tracés × 24 = ~2 900 tracés, en **deux séances de 12–15 min** (adultes volontaires :
+  la fatigue fausse les dernières répétitions au‑delà de 15 min), la seconde à 2–7 jours, qui sert
+  aussi de condition « de mémoire après une pause ».
 
 Analyse :
 - Validation croisée **en laissant un participant de côté** (indépendante de l’utilisateur), et
@@ -927,10 +949,14 @@ exportable par le joueur pour signaler un problème. Rien n’est envoyé automa
 
 ### 12.3 Test d’usage (pas seulement de reconnaissance)
 
-5 joueurs du public cible, 30 min, téléphone, sans aide : premier contour, premier glyphe sur patron,
-premier lancer. Observer : lancers accidentels (cible 0), découverte du geste deux doigts (cible :
+6 adultes (3 occasionnels, 3 réguliers), séance de **15 min** sur téléphone, sans aide : premier
+contour, premier glyphe sur patron, premier lancer ; puis **reprise** après 3–7 jours (10 min) :
+le joueur retrouve‑t‑il ce qu’il savait sans relire de tutoriel ? (cible : ≥ 5/6 relancent un sort
+connu en < 2 min). Observer : lancers accidentels (cible 0), découverte du geste deux doigts (cible :
 ≥ 3/5 sans aide, sinon tutoriel), compréhension de « non lu » (le joueur sait‑il quoi faire ?),
-compréhension des cases limites. Répéter à chaque palier de prototype.
+compréhension des cases limites, écart occasionnels / réguliers (si les occasionnels ratent deux
+fois plus la reconnaissance, les tolérances sont réglées sur les réguliers). Répéter à chaque palier
+de prototype.
 
 ---
 
@@ -1002,15 +1028,16 @@ compréhension des cases limites. Répéter à chaque palier de prototype.
 | Rature qui efface par accident ; croix d’effacement lue Garde | moyenne | faible | bandeau Annuler 4 s ; avertissement de superposition |
 | Le nettoyage rend la qualité incompréhensible | moyenne | moyen | filigrane + 3 mots + marques |
 | Lancer accidentel | basse | fort (frustration) | maintien 500 ms hors grille |
-| Collecte de tracés d’enfants (RGPD) | certaine | juridique | Q6 : anonymat, consentement parental, stockage hors dépôt |
+| Collecte de tracés (RGPD) | certaine | faible (adultes) | Q6 : adultes volontaires, consentement écrit, anonymat, stockage hors dépôt |
+| Reprise ratée après une pause (occasionnels) | moyenne | moyen | reprise visuelle § 6.6 ; tracés propres du joueur rappelés ; test § 12.3 |
 | Haptique absente sur iOS | certaine | faible | jamais d’information exclusive |
 | Le stabilisateur rend « net » facile | moyenne | faible | assumé (−20 % d’encre au plus, jamais une solution de plus) |
 
 ## Décisions à trancher par le porteur du projet
 
 Déjà tranchées par le conseil (CONSEIL § 2) et retirées de ma liste : grille (A1), encre (A3, Q4),
-qualité et encre du timbre (A5), lecture (A6, Q3), candidats de reconnaissance (A13), données
-d’enfants (Q6). Restent, de mon ressort :
+qualité et encre du timbre (A5), lecture (A6, Q3), candidats de reconnaissance (A13), public
+adulte (Q2) et données de tracés d’adultes volontaires (Q6). Restent, de mon ressort :
 
 1. **Direction de la flèche** : (a) par la pointe dessinée ; (b) par le sens du tracé.
    **Recommandé : (a)** — visible, explicable, identique au timbre et au clavier (MAGIE l’a adopté).
@@ -1040,7 +1067,10 @@ du ×1,1 (A5) ; lecture à trois niveaux, effet « ? », conséquences seulement
 indépendamment du sens du geste (§ 2.4, A11) ; quantités visuelles (A15) ; flèche en cases entières,
 relais, ≤ 2 par contour (MAGIE § 1.5) ; effets de qualité de MAGIE § 4.5 adoptés ; estompage rendu
 sur les niveaux N0–N4 de Pédagogie, qualité retirée des critères de passage ; protocole de test
-recalé sur 14 glyphes, public 10–13 ans et critères P1 ; vérification glyphe par glyphe (§ 11.3).
+recalé sur 14 glyphes, critères P1 et, après Q2, **public adulte** : corpus et tests avec adultes
+volontaires seulement (moitié occasionnels, moitié réguliers, séances courtes avec reprise),
+reprise après pause (§ 6.6), accessibilité recalibrée pour des adultes (dyslexie, vue qui baisse,
+tremblements) sans rien retirer ; vérification glyphe par glyphe (§ 11.3).
 
 **Contradictions restantes** :
 - **A1, critère de repli** : « < 6 mm par case avec loupe » ne se déclenche jamais en pratique ; la
