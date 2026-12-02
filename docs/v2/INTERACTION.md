@@ -589,6 +589,7 @@ Ce qu’on peut raisonnablement promettre pour un jeu dont le cœur est le dessi
 | Malvoyance | **bon** | zoom ×3 ; épaisseurs ×1,5 ; thème contraste élevé ; lecture textuelle complète ; sons par type ; repères de grille |
 | Lecteur d’écran, cécité | **partiel, assumé** | jouable au clavier en mode timbre avec lecture vocale ; les **formes** des glyphes restent un savoir visuel (description verbale possible, voir ci‑dessous) |
 | Daltonisme | **complet** | § 7.2 |
+| Jeunes lecteurs (9–10 ans, A12) | **bon** | lecture et dialogues lus à voix haute (synthèse vocale du navigateur, réglage) ; lecture du sort en pictogrammes et cases avant le texte ; aucun texte obligatoire pour tracer |
 | Troubles de l’attention | **bon** | pas d’animation d’interface non sollicitée ; `prefers-reduced-motion` respecté ; une seule feuille de lecture |
 
 ### 8.1 Clavier (tous publics, et lecteur d’écran)
@@ -804,7 +805,7 @@ Aucun nom de jeu, aucun effet affiché par le jeu ; les colonnes « Nom donné �
 | C10 | La taille d’un glyphe ne porte au plus que **3 paliers relatifs au contour**. | écrans de téléphone (§ 6.3) |
 | C11 | Toute paire dont la confusion mesurée dépasse **3 %** (§ 12) est redessinée. | critère de sortie |
 
-### 11.2 Proposition de 15 primitives « faciles à reconnaître »
+### 11.2 Proposition initiale de 15 primitives (Magie en a retenu 14, sans le ressort)
 
 Choisies pour couvrir les axes structurels (traits × fermé × angles × croisements × courbure) avec
 un minimum de collisions. Magie choisit, renomme, attribue le sens ; je fournis la grille.
@@ -828,15 +829,46 @@ un minimum de collisions. Magie choisit, renomme, attribue le sens ; je fournis 
 | 15 | Fourche en V barré (∀) | 2 | non | 1 | 2 | orientée |
 
 Paires à surveiller d’emblée : spirale/ressort (si le ressort est serré), vague/zigzag (si la vague
-est anguleuse : rendre les pointes du zigzag ≤ 60°), crochet/boucle‑tige, trident/fourche. Le
-gabarit 14 est fermé : il ne doit pas être pris pour un contour → taille plancher du contour
-1,5 c ET présence d’un trait traversant.
+est anguleuse : rendre les pointes du zigzag ≤ 60°), crochet/boucle‑tige, trident/fourche.
+
+### 11.3 Vérification des 14 glyphes de MAGIE.md contre C1–C11
+
+C3 (≤ 3 traits : tous ont 1 ou 2), C4 (aucun point), C6 (sens et ordre indifférents) et C10
+(3 paliers relatifs) sont respectés par **tous** ; le tableau ne détaille que ce qui coince. « Virage
+total » = somme des valeurs absolues des angles de virage : caractéristique robuste à l’arrondi des
+angles au doigt, que j’ajoute au filtre structurel (§ 2.1) à cause de ce tableau.
+
+| # | Glyphe (forme) | Politique | Verdict | Contrainte en jeu | Proposition |
+|---|---|---|---|---|---|
+| 1 | Feu (zigzag 3 pointes) | aucune | **risque** | C7 avec Eau ; et avec Pierre (paire **non listée** par Magie) : un escalier tourné de 45° est un zigzag à angles droits, et la reconnaissance est invariante en rotation | pointes ≤ 45° (virage ≈ 135° par pointe, total ≈ 540°) ; segments de même longueur |
+| 2 | Eau (vague 2 périodes) | aucune | **risque** | C7 avec Feu : seule la netteté des angles les sépare, et elle s’émousse au doigt | vague **ronde et basse** (amplitude ≤ 0,35 × longueur) ; caractéristique « pics de courbure » au filtre ; paire n° 1 de la matrice P1 |
+| 3 | Vent (boucle sur tige ℓ) | aucune | **risque** | C7 avec Bord (crochet refermé = boucle) et avec Inversion (huit mal fermé = ouvert à 1 croisement) | boucle nettement croisée, tige ≥ 1,5 × la boucle ; Inversion « fermé » toléré seulement à ≤ 10 % de la longueur |
+| 4 | Pierre (escalier 2 marches) | aucune | **à redessiner (léger)** | C1/C2 de fait avec Feu (voir 1) : angles 90° contre 45°, au doigt l’écart fond | marches **inégales** : giron ≥ 2 × contremarche (le zigzag a des segments égaux) ; virage total ≈ 270° contre ≈ 540° pour Feu. Mesure P1 ; repli : échanger avec le ressort écarté si la paire dépasse 3 % |
+| 5 | Lumière (étoile 5 branches d’un trait) | aucune | conforme, **risque de segmentation** | C5 : fermée (pas convexe) ; tracée grande et seule, elle a les critères d’un contour | règle § 3.2 (glyphe fermé dans un contour = glyphe, sinon contour + avertissement). Geste le plus difficile du jeu (dyspraxie, 9 ans) : prévoir son patron plus longtemps |
+| 6 | Sève (trident, 2 traits) | aucune | **risque** | C7 avec Élan (∀) et Garde (+) : un dépassement du doigt transforme un contact en croisement | branches **courbes** vers le haut (ψ), tige qui s’arrête au contact ; caractéristique « 3 extrémités libres du même côté » |
+| 7 | Inversion (huit couché) | aucune | conforme | C5 / segmentation comme Lumière ; C7 avec Vent (voir 3) | — |
+| 8 | Élan (∀, 2 traits) | aucune | conforme | flèche : la pointe d’une flèche est un « V » ; ∀ n’a pas de hampe | règle § 3.4 « pointe ≤ 40 % de la hampe » |
+| 9 | Tourbillon (spirale 2 tours) | chirale (A11) | conforme **sous A11** | C1 (miroir) : levée par A11 (paramètre, pas classe) ; C7 avec Bord (une spirale d’un seul tour ≈ crochet) | ≥ 1,5 tour exigé au gabarit ; virage total ≥ 540° ; sens mesuré § 2.4 ; contrôle P1 > 3 % |
+| 10 | Tenue (arc sur barre, Ω) | aucune | **à redessiner (léger)** | C5 : si les pieds de l’arc tombent sur la barre sans la dépasser, c’est un dôme **fermé convexe** (contour) ; C7 avec Guet : un arc qui traverse la barre = œil aplati (2 croisements) | **barre dépassant de ≥ 30 % de chaque côté** et arc posé **sans traverser** (ou disjoint, écart ≤ 0,2 × hauteur : le groupage § 3.3 le rattrape) |
+| 11 | Guet (œil + trait traversant) | aucune | conforme | segmentation (fermé) ; C7 avec Tenue réglé par 10 | trait traversant qui dépasse nettement des deux côtés |
+| 12 | Bord (crochet J) | aucune | **risque** | forme la plus simple : « attrape‑tout » des traits courbes ratés et des préfixes (1ᵉʳ trait de Tenue) ; C7 avec Vent et Tourbillon | seuil d’acceptation propre plus haut (s ≥ 0,65) ; tige droite ≥ 50 % de la longueur ; virage total 150–210° |
+| 13 | Garde (croix +) | aucune | conforme, **risque d’usage** | un enfant **barre** ce qu’il veut effacer d’une croix : une croix sur un glyphe serait lue Garde | la rature reste le gribouillis (§ 6.4) ; une croix superposée à un glyphe → avertissement « deux glyphes superposés : effacer ? » avec bouton |
+| 14 | Miroir (= ) | orientée mod 180° (axe) | conforme, **risque de segmentation** | chaque barre seule, longue de ≥ 1 c, ressemble à une flèche sans pointe ; deux barres tracées à > 1,5 s d’intervalle ne se groupent pas | trait droit sans pointe mis **en attente** (§ 3.4) ; parallélisme ± 15° et écart ≤ 0,6 × longueur pour grouper même au‑delà de 1,5 s |
+
+Bilan : **0 glyphe bloquant, 2 à redessiner légèrement (Pierre, Tenue), 6 à risque mesurable** ;
+paires prioritaires de la matrice P1, dans l’ordre : Feu/Eau, Feu/Pierre, Tenue/Guet, Vent/Bord,
+Sève/Élan, Bord/Tourbillon, Tourbillon (sens). Les gabarits SVG de MAGIE (repère 0–100) doivent
+intégrer ces proportions avant la collecte du corpus.
 
 ---
 
 ## 12. Protocole de test de la reconnaissance
 
 ### 12.1 Cibles
+
+Critères de **sortie du prototype P1** (CONSEIL § 4, font foi) : ≥ 90 % à la souris, ≥ 85 % au
+doigt au premier coup, **arrêt si < 80 % au doigt**. Le tableau ci‑dessous donne les cibles de
+**publication**, plus strictes.
 
 | Mesure | Cible | Échec si |
 |---|---|---|
@@ -846,6 +878,9 @@ gabarit 14 est fermé : il ne doit pas être pris pour un contour → taille pla
 | Faux rejet (« non lu » sur un tracé lisible par un humain) | < 5 % | ≥ 8 % |
 | Faux accept de gribouillis / formes hors vocabulaire | < 2 % | ≥ 5 % |
 | Erreur de direction de flèche (8 directions) | < 1 % | ≥ 2 % |
+| Sens du Tourbillon mal lu (A11) | < 1 % | > 3 % → repli flèche courbe |
+| Axe : orientation ou position (demi‑case) mal lue | < 2 % | ≥ 5 % |
+| Glyphe fermé lu contour ou l’inverse | < 1 % | ≥ 3 % |
 | Erreur de case de contour (case lue ≠ case voulue, hors cases limites) | < 2 % des cases | ≥ 5 % |
 | Corrections manuelles en jeu (« ce n’est pas ça ») | < 1 pour 10 sorts | > 1 pour 5 |
 | Latence décision (p95, téléphone d’entrée de gamme ~2020) | < 30 ms | > 60 ms |
@@ -860,12 +895,15 @@ tranche d’âge, main dominante, appareil. Mineurs : consentement parental écr
 hors dépôt, effacement sur demande (RGPD).
 
 Corpus :
-- **24 participants minimum**, dont ≥ 12 dans le public cible (enfants/ados si c’est le public,
-  à fixer par Pédagogie), ≥ 4 gauchers, ≥ 3 avec trouble moteur ou dyspraxie déclaré.
+- **24 participants minimum**, dont ≥ 12 dans le public cible (noyau 10–13 ans, dont 2–3 de 9 ans ;
+  A12, Q6 : au prototype, adultes + 2–3 enfants de l’entourage avec accord parental écrit), ≥ 4
+  gauchers, ≥ 3 avec trouble moteur ou dyspraxie déclaré.
 - Appareils : téléphone au doigt, tablette au stylet, souris — chaque participant sur 2 au moins.
-- Par participant : 15 glyphes × 5 répétitions, dont 2 **sous rotation imposée** (cible affichée
-  tournée de 90° et 225°) et 1 **petite** (zone 2×2 cases) = 75 tracés ; + 10 contours sur grille
-  vers des zones cibles ; + 10 flèches ; + 10 gribouillis libres « fais n’importe quoi ».
+- Par participant : 14 glyphes × 5 répétitions, dont 2 **sous rotation imposée** (cible affichée
+  tournée de 90° et 225°) et 1 **petite** (palier « petit » dans une zone d’une case, loupe active)
+  = 70 tracés ; + 6 Tourbillons (3 de chaque sens, dont un tracé du centre vers l’extérieur) ;
+  + 10 contours sur grille 9×9 vers des zones cibles (dont 2 doubles contours) ; + 10 flèches ;
+  + 4 axes ; + 10 gribouillis libres « fais n’importe quoi » ; + 5 croix « pour effacer ».
 - Deux conditions : **avec patron** (copie) et **de mémoire** après 10 min d’une autre tâche — la
   forme de mémoire est la vraie cible, elle est plus dégradée.
 - Soit ~120 tracés × 24 = ~2 900 tracés, ~25 min par participant.
@@ -873,10 +911,11 @@ Corpus :
 Analyse :
 - Validation croisée **en laissant un participant de côté** (indépendante de l’utilisateur), et
   « 2 premiers tracés en gabarits, 3 suivants en test » (dépendante).
-- Matrice de confusion 15×15 publiée dans `docs/v2/` ; toute paire ≥ 3 % renvoyée à Magie avec les
+- Matrice de confusion 14×14 (+ « contour », « flèche », « non lu ») publiée dans `docs/v2/` ; toute paire ≥ 3 % renvoyée à Magie avec les
   tracés fautifs en image.
-- Calibration des `d95` par classe, des seuils 0,55 / 0,12, des tolérances par mode, de la qualité
-  timbre (médiane P1) et de l’encre timbre (surplus médian).
+- Calibration des `d95` par classe, des seuils 0,55 / 0,12 (0,65 pour Bord), des tolérances par
+  mode, des paliers de qualité 0,35 / 0,85 (MAGIE § 4.5), et vérification que la qualité timbre
+  0,6 tombe dans le palier « correct ».
 - **Augmentation synthétique** pour les tests de non‑régression (Vitest) : affinités aléatoires
   (rotation 0–360°, échelle ×0,5–×2, cisaillement ±10 %), bruit de tremblement (Perlin, 0,5–2 mm),
   permutation de l’ordre et du sens des traits (doit donner **exactement** la même classe — test de
@@ -895,96 +934,121 @@ compréhension des cases limites. Répéter à chaque palier de prototype.
 
 ---
 
-## 13. Désaccords et précisions sur le brief
+## 13. Désaccords et précisions sur le brief (état après arbitrage)
 
-1. **« Le budget d’encre est la longueur réelle du trait » (point 2)** — d’accord pour le contour
-   et la flèche, où la longueur *est* le sens (zone, portée). **Pas** pour les glyphes : si un glyphe
-   coûte sa longueur tracée, la stratégie dominante est d’écrire minuscule, ce qui détruit la
-   reconnaissance et la lisibilité. Proposition : encre d’un glyphe = longueur canonique au palier
-   de taille choisi × min(économie mesurée, 1,5). Et la longueur se mesure **après lissage**, sinon
-   le tremblement coûte de l’encre — discrimination directe des joueurs à tremblements.
+1. **Encre** — *réglé par A3* : contour et flèche paient la longueur du trait **nettoyé** (Douglas–
+   Peucker, flèche redressée), les glyphes la **longueur canonique × palier de taille** ; tracé net
+   −20 %. C’est mieux que ma proposition (canonique × économie mesurée), qui faisait payer deux fois
+   le *comment*. Exception au brief soumise au porteur (Q4).
 2. **« Le glyphe se nettoie »** et **« qualité continue »** tirent en sens inverse : un nettoyage
-   total cache l’imperfection que la qualité punit. D’où le filigrane du tracé brut (§ 3.6).
-3. **« Mode timbre … jamais meilleur que le tracé manuel » (point 11)** — à reformuler :
-   « jamais meilleur que la **médiane** du tracé manuel ». Un timbre moins bon que le pire tracé
-   manuel serait une punition du handicap. Et la contrainte « aucun contenu n’exige > 0,6 » est la
-   condition pour que la promesse tienne.
-4. **Grille 8×8 à 10×10 (point 1)** : 10×10 n’est pas jouable au doigt sur téléphone sans zoom
-   (case ≈ 5,3 mm). 8×8 par défaut sur téléphone.
-5. **Tactile + souris (point 10)** : j’ajoute le **clavier** comme mode de premier rang (pas une
-   rustine), parce qu’il donne gratuitement l’accessibilité lecteur d’écran et les tests e2e
-   déterministes.
+   total cache l’imperfection que la qualité mesure. D’où le filigrane du tracé brut (§ 3.6).
+3. **Mode timbre « jamais meilleur que le tracé manuel »** — *réglé par A5* : 0,6, encre ×1,0 ; il
+   n’est jamais meilleur qu’un tracé net, et aucun contenu n’exige plus de 0,6.
+4. **Grille** — *réglé par A1* : 9×9 + loupe d’écriture ; repli 7×7. Mon 8×8 est abandonné : la case
+   centrale est un argument de jeu (pivots, axes) que je n’avais pas pesé. Le critère de repli est à
+   préciser (§ 6.3).
+5. **Lecture avant lancement** — *A6, exception soumise au porteur (Q3)* : cases toujours, effet « ? »
+   pour un glyphe jamais observé. Je m’y range : l’erreur reste explicable *après* un lancer gratuit.
+6. **Tactile + souris (point 10)** : j’ajoute le **clavier** comme mode de premier rang (pas une
+   rustine), parce qu’il donne l’accessibilité lecteur d’écran et des tests e2e déterministes.
 
 ---
 
 ## Dépendances
 
-**Envers Magie (MAGIE.md)**
-- Liste des 12–15 glyphes respectant C1–C11, avec pour chacun : chemin SVG de référence (repère
-  0–100), nombre de traits, politique d’orientation (`aucune` / `orientée`), paliers de taille
-  significatifs (≤ 3, relatifs au contour).
-- Ce que la qualité module (stabilité, efficacité, encre) et la garantie qu’**aucun contenu n’exige
-  une qualité > 0,6**.
-- Sémantique de la flèche (longueur en cases ou demi‑cases ; une ou plusieurs par zone ; doit‑elle
-  partir d’un contour).
-- Le contour a‑t‑il des familles de forme (rond / anguleux / allongé) ? Combien de contours par
-  sort ?
-- Règle d’encre (cf. § 13.1) et formulation courte de l’« effet prévu » pour la feuille de lecture.
+**Envers Magie (MAGIE.md)** — l’essentiel est livré (14 glyphes, politiques, encre, qualité). Reste :
+- Gabarits SVG de référence (repère 0–100) intégrant les corrections du § 11.3 (Pierre : marches
+  inégales ; Tenue : barre dépassante, arc sans traverser ; Feu : pointes ≤ 45° ; Bord : tige longue ;
+  Tourbillon : ≥ 1,5 tour, deux gabarits).
+- Comportement d’un Miroir **dans** un contour (je le lis « non lu ») et d’un glyphe superposé à un
+  autre.
+- Formulation courte de l’effet prévu et des « ? » (A6) pour la feuille de lecture.
 
 **Envers Pédagogie (PEDAGOGIE.md)**
-- Seuils de maîtrise et passage des paliers de patron (§ 4.4) ; l’aide coûte‑t‑elle quelque chose
-  (je recommande : non).
-- Public cible (âge) : fixe le corpus de test et la taille des cibles.
+- Règles de passage N0–N4 (adoptées, § 4.3–4.4) ; indicateurs que je fournis (§ 4.4) : format et
+  fréquence de journalisation.
+- Épreuves à lecture voilée : quand le carnet les ouvre, pour que l’interface annonce le voile.
 - Avis sur la note sonore par glyphe (aide mnémotechnique ou béquille ?).
 
 **Envers Univers (UNIVERS.md)**
-- D’où viennent les patrons et sous quelle forme on les « recopie » dans le carnet (page, frottis,
-  geste observé) : fixe l’interaction de capture.
+- Sous quelle forme on « relève » un patron dans le carnet (croquis, frottis, geste observé) : fixe
+  l’interaction de capture.
 - Texte alternatif descriptif de chaque patron (forme, jamais effet).
-- Thème : craie/ardoise (sombre par défaut) ou papier (clair par défaut).
+- Vocabulaire du jeu si Q1 = *Arpenteurs* (A16 : tracé, tracé‑type, timbre) ; thème clair (papier,
+  carte) ou sombre (craie).
 
 **Envers Prototype (PROTOTYPE.md)**
-- Module pur `core/recognize.ts` ($Q + filtres + rotation) testable en Vitest, sans DOM ; le
+- Module pur `recognize.ts` ($Q + filtres + rotation + chiralité) testable en Vitest, sans DOM ; le
   `sampleGlyph` actuel dépend du DOM (`getTotalLength`) → précalculer les gabarits au build.
-- Page `/calibration` et format JSON des tracés ; tests de propriété (ordre/sens/rotation).
+- Page `/calibration` et format JSON des tracés ; tests de propriété (ordre/sens/rotation ; sens du
+  Tourbillon invariant au sens du geste).
+- P0 : mesure des mm par case **sans et avec loupe** sur les 3 appareils (§ 6.3).
 - Budget : décision < 30 ms p95 ; rendu du tracé à 60 i/s sur canvas avec `getCoalescedEvents`.
-- Fumée e2e étendue (contour, glyphe, flèche, gribouillis, clavier).
+- Fumée e2e étendue (contour, double contour, glyphe, flèche, axe, gribouillis, clavier, timbre).
 
 ## Risques
 
 | Risque | Proba. | Impact | Parade |
 |---|---|---|---|
-| Glyphes de Magie trop proches (confusion > 3 %) | haute au 1ᵉʳ jet | fort | C1–C11 ; matrice de confusion dès le prototype ; renvoi des paires |
-| Glyphes écrits trop petits au doigt sur téléphone | haute | fort | loupe d’écriture ; plancher 8 mm ; 8×8 |
-| Groupage temporel raté (deux glyphes fusionnés / un glyphe coupé) | moyenne | moyen | repli par partitions ; réouverture ; correction par appui long |
-| Contour à la limite des cases : sort différent de l’intention | haute | moyen | règle 50 % affichée, cases limites marquées, aperçu pendant le tracé |
+| Paires de MAGIE trop proches (confusion > 3 %), surtout Feu/Eau, Feu/Pierre, Tenue/Guet | haute au 1ᵉʳ jet | fort | § 11.3 ; matrice dès P1 ; redessin ; repli : ressort |
+| Reconnaissance au doigt < 85 % (critère P1) | moyenne | fort (arrêt < 80 %) | gabarits personnels ; tolérances par mode ; redessin des paires |
+| Glyphes écrits trop petits au doigt sur téléphone | haute | fort | loupe adaptative (≥ 30 mm), plancher 8 mm à l’écran |
+| Petits écrans 320 px : case 5,1 mm | basse (parc) | moyen | repli 7×7 ou zoom permanent, décidé par la mesure P0 |
+| Sens du Tourbillon mal lu (écriture en miroir) | faible | faible | mesure double § 2.4, « sens incertain » inversable, repli flèche courbe |
+| Glyphe fermé grand pris pour un contour (ou l’inverse) | moyenne | moyen | règle § 3.2, avertissement, requalification au toucher |
+| Groupage temporel raté (Miroir en deux barres, glyphes collés) | moyenne | moyen | attente des traits droits ; repli par partitions ; réouverture ; appui long |
+| Contour à la limite des cases : sort différent de l’intention | haute | moyen | règle 50 % affichée, cases limites 40–60 % marquées, aperçu pendant le tracé |
 | Dérive des gabarits personnels | basse | moyen | garde‑fou de distance ; réinitialisation |
-| Rature qui efface par accident | moyenne | faible | bandeau Annuler 4 s ; désactivable |
+| Rature qui efface par accident ; croix d’effacement lue Garde | moyenne | faible | bandeau Annuler 4 s ; avertissement de superposition |
 | Le nettoyage rend la qualité incompréhensible | moyenne | moyen | filigrane + 3 mots + marques |
-| Lancer accidentel | basse | fort (perte d’encre, frustration) | maintien 500 ms hors grille |
-| Collecte de tracés d’enfants (RGPD) | certaine si public enfant | juridique | anonymat, consentement parental, stockage hors dépôt |
+| Lancer accidentel | basse | fort (frustration) | maintien 500 ms hors grille |
+| Collecte de tracés d’enfants (RGPD) | certaine | juridique | Q6 : anonymat, consentement parental, stockage hors dépôt |
 | Haptique absente sur iOS | certaine | faible | jamais d’information exclusive |
-| Le mode timbre devient le mode « optimal » | moyenne | moyen | qualité 0,6 < médiane des bons tracés ; encre ×1,1 |
+| Le stabilisateur rend « net » facile | moyenne | faible | assumé (−20 % d’encre au plus, jamais une solution de plus) |
 
 ## Décisions à trancher par le porteur du projet
 
+Déjà tranchées par le conseil (CONSEIL § 2) et retirées de ma liste : grille (A1), encre (A3, Q4),
+qualité et encre du timbre (A5), lecture (A6, Q3), candidats de reconnaissance (A13), données
+d’enfants (Q6). Restent, de mon ressort :
+
 1. **Direction de la flèche** : (a) par la pointe dessinée ; (b) par le sens du tracé.
-   **Recommandé : (a)** — visible, explicable, identique au timbre et au clavier.
-2. **Grille sur téléphone** : (a) 8×8 fixe ; (b) 10×10 avec zoom obligatoire ; (c) taille variable
-   par niveau. **Recommandé : (a)**, (c) possible ensuite si chaque niveau reste ≥ 6 mm/case.
-3. **Encre des glyphes** : (a) longueur réelle tracée ; (b) longueur canonique × économie bornée.
-   **Recommandé : (b)** (§ 13.1) ; longueur réelle conservée pour contour et flèche.
-4. **Stabilisateur et qualité** : (a) aucun effet ; (b) plafond de qualité quand il est actif.
+   **Recommandé : (a)** — visible, explicable, identique au timbre et au clavier (MAGIE l’a adopté).
+2. **Critère de repli 7×7** : (a) lettre d’A1 (< 6 mm avec loupe) ; (b) deux critères, sans loupe
+   pour les contours et avec loupe pour les glyphes (§ 6.3). **Recommandé : (b)**.
+3. **Stabilisateur et qualité** : (a) aucun effet ; (b) plafond de qualité quand il est actif.
    **Recommandé : (a)** — c’est un outil d’accessibilité, le pénaliser rompt la promesse.
-5. **Qualité timbre** : (a) 0,6 fixe recalée sur la médiane P1 ; (b) médiane personnelle du joueur
-   plafonnée. **Recommandé : (a)**, avec la règle « aucun contenu n’exige > 0,6 ».
-6. **Rature comme geste d’effacement** : oui (désactivable) / non. **Recommandé : oui.**
-7. **Lancement** : maintien 500 ms (alternative en réglage) / tap + confirmation par défaut.
+4. **Rature comme geste d’effacement** : oui (désactivable) / non. **Recommandé : oui.**
+5. **Lancement** : maintien 500 ms (alternative en réglage) / tap + confirmation par défaut.
    **Recommandé : maintien**, testé au § 12.3.
-8. **Candidats de reconnaissance** : tous les glyphes du jeu / seulement ceux vus. **Recommandé :
-   tous** (alternatives d’ambiguïté limitées aux vus).
-9. **Note sonore par glyphe** : oui / non / réglage. **Recommandé : réglage, activé par défaut
+6. **Annulation** : (a) par trait ; (b) par élément reconnu (PROTOTYPE H9). **Recommandé : (a)** —
+   identique pour les glyphes d’un trait (12 sur 14) et permet de reprendre la 2ᵉ barre d’un Miroir.
+7. **Note sonore par glyphe** : oui / non / réglage. **Recommandé : réglage, activé par défaut
    seulement en mode malvoyance**, en attendant l’avis de Pédagogie.
-10. **Collecte de calibration auprès de mineurs** : oui avec protocole parental / adultes seulement
-    au prototype. **Recommandé : adultes + 2–3 enfants de l’entourage au prototype**, corpus mineurs
-    complet avant la bêta.
+
+---
+
+## Relecture croisée (après CONSEIL.md)
+
+**Ce que j’ai changé** : 9×9 et repères a–i / 1–9, calculs de mm par case refaits (6,3–6,7 mm sur
+téléphone), loupe **adaptative** (contour ≥ 30 mm à l’écran, ×3 max), maquettes en 9×9 (A1) ;
+cases limites 40–60 % (A2) ; encre alignée sur A3 (trait nettoyé / canonique × palier) ; badge de
+palier visible pendant le tracé (A4) ; « tampon » → **timbre**, qualité 0,6, encre **×1,0**, retrait
+du ×1,1 (A5) ; lecture à trois niveaux, effet « ? », conséquences seulement pour les règles validées,
+épreuves voilées annoncées (A6) ; jusqu’à 4 contours et double contour dans la segmentation (A7) ;
+**4ᵉ type d’élément « axe »** (§ 3.4 b, A10) ; Tourbillon : une classe, deux gabarits, sens mesuré
+indépendamment du sens du geste (§ 2.4, A11) ; quantités visuelles (A15) ; flèche en cases entières,
+relais, ≤ 2 par contour (MAGIE § 1.5) ; effets de qualité de MAGIE § 4.5 adoptés ; estompage rendu
+sur les niveaux N0–N4 de Pédagogie, qualité retirée des critères de passage ; protocole de test
+recalé sur 14 glyphes, public 10–13 ans et critères P1 ; vérification glyphe par glyphe (§ 11.3).
+
+**Contradictions restantes** :
+- **A1, critère de repli** : « < 6 mm par case avec loupe » ne se déclenche jamais en pratique ; la
+  vraie contrainte est le contour **sans** loupe (320 px → 5,1 mm). Proposition § 6.3, décision 2.
+- **Annulation** (PROTOTYPE H9 « par élément ») contre la mienne (« par trait ») : décision 6.
+- **Formes de MAGIE** : Pierre et Tenue à retoucher, paire Feu/Pierre absente de leur liste (§ 11.3).
+- **Miroir dans un contour** : MAGIE ne dit pas ce qu’il fait ; je le lis « non lu ».
+- **PROTOTYPE § 3.8** prévoit un « tremblé des timbres » aléatoire : inutile si la qualité timbre est
+  fixée à 0,6 (A5) ; à garder seulement pour l’aspect visuel, jamais pour la mesure.
+- **Pédagogie** veut la qualité hors des critères de passage, sauf N0→N1 (« ≥ moyenne ») : adopté,
+  mais « moyenne » doit être chiffrée (je propose : palier « correct », q ≥ 0,35).
