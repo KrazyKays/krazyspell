@@ -1,0 +1,1212 @@
+# Magie & systèmes (game design) — refonte v2
+
+Siège **Magie & systèmes**. Ce document spécifie le système de magie spatial — « le sceau, c’est la
+carte » — assez précisément pour être codé et testé : anatomie du sceau, rastérisation, vocabulaire,
+grammaire, économie d’encre, monde sur grille, lecture avant lancement, 10 énigmes de prototype, sort
+des systèmes actuels. Il construit sur `docs/v2/BRIEF.md` et tient compte des documents déjà déposés
+par Interaction, Pédagogie, Univers et Prototype (frictions listées au § 10).
+
+Conventions : la **case** (c) est l’unité de longueur ; l’encre se compte en **gouttes** (1 goutte =
+1 côté de case de trait). Coordonnées : colonnes **a–i** de gauche à droite, lignes **1–9** de haut en
+bas (nord en haut). Noms de glyphes = noms de travail descriptifs, jamais affichés au joueur.
+Les désaccords avec le brief ou un autre siège sont marqués **[Désaccord]**.
+
+---
+
+## 0. Les choix en une page
+
+| Question | Choix | Section |
+|---|---|---|
+| Taille de grille | **9×9** (case centrale, axes et pivots sur des cases) ; 8×8 et 10×10 tolérés par énigme | § 1.2 |
+| Case « dans » le contour | **≥ 50 % de son aire** dans le contour (règle d’enroulement non nul), calcul entier exact | § 1.3 |
+| Éléments d’un sceau | **contour** (où), **glyphe** (quoi / comment), **flèche** (vers où), **axe** (symétrie) | § 1.1 |
+| Vocabulaire | **14 glyphes** : 6 matières + 8 opérateurs ; formes prises dans la grille d’Interaction (§ 11.2) | § 2 |
+| Composition | dans un contour : tout s’applique à toute la zone ; entre contours : **ensembles** (union, intersection = fusion, différence = Garde) | § 3 |
+| Encre | **longueur du trait nettoyé** (contour simplifié, glyphe au gabarit, flèche redressée), arrondie au supérieur par lancer | § 4.1 |
+| Force | **taille du glyphe relative au contour** (petit / moyen / grand = 1 / 2 / 3) + double contour (+1) − tracé tremblé (−1), bornée 1–4 | § 4.4 |
+| Qualité de tracé | ne change **jamais** quelles cases ni quel glyphe ; tremblé (< 0,35) = force −1 ; net (≥ 0,85) = encre −20 % ; tampon = 0,6 | § 4.5 |
+| Monde | cases à étiquettes (terrain) + entités multi-cases ; voisinage **4** pour propagation, murs, Bord ; **8 directions** pour les flèches | § 5 |
+| Temps | un lancer = un **tour** ; résolution instantanée (propagation jusqu’à stabilité), puis « tour du monde » (créatures, Tenue, Guet) | § 5.3 |
+| Lecture | 3 niveaux : le sort (toujours), les contacts (toujours), les conséquences (seulement les règles **validées au carnet**) | § 6 |
+| Énigmes | 10 énigmes 9×9, une notion chacune, ≥ 2 solutions chiffrées, budget ≥ 1,5 × par et ≥ toutes les solutions documentées | § 7 |
+| Récompense | médailles sur **axes indépendants** (économe, juste, sobre, inventif) ; aucune ne bloque | § 9 |
+
+**Désaccords et extensions assumés** (détaillés plus bas) :
+1. **[Désaccord partiel avec le brief, pt 2]** l’encre n’est pas la longueur *brute* du geste mais celle
+   du trait **nettoyé** : sinon un tremblement coûte de l’encre, ce qui punit le *comment* deux fois et
+   exclut les joueurs à troubles moteurs.
+2. **[Extension du brief, pt 2]** un sceau peut compter **jusqu’à 4 contours** : l’intersection de deux
+   zones (fusion) et la différence (Garde) sont le meilleur levier géométrique du système. Le Prototype
+   (H3) supposait un seul contour : on peut phaser (énigmes 1–4 à un contour).
+3. **[Extension]** la flèche ne dit pas seulement *vers où* : selon le contenu du contour, elle est un
+   **canal** (l’effet coule le long d’une ligne), un **vecteur** (avec Élan) ou un **relais** (vers un
+   autre contour).
+
+---
+
+## 1. Anatomie d’un sceau
+
+### 1.1 Les quatre éléments
+
+Un **sceau** = tout ce que le joueur a tracé depuis le dernier lancer.
+
+| Élément | Reconnu comme | Dit | Paramètres rendus au moteur |
+|---|---|---|---|
+| **Contour** | trait fermé, boîte englobante ≥ 1,5 c de côté (Interaction § 3.2) | **où** : la zone | polygone (1/64 c) → ensemble de cases |
+| **Glyphe** | classe parmi 14 ($Q, Interaction) | **quoi** (matière) ou **comment** (opérateur) | classe, centroïde, taille (plus grand côté, en c), orientation si significative, qualité 0–1 |
+| **Flèche** | trait ouvert quasi droit + pointe | **vers où** | case de queue, direction (8), longueur L en cases entières (1–8) |
+| **Axe** | glyphe *Miroir* posé **hors de tout contour** | symétrie du sceau entier | droite (H, V ou diagonale), passant par une ligne de demi-case |
+
+### 1.2 Pourquoi 9×9
+
+| Critère | 8×8 | **9×9** | 10×10 |
+|---|---|---|---|
+| Case centrale (pivot de rotation, axe de symétrie sur une file de cases) | non | **oui (e5)** | non |
+| Case au téléphone portrait (390 px, marges 2×12 px) | 46 px | **40 px** | 36 px |
+| Glyphe « grand » dans une zone d’une case, sans zoom | 37 px | 32 px | 29 px |
+| Cases | 64 | **81** | 100 |
+| Coordonnées d’un caractère | a–h / 1–8 | **a–i / 1–9** | a–j / 1–10 (deux chiffres) |
+
+La grille impaire est un argument **de jeu**, pas seulement d’écran : symétries (énigme 8), losanges
+centrés (énigmes 6 et 10), rotation d’un quart de tour autour d’une case. Les glyphes sont de toute façon
+tracés sous la **loupe d’écriture** d’Interaction (§ 6.3, ×1,5–2) : la case de 40 px suffit pour les
+contours ; elle ne suffirait pas seule pour les glyphes, quelle que soit la grille retenue.
+Une énigme peut murer sa périphérie (zone utile 7×7) : la taille logique reste 9×9.
+
+### 1.3 Rastérisation : quand une case est-elle dans la zone ?
+
+**Règle** : une case appartient à la zone d’un contour si **au moins 50 % de son aire** est à
+l’intérieur du contour. « Intérieur » = enroulement **non nul** (tout ce qui est entouré au moins une
+fois, même par un contour qui se recroise). Interaction (§ 3.2) a la même règle ; Prototype (§ 3.4)
+proposait le centre de case : **je demande les 50 %**, pour trois raisons :
+- **Intuitif aux bords** : « plus de la moitié de la case » se voit ; le centre ne se voit pas.
+- **Plancher de taille naturel** : couvrir une case exige d’entourer une demi-case d’aire ; avec la règle
+  du centre, un cercle de 0,1 c autour du centre « prend » la case pour 0,6 goutte (effet pervers majeur,
+  § 4.6).
+- **Géométrie honnête** : c’est une aire qui décide, et l’aire est ce que le jeu enseigne.
+
+**Calcul déterministe (spécification)** :
+1. Coordonnées du polygone quantifiées en entiers de **1/64 c** (comme Prototype).
+2. Chaque case est échantillonnée par **16 × 16 points** fixes, en ((i + ½)/16, (j + ½)/16), soit des
+   coordonnées entières en 1/64 c décalées de 2 : aucun point d’échantillon ne tombe sur une coordonnée
+   de sommet possible (les sommets sont sur des multiples de 1/64 ; les échantillons sont en 2 + 4k).
+   Pour lever toute égalité restante, règle de demi-droite « bord gauche/haut inclus ».
+3. Enroulement par demi-droite horizontale en arithmétique entière. Couverture = nombre de points
+   intérieurs / 256. **Dans la zone si couverture ≥ 128/256.**
+4. Coût : 81 cases × 256 points × ~60 segments ≈ 1,2 M opérations entières, < 5 ms. Pas de découpage de
+   polygone, pas de flottant.
+
+Pourquoi l’échantillonnage plutôt que le découpage exact : il gère l’enroulement non nul et les
+auto-intersections sans cas particulier ; l’écart avec l’aire exacte (≤ 1/256 par bord) ne change une
+case que dans la bande 49,6–50,4 %, déjà signalée « limite » à l’écran.
+
+**Cas particuliers** :
+
+| Cas | Règle |
+|---|---|
+| Contour qui déborde de la grille | découpé au bord ; les cases hors grille n’existent pas |
+| Case **non inscriptible** (eau courante, vide, verre… selon la scène) | aucun trait ne peut y être posé (le trait y est affiché « l’encre ne prend pas ») ; une zone **peut** l’englober si le contour passe à côté ; un canal peut la traverser |
+| Contour ouvert (écart > tolérance d’Interaction) | pas de zone ; avertissement « contour ouvert » |
+| Contour qui ne couvre aucune case à 50 % | « zone vide », affichée avec la case la plus couverte (« d4 : 41 % ») |
+| Cases à 35–65 % | affichées « limites » (liseré pointillé) : c’est là qu’un pixel change le sort |
+
+**Cas de test dorés (extraits)** — tous recalculables par le script de l’annexe A :
+
+| Contour | Cases |
+|---|---|
+| Cercle Ø 1,5 centré en e5 | {e5} (voisines à 15 %) |
+| Cercle Ø 2,1 centré en e5 | {e5, d5, f5, e4, e6} (croix de 5) |
+| Cercle Ø 2,9 centré en e5 | carré 3×3 d4–f6 (coins à 52 %) |
+| Losange de demi-diagonale 2,25 centré en e5 | 13 cases \|dx\|+\|dy\| ≤ 2 ((±2,0) à 50 % pile : **dedans**) |
+| Carré de côté 1,42 centré en e5 | {} (« trop petit » : boîte < 1,5 c, refusé avant rastérisation) |
+| Bande de hauteur 1,5 centrée sur la ligne 4, bouts aux centres de c4 et g4 | {c4…g4} (c4 et g4 à 50 % pile : dedans) ; c3–g3 et c5–g5 à 25 % |
+
+### 1.4 À quel contour appartient un glyphe
+
+- Un glyphe appartient au **plus petit contour qui contient son centroïde** (Interaction § 3.3).
+- Taille plafond : le glyphe ne dépasse pas la boîte de son contour (Interaction § 5.3).
+- Glyphe hors de tout contour : **flottant**, non lu — sauf *Miroir*, qui est l’axe (§ 1.6).
+- **Contours imbriqués** : chacun est une zone ; les cases du petit sont aussi dans le grand
+  (chevauchement, § 3.3). Exception : le **double contour**.
+- **Double contour (renfort)** : deux contours emboîtés dont l’écart reste ≤ 0,75 c sur ≥ 80 % du
+  périmètre et dont la bande entre eux ne contient aucun centroïde de glyphe. La zone est celle du
+  contour **intérieur** ; l’extérieur ne fait que renforcer (+1 force, § 4.4) et coûte son périmètre.
+  Un troisième contour parallèle n’ajoute rien (avertissement « renfort déjà doublé »).
+
+### 1.5 La flèche : canal, vecteur ou relais
+
+Contraintes de reconnaissance (Interaction § 3.4) : la direction vient de la **pointe** ; la queue est
+dans un contour ou sur son bord. Le moteur reçoit : contour source A, direction d ∈ 8, longueur L.
+
+**L** = nombre de cases traversées par la flèche **hors** du contour source, arrondi à l’entier
+(1 ≤ L ≤ 8). Une diagonale de L cases mesure L√2 c (elle coûte plus d’encre, § 4.2).
+
+| Si… | La flèche est un… | Effet |
+|---|---|---|
+| la pointe tombe dans un autre contour B | **relais** | B est **dormant** ; il se déclenche chaque fois que A se déclenche (utile avec Guet, § 5.7) |
+| A contient **Élan** | **vecteur** | les entités entièrement dans A glissent de L cases selon d (§ 5.5) |
+| sinon | **canal** | la matière de A s’applique aussi aux L cases de la demi-droite partant de la case voisine de A, dans la direction d ; le canal s’arrête **sur** la première case bloquante (elle reçoit l’effet) ou au bord ; la Lumière se réfléchit sur les entités *miroir* |
+
+- La case de départ du canal = première case hors de A sur la droite issue du centre de la case de queue.
+- Les cases du canal ne comptent pas comme zone pour Bord, ni pour la Garde (une Garde se dessine).
+- **Pas de flèche entrante** : comme il n’y a pas de position du lanceur, « attirer » = entourer l’objet
+  et pointer vers soi. [Désaccord avec Univers § 5.11 « Retour » : inutile sur une carte sans lanceur.]
+- Au plus **2 flèches par contour** (lisibilité, et l’encre suffit à limiter le reste).
+
+### 1.6 L’axe (glyphe Miroir)
+
+Le glyphe *Miroir* (double barre « = ») posé **hors de tout contour** définit une droite : la ligne
+médiane entre ses deux barres, quantifiée en orientation (H, V, diagonale ↗, diagonale ↘) et en position
+(ligne de centres de cases ou ligne de bords de cases, la plus proche du centre du glyphe ; pour une
+diagonale, passant par le point de réseau le plus proche). Tout le sceau (contours, glyphes, flèches) est
+**reflété** ; la copie est rastérisée par la même règle — un reflet exact sur un axe du réseau donne
+exactement les cases reflétées (testé). La copie ne coûte pas d’encre (l’élégance est la récompense),
+ses cases non inscriptibles sont exclues comme pour un tracé. Un seul axe par sceau.
+Conséquence géométrique exploitée (énigme 8) : **un reflet inverse le sens d’une rotation**.
+
+**Friction avec Interaction** : leur pipeline lit tout glyphe hors contour comme « flottant ». Je
+demande l’exception *Miroir* (ou un 4ᵉ type d’élément « axe », mesuré comme la flèche).
+
+### 1.7 Limites par sceau
+
+| Limite | Valeur | Raison |
+|---|---|---|
+| Contours (hors renfort et reflet) | 4 | lisibilité de la lecture ; segmentation (Prototype R3) |
+| Glyphes par contour | 4 | au-delà, la zone devient un rébus |
+| Flèches par contour | 2 | idem |
+| Axes | 1 | deux axes perpendiculaires = 4 copies : à garder pour plus tard (décision D9) |
+
+### 1.8 Le *sort lu* : contrat entre Interaction et le moteur
+
+Toute la mécanique travaille sur une forme intermédiaire discrète, indépendante du dessin. C’est elle
+que le solveur explore, que les tests dorés fixent et que le partage sérialise.
+
+```ts
+type Dir8 = 'N' | 'NE' | 'E' | 'SE' | 'S' | 'SO' | 'O' | 'NO';
+interface SortLu {
+  zones: ZoneLue[];               // ≤ 4 tracées + leurs reflets
+  fleches: FlecheLue[];
+  axe?: { orientation: 'H' | 'V' | 'D1' | 'D2'; offset2: number }; // en demi-cases
+  encre: number;                  // gouttes, entier, déjà arrondi
+  avertissements: Avertissement[];
+}
+interface ZoneLue {
+  id: string; cases: number[];    // index 0..80
+  matieres: { id: Matiere; force: 1 | 2 | 3 | 4 }[];   // après Inversion
+  inversion: boolean; tenue: boolean; guet: boolean; bord: boolean; garde: boolean;
+  elan?: { force: 1 | 2 | 3 | 4 };
+  tourbillon?: { sens: 'horaire' | 'antihoraire'; pivot2: [number, number] }; // demi-cases
+  renfort: boolean; dormante: boolean; reflet: boolean;
+}
+interface FlecheLue { source: string; dir: Dir8; L: number; type: 'canal' | 'vecteur' | 'relais'; cible?: string; cases: number[] }
+```
+
+---
+
+## 2. Vocabulaire : 14 glyphes
+
+### 2.1 Principes
+
+- **6 matières** (quoi) + **8 opérateurs** (comment, combien de temps, où exactement). Les 6 matières
+  inversées donnent 6 matières de plus sans glyphe supplémentaire ; les chevauchements donnent
+  11 fusions : **23 effets matériels** pour 14 formes à mémoriser.
+- Formes prises dans la grille de 15 primitives d’Interaction (§ 11.2), conçue pour respecter C1–C11
+  (pas de paire qui ne diffère que par rotation ou miroir, ≤ 3 traits, aucun point, aucune boucle
+  convexe simple, aucun trait droit à pointe). J’en retiens 14 et j’écarte le **ressort** (paire à risque
+  avec la spirale).
+- Seuls **Élan** et les matières portent une **force** (leur taille compte) ; la taille des autres
+  opérateurs ne joue que sur l’encre.
+
+### 2.2 La liste
+
+| # | Nom de travail | Famille | Forme (primitive Interaction) | Traits | Paramètre lu | Encre à taille 1 c (L₁) | Rôle |
+|---|---|---|---|---|---|---|---|
+| 1 | **Feu** | matière | zigzag à 3 pointes (flammes) | 1 | force | 3,5 | chauffe, allume, brûle, fond |
+| 2 | **Eau** | matière | vague à 2 périodes | 1 | force | 1,6 | mouille, éteint, abreuve, remplit |
+| 3 | **Vent** | matière | boucle sur tige (ℓ couché) | 1 | force | 2,2 | sèche, disperse, attise |
+| 4 | **Pierre** | matière | escalier à 2 marches | 1 | force | 2,5 | dresse un muret, comble, consolide |
+| 5 | **Lumière** | matière | étoile à 5 branches d’un trait | 1 | force | 4,8 | éclaire, révèle, allume les cristaux |
+| 6 | **Sève** | matière | trident | 2 | force | 2,6 | fait germer, pousser, grimper |
+| 7 | **Inversion** | opérateur | huit couché (lemniscate) | 1 | — | 2,9 | chaque matière du contour devient son contraire |
+| 8 | **Élan** | opérateur (force) | fourche en V barré (∀) | 2 | force | 2,6 | transforme la flèche en déplacement |
+| 9 | **Tourbillon** | opérateur | spirale de 2 tours | 1 | sens (chiralité), pivot | 3,1 | fait pivoter d’un quart de tour |
+| 10 | **Tenue** | opérateur | arc sur barre (Ω) | 2 | — | 3,0 | la zone reste active 3 tours |
+| 11 | **Guet** | opérateur | œil (amande + trait traversant) | 2 | — | 3,6 | la zone dort jusqu’à ce qu’une entité y entre |
+| 12 | **Bord** | opérateur | crochet (J) | 1 | — | 1,8 | l’effet ne touche que les cases du bord |
+| 13 | **Garde** | opérateur | croix (+) | 2 | — | 2,0 | la zone est protégée de tout effet |
+| 14 | **Miroir** | opérateur (axe) | double barre (=) | 2 | orientation, position | 2,0 | reflète le sceau entier |
+
+Les matières inversées (aucun glyphe en plus) : Feu ↔ **Givre**, Eau ↔ **Sécheresse**,
+Vent ↔ **Calme**, Pierre ↔ **Effritement**, Lumière ↔ **Ombre**, Sève ↔ **Flétrissure** (table
+`INVERSIONS` actuelle, sans Son/Silence).
+
+**Paires à surveiller** (à mesurer dans la matrice de confusion, critère < 3 %) :
+
+| Paire | Glyphes | Risque | Parade |
+|---|---|---|---|
+| Feu / Eau | zigzag / vague | **la plus fréquente du jeu** ; une vague anguleuse ressemble à un zigzag | pointes du zigzag ≤ 60° ; 3 pointes vs 2 périodes |
+| Vent / Bord | boucle-tige / crochet | crochet refermé = boucle | le crochet n’a pas de croisement (C7) |
+| Sève / Élan | trident / fourche | trois branches vs V barré | trident 2 traits sans croisement ; fourche 2 croisements |
+| Garde / Miroir | + / = | deux traits droits | croisement 1 vs 0 |
+
+**Chiralité du Tourbillon** : le sens se lit sur la **forme** de la spirale (spirale « S » ou « Z »),
+pas sur le sens du geste — c’est donc une distinction en miroir, que C1 interdit *entre classes* mais
+qui est ici un *paramètre*. Risque : un enfant qui écrit en miroir obtient l’autre sens. Parade : la
+lecture affiche une grosse flèche de rotation sur le pivot avant le lancer ; annuler est gratuit.
+
+### 2.3 Correspondance avec la proposition d’Univers (§ 5.11)
+
+| Univers | Ici | Commentaire |
+|---|---|---|
+| Eau, Roc, Vent, Feu, Bois | Eau, Pierre, Vent, Feu, Sève | même famille. Je garde **Lumière** à part du Feu : Ombre, cristaux et révélation ont besoin d’un contraire propre |
+| Enceinte | le contour | d’accord pour que la *famille Zone* soit enseignée, mais ce n’est pas un glyphe à reconnaître |
+| Levée (trait ouvert = barrière) | flèche-canal d’une Pierre | même géométrie (une ligne coûte sa longueur) sans un 4ᵉ type de trait |
+| Repère (effet ponctuel) | contour d’une case (Ø 1,5) | inutile en glyphe |
+| Cours / Retour / Hausse | flèche ; pas de Retour (pas de lanceur) ; pas de Hausse (pas de relief en v2) | |
+| Double | double contour | identique |
+| Hachure (intensité) | taille relative du glyphe | une hachure se compte mal au doigt ; la taille se voit |
+| Pointillé (temporaire) | (par défaut : instantané) ; Tenue = durable | l’idée « pointillé » peut habiller la Tenue (Univers) |
+| Biffure (inversion) | huit couché | une biffure par-dessus un glyphe casserait la reconnaissance du glyphe barré |
+
+---
+
+## 3. Grammaire
+
+### 3.1 Les règles en douze phrases (ce que le joueur finit par savoir)
+
+1. Ce que tu entoures (plus de la moitié d’une case) est touché.
+2. Le glyphe de matière dit *quoi* ; plus il remplit son contour, plus il est fort.
+3. Deux contours qui se chevauchent : dans le chevauchement, les deux matières se **mêlent**
+   (elles fusionnent, s’annulent ou se brouillent).
+4. Un contour doublé est plus fort d’un cran.
+5. Une flèche fait couler l’effet en ligne droite, jusqu’au premier obstacle.
+6. Avec l’Élan, la flèche déplace ce qui est **entièrement** entouré — si ce n’est pas trop lourd.
+7. Le Tourbillon fait tourner d’un quart de tour ce qui est entièrement entouré, autour du glyphe.
+8. L’Inversion change chaque matière en son contraire.
+9. Le Bord n’agit que sur le tour de la zone ; la Garde protège sa zone de tout.
+10. La Tenue fait durer trois tours ; le Guet attend que quelqu’un entre.
+11. Une flèche qui pointe dans un autre contour le réveille quand le premier agit.
+12. Le Miroir recopie tout le sceau de l’autre côté de son axe.
+
+### 3.2 Composition dans un contour
+
+| Contenu du contour | Résultat |
+|---|---|
+| 1 matière | la matière sur toute la zone, force = celle du glyphe |
+| 2 matières différentes | **mélange sur toute la zone** (table § 3.4), force = **la plus faible** des deux |
+| 3 matières ou plus | « brouillé » : rien (avertissement) |
+| même glyphe deux fois | le second est ignoré (avertissement « redondant ») ; il coûte quand même |
+| Inversion | s’applique à **toutes** les matières du contour, avant le mélange ; sans matière : avertissement |
+| Élan | la flèche du contour devient vecteur ; sans flèche : avertissement « Élan sans direction » |
+| Élan + Tourbillon | le Tourbillon d’abord, puis le déplacement |
+| Bord | restreint la zone (et la matière) aux cases du bord (§ 5.2) |
+| Garde + matière | la matière est ignorée (« la Garde protège, elle n’agit pas ») |
+| Tenue | la zone (matière, Garde, Lumière…) est réappliquée aux 2 tours du monde suivants |
+| Guet | la zone dort ; elle agit une fois quand une entité mobile entre dans une de ses cases |
+| aucun glyphe | zone vide : rien (avertissement), même si elle est la cible d’un relais |
+
+L’**ordre de tracé ne compte jamais** et la **position des glyphes dans le contour ne compte pas**,
+sauf deux paramètres explicites : le pivot du Tourbillon (centre du glyphe, aimanté au point de réseau
+le plus proche — centre ou coin de case) et l’axe du Miroir. Ces deux-là se voient.
+
+### 3.3 Composition entre contours : des opérations d’ensembles
+
+C’est le cœur géométrique de la grammaire : le joueur manipule des **ensembles de cases**.
+
+| Opération | Comment la tracer | Exemple |
+|---|---|---|
+| **Union** | deux contours de la même matière qui se touchent ou se chevauchent | un L de feu = deux bandes |
+| **Intersection** | deux contours de matières différentes qui se chevauchent : le mélange n’a lieu **que** dans le chevauchement ; hors chevauchement, chaque matière seule | Feu sur d5–e5, Eau sur e5–f5 : Feu en d5, **Vapeur en e5**, Eau en f5 |
+| **Différence** | un contour Garde chevauchant une zone de matière : la matière n’agit pas sur les cases gardées | Pierre 5×5 moins Garde 3×3 = un anneau |
+| **Symétrie** | Miroir | voir § 1.6 |
+| **Translation** | Élan + flèche | voir § 5.5 |
+| **Rotation** | Tourbillon | voir § 5.5 |
+
+Règles de mélange sur une case (qu’elle vienne d’un même contour ou d’un chevauchement) :
+1. Matières **contraires** (Feu et Givre, Lumière et Ombre…) → **annulation** : la case n’est pas
+   touchée (hachures croisées en lecture).
+2. Paire présente dans la table des fusions → **fusion**, force = min des deux.
+3. Autre paire → **brouillée** : rien. Trois matières ou plus → brouillée.
+4. Même matière deux fois → force = max (pas d’addition : on n’empile pas pour tricher).
+
+### 3.4 Table des fusions (reprise de `elements.ts`, réduite aux 6 matières)
+
+| | Eau | Vent | Pierre | Lumière | Sève | Givre (Feu inv.) |
+|---|---|---|---|---|---|---|
+| **Feu** | Vapeur | Embrasement | Magma | Éclat | *brouillé* | *annulé* |
+| **Eau** | — | Brume | Boue | *brouillé* | Croissance | Glace |
+| **Vent** | | — | *brouillé* | *brouillé* | *brouillé* | Blizzard |
+| **Pierre** | | | — | Cristal | Racine | *brouillé* |
+
+11 fusions. Toute paire impliquant une matière inversée hors Givre (Sécheresse, Calme, Effritement,
+Ombre, Flétrissure) est brouillée, sauf sa propre annulation. Effets des fusions : § 5.4.
+
+### 3.5 Avertissements de lecture (l’erreur de *sens*, troisième type d’erreur)
+
+Le brief sépare *quel glyphe* (reconnaissance) et *comment* (qualité). La grammaire ajoute un troisième
+type, l’erreur de **sens** : le sceau est bien tracé mais ne dit pas ce que le joueur croit. Elle n’est
+jamais bloquante : le sort part tel qu’il est lu, et la lecture l’a annoncé.
+
+| Code | Texte (indicatif) | Coût d’encre |
+|---|---|---|
+| `zone-vide` | « Ce contour ne prend aucune case (d4 : 41 %). » | compté si lancé |
+| `glyphe-flottant` | « Ce signe n’est dans aucune zone. » | compté |
+| `redondant` | « Ce signe est déjà dans la zone. » | compté |
+| `brouille` / `annule` | « En e5, Feu et Sève se brouillent : rien. » | — |
+| `elan-sans-fleche`, `inversion-sans-matiere`, `garde-et-matiere` | | compté |
+| `trop-lourd` | « La caisse (poids 3) ne bouge pas : Élan de force 2. » | — |
+| `pas-entierement` | « Le tronc dépasse de la zone : l’Élan ne le prend pas. » | — |
+| `non-inscriptible` | « d5 : l’encre ne prend pas sur l’eau courante. » | — |
+| `pierre-occupee` | « La Pierre ne se pose pas sur une case occupée (mouton en d5). » | — |
+
+### 3.6 Dix sorts canoniques et leur décomposition
+
+Notation : `○n` = contour de n cases ; `[G^f]` = glyphe G de force f ; `→d L` = flèche ;
+`⊚` = double contour ; `∩` = chevauchement. Encre à taille de référence (glyphe moyen = 0,8 c dans une
+zone d’une case), qualité correcte.
+
+| # | Sort canonique (nom de travail) | Formule | Encre | Ce qu’il enseigne |
+|---|---|---|---|---|
+| 1 | **Étincelle** | `○1[Feu²]` | 8 | contour = où, glyphe = quoi |
+| 2 | **Brasier** | `○1[Feu³]` (glyphe qui remplit le contour) | 9 | taille relative = force |
+| 3 | **Gué de givre** | `○1[Feu², Inversion] →E 3` | 15 | Inversion ; la flèche-canal franchit l’eau courante |
+| 4 | **Muret** | `○1[Pierre²] →E 4` (5 cases en ligne) | 12 | une ligne coûte sa longueur ; la même en bande `○5[Pierre]` coûte 13 |
+| 5 | **Poussée** | `○1[Élan²] →N 2` | 11 | vecteur, poids ≤ force |
+| 6 | **Lanterne** | `○1[Lumière², Tenue]` | 11 | durée |
+| 7 | **Rideau de brume** | `○3[Eau, Vent]` en bande | 11 | mélange dans un contour |
+| 8 | **Lentille de vapeur** | `○2[Feu] ∩ ○2[Eau]` | 17 | intersection |
+| 9 | **Enclos** | `◇13[Pierre, Bord]` (losange) | 17 | bord vs intérieur, 4-connexité |
+| 10 | **Piège dormant** | `○1[Guet] ⇢ ◇13[Pierre, Bord]` | 27 | relais, temps |
+
+(L’Abri `○[Garde, Tenue]`, le Pivot `○1[Tourbillon]` et les Jumeaux `… + Miroir` sont introduits par
+les énigmes 7, 8, 9.)
+
+### 3.7 Du sort connu à la création (modèle « apprendre une langue »)
+
+Chaque sort canonique est une phrase toute faite ; le joueur le **décompose** en remarquant ce qui varie
+d’un sort à l’autre (paires minimales, Pédagogie § 2.1), puis **substitue** un constituant :
+
+| Axe de variation | Exemple à partir de l’Étincelle `○1[Feu²]` | Résultat |
+|---|---|---|
+| matière | `○1[Eau²]` | Goutte : éteint, abreuve |
+| inversion | `○1[Feu², Inversion]` | Gelure : gèle une flaque |
+| taille du glyphe | `○1[Feu³]` | Brasier |
+| forme / position du contour | `○5[Feu²]` en bande | Ligne de mèches (énigme 1) |
+| flèche | `○1[Feu²] →E 4` | Traînée de feu |
+| opérateur | `○1[Feu², Tenue]` | Foyer qui tient 3 tours (dégèle chaque tour) |
+| deuxième contour | `○1[Feu] ∩ ○1[Eau]` | Vapeur ponctuelle |
+| symétrie | Étincelle + Miroir | deux foyers symétriques pour une seule encre |
+
+Deux **créations** que la grammaire permet sans qu’aucun personnage ne les enseigne :
+- **Couronne froide** : `◇13[Feu, Inversion, Bord]` autour d’un incendie de broussailles : un anneau de
+  Givre sur 8 cases ; le feu intérieur ne passe pas (givre = ni inflammable ni conducteur), et la
+  diagonale du losange suffit car le feu se propage en 4-voisinage (§ 5.2).
+- **Conduite de vapeur** : `○1[Feu, Eau] →E 3` : la Vapeur coule le long du canal et dégrippe trois
+  engrenages alignés pour 14 gouttes, là où trois lentilles en coûteraient 51.
+
+Les créations se **nomment** (grimoire personnel) ; nommer n’apporte aucun bonus (brief, pt 12). Un sort
+nommé peut être reposé comme **calque** (sa forme, sans position ni taille imposées), à la qualité du
+mode tampon (0,6) : il retire le geste, pas le savoir — c’est le joueur qui l’a construit.
+
+---
+
+## 4. Économie
+
+### 4.1 L’encre = la longueur du trait *lu* **[Désaccord partiel avec le brief]**
+
+La piste « encre = longueur réelle » est bonne : elle fait du **périmètre un coût** et de l’**aire un
+effet**, ce qui met la confusion aire/périmètre au centre de cent décisions (Pédagogie G1). Mais la
+longueur **brute** du geste a trois défauts :
+
+| Défaut de la longueur brute | Conséquence |
+|---|---|
+| un tremblement allonge le trait de 10 à 30 % | le *comment* est puni deux fois (qualité **et** encre) ; exclusion des troubles moteurs |
+| un trait repassé coûte double | punit la correction, que le brief veut gratuite |
+| la longueur dépend du lissage et de l’appareil | un même sort coûte différemment au doigt et à la souris : non déterministe pour le joueur |
+
+**Règle retenue** : l’encre est mesurée sur l’élément **tel que le jeu l’a lu** (et redessiné sous la
+main, Interaction § 3.6) :
+
+| Élément | Longueur comptée |
+|---|---|
+| Contour | périmètre du polygone après simplification Douglas–Peucker (ε = 0,1 c ; 0,15 c au doigt) |
+| Glyphe | L₁ (gabarit de la classe) × taille lue (plus grand côté, en c), taille plancher 0,5 c |
+| Flèche | L (ou L√2 en diagonale) + 1,3 c (partie dans le contour + pointe), sur la flèche redressée |
+| Copie par Miroir | 0 |
+
+Total du sceau arrondi **au supérieur** (gouttes entières), affiché avant lancement, rendu à 100 % en
+cas d’annulation. Un trait qui serpente *vraiment* coûte ce qu’il mesure : la forme du contour est une
+décision, son tremblement n’en est pas une.
+
+**Conséquence pour le mode tampon** : la proposition d’Interaction (§ 9.3, encre tampon = canonique ×
+1,1) devient inutile, le tracé manuel ne paie plus de surplus. [Désaccord avec Interaction] Le tampon
+paie seulement par sa qualité fixe (0,6 : pas de bonus « net », § 4.5).
+
+### 4.2 Coûts de référence
+
+**Contours** (minimum pratique pour prendre exactement ces cases, règle des 50 % et boîte ≥ 1,5 c) :
+
+| Zone | Cases | Contour de référence | Encre | Encre / case |
+|---|---|---|---|---|
+| 1 case | 1 | cercle Ø 1,5 | 4,7 | 4,7 |
+| bande 1×2 | 2 | carré 1,5 | 6,0 | 3,0 |
+| bloc 2×2 | 4 | cercle Ø 1,6 centré sur le coin commun | 5,1 | 1,3 |
+| bande 1×n (n ≥ 3) | n | rectangle (n−1) × 1,5 | 2n + 1 | ≈ 2 |
+| croix de 5 | 5 | cercle Ø 2,1 | 6,6 | 1,3 |
+| bloc 3×3 | 9 | cercle Ø 2,9 / carré 2,4 | 9,2 / 9,7 | 1,0 |
+| losange de 13 | 13 | losange / cercle Ø 4,1 | 12,8 | 1,0 |
+| bloc 4×4 | 16 | cercle Ø 4,3 centré sur un coin | 13,6 | 0,85 |
+| bloc 5×5 | 25 | carré 4,4 | 17,7 | 0,71 |
+| disque de 37 | 37 | cercle Ø 6,4 | 20,0 | 0,54 |
+| grille entière | 81 | carré | 33,7 | 0,42 |
+
+**Glyphes** : L₁ × taille (tableau § 2.2). À taille 0,8 c (moyen dans une zone d’une case) : Feu 2,8 ·
+Eau 1,3 · Vent 1,8 · Pierre 2,0 · Lumière 3,8 · Sève 2,1 · Inversion 2,3 · Élan 2,1 · Tourbillon 2,5 ·
+Tenue 2,4 · Guet 2,9 · Bord 1,4 · Garde 1,6 · Miroir 1,6. À 1,2 c (grand) : Feu 4,2 · Élan 3,1.
+
+**Flèches** : orthogonale L + 1,3 ; diagonale 1,41 L + 1,3. Une flèche de 3 = 4,3 ; diagonale de 2 = 4,1.
+
+### 4.3 Aire contre périmètre : ce que la géométrie fait au joueur
+
+Trois lois, que les énigmes rendent visibles et que le carnet peut formuler en hypothèses :
+
+1. **Plus grand = moins cher par case** : doubler le côté d’un carré double l’encre et quadruple les
+   cases (3×3 → 6×6 : 9,7 → 21,7 gouttes, 9 → 36 cases). Le garde-fou n’est pas une règle arbitraire de
+   « dilution » mais le **dommage collatéral** : la grande zone touche ce qu’il ne fallait pas.
+2. **À aire égale, la forme compacte coûte moins** : 9 cases en bloc = 9,2 ; en bande 1×9 = 19. D’où la
+   flèche-canal pour les **lignes** : `○1 + flèche 8` couvre 9 cases en ligne pour 14 gouttes.
+3. **Le cercle est le plus économe**… mais les zones utiles d’une scène sont rarement des disques :
+   un couloir appelle une bande, un enclos un losange (énigme 6), une rangée une flèche. Le jeu enseigne
+   à **adapter la forme**, pas à tracer des ronds. (Univers § 1 veut éviter l’icône du cercle à signes :
+   c’est un vrai risque, § 11 R7.)
+
+### 4.4 La force
+
+**Force = palier de taille + renfort − tremblé, bornée à [1, 4].**
+
+| Composante | Valeur | Mesure |
+|---|---|---|
+| Palier de taille du glyphe (Interaction C10) | **petit = 1** (< 35 % de la plus petite dimension du contour), **moyen = 2**, **grand = 3** (> 70 %) | plus grand côté du glyphe / plus petit côté de la boîte du contour |
+| Renfort (double contour) | +1 | § 1.4 |
+| Tracé tremblé (qualité < 0,35) | −1 | § 4.5 |
+
+Pourquoi une taille **relative** (et non en cases, ma première intention) : la contrainte d’Interaction
+(écrans de téléphone, loupe) est juste, et elle produit d’elle-même la **puissance en fonction de la
+taille** que demande le brief, sans règle de dilution :
+
+| Pour obtenir la force 3 sur… | Glyphe Feu grand | Contour | Total | Gouttes par case |
+|---|---|---|---|---|
+| 1 case | 1,2 c → 4,2 | 4,7 | 9 | 9 |
+| bloc 3×3 | 2,1 c → 7,4 | 9,2 | 17 | 1,9 |
+| bloc 5×5 | 3,2 c → 11,2 | 17,7 | 29 | 1,2 |
+
+La force coûte proportionnellement au **côté** de la zone, la couverture croît comme son **aire** :
+la même loi (×k sur les longueurs, ×k² sur les aires) que pour le contour. Un petit glyphe dans une
+grande zone donne force 1 partout, pour presque rien : c’est honnête, la force 1 fait peu.
+
+**Seuils de force** (repris et resserrés de `reactions.ts`) : allumer 1 ; allumer du mouillé, incendie,
+liane-pont, pont de pierre sur gouffre 3 ; dégripper 2 ; déplacer : poids ≤ force (poids 1–4).
+
+### 4.5 Qualité de tracé (le *comment*)
+
+Interaction fournit pour chaque élément une qualité q ∈ [0, 1] (forme, proportions, fermeture, angles,
+régularité, économie). Effets, **par élément** (pour que l’explication désigne le coupable) :
+
+| Palier | q | Effet | Affiché |
+|---|---|---|---|
+| Tremblé | < 0,35 | force du glyphe −1 (min 1) ; aucun effet sur contour et flèche | « Feu tremblé : force 3 → 2 » |
+| Correct | 0,35–0,85 | aucun | rien |
+| Net | ≥ 0,85 | encre de l’élément −20 % | « tracé net : −0,6 goutte » |
+
+Garanties :
+- La qualité ne change **jamais** la classe, les cases, la direction, la longueur.
+- Mode tampon : q = 0,6 fixe (Interaction § 9.3) → « correct » ; **aucun contenu n’exige q > 0,6**
+  (contrainte d’Interaction acceptée) : les budgets sont calibrés à q = 0,6.
+- La pratique se voit sans compteur : le joueur fluide paie jusqu’à 20 % d’encre en moins (brief pt 9).
+- Écart maximal tampon / tracé parfait : 20 % de l’encre, jamais une solution en plus.
+
+Pourquoi pas la « stabilité » à 0–100 de la v1 : elle mêlait le tracé et la composition (conflits
+d’adjacence). Ici la composition a ses propres règles explicites (§ 3.2–3.3) ; la qualité ne mesure que
+le geste. Un seul nombre ne peut pas expliquer deux causes.
+
+### 4.6 Effets pervers et garde-fous
+
+| Effet pervers | Garde-fou |
+|---|---|
+| Dessiner minuscule pour économiser | contour : boîte ≥ 1,5 c et règle des 50 % (une case coûte ≥ 4,7) ; glyphe : plancher 0,5 c et plancher physique d’Interaction (8 mm au doigt) ; un petit glyphe est **faible** |
+| Une immense zone qui couvre tout | collatéral (objets fragiles, inflammables, êtres vivants dans chaque énigme) ; médaille « juste » (§ 9) |
+| Gribouiller / repasser | encre sur le trait nettoyé ; gribouillis rejeté par Interaction |
+| Empiler des glyphes identiques | ignorés (redondants), force = max, jamais somme |
+| Empiler des contours de même matière | force = max ; seul le double contour (+1, une fois) renforce |
+| Multiplier les flèches | ≤ 2 par contour, chacune paie sa longueur |
+| Le Miroir gratuit | un seul axe ; la copie subit les mêmes cases non inscriptibles et les mêmes collatéraux |
+| Le joueur à troubles moteurs paie plus | non : encre sur trait nettoyé ; seul le palier « tremblé » joue (−1 force), et le tampon l’évite |
+| Le mode tampon devient optimal | non : q = 0,6 < net ; mêmes longueurs canoniques |
+
+### 4.7 Budget d’énigme et pas de réserve globale
+
+- Chaque énigme a un **budget** (contrainte de solution) = max(**1,5 × par** ; solution documentée la plus
+  chère + 2) : la notion visée doit rester jouable même quand une voie plus élégante existe. Le **par** est calculé par le solveur à q = 0,6.
+- **Rembobiner un lancer est gratuit** ; l’encre retenue pour les médailles est celle de la suite de
+  lancers finale. L’expérimentation (démarche expérimentale, carnet) ne coûte rien ; seule la solution
+  est jugée. [Proposition : à confirmer avec Pédagogie.]
+- **Pas de réserve d’encre globale, ni de récolte, ni de fabrication** dans le prototype : la v1 montrait
+  qu’elle rythmait la journée mais pas la réflexion (GAME_DESIGN § 4.1 : « le budget d’énigme fait
+  réfléchir, pas la réserve »). Décision D6.
+
+---
+
+## 5. Le monde sur la grille
+
+### 5.1 Deux couches
+
+| Couche | Porte | Exemple |
+|---|---|---|
+| **Terrain** (une valeur par case) | type + étiquettes de case | `sol`, `herbe` (+`inflammable`), `eau` (dormante, inscriptible), `courant` (non inscriptible), `glace`, `gouffre`, `sable`, `boue`, `muret`, `mur` (bloquant, non inscriptible), `verre` |
+| **Entités** (0 à n) | emprise (liste de cases, polyomino), étiquettes, poids 0–4, orientation éventuelle, comportement éventuel | brasero (1), tas de foin (2×2), tronc (1×3, `flotte`), caisse, statue (orientée), mouton (`vivant`), chèvre (`vivant`, trajet) |
+
+Étiquettes d’état reprises du vocabulaire de `reactions.ts` (`allume`, `mouille`, `sec`, `gele`,
+`grippe`/`libre`, `pousse`, `brule`, `cendres`, `eclaire`, `cache`/`revele`, `fragile`…).
+
+Règles d’entité :
+- Une entité est **touchée** par une matière si **au moins une** de ses cases est touchée ; elle reçoit
+  les matières de toutes ses cases touchées, mélangées comme sur une case (§ 3.3), à la force maximale.
+- Elle n’est **déplacée ou tournée** que si **toutes** ses cases sont dans la zone (« on n’emporte que
+  ce qu’on entoure »). Lecture : `pas-entierement`.
+- Pierre, Glace (fusion) et tout ce qui crée un `muret` ne se posent **pas** sur une case occupée par une
+  entité (`pierre-occupee`).
+
+### 5.2 Voisinage : 4 pour le monde, 8 pour les directions
+
+| Usage | Voisinage | Pourquoi |
+|---|---|---|
+| Propagation (feu, eau qui coule, ronces) | **4** | lisible : on voit les « ponts » de cases ; deux cases en diagonale ne se touchent pas |
+| Déplacement des créatures, chemins d’objectif | **4** | un mur en diagonale bloque : le losange suffit (énigme 6) |
+| Cases du **Bord** | **4** : une case de la zone ayant au moins une voisine-4 hors zone (ou le bord de grille) | le bord d’un losange de 13 = 8 cases, celui d’un carré 5×5 = 16 |
+| Flèches, canaux, déplacements par Élan | **8 directions** | les diagonales coûtent √2 en encre mais une seule case par pas : la grille enseigne qu’« un pas en diagonale » n’a pas la longueur d’un côté |
+| Exception : **Embrasement** (Feu + Vent) | **8** | le vent fait sauter le feu en diagonale : la fusion se reconnaît à ce qu’elle franchit les coins |
+
+Pas en diagonale d’une entité : refusé si les **deux** cases orthogonales traversées sont bloquantes
+(pas de passage « par le coin »), cohérent avec la règle de chemin.
+
+### 5.3 Un tour : ordre de résolution (déterministe)
+
+Un **lancer** (ou « Attendre ») déclenche un tour :
+
+| Phase | Contenu | Détail |
+|---|---|---|
+| 0. Lecture | `SortLu` (cases, matières, forces, flèches, reflets) | identique à la prévisualisation |
+| 1. Gardes | cases protégées pour tout le tour (et les suivants si Tenue) | aucune autre phase ne les modifie |
+| 2. Canaux | rastérisation des canaux, réflexions de Lumière | |
+| 3. Matières | pour chaque case et chaque entité touchée : mélange (§ 3.3), puis **première règle qui correspond** (règles de l’énigme, puis globales — comme `world.ts`) | **synchrone** : toutes les règles lisent l’état d’avant la phase |
+| 4. Mouvements | Tourbillons, puis Élans (§ 5.5) | les entités emportent leurs nouvelles étiquettes (« on charge, puis on emporte ») |
+| 5. Propagation | pas synchrones jusqu’à stabilité (max 16 pas) | § 5.4 (règle générique) |
+| 6. Tour du monde | (a) zones en Tenue réappliquées (phases 3–5), (b) créatures bougent d’une case, un Guet se déclenche dès qu’une entité entre dans sa zone, (c) règles de scène (« gel nocturne »), (d) propagation, (e) décompte des Tenues | une énigme sans créature ni Tenue n’a pas besoin de tours |
+| 7. Objectifs | vérifiés sur l’état final | |
+
+Pourquoi la propagation va **jusqu’à stabilité** dans le tour plutôt qu’une case par tour : elle teste la
+**connexité** (géométrie) et non les réflexes ; l’animation montre chaque pas (≈ 0,2 s) pour que la chaîne
+se lise. Le temps « en tours » est réservé à ce qui doit se planifier : créatures, Tenue, Guet.
+
+### 5.4 Réactions (catalogue réduit, adapté de `reactions.ts`)
+
+Format inchangé (`ReactionRule` : `element`, `requires`, `forbids`, `minPower`, `add`, `remove`,
+`discovery`…) avec trois ajouts : `layer: 'case' | 'entite'`, `propage?: { voisinage: 4 | 8 ; vers:
+string[] }`, `bloque?: boolean` (pour les canaux).
+
+| Matière | Sur | Force | Résultat |
+|---|---|---|---|
+| Feu | combustible sec (brasero, mèche, four) | 1 | `allume` (persistant, ne se propage pas) |
+| Feu | combustible `mouille` | 3 | sèche et allume ; < 3 : « siffle » |
+| Feu | `inflammable` (herbe, ronces, foin, bois) | 2 | `brule` → `cendres` ; **propage** (4) |
+| Feu | `glace` / `gele` | 1 | fond → `eau` |
+| Feu | `vivant` | 1 | s’écarte d’une case (jamais blessé) |
+| Givre | `eau` / `courant` | 1 | `glace` (praticable) |
+| Givre | `allume`, feu en cours | 1 | éteint |
+| Givre | `inflammable` | 1 | `givre` : ni inflammable ni conducteur pendant le tour |
+| Eau | `allume`, `brule` | 1 (incendie : 3) | éteint |
+| Eau | `inflammable` | 1 | `mouille` (ne brûle plus, ne conduit plus) |
+| Eau | `graine` | 1 | `pousse` |
+| Eau | `creux` | 3 | `eau` dormante |
+| Sécheresse | `eau` dormante / `mouille` / `boue` | 1 / 1 / 2 | `sol` / `sec` / `sol` |
+| Vent | `mouille` | 1 | `sec` |
+| Vent | `brume`, fumée | 1 | dissipée |
+| Vent | feu en cours | 1 | attisé : propagation +1 pas même sur `mouille` voisin |
+| Calme | case | 1 | aucune propagation n’entre ni ne sort pendant le tour |
+| Pierre | `sol`, `herbe` libres | 1 | `muret` (bloquant, non inflammable) |
+| Pierre | `gouffre` / `eau` / `courant` (canal seulement) | 3 / 1 / 1 | `pont` / `sol` / `gue` (praticable) |
+| Pierre | `fissure` | 1 | consolidé |
+| Effritement | `muret` / roche | 1 / 3 | `sable` (praticable) |
+| Lumière | `sombre` / `cache` / `cristal` | 1 | `eclaire` (tant que la zone agit) / `revele` / `allume` |
+| Ombre | `eclaire`, lanterne | 1 | éteint ; `guetteur` : ne voit plus pendant la Tenue |
+| Sève | `graine` (sur `mouille` ou `eau` voisine) | 1 | `pousse` ; force 3 près d’un gouffre : `liane-pont` |
+| Sève | `ronces` | 1 | les ronces **croissent** (propage 4 sur `herbe`) — piège |
+| Flétrissure | `ronces`, plante | 1 | `poussiere` (praticable) |
+| Vapeur | `grippe` | 2 | `libre` ; `vivant` : s’écarte |
+| Brume | case | 1 | `brume` (masque la vue, non bloquante), 3 tours |
+| Glace (fusion) | `sol` | 1 | bloc de glace (bloquant, fond au Feu) |
+| Embrasement | `inflammable` | 1 | brûle, propage en **8** |
+| Boue | `sol` | 1 | `boue` : une créature y perd un tour |
+| Cristal | `sol` | 2 | entité `cristal` (renvoie la Lumière comme un miroir `/`) |
+| Croissance | `graine` | 1 | arbuste directement |
+| Racine | `fissure` / `muret` | 2 | consolide / fend |
+| Éclat, Magma, Blizzard | — | — | catalogue v1 à reprendre au besoin (hors prototype) |
+
+Règle de propagation générique : à chaque pas, une case `brule` (ou `ronces` en croissance, ou `eau` qui
+coule vers un `creux`) transmet l’effet à ses voisines-4 qui portent l’étiquette cible et ne sont ni
+gardées, ni `mouille`, ni `givre`, ni en zone Calme. Les entités multi-cases brûlent entières dès qu’une
+case brûle.
+
+### 5.5 Mouvements : translation et rotation
+
+**Élan (translation)** : chaque entité **entièrement** dans la zone, `mobile`, de poids ≤ force de
+l’Élan, avance pas à pas de **L cases** dans la direction d. Elle s’arrête avant une case bloquante, une
+autre entité, le bord, ou un terrain non praticable — sauf : entité `flotte` sur `eau`/`courant` (devient
+`pont-flottant`), entité `lourd` dans un `gouffre` (le comble : `pont`). Ordre : de la plus avancée dans
+la direction à la plus reculée, égalités par ordre de lecture (ligne puis colonne). La lecture montre les
+positions d’arrivée en fantôme.
+
+**Tourbillon (rotation)** : pivot = centre du glyphe aimanté au point de réseau le plus proche (centre
+de case ou coin) ; seuls ces deux types de pivot envoient la grille sur elle-même par quart de tour.
+Chaque entité entièrement dans la zone tourne de 90° (sens = chiralité de la spirale ; 180° si double
+contour) : emprise **et** orientation. Si une case d’arrivée est bloquée ou hors grille, **cette** entité
+ne bouge pas (avertissement), les autres si. Le terrain ne tourne pas.
+
+Propriété enseignée (énigme 8) : tourner autour d’un point déplace ce qui n’est pas sur le pivot ;
+pour réorienter une statue sans la déplacer, le pivot doit être **sur** elle.
+
+### 5.6 Le temps : Tenue, Guet, créatures
+
+- **Instantané par défaut** : une zone agit pendant le tour de son lancer, puis disparaît ; ce qu’elle a
+  **transformé** le reste (cendres, muret, glace, pousse) ; ce qu’elle **maintient** (éclairé, gardé,
+  calme) cesse.
+- **Tenue** : la zone est réappliquée pendant les **2 tours du monde suivants** (3 en tout), visible
+  sur la grille avec trois encoches qui se barrent.
+- **Guet** : la zone (et les zones qu’elle relaie) dort jusqu’à la fin de l’énigme ; dès qu’une entité
+  mobile entre dans une de ses cases, elle agit une fois, au moment de l’entrée (phase 6b).
+- **Créatures** : comportement en données, jamais aléatoire : `trajet` (liste de cases en boucle) ou
+  `vers` (plus court chemin 4-connexe vers une cible, égalités N > E > S > O), `fuit` (s’écarte d’une
+  matière). Leur prochain pas est **toujours affiché** (flèche fantôme) : on planifie, on ne devine pas.
+- **Attendre** : bouton qui joue un tour du monde sans lancer.
+
+### 5.7 Relais
+
+Une flèche de A vers l’intérieur de B rend B **dormante** : B agit quand A agit. Avec un Guet en A,
+c’est un piège dont la détente (A) et l’effet (B) sont à des endroits différents (énigme 10). Une zone ne
+peut relayer que vers une zone du même sceau ; pas de boucle (A → B → A : avertissement, B ignoré).
+
+---
+
+## 6. Lecture avant lancement
+
+Le brief (pt 3) exige que la lecture montre les cases touchées et l’effet prévu, et que toute erreur
+s’explique. Le brief (pt 7) veut aussi que le savoir reste dans la tête du joueur. Ma réponse : la
+lecture montre **tout ce que dit le sort**, et des **conséquences dans le monde seulement ce que le
+joueur a déjà prouvé** (carnet).
+
+| Niveau | Contenu | Quand |
+|---|---|---|
+| **L1 — le sort** | cases touchées teintées par matière ; mélanges (hachures : fusion ; croix : annulation ; gris : brouillé) ; cases gardées ; cases limites (35–65 %, avec %) ; canaux ; positions d’arrivée des entités déplacées/tournées en fantôme ; pivot et sens ; axe et copie en filigrane ; par zone : matière, **force décomposée** (« moyen 2 + doublé 1 − tremblé 0 = 3 »), durée, Guet/relais ; **encre décomposée** (contour 9,2 + Feu 2,8 = 12) ; avertissements § 3.5 | toujours, à chaque levée du doigt |
+| **L2 — les contacts** | liste des entités et terrains touchés : « tas de foin (e5) ← Feu 2 » ; refus mécaniques (`trop-lourd`, `pas-entierement`, `pierre-occupee`) | toujours |
+| **L3 — les conséquences** | résultat prévu des **règles validées au carnet** (« brûle », « se propage jusqu’au moulin ») ; pour une règle inconnue : « ? » sur la case | selon le niveau d’estompage (Pédagogie) : complet en N0–N1, réduit en N2, absent en défi |
+
+Après le lancer, l’**explication** : chaque case ou entité modifiée garde une chaîne cliquable
+(« d4 : Feu 2 sur herbe → brûle [feu-brule] → pas 3 : propagé depuis d3 »). Une règle déclenchée pour
+la première fois devient une **observation** au carnet ; le joueur en fait une hypothèse (Pédagogie).
+
+Formulation courte de l’« effet prévu » pour la feuille de lecture (demande d’Interaction) :
+`<Matière> <force> sur <n> cases[, en canal vers <dir> sur <L>][, <durée>]` — ex. « Feu 3 sur 1 case,
+canal vers l’est sur 4 ». Les noms affichés sont ceux qu’Univers retiendra, ou des pictogrammes.
+
+---
+
+## 7. Énigmes
+
+### 7.1 Principes
+
+1. **Une notion nouvelle par énigme**, les précédentes en appui ; les glyphes requis sont introduits
+   dans cet ordre (§ 7.3).
+2. **≥ 2 solutions distinctes** (pas deux variantes d’un même sceau), prouvées par le solveur et
+   rejouées depuis le dessin (critère P3 de Prototype).
+3. **Un piège instructif** : la solution naïve échoue d’une façon que la lecture L1/L2 explique.
+4. Le **par** est souvent la solution la moins évidente ; le budget (§ 4.7) laisse passer toutes les solutions documentées.
+5. **Aucune exigence de qualité > 0,6**, aucune de vitesse.
+6. Collatéral présent dans chaque énigme : c’est lui, et non une règle arbitraire, qui borne la taille.
+7. Objectifs exprimés en **états** (« allumé », « aucun chemin 4-connexe du loup au mouton »), jamais en
+   « utilise tel glyphe ».
+
+Légende des cartes : `.` sol · `"` herbe sèche · `~` eau courante (non inscriptible) · `#` mur
+(bloquant, non inscriptible) · lettres = entités (définies sous chaque carte).
+Coûts : gouttes à q = 0,6, glyphes de taille de référence (§ 4.2), arrondis par lancer.
+
+### 7.2 Les dix énigmes
+
+#### É1 — Les trois mèches · *contour = zone ; une zone ou plusieurs*
+
+```
+    a b c d e f g h i
+ 1  . . . . . . . . .
+ 2  . . . . . . . . .
+ 3  . . P . P . P . .
+ 4  . . T . T . T . .
+ 5  . . P . P . P . .
+ 6  . . . . . . . . .
+ 7  . . . . . . . . .
+ 8  . . . . . . . . .
+ 9  . . . . . . . . .
+```
+T = mèche (combustible, sec) · P = parchemin (inflammable).
+**Objectif** : 3 mèches allumées, 0 parchemin brûlé. **Glyphes** : Feu. **Budget** 26 · **par** 14.
+
+| Solution | Sceau | Encre |
+|---|---|---|
+| A — une bande | `○5[Feu²]` : bande c4–g4 (hauteur 1,5, déborde de 25 % sur les parchemins : sous 50 %) | 11 + 2,8 = **14** |
+| B — trois foyers | 3 × `○1[Feu²]` (un ou trois lancers) | 3 × 7,5 → **23 à 24** |
+
+Piège : un rectangle c3–g5 « pour être sûr » brûle 6 parchemins (L2 les liste). Notion : les cases
+vides d4, f4 ne coûtent presque rien ; trois petits contours coûtent plus qu’un long (périmètre).
+La lecture montre les parchemins à 25 % : « limite » non franchie.
+
+#### É2 — Le brasero trempé · *taille relative du glyphe = force*
+
+```
+    a b c d e f g h i
+ 1  # # # # # # # # #
+ 2  # . . . . . . . #
+ 3  # . . . . . . . #
+ 4  # . . . . . . . #
+ 5  # . . S B S . . #
+ 6  # . . . . . . . #
+ 7  # . . . . . . . #
+ 8  # . . . . . . . #
+ 9  # # # # # # # # #
+```
+B = brasero, bûches `mouille` (Feu ≥ 3 pour sécher et allumer) · S = sac de grain (inflammable).
+**Objectif** : brasero allumé, sacs intacts. **Glyphes** : Feu, Vent. **Budget** 18 · **par** 9.
+
+| Solution | Sceau | Encre |
+|---|---|---|
+| A — glyphe grand | `○1[Feu³]` en e5 : glyphe de 1,2 c dans un contour de 1,5 c (80 % → grand) | **9** |
+| B — sécher, puis allumer | lancer 1 `○1[Vent²]` (sèche) ; lancer 2 `○1[Feu²]` | 7 + 8 = **15** |
+| C — (revisite, après É6) double contour | `⊚1[Feu²]` → force 3 | **15** |
+
+Piège : un Feu moyen « siffle » (L3 si connu : « mouillé : il faudrait 3 ») ; une bande d5–f5 avec un
+grand Feu brûle les sacs. Notion : la force ne dépend pas de la taille de la zone mais de la **part**
+que le glyphe en occupe.
+
+#### É3 — La dalle · *Élan : vecteur, poids, diagonales*
+
+```
+    a b c d e f g h i
+ 1  # # # # # # # # #
+ 2  # . . . . . . . #
+ 3  # . . . . . . . #
+ 4  # . . . . . . . #
+ 5  # . . . . . . . #
+ 6  # . K . R . O . #
+ 7  # # # # # # # # #
+ 8  # # # # # # # # #
+ 9  # # # # # # # # #
+```
+K = caisse (mobile, poids 2) · R = rocher (mobile, poids 3) · O = dalle (s’abaisse sous poids ≥ 2).
+**Objectif** : la dalle abaissée. **Glyphes** : Élan (+ Feu, Vent connus). **Budget** 28 · **par** 12.
+
+| Solution | Sceau | Encre |
+|---|---|---|
+| A — pousser le rocher | `○1[Élan³] →E 2` sur e6 (Élan grand) | 4,7 + 3,1 + 3,3 → **12** |
+| B — contourner avec la caisse | lancer 1 `○1[Élan²] →NE 2` (c6 → e4) ; lancer 2 `→SE 2` (e4 → g6) | 11 + 11 = **22** |
+| B′ — en orthogonal | N 1, E 4, S 1 : trois lancers | ≈ 30 (hors budget) |
+
+Piège : pousser la caisse vers l’est : elle s’arrête en d6 contre le rocher (fantôme rouge en L1). Élan
+moyen sur le rocher : `trop-lourd` (« poids 3 > force 2 »). Notions : l’objectif est « du poids sur la
+dalle », pas « la caisse » ; une diagonale de 2 cases coûte 2√2 ≈ 2,8 gouttes mais économise un lancer.
+
+#### É4 — Le gué · *flèche-canal, cases non inscriptibles, Inversion*
+
+```
+    a b c d e f g h i
+ 1  . . . ~ ~ ~ . . .
+ 2  . . . ~ ~ ~ . . .
+ 3  N N N ~ ~ ~ . . .
+ 4  . . . ~ ~ ~ . . .
+ 5  . . . ~ ~ ~ . . .
+ 6  . . . ~ ~ ~ . . .
+ 7  . . . ~ ~ ~ . . .
+ 8  . . . ~ ~ ~ . . .
+ 9  . . . ~ ~ ~ . . .
+```
+~ = eau courante (non inscriptible) · N = tronc 1×3 (a3–c3, mobile, poids 2, `flotte`).
+**Objectif** : un chemin 4-connexe praticable de la colonne a à la colonne i.
+**Glyphes** : Inversion (nouveau), Feu, Élan, Pierre. **Budget** 22 · **par** 14.
+
+| Solution | Sceau | Encre |
+|---|---|---|
+| A — gué de givre | `○1[Feu², Inversion] →E 3` depuis c5 : Givre sur c5, glace en d5–f5 | **15** |
+| B — le tronc | `○3[Élan²] →E 3` autour de a3–c3 : le tronc flotte en d3–f3 | 7 + 2,1 + 4,3 → **14** |
+| C — (revisite, après É6) pierre gardée | `○1[Pierre] →E 3` en c5 **et** `○1[Garde]` sur c5 | **18** |
+
+Piège : `○1[Pierre] →E 3` depuis c5 fait un gué d5–f5… et un **muret en c5** : le gué est inaccessible
+(L1 montre le muret, l’objectif reste rouge). Notion : la zone reçoit aussi la matière ; un contour ne
+peut pas se poser sur l’eau, une flèche si.
+
+#### É5 — Le four, la roue et la jardinière · *intersection = mélange*
+
+```
+    a b c d e f g h i
+ 1  # # # # # # # # #
+ 2  # . . . . . . . #
+ 3  # . . . . . . . #
+ 4  # . . . X . . . #
+ 5  # . . F W J . . #
+ 6  # . . . . . . . #
+ 7  # . . . . . . . #
+ 8  # . . . . . . . #
+ 9  # # # # # # # # #
+```
+F = four (combustible) · W = roue (`grippe` : Vapeur ≥ 2) · J = jardinière (`graine`) ·
+X = tonneau de poudre (Feu : explose, échec ; Eau : ruiné, échec).
+**Objectif** : four allumé, roue libre, graine poussée, poudre intacte.
+**Glyphes** : Feu, Eau. **Budget** 27 · **par** 17.
+
+| Solution | Sceau | Encre |
+|---|---|---|
+| A — deux bandes chevauchantes | `○2[Feu²]` sur d5–e5 ∩ `○2[Eau²]` sur e5–f5 : Feu en d5, **Vapeur 2** en e5, Eau en f5 | **17** |
+| B — trois zones | `○1[Feu]` d5, `○1[Eau]` f5, `○1[Feu, Eau]` e5 (mélange dans un contour) | **22** |
+| C — trois lancers | idem en trois fois | 8 + 7 + 9 = **24** |
+
+Piège : une seule bande d5–f5 `[Feu, Eau]` : Vapeur partout, le four ne s’allume pas (la Vapeur
+n’allume rien), la graine n’est pas arrosée. Un contour 3×2 attrape le tonneau. Notion : le
+chevauchement est une **intersection** ; ce qui n’est que d’un côté garde sa matière.
+
+#### É6 — L’enclos · *bord vs intérieur, 4-connexité, différence*
+
+```
+    a b c d e f g h i
+ 1  L . . . . . . . .
+ 2  . . . . . . . . .
+ 3  . . . . . . . . .
+ 4  . . . . M . . . .
+ 5  . . . M . M . . .
+ 6  . . . . . . . . .
+ 7  . . . . . . . . .
+ 8  . . . . . . . . .
+ 9  . . . . . . . . .
+```
+L = loup (immobile pendant l’énigme) · M = mouton endormi (`vivant`).
+**Objectif** : aucun chemin 4-connexe du loup à un mouton ; aucun mouton déplacé.
+**Glyphes** : Bord, Garde (nouveaux), Pierre. **Budget** 33 · **par** 17.
+
+| Solution | Sceau | Encre |
+|---|---|---|
+| A — losange | `◇13[Pierre, Bord]` centré e5 : murets sur les 8 cases \|dx\|+\|dy\| = 2 ; ils ne se touchent que par les coins, mais le 4-voisinage ne passe pas | 12,8 + 2,0 + 1,4 → **17** |
+| B — carré | `□25[Pierre, Bord]` c3–g7 : 16 murets | 17,7 + 3,4 → **22** |
+| C — plein moins gardé | `□25[Pierre]` c3–g7 ∩ `○9[Garde]` d4–f6 | 17,7 + 2 + 9,2 + 1,6 → **31** |
+
+Piège : `□9[Pierre, Bord]` d4–f6 : le bord passe **sur** les moutons d5, f5, e4 → `pierre-occupee`,
+trois brèches. Notions : bord (8 cases) contre intérieur (5) ; le losange, plus petit que le carré,
+suffit grâce au 4-voisinage ; l’anneau peut s’obtenir par **différence**.
+
+#### É7 — Le coupe-feu · *propagation, connexité, plusieurs voies*
+
+```
+    a b c d e f g h i
+ 1  # # # # # # # # #
+ 2  # " " R R " " " #
+ 3  # " " " " " " " #
+ 4  # " " " " " " " #
+ 5  # " " " " " " " #
+ 6  # " " " " " " " #
+ 7  # " " Q Q " " " #
+ 8  # " " Q Q " " " #
+ 9  # # # # # # # # #
+```
+R = ronces (inflammables) · Q = moulin 2×2 (bois, inflammable).
+**Objectif** : ronces détruites ; moulin intact. **Glyphes** : Sève (nouvelle), et tout le connu.
+**Budget** 28 · **par** 11.
+
+| Solution | Sceau | Encre |
+|---|---|---|
+| A — flétrir | `○2[Sève, Inversion]` sur d2–e2 : Flétrissure, les ronces tombent en poussière, aucun feu | **11** |
+| B — garder le moulin | `○4[Garde]` sur d7–e8 + `○2[Feu²]` sur d2–e2 : tout le pré brûle, pas le moulin | **16** |
+| C — coupe-feu | `○2[Feu²]` sur d2–e2 + `○1[Eau] →E 6` depuis b5 : la ligne 5 mouillée coupe toute la largeur | **23** |
+
+Piège : `○2[Feu]` seul : L3 (si « le feu se propage » est validé) montre la chaîne jusqu’au moulin ;
+sinon « ? » sur les herbes voisines. Piège 2 : `○2[Sève]` sans Inversion : les ronces **envahissent** le
+pré. Notion : une composante connexe brûle entière ; on coupe un chemin, on protège un ensemble, ou on
+change de matière.
+
+#### É8 — Les deux statues · *rotation, pivot, le reflet inverse le sens*
+
+```
+    a b c d e f g h i
+ 1  # # # # # # # # #
+ 2  # . . . . . . . #
+ 3  # . S . . . . . #
+ 4  # . . . . . . . #
+ 5  # . A . . . . . #
+ 6  # . . . . . . . #
+ 7  # . S . . . . . #
+ 8  # . . . . . . . #
+ 9  # # # # # # # # #
+```
+S = statue (fixe pour l’Élan, orientée ; les deux regardent **l’est**) · A = autel.
+**Objectif** : les deux statues regardent l’autel (c3 vers le sud, c7 vers le nord), sans bouger de case.
+**Glyphes** : Tourbillon, Miroir (nouveaux). **Budget** 18 · **par** 9.
+
+| Solution | Sceau | Encre |
+|---|---|---|
+| A — deux tourbillons | `○1[Tourbillon horaire]` sur c3 + `○1[Tourbillon antihoraire]` sur c7 | **15** |
+| B — un tourbillon et son reflet | `○1[Tourbillon horaire]` sur c3 + Miroir horizontal posé sur la ligne 5 : la copie sur c7 tourne en **antihoraire** | 7,2 + 1,6 → **9** |
+
+Piège : un seul Tourbillon sur une bande c3–c7, pivot c5 : les statues **se déplacent** (en e5 et a5 —
+a5 est un mur : celle-là ne bouge pas, avertissement). Piège 2 : deux Tourbillons horaires : la statue c7
+finit tournée vers le sud, dos à l’autel — la lecture le montre avant. Notions : pivot sur l’objet pour
+tourner sans déplacer ; une symétrie axiale inverse le sens de rotation.
+
+#### É9 — La nuit de gel · *tours, Tenue, ce qui dure et ce qui se maintient*
+
+```
+    a b c d e f g h i
+ 1  # # # # # # # # #
+ 2  # . . . . . . . #
+ 3  # . . . . . . . #
+ 4  # . . P H . . . #
+ 5  # . H P P . . . #
+ 6  # . . . . . . . #
+ 7  # . . . . . . . #
+ 8  # . . . . . . . #
+ 9  # # # # # # # # #
+```
+P = pousse (`vivant` végétal, inflammable) · H = brasero éteint (combustible sec).
+**Règle de scène** : à chaque tour du monde, une pousse ni gardée ni voisine-4 d’un brasero allumé
+**gèle**. La nuit dure 3 tours (bouton Attendre).
+**Objectif** : 3 pousses vivantes après 3 tours. **Glyphes** : Tenue (nouveau), Garde, Feu.
+**Budget** 20 · **par** 10.
+
+| Solution | Sceau | Encre |
+|---|---|---|
+| A — abri durable | `○4[Garde, Tenue]` sur d4–e5 (cercle sur le coin commun) | 5,1 + 1,6 + 2,4 → **10** |
+| B — allumer les braseros | `○1[Feu²]` sur c5 + `○1[Feu²]` sur e4 : `allume` est un état **qui reste** ; c5 réchauffe d5, e4 réchauffe d4 et e5 | **15** |
+
+Piège : `○4[Garde]` sans Tenue : les pousses gèlent au 2ᵉ tour (la Garde *maintient*, elle ne
+*transforme* pas). Piège 2 : une zone de Feu qui touche une pousse la brûle. Notion : distinguer un état
+transformé (persiste) d’un état maintenu (cesse avec la zone).
+
+#### É10 — La chèvre · *Guet, relais, planifier le temps*
+
+```
+    a b c d e f g h i
+ 1  . . . . . . . . .
+ 2  . . . . . . . . .
+ 3  . . . . . . . . .
+ 4  . . . . . . . . .
+ 5  C . . . . . . . V
+ 6  # . # . . . . . .
+ 7  # . # . . . . . .
+ 8  # . # . . . . . .
+ 9  # # # . . . . . .
+```
+C = chèvre (`vivant`, poids 2, comportement `vers` le potager, une case par tour, prochain pas affiché) ·
+V = potager (i5) · enclos = b7–b8, ouverture en b6.
+**Objectif** : chèvre enfermée (aucun chemin 4-connexe vers V) avant qu’elle n’atteigne V ; potager
+intact. **Glyphes** : Guet (nouveau), Pierre, Bord, Élan. **Budget** 30 · **par** 17.
+
+| Solution | Sceau | Encre |
+|---|---|---|
+| A — piège dormant, posé tout de suite | `○1[Guet]` sur f5 ⇢ relais vers `◇13[Pierre, Bord]` centré f5. La chèvre traverse d5 (bord dormant), e5, entre en f5 : les 8 murets tombent autour d’elle | **27** |
+| B — attendre et encercler | Attendre ×5 (chèvre en f5) puis `◇13[Pierre, Bord]` centré f5 | **17** |
+| C — rabattre et fermer | Attendre ×1 (chèvre en b5) ; `○1[Élan²] →S 3` (b5 → b8) ; tour du monde : elle remonte en b7 ; `○1[Pierre]` sur b6 | 12 + 7 = **19** |
+
+Piège : un losange `[Pierre, Bord, Guet]` en un seul contour se déclenche quand la chèvre entre dans
+**d5**, case du bord : la Pierre ne se pose pas sous elle (`pierre-occupee`), elle sort par la brèche.
+Il faut séparer la détente (centre) de l’effet (bord) : c’est le relais. Piège 2 (C) : poser la Pierre
+dans le même lancer que l’Élan : la Pierre tombe **avant** le déplacement (phase 3 < phase 4) et bloque
+l’entrée. Notions : ordre des phases, prévoir un état futur.
+
+### 7.3 Progression
+
+| É | Notion | Glyphes nouveaux | Géométrie (Pédagogie G…) | Contours / sceau |
+|---|---|---|---|---|
+| 1 | contour = zone, périmètre | Feu | aire / périmètre | 1 |
+| 2 | taille relative = force | Vent | proportion | 1 |
+| 3 | translation, poids | Élan | vecteur, diagonale √2 | 1 |
+| 4 | canal, non inscriptible | Inversion, Pierre | ligne, contraire | 1 |
+| 5 | intersection | Eau | ensembles | 2 |
+| 6 | bord, différence | Bord, Garde | périmètre en cases, 4-connexité | 1–2 |
+| 7 | propagation | Sève | connexité | 2 |
+| 8 | rotation, symétrie | Tourbillon, Miroir | quart de tour, symétrie axiale | 1 + axe |
+| 9 | durée | Tenue | — (démarche : variable contrôlée) | 1–2 |
+| 10 | déclenchement, temps | Guet | planification | 2 |
+
+Glyphes **absents** des 10 énigmes : Lumière (et l’Ombre), réservés au lot suivant (miroirs, cristaux,
+guetteurs) — et Vent n’est qu’une voie secondaire en É2. Les 4 premières énigmes n’exigent qu’un contour
+par sceau (Prototype H3 tenable pour P2).
+
+---
+
+## 8. Ce qui reste des systèmes actuels
+
+| Système v1 | Verdict | Justification |
+|---|---|---|
+| Cercle à emplacements, anneau ordonné, adjacences, harmonies/conflits | **Abandonné** | remplacés par la géométrie : chevauchements, ensembles. Les conflits d’adjacence étaient invisibles ; un chevauchement se voit |
+| Cercles simple / double / étoilé | **Transformé** | le contour libre ; le cercle double devient le **double contour** (+1 force) |
+| Stabilité 0–100 (stable / instable / échec) | **Transformé** | réduite à la qualité du geste, en trois paliers ; l’**échec total** disparaît (le brief interdit de punir le geste) |
+| Tête du sceau | **Abandonné** | l’ordre et la position des glyphes ne comptent pas (sauf pivot et axe, visibles) |
+| Ligatures | **Abandonné** | deux glyphes fusionnés cassent la reconnaissance ; le chevauchement de contours joue ce rôle |
+| Encres spéciales (argentée, ambrée, nocturne) | **Abandonné pour le prototype** | l’encre devient une longueur ; une « encre de scène » (qui s’efface après 2 tours, qui ne prend que sur la pierre…) est une piste pour Univers (*La Craie*) |
+| Météo du jour (bonus aléatoire) | **Transformé** | en **conditions de scène** fixes : vent dominant (+2 cases aux canaux de Vent), pluie (inflammables `mouille`), brouillard (cases non inscriptibles) ; plus de bonus tiré au sort |
+| Éléments, inversions, fusions (`elements.ts`) | **Gardé, réduit** | 6 matières, 6 contraires, 11 fusions ; Son/Silence/Résonance/Chant abandonnés (non visuels, vocabulaire) |
+| Réactions à étiquettes (`reactions.ts`, première règle qui correspond, découvertes) | **Gardé, adapté** | par case et par entité, + propagation 4/8, + `bloque` ; catalogue à réduire à ~40 règles |
+| Formes (Rayon, Sphère, Rempart, Courant) | **Transformé** | Rayon → flèche-canal ; Sphère → le contour ; Rempart → Pierre + Bord ou canal ; Courant → Eau + flèche + Tenue |
+| Vecteurs (Élan, Attraction, Ascension, Spirale) | **Transformé** | Élan + flèche (pousser et attirer, puisqu’il n’y a pas de lanceur) ; Spirale → Tourbillon (rotation) ; Ascension abandonnée (pas de relief) |
+| Modulateurs (Amplification, Atténuation) | **Transformé** | taille relative du glyphe |
+| Persistance, Éphémère, Ancrage | **Transformé** | instantané par défaut, Tenue = 3 tours ; la permanence vient des états transformés |
+| Seuil | **Transformé** | Guet + relais |
+| Liaison | **Abandonné** | deux matières dans un contour, ou chevauchement |
+| Miroir (sur soi) | **Transformé** | il n’y a plus de « soi » : Miroir = symétrie axiale |
+| Équilibre | **Abandonné** | plus de pénalités de conflit à diviser |
+| Voile (illusion), Mémoire, Temps (différé) | **Abandonnés** | Voile : hors du système matériel (à rouvrir si Univers en fait un thème) ; Mémoire → calques du grimoire ; Temps → Guet/Tenue |
+| Interdit (ancrer dans le vivant), transgression | **Abandonné comme mécanique** | remplacé par des règles physiques douces : le vivant s’écarte du Feu et de la Vapeur, la Pierre ne se pose pas sur lui, rien ne le blesse. Le thème du consentement relève d’Univers |
+| Duels (`duel.ts`, COUNTERS) | **Reporté, transformé** | piste : la **joute de calques** — le sceau adverse apparaît sur la grille avec un tour d’avance (lecture visible) ; on le contre par annulation (contraire en chevauchement), Garde, ou en déplaçant ce qu’il vise. Excellent exercice de lecture ; pas dans le prototype |
+| Solveur (`solver.ts`) | **Gardé, réécrit** | même architecture (coût uniforme, élagage) sur `SortLu` : zones tirées d’une bibliothèque de formes canoniques (§ 9.3) |
+| Générateur, partage (`generator.ts`, `share.ts`) | **Gardés** | défis générés et sorts/énigmes partagés au format `SortLu` |
+| Signatures de sort | **Gardé** | signature = (matières, opérateurs, structure : canal / chevauchement / reflet / relais) ; sert au carnet et à la médaille « inventif » |
+| Maîtrise (niveau 3 : −1 encre), virtuosité, outils | **Transformés / abandonnés** | la maîtrise se lit dans le tracé net (−20 %) ; outils abandonnés |
+| Commissions, savoir, rangs, réserve d’encre, récolte | **Hors siège / abandonnés pour le prototype** | progression : Pédagogie ; économie globale : décision D6 |
+
+---
+
+## 9. Rejouabilité et créativité
+
+### 9.1 Récompenser sans prescrire
+
+La v1 donnait la 3ᵉ étoile à l’encre minimale : une seule solution « vraie ». Ici, **quatre médailles
+indépendantes**, dont aucune ne bloque la suite et qu’aucune solution ne cumule toutes en général :
+
+| Médaille | Critère | Ce qu’elle valorise |
+|---|---|---|
+| **Économe** | encre ≤ par | géométrie du coût |
+| **Juste** | justesse ≥ 80 % : cases touchées qui ont changé d’état ou portent un objectif / cases touchées | précision, pas d’arrosage |
+| **Sobre** | un seul lancer | composition dans un sceau |
+| **Inventif** | une solution dont la **signature** n’est pas parmi les approches répertoriées de l’énigme | création |
+
+Exemple É7 : A (flétrir) est économe, juste et sobre ; C (coupe-feu) n’est rien de tout cela, mais
+c’est la seule qui sauve le pré — une énigme « bis » facultative peut l’exiger. É10 : A est sobre et
+« prévoyant », B est économe.
+
+Le carnet affiche « **approches trouvées : 2 / 3 connues** » par énigme, sans les décrire : une
+invitation à revenir, pas une liste à cocher.
+
+### 9.2 Créer
+
+- **Atelier libre** : une grille-bac à sable avec toutes les matières du monde, encre illimitée, où
+  chaque règle déclenchée nourrit le carnet.
+- **Grimoire personnel** : nommer ses sceaux ; les reposer en calque (§ 3.7).
+- **Énigmes inversées** : on montre l’état final, le joueur trouve un sceau qui y mène (le solveur
+  vérifie).
+- **Défis à contrainte** générés (`generator.ts`) : « sans Feu », « un seul contour », « ≤ 12 gouttes »,
+  « aucune case inutile ».
+- **Partage** : un sceau ou une énigme créée s’échange en code (`share.ts`) ; le solveur prouve qu’une
+  énigme partagée est faisable et calcule son par.
+
+### 9.3 Garantir la pluralité (outillage)
+
+Le solveur explore `SortLu`, pas le dessin. Bibliothèque de zones : cercles (centrés sur case ou coin,
+13 rayons utiles), carrés et rectangles alignés, losanges, bandes 1×n dans les 4 orientations, avec leur
+encre de référence (§ 4.2). Pour chaque énigme, le test exige **≥ 2 signatures de solution distinctes**
+dans le budget, et vérifie que la solution naïve documentée échoue. Ordre de grandeur : ~2 000 zones ×
+~60 contenus utiles par énigme, élagage par « ne touche aucune entité ni case d’objectif » : quelques
+dizaines de milliers d’états, < 1 s.
+
+---
+
+## 10. Dépendances
+
+### Envers Interaction (INTERACTION.md)
+
+| Je demande | Pourquoi | État |
+|---|---|---|
+| Règle des **50 %** et cases limites affichées | § 1.3 | **accord** (leur § 3.2) |
+| Boîte de contour ≥ 1,5 c ; glyphe ≤ boîte du contour hôte | base des coûts § 4.2 | accord |
+| Taille du glyphe en **3 paliers relatifs** au contour | force § 4.4 | **j’adopte leur C10** |
+| Exception « Miroir hors contour = axe » (ou type d’élément « axe ») | § 1.6 | **friction** : leur pipeline le lit « flottant » |
+| Chiralité de la spirale comme paramètre | Tourbillon | friction légère avec C1 (miroir) : la lecture l’affiche |
+| Qualité q par élément (glyphe, contour, flèche) | § 4.5 | accord ; **pas de surcoût d’encre ×1,1 au tampon** (désaccord § 4.1) |
+| Encre mesurée sur l’élément **nettoyé** (DP ε 0,1 / 0,15 c ; gabarit × taille ; flèche redressée) | § 4.1 | à confirmer |
+| Matrice de confusion sur les 14 formes retenues, paires du § 2.2 en priorité | | demandé |
+| Plusieurs contours par sceau (≤ 4), double contour reconnu | § 1.4, § 1.7 | à confirmer |
+| Flèche : longueur en **cases entières** ; queue dans un contour ; pointe dans un autre = relais | § 1.5 | accord partiel (ils laissaient la demi-case ouverte) |
+
+### Envers Pédagogie (PEDAGOGIE.md)
+
+- Ordre d’introduction des glyphes compatible avec § 7.3 ; les sorts canoniques du § 3.6 comme
+  « phrases toutes faites » et paires minimales.
+- Niveaux d’estompage qui pilotent la **lecture L3** (§ 6) ; format des hypothèses du carnet = règles
+  de réaction (« Feu + herbe → brûle, et ça se propage »).
+- **Coût des glyphes** : Pédagogie supposait un coût **fixe** ; je le rends **proportionnel à la taille**,
+  faute de quoi chacun dessinerait « grand » (force 3 gratuite). [Friction]
+- Grille 9×9 au lieu de 10×10 (A–J) dans leurs exemples. [Friction mineure]
+- Validation du rembobinage gratuit et des médailles indépendantes.
+
+### Envers Univers (UNIVERS.md)
+
+- Noms définitifs des 14 glyphes et des matières inversées ; justification diégétique de : encre =
+  longueur, cases non inscriptibles (eau courante, verre, brouillard), double contour, Miroir.
+- Arbitrage du vivant : je propose « on ne blesse pas, on écarte » (§ 8) ; à habiller.
+- Iconographie qui évite le « cercle plein de signes » (WHA) alors que l’isopérimétrie favorise le
+  cercle (§ 4.3) : contours de carte, losanges de bornage, bandes.
+- Lumière séparée du Feu (désaccord avec leur « Feu = chaleur et lumière »).
+
+### Envers Prototype (PROTOTYPE.md)
+
+- `SortLu` (§ 1.8) comme interface entre `read.ts` et `simulate.ts` ; règles en données (format § 5.4).
+- Rastérisation par échantillonnage 16 × 16 entier (§ 1.3) au lieu du centre (leur § 3.4) ; fixtures dorées.
+- Sceaux à plusieurs contours à partir de P3 (H3 révisée).
+- Solveur sur bibliothèque de zones (§ 9.3) ; test « ≥ 2 signatures distinctes » par énigme.
+- Pour P2 : 6 glyphes et ~15 règles = Feu, Eau, Vent, Pierre, Élan, Inversion et les règles d’É1–É4.
+
+---
+
+## 11. Risques
+
+| # | Risque | Prob. | Impact | Parade |
+|---|---|---|---|---|
+| R1 | La règle des 50 % surprend aux bords (« j’ai entouré la torche ! ») | forte | moyen | aperçu des cases pendant le tracé, cases limites avec %, poignées de redimensionnement, annulation gratuite |
+| R2 | Trop de règles pour le public visé (12 phrases + table de fusions) | moyenne | fort | introduction une notion par énigme ; fusions découvertes, jamais exigées avant É5 ; L3 en début de parcours |
+| R3 | Confusion Feu / Eau au doigt (paire la plus fréquente) | moyenne | fort | formes très contrastées (zigzag aigu / vague ronde), matrice de confusion avant de figer ; repli : échanger avec une primitive plus distincte |
+| R4 | Propagation illisible (incendies en chaîne) | moyenne | moyen | 4-voisinage, pas animés, explication par case, max 16 pas |
+| R5 | Solutions non prévues trop bon marché (grand contour + petit glyphe) | forte | moyen | collatéral dans chaque énigme, solveur qui cherche le par réel, budgets recalculés en test |
+| R6 | Miroir et relais trop abstraits | moyenne | moyen | arrivent en É8 et É10, avec une solution sans eux à chaque fois |
+| R7 | L’isopérimétrie pousse au cercle → icône WHA | moyenne | moyen (image) | scènes rectilignes, bandes et losanges rentables, habillage Univers |
+| R8 | Glyphe « grand » dans une case d’1,5 c inconfortable au téléphone | forte | moyen | loupe d’écriture (Interaction), double contour comme autre voie vers la force 3 |
+| R9 | Chiralité du Tourbillon mal lue (écriture en miroir) | faible | faible | flèche de rotation en L1 ; deux sens disponibles en tampon |
+| R10 | Multi-contours trop lourds pour la segmentation | moyenne | fort | É1–É4 à un contour ; repli : un contour + flèches, les intersections passent par « deux matières dans un contour » |
+
+---
+
+## 12. Décisions à trancher par le porteur du projet
+
+| # | Décision | Options | Recommandation |
+|---|---|---|---|
+| D1 | **Taille de grille** | 8×8 · **9×9** · 10×10 · variable | **9×9** fixe (case et ligne centrales, symétries, losanges) ; murs pour réduire la zone utile. 8×8 seulement si la mesure P0 sur téléphone l’impose |
+| D2 | **Case dans la zone** | centre de case · **≥ 50 % d’aire** · tout recouvrement | **50 %** (accord Interaction) : intuitif, plancher de taille naturel |
+| D3 | **Mesure de l’encre** | longueur brute · **longueur du trait nettoyé** · forfait par glyphe | **trait nettoyé** : garde la géométrie (périmètre) sans punir le tremblement ni dépendre de l’appareil |
+| D4 | **Source de la force** | **taille relative du glyphe** · taille absolue en cases · glyphe d’amplification | **taille relative** (3 paliers, contrainte Interaction) + double contour |
+| D5 | **Lecture des conséquences** | aucune · **règles validées au carnet** · toutes | **validées** : respecte le « savoir dans la tête » et le déterminisme |
+| D6 | **Économie globale d’encre** | réserve + récolte + fabrication (v1) · **budget par énigme seul** | **budget seul** pour le prototype ; une ressource de monde pourra revenir si Univers la justifie |
+| D7 | **Rembobinage après lancement** | interdit · **gratuit, encre jugée sur la solution finale** | **gratuit** : la démarche expérimentale ne doit rien coûter |
+| D8 | **Sceaux multi-contours** | un contour par lancer · **jusqu’à 4** | **jusqu’à 4**, introduit en É5 : intersection et différence sont la meilleure géométrie du jeu |
+| D9 | **Miroir** | absent · **un axe, copie gratuite** · deux axes (4 copies) | **un axe**, copie gratuite ; deux axes plus tard en défi |
+| D10 | **Propagation** | 1 case par tour · **jusqu’à stabilité dans le tour** | **stabilité** (connexité, pas réflexes) ; le temps sert aux créatures, Tenue, Guet |
+| D11 | **Duels** | supprimés · **reportés en « joute de calques »** · portés tels quels | **reportés** : bonne pratique de lecture, mais pas au prototype |
+| D12 | **Effet de la qualité** | aucun · **tremblé −1 force / net −20 % encre** · stabilité continue | **paliers** : visibles, explicables, jamais bloquants (tampon = 0,6) |
+
+---
+
+## Annexe A — provenance des chiffres
+
+Couvertures et périmètres du § 4.2 : échantillonnage (24 × 24 points par case) de cercles centrés sur un
+centre ou un coin de case (rayons minimaux : 1,05 → 5 cases ; 1,47 → 9 ; 2,04 → 13 ; 3,18 → 37 ; sur un
+coin : 0,81 → 4 ; 2,16 → 16), calcul direct pour rectangles (retrait 0,29 c : 2(w + h) − 2,34) et bandes
+(2n + 1). Coûts des énigmes : somme des coûts de référence, arrondie au supérieur par lancer. Ces valeurs
+servent de fixtures au test de rastérisation (Prototype P2) et doivent être recalculées par le solveur.
