@@ -1,0 +1,102 @@
+# Refonte v2 — Synthèse du conseil et arbitrages
+
+Coordination du conseil. Ce document fait autorité quand deux sièges se contredisent. Il ne remplace
+pas les documents des sièges : il dit lequel l'emporte, et pourquoi.
+
+| Siège | Document | Taille |
+|---|---|---|
+| Magie & systèmes | [MAGIE.md](MAGIE.md) | grille, 14 glyphes, grammaire d'ensembles, économie, monde, 10 énigmes |
+| Pédagogie & progression | [PEDAGOGIE.md](PEDAGOGIE.md) | compétences, boucle N0–N4, cours, carnet, évaluation furtive, première heure |
+| Univers & narration | [UNIVERS.md](UNIVERS.md) | diagnostic WHA, 4 univers notés, bible *Les Arpenteurs* |
+| Interaction & reconnaissance | [INTERACTION.md](INTERACTION.md) | pipeline $Q, qualité, patrons, timbre, entrées, accessibilité, protocole de test |
+| Technique & prototype | [PROTOTYPE.md](PROTOTYPE.md) | inventaire du code, architecture `src/v2/`, tests, jalons P0–P5, go/no-go |
+
+---
+
+## 1. Ce sur quoi les cinq sièges s'accordent
+
+- **Le sceau, c'est la carte.** On dessine sur la grille de la scène ; la scène *est* la carte (vue du
+  dessus). Contour = zone, glyphes = quoi, flèche = vers où.
+- **Rien de ce qui a un sens ne dépend d'une information invisible** (ordre ou sens des traits, vitesse,
+  pression). Tracé, timbre et clavier produisent des sorts identiques.
+- **Seuls les glyphes sont classés** par la reconnaissance ; le contour et la flèche sont *mesurés*
+  géométriquement. La classe d'un glyphe est invariante en rotation et en taille ; orientation, taille
+  et position sont extraites comme paramètres.
+- **La qualité de tracé ne change jamais quel glyphe ni quelles cases.** Elle joue sur l'économie, par
+  paliers visibles.
+- **Budget d'encre par énigme, rembobinage gratuit**, pas de réserve globale au prototype : la démarche
+  expérimentale ne doit rien coûter.
+- **Les cours enseignent des sorts nommés et la grammaire, jamais le sens d'un glyphe isolé** ; le monde
+  donne les glyphes sans étiquette ; chaque glyphe apparaît dans une paire de sorts nommés qui ne
+  diffèrent que par lui.
+- **Carnet validé par pages** (3–4 glyphes), nouvelle observation exigée après un échec : la force brute
+  coûte plus cher que le raisonnement.
+- **Pas d'interdit hérité de *Witch Hat Atelier*** : remplacé par une règle physique douce sur le vivant
+  (§ 2, A9).
+- **Prototype isolé** dans `src/v2/` avec son propre point d'entrée, la 0.6 reste jouable à côté.
+
+## 2. Arbitrages entre sièges
+
+| # | Point de friction | Positions | Arbitrage | Raison |
+|---|---|---|---|---|
+| A1 | **Taille de grille** | Magie 9×9 ; Interaction 8×8 sur téléphone ; Pédagogie raisonnait en 10×10 | **9×9 logique**, loupe d'écriture sur téléphone ; repli **7×7** (pas 8×8) si la mesure P0 sur l'appareil de référence donne < 6 mm par case avec loupe | La case centrale porte les symétries, les pivots et les axes — c'est de la géométrie enseignée. Une grille paire n'a pas de centre. Le repli garde un centre. Tous les docs passent en 9×9 |
+| A2 | **Quand une case est dans la zone** | Magie et Interaction : ≥ 50 % d'aire ; Prototype : centre de case | **≥ 50 % d'aire**, calcul en entiers (Prototype garde ses unités 1/64 de case), cases limites (40–60 %) signalées à la lecture | Deux sièges sur trois, plus intuitif, et donne un plancher de taille naturel. Le surcoût de calcul est négligeable sur 81 cases |
+| A3 | **Encre** | Brief : longueur réelle ; Magie : trait lu et nettoyé, glyphe proportionnel à sa taille ; Interaction : longueur canonique ; Prototype : proportionnelle + taille minimale ; Pédagogie supposait un forfait | **Contour et flèche : longueur du trait nettoyé** (lissé, le tremblement ne coûte rien). **Glyphes : longueur canonique × palier de taille** (3 paliers, ceux qui donnent la force) ; sous la taille plancher, le glyphe n'est pas lu. Tracé net : −20 % | Garde la géométrie (périmètre = coût, aire = effet) là où elle enseigne ; empêche d'écrire minuscule ; ne punit ni le tremblement ni l'appareil. C'est une évolution assumée du brief (décision 2) |
+| A4 | **Force** | Magie : taille du glyphe relative au contour, 3 paliers | Adopté. Le palier se voit pendant le tracé | Lisible, et cohérent avec A3 (plus fort = plus cher) |
+| A5 | **Mode timbre** (ex-« tampon ») | Interaction : qualité 0,6 et encre ×1,1 ; Magie refuse le ×1,1 | **Qualité 0,6 fixe, encre ×1,0.** Aucun contenu n'exige une qualité > 0,6 | Le timbre n'obtient déjà jamais le rabais « net » (−20 %) : il est donc plus cher qu'un bon tracé. Un surcoût en plus punirait l'accessibilité |
+| A6 | **Lecture avant lancement** | Brief : lecture complète ; Pédagogie : « ? » pour un glyphe jamais observé, épreuves voilées ; Magie : conséquences seulement pour les règles validées au carnet | **Les cases touchées sont toujours affichées.** L'effet s'affiche pour les glyphes déjà observés ; « ? » sinon ; les **conséquences en chaîne** (réactions, propagation) seulement pour les règles validées au carnet. **Épreuves de prédiction à lecture voilée : facultatives**, réservées à la confirmation de règles | Sans cela la lecture devient un oracle et les patrons muets n'ont plus de sens. L'erreur reste explicable : le lancer, gratuit à rembobiner, montre et explique. **Exception au brief : soumise au porteur (Q3)** |
+| A7 | **Plusieurs contours par sceau** | Magie : jusqu'à 4 ; Prototype : un seul | **Jusqu'à 4, introduits à l'énigme 5** ; P2 livre d'abord un contour, P3 les opérations d'ensembles | Intersection et différence sont la meilleure géométrie du jeu ; les énigmes 1–4 n'en ont pas besoin, le phasage est donc gratuit |
+| A8 | **Glyphes de transformation** | Pédagogie en demande au moins deux ; Magie a Miroir (axe) et Tourbillon (quart de tour) + translation par flèche | **Couvert par Magie** (symétrie axiale, rotation, translation). Pas de « Double » séparé : l'agrandissement passe par la taille du contour | Évite un 15ᵉ glyphe ; la règle aire ×4 se vit déjà en redessinant plus grand |
+| A9 | **Le vivant** | Univers : « la carte ne montre pas les vivants », aucun tracé ne les vise ; Magie : « on ne blesse pas, on écarte » | **Synthèse** : le vivant n'est jamais une cible — un sort agit sur le terrain, jamais sur un être. Les êtres *réagissent au terrain* (ils s'écartent du Feu, contournent l'eau). Sur la carte, ils apparaissent comme des repères relevés, pas comme des cases ciblables | Garde les énigmes de Magie (chèvre, mouton), donne sa loi au monde, protège le jeune public |
+| A10 | **Miroir hors contour** | Magie : l'axe se pose hors de tout contour ; Interaction le lirait « flottant » | **Autorisé** : un axe est un élément de premier rang du sceau (comme un contour), pas un glyphe rattaché. Interaction ajoute la catégorie « axe » au pipeline de segmentation | Un axe *doit* pouvoir être entre deux contours, sinon la symétrie perd son sens |
+| A11 | **Chiralité du Tourbillon** | Magie : le sens de la spirale donne le sens de rotation ; Interaction : pas de paires qui ne diffèrent que par un miroir (C1) | **Une seule classe, deux gabarits** (gauche et droite) ; la chiralité est un **paramètre** mesuré, comme l'orientation d'une flèche, affiché à la lecture. Point de contrôle en P1 : si la chiralité est mal lue > 3 %, on passe à une flèche courbe | Pas de confusion de classe possible ; reste un risque de mesure, testable tôt |
+| A12 | **Âge cible** | Pédagogie : 10–13 noyau, jouable 9+ ; Univers : 10–14 + adultes | **Noyau 10–13**, jouable dès 9 ans avec voix, adultes servis par l'estompage rapide | Les deux convergent ; Pédagogie a la charge de la preuve |
+| A13 | **Candidats de reconnaissance** | Interaction : tous les glyphes ; Prototype : seulement ceux connus du joueur | **Tous les glyphes du jeu**, mais les alternatives d'ambiguïté proposées au joueur sont limitées à ceux qu'il a vus | Restreindre aux connus ferait reconnaître un glyphe jamais vu comme un glyphe connu : faux positifs silencieux |
+| A14 | **Le cercle optimal** | Magie signale que le cercle est le contour le plus économe, donc l'économie pousse vers le « cercle à signes » que l'Univers veut éviter | **On l'assume comme leçon** (isopérimétrie : à périmètre égal, le cercle couvre le plus), mais la rastérisation à 50 % rend un carré aligné presque aussi rentable, et beaucoup d'énigmes demandent des formes non circulaires (bandes, L, losanges). Aucun ornement circulaire dans la direction artistique | La découverte « le rond est le plus économe » est une victoire pédagogique, pas un cliché ; le cliché, c'est l'esthétique, et elle est de ressort Univers |
+| A15 | **Nombres à l'écran** | Pédagogie : quantités visuelles, chiffres sur demande | Adopté pour tout le prototype (encre en jauge de trait, aire en cases surlignées) | La règle ×4 se voit avant de se calculer |
+| A16 | **Vocabulaire du jeu** | Univers : « tracé », « tracé-type », « mode timbre » | **Adopté dans le texte du jeu si Q1 = *Arpenteurs*** ; les termes du brief restent dans le code et la doc technique | Dépend du choix d'univers |
+
+## 3. Ce qui reste au porteur du projet
+
+Les décisions ci-dessous changent la direction du jeu : elles ne sont pas arbitrables par le conseil.
+Les décisions de détail de chaque siège (seuils, réglages) suivent les recommandations des documents
+tant que le porteur ne dit pas autre chose.
+
+| # | Question | Recommandation du conseil |
+|---|---|---|
+| Q1 | **Univers** : *Arpenteurs* (+ greffes Craie/Épure), *Arpenteurs* purs, *La Craie*, *L'Épure* | ***Les Arpenteurs* + greffes** (66/70) ; *La Craie* si le public visé descend vers 8–11 ans |
+| Q2 | **Public** : noyau 10–13 ans (jouable 9+, adultes) | Oui |
+| Q3 | **Exception au brief sur la lecture avant lancement** (A6 : effet « ? » pour un glyphe jamais observé, épreuves voilées facultatives) | Oui |
+| Q4 | **Encre des glyphes** (A3 : longueur canonique × palier, et non longueur réelle) | Oui |
+| Q5 | **Moyens** : 1 développeur ~10 semaines ou 2 développeurs ~6 semaines ; appareils de référence (Android milieu de gamme, iPad, ordinateur + souris) | Selon disponibilité ; acquérir les appareils avant P0 |
+| Q6 | **Données de tracés d'enfants** (calibration de la reconnaissance, RGPD) | Adultes + 2–3 enfants de l'entourage avec accord parental écrit au prototype ; corpus complet avant une bêta |
+| Q7 | **Télémétrie** du test utilisateur | Locale, opt-in, export manuel ; aucune donnée envoyée à un serveur |
+| Q8 | **Sort de la 0.6** si le prototype est retenu | Archive jouable figée (`legacy/0.6/`), code retiré de `main` |
+| Q9 | **Titre du jeu** | À décider après Q1 |
+
+## 4. Plan proposé
+
+Jalons de [PROTOTYPE.md](PROTOTYPE.md), § Plan, mis à jour par les arbitrages :
+
+| Jalon | Contenu | Critère de sortie |
+|---|---|---|
+| **P0** Tracé + grille | capture souris/doigt/stylet, grille 9×9 avec loupe, rendu Canvas en calques | mesure du mm par case sur les 3 appareils (décide A1) ; 60 fps pendant le tracé |
+| **P1** Reconnaissance | $Q + filtre structurel, 14 glyphes, corpus de tracés, matrice de confusion | ≥ 90 % souris, ≥ 85 % doigt au premier coup ; **arrêt si < 80 % au doigt** ; chiralité (A11) |
+| **P2** Lecture + simulation | rastérisation 50 % en entiers, un contour, lecture avant lancement (A6), monde en 4-voisinage | tests de rastérisation sur les fixtures de MAGIE.md annexe A |
+| **P3** 10 énigmes | énigmes de MAGIE.md § 7, multi-contours dès l'énigme 5 | chaque énigme ≥ 2 solutions trouvées par le solveur et rejouées par tracé synthétisé |
+| **P4** Patrons, carnet, timbre | estompage N0–N4, carnet par pages, mode timbre (A5), première heure de PEDAGOGIE.md | partie complète de la première heure en timbre comme en tracé |
+| **P5** Test utilisateur | 10 joueurs (protocoles PEDAGOGIE.md et INTERACTION.md § 12) | critères go/no-go de PROTOTYPE.md |
+
+**À lancer tout de suite, sans attendre le code** : collecte du corpus de tracés (P1) et recrutement
+des testeurs (P5).
+
+## 5. Risques transverses
+
+| Risque | Sièges | Parade |
+|---|---|---|
+| La reconnaissance au doigt n'atteint pas 85 % | Interaction, Prototype | point d'arrêt en P1 ; redessin des paires confondues > 3 % ; gabarits personnels |
+| Le jeu se lit comme un exercice scolaire | Pédagogie, Univers | aucun chiffre par défaut, pas de quiz, cours dispensables, métier diégétique |
+| Le carnet décourage les plus jeunes | Pédagogie | 5 niveaux d'aide graduée, pages courtes |
+| Sous-texte colonial de la cartographie (*Arpenteurs*) | Univers | garde-fous d'écriture d'UNIVERS.md ; les Passeurs ont raison sur des points essentiels |
+| Proximité avec *Carto* | Univers | différenciation par la magie dessinée et la géométrie ; à surveiller en direction artistique |
+| Trop de contenu pour une petite équipe | Prototype | 10 énigmes, une seule scène (Val-Croisé, feuille 12) pour la tranche verticale |
