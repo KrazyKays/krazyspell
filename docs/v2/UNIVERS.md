@@ -88,7 +88,7 @@ Bureau qui finance les relevés veut **achever** la carte pour que plus rien ne 
 vie de ceux qui habitent les blancs.
 
 **Mécanique diégétique.**
-- *Grille* : le **carroyage** des cartes (A à H, 1 à 8). « Trace en C4 » est une phrase de métier.
+- *Grille* : le **carroyage** des cartes (colonnes a à i, lignes 1 à 9 : grille 9×9 arbitrée en A1). « Trace en c4 » est une phrase de métier.
   Chaque scène est une **feuille** de l’Atlas.
 - *Position / forme / taille* : un contour sur une carte délimite une zone réelle ; l’agrandir, c’est
   agrandir l’effet. L’**échelle** devient un savoir du monde.
@@ -122,7 +122,7 @@ dans leur lit. C’est aussi la fin de tout imprévu, et l’on décide de la vi
 blancs sans leur demander. Les enjeux sont concrets (un village inondé par une erreur de carte) puis
 politiques (qui a le droit de dessiner un lieu habité ?).
 
-**Ton et public.** Récit d’expédition, émerveillement, humour d’équipe. 10-14 ans et adultes : la
+**Ton et public.** Récit d’expédition, émerveillement, humour d’équipe. Noyau 10-13 ans, jouable dès 9, adultes (A12) : la
 carte parle aux deux (trésor, exploration ; géographie, pouvoir).
 
 **Esthétique.** Vue du dessus **comme une carte** : papier grainé, aquarelle, encre sépia, couleurs
@@ -293,16 +293,29 @@ description » ; les Passeurs disent « le pays se laisse décrire par politesse
 **Règle d’or du monde** (sert la décision 3 du brief) : *la carte fait ce que tu as tracé, pas ce que
 tu voulais.* Une carte fausse fait advenir un terrain faux.
 
-**Ce que la carte ne montre pas** : les êtres vivants. On ne cartographie ni les gens, ni les bêtes,
-ni les arbres un par un (on dessine « un bois », pas « cet arbre »). Donc **aucun tracé n’agit
-directement sur un être vivant**. Ce n’est pas un interdit moral : c’est une propriété des cartes. Une
-haie peut arrêter un troupeau, un gué peut faire traverser quelqu’un, mais personne ne « vise » une
-personne. Les jeunes joueurs sont protégés, et l’interdit à la WHA disparaît.
+**Loi du vivant : la carte relève le terrain, pas les êtres** (alignée sur l’arbitrage A9). Une
+carte décrit des sols, des eaux, des murs, des cultures, des bois : tout cela est du **terrain**, et un
+tracé agit sur le terrain. Les bêtes et les gens n’y figurent que comme **repères relevés** : le berger
+note « troupeau, pré communal, ce matin », comme on note un point de vue. Un repère se lit, il ne se
+**cible** pas : on ne peut pas tracer « sur » un être, seulement sur le sol où il se tient. Les êtres,
+eux, **réagissent au terrain** : ils s’écartent du Feu ou de la vapeur, contournent l’eau, ne se laissent
+pas emmurer (la Pierre ne se pose pas sous leurs pieds), suivent un chemin quand on en ouvre un. Une
+haie arrête un troupeau, un gué fait traverser quelqu’un ; rien ne blesse. Ce n’est pas un interdit
+moral mais une propriété des cartes, connue de tous : les jeunes joueurs sont protégés, l’interdit
+à la WHA disparaît, et les énigmes de Magie (moutons, chèvre, pousses) restent jouables.
+
+Cas limites, à écrire ainsi : les **végétaux cultivés** (pousses, semis, ronces) sont du terrain,
+on peut les inclure dans une zone ; les **animaux** sont des repères mobiles dont la carte montre le
+prochain pas (la flèche fantôme de Magie § 5.6 est, dans le monde, la « trace de passage » que les
+bergers dessinent). Voir §9 pour le seul cas qui frotte encore (Élan sur la chèvre, É10-C).
 
 ### 5.2 Géographie
 
 L’Atlas est découpé en **feuilles** numérotées. Chaque feuille est une scène du jeu, avec son
-carroyage de 8×8 à 10×10 cases selon la décision du siège Magie.
+carroyage de 9×9 cases (a–i / 1–9, A1), avec la case centrale e5 comme point de visée.
+Les énigmes se jouent sur des **feuilles de détail** (grande échelle) rattachées à une feuille
+d’ensemble : la feuille 12 (Val-Croisé) a ses feuilles 12-a à 12-j (§5.15). C’est aussi la porte
+d’entrée de la compétence d’échelle G4 de Pédagogie.
 
 - Au centre, **Méridienne**, la capitale, bâtie sur le méridien d’origine de l’Atlas.
 - Au sud, les **Feuilles basses** : vallées agricoles relevées depuis longtemps, avec des cartes
@@ -353,14 +366,14 @@ carroyage de 8×8 à 10×10 cases selon la décision du siège Magie.
 
 Chaque personnage a **une fonction pédagogique principale**. Le siège Pédagogie peut les réaffecter.
 
-| Personnage | Rôle dans le récit | Fonction pédagogique | Famille enseignée (proposition) |
+| Personnage | Rôle dans le récit | Fonction pédagogique | Glyphes qu’il ou elle porte (sorts nommés en cours, ou gestes) |
 |---|---|---|---|
-| **Aube Ferrandière** (52 ans), cheffe de levé | dirige la compagnie, pragmatique, chaleureuse, sans secret | **Démontre** : exemples résolus, tracés-types propres, patron complet à copier | Zones (contour, trait, repère) |
-| **Joachim « Jo » Vernet** (35 ans), porte-mire et calculateur | sceptique, maniaque de la mesure, drôle malgré lui | **Fait expérimenter** : « change une seule chose à la fois », prédis puis vérifie | Modificateurs |
+| **Aube Ferrandière** (52 ans), cheffe de levé | dirige la compagnie, pragmatique, chaleureuse, sans secret | **Démontre** : exemples résolus, tracés-types propres, patron complet à copier | contour, Feu, Eau, Pierre (sorts nommés des cours : *Étincelle*, *Brasier*, *Muret*) |
+| **Joachim « Jo » Vernet** (35 ans), porte-mire et calculateur | sceptique, maniaque de la mesure, drôle malgré lui | **Fait expérimenter** : « change une seule chose à la fois », prédis puis vérifie | Halage (Élan), Pivot (Tourbillon), Pliure (Miroir) : tout ce qui se mesure |
 | **Pia Lestrade** (14 ans), aide-dessinatrice depuis deux ans | enthousiaste, rapide, imprécise ; jamais rivale | **Fait rater** : ses erreurs montrent les confusions fréquentes (contour trop grand, flèche à l’envers, encre épuisée) que le joueur diagnostique | — (erreurs exemplaires) |
 | **Sacha** (10 ans), enfant de la cuisinière | curieux·se, suit partout, genre non précisé | **Questionne** : « pourquoi là ? », « et si c’était plus petit ? » ; le joueur doit expliquer (effet d’apprentissage par l’explication) | — |
-| **Ilse Marrot** (78 ans), ancienne dessinatrice, retirée à Val-Croisé | a tracé la carte fausse de Val-Croisé il y a quarante ans, le **dit dès la première rencontre** ; trace au normographe à cause d’un tremblement | **Incarne l’erreur** comme apprentissage et le **mode tampon** comme outil digne | Éléments (Eau en premier) |
-| **Ném** (âge inconnu, vers la trentaine), Passeur·e | guide dans la Marge ; parle peu notre langue au début, **montre par gestes** | **Transmet sans étiquette** : patrons par geste, contexte comme seul indice ; la connaissance passe dans la tête du joueur | Directions |
+| **Ilse Marrot** (78 ans), ancienne dessinatrice, retirée à Val-Croisé | a tracé la carte fausse de Val-Croisé il y a quarante ans, le **dit dès la première rencontre** ; trace au normographe à cause d’un tremblement | **Incarne l’erreur** comme apprentissage et le **mode tampon** comme outil digne | Négatif (Inversion), Épingle (Tenue) : elle a gravé des plaques en négatif |
+| **Ném** (âge inconnu, vers la trentaine), Passeur·e | guide dans la Marge ; parle peu notre langue au début, **montre par gestes** | **Transmet sans étiquette** : patrons par geste, contexte comme seul indice ; la connaissance passe dans la tête du joueur | les glyphes **trouvés** de la Marge (lot suivant) ; à l’acte 1, des Passeurs de passage à Val-Croisé préfigurent son rôle (Réserve, Pousse) |
 | **Aurèle Battant** (60 ans), commissaire du Bureau à l’Achèvement | adversaire honnête ; enfant, sa caravane s’est perdue dans la Marge et sa sœur a eu les pieds gelés pendant trois jours | **Contre-argumente** : chaque acte, il pose la meilleure objection au joueur | — |
 
 Le joueur, **recrue** de la compagnie (pas « apprenti·e », pas élu·e), est engagé·e pour une raison
@@ -378,10 +391,10 @@ erreur publique et la raconte), l’adversaire n’est **pas** une ancienne él�
   tracés-types copiés sur patron complet (Aube), puis complétés.
 - On découvre la rivière déplacée par la carte d’Ilse. Ilse raconte : elle avait recopié de mémoire un
   signe qu’elle croyait comprendre.
-- Énigme concrète de fin d’acte : remettre la rivière dans son ancien lit (colonnes D-E) sans
-  inonder le moulin en F6. Contour trop grand : la minute montre le moulin dans la zone ; flèche mal
-  orientée : la minute montre l’eau qui remonte. Encre disponible : 26 cases de trait. Il faut un
-  contour serré et une flèche vers l’est.
+- Les dix énigmes du prototype (MAGIE.md § 7) sont les dix **feuilles de détail** du village (§5.15).
+  Fil rouge : la rivière déplacée coule en eau vive au milieu du village (colonnes d–f de la feuille
+  12-d, non inscriptibles : « l’encre ne prend pas sur l’eau qui court »). Traverser (É4), protéger le
+  pré (É6), sauver le moulin (É7) sont autant de conséquences de l’erreur d’Ilse.
 - Les habitants ne sont pas d’accord : certains ont construit sur l’ancien lit. On ne retrace qu’après
   les avoir écoutés.
 - **Question morale** : *qui répond d’une carte fausse ?* Réponse portée par l’acte : celui qui l’a
@@ -405,7 +418,9 @@ erreur publique et la raconte), l’adversaire n’est **pas** une ancienne él�
   rien cacher, et ses arguments sont bons.
 - Le joueur dispose de tout le vocabulaire et doit **créer** (dernière marche de l’estompage) : une
   convention nouvelle, que la compagnie appelle provisoirement **le pointillé**, qui veut dire « ici, le
-  terrain peut changer ; demandez ». Le dénouement se joue au Point Zéro, où l’Achèvement doit partir.
+  terrain peut changer ; demandez ». Ce n’est **pas un 15ᵉ glyphe** : c’est une **composition** du
+  joueur (par exemple Réserve + Épingle autour d’un lieu habité, cf. §5.11), qu’il nomme et qui entre au
+  recueil puis à la légende officielle. Le dénouement se joue au Point Zéro, où l’Achèvement doit partir.
 - Trois issues, sans « bonne fin » moralisante : **Achèvement** (plus personne ne se perd ; la Marge et
   ses façons de vivre disparaissent), **Marge laissée** (rien ne bouge côté Bureau ; les inondations et
   les errances continuent), **Convention pointillée** (une partie encrée, une partie en pointillé,
@@ -422,6 +437,12 @@ erreur publique et la raconte), l’adversaire n’est **pas** une ancienne él�
   et leurs cartouches de légende ont été rangées séparément, et beaucoup de légendes se sont perdues.
   **Aucune conspiration** : c’est une négligence ordinaire d’archives, que le Bureau regrette
   publiquement. Ce point est essentiel pour se distinguer de l’ordre qui rature.
+- **Capture dans le carnet** (demandé par Interaction) : trois formes diégétiques, une par support.
+  **Frottis** (papier posé sur une borne gravée et frotté au graphite : on repasse le patron), **croquis**
+  (recopier une enseigne ou une feuille ancienne : on retrace par-dessus un filigrane), **geste observé**
+  (un personnage trace ; le carnet garde l’animation, rejouable). Chaque patron reçoit un texte
+  alternatif de **forme** écrit par ce siège, en reprenant le nom de forme (§5.11) : « trois dents en
+  zigzag, d’un seul trait ».
 - **Supports dans le monde** : bornes gravées (pierre), minutes anciennes (papier taché), enseignes et
   repères peints sur les maisons (comme les repères de nivellement sur nos mairies), gestes des Passeurs
   (animation de personnage), dessins dans la poussière (éphémères : à relever avant le vent).
@@ -447,7 +468,9 @@ signes répétés (arbres, maisons), gabarits troués pour tracer des formes ré
   C’est la phrase-clé : « Le timbre fait la main sûre, il ne fait pas la carte juste. » Elle dit
   exactement la règle du brief (retirer la difficulté du geste, jamais celle du savoir).
 - Un timbre encre de façon **honnête et moyenne** : un peu baveux, jamais aussi net qu’un bon trait.
-  Cela justifie que la qualité de tracé du mode tampon plafonne.
+  Cela justifie que la qualité de tracé du mode timbre soit fixée à 0,6 (A5) : il n’obtient jamais le
+  rabais du trait net, il coûte donc un peu plus qu’un bon tracé, sans surcoût ajouté. Diégétiquement :
+  le timbre boit l’encre, un tire-ligne bien tenu l’économise.
 - Les timbres de la compagnie sont des blocs de bois **sans inscription** ; on les reconnaît à leur
   forme. Le joueur doit savoir lequel poser.
 
@@ -469,8 +492,12 @@ Nom de travail proposé pour le mode : **mode timbre**.
 ### 5.10 Esthétique
 
 - **Image** : scène = feuille vue du dessus. Fond papier, aquarelle légère, encre sépia. Couleurs
-  **conventionnelles** et donc pédagogiques (le bleu dit eau, le vert dit végétal) : il faut vérifier
-  l’accessibilité aux daltoniens avec le siège Interaction, et doubler la couleur par la forme.
+  **conventionnelles** et donc pédagogiques (le bleu dit eau, le vert dit végétal), toujours doublées
+  par la forme et un motif (hachures, pointillés de légende) pour les joueurs daltoniens.
+- **Support du trait** (réponse à Prototype et Interaction) : la **minute** se trace en graphite gris
+  (fin, légèrement granuleux), la **mise au net** en encre sépia au tire-ligne (épaisseur constante,
+  bord net). Thème **papier clair par défaut** ; le thème sombre est un **calque bleu de nuit** (papier
+  de calque sur table lumineuse), pas une ardoise : la craie appartient aux Passeurs.
 - **Marge** : papier nu, quelques traits de crayon qui se déplacent lentement ; jamais de brouillard
   noir ni de « néant ».
 - **Lancement** : la minute au crayon gris, puis l’encre qui coule le long du trait, puis les signes
@@ -480,35 +507,79 @@ Nom de travail proposé pour le mode : **mode timbre**.
   chaîne d’arpenteur, cliquetis de la mire, timbre qui tamponne ; musique de voyage (cordes, accordéon,
   percussions légères), un motif par région.
 
-### 5.11 Glyphes : noms provisoires (14)
+#### Le cercle sans le « cercle à signes » (arbitrage A14)
 
-**Le siège Magie fixe la liste finale.** Proposition de noms cohérents avec le monde (signes
-conventionnels de carte) et avec les familles élément / zone / direction / modificateur. Les noms sont
-des mots de métier, pas des incantations, et ne sont **jamais affichés sur les patrons**. Ils n’existent
-que dans le recueil, la légende du joueur et la bouche des personnages.
+Le cercle **est** le contour le plus économe (isopérimétrie) : c’est une découverte qu’on veut
+offrir, pas cacher. Ce qui rappelle WHA, c’est une **image** : un anneau lumineux, ornementé, avec des
+signes rangés en couronne. La direction artistique coupe cette image à cinq endroits :
 
-| Famille | Nom provisoire | Idée de forme (indicative) | Effet pressenti | Note anti-cliché |
+1. **Le résultat est un pavage, pas un anneau.** Après la lecture, le trait de contour retombe en
+   graphite pâle et ce qui reste à l’écran, ce sont les **cases lavées** à l’aquarelle (règle des 50 %,
+   A2). Un « cercle » de 3 cases de rayon devient une tache crénelée de 29 cases. Le joueur voit
+   d’abord des cases, jamais un rond net.
+2. **Le contour est une limite de parcelle**, pas un sceau : trait-point de cadastre ou liseré coloré
+   intérieur, sans épaisseur décorative, sans lueur, sans double anneau ornemental (le double contour
+   de Magie se rend comme le **trait double** des cartes : deux lignes fines parallèles).
+3. **Les glyphes ne sont jamais disposés en couronne.** Ils sont rendus comme des **signes de légende**
+   posés à plat dans la zone, à leur taille (qui dit la force), sans alignement radial. Aucun patron du
+   monde ne montre de signes en cercle.
+4. **Les patrons et sorts nommés des premières heures sont des formes de terrain** : bandes (É1),
+   carré d’une case (É2), losanges de bornage (É6, É10), L, chevauchements de bandes (É5). Aucun tracé-type
+   enseigné n’est circulaire.
+5. **Le rond s’apprend comme une ruse de métier, avec sa fable.** Les arpenteurs connaissent la
+   **fable de la courroie** (notre transposition de la légende de Didon) : une Passeuse à qui l’on
+   promit « autant de terre qu’en entoure ta courroie » la tailla en lanière et fit un rond. Jo en tire
+   un dicton : « À chaîne égale, le rond prend le plus. » Et il ajoute aussitôt, pour la règle des 50 %
+   : « mais sur un carroyage, le carré aligné ne perd presque rien », ce qui renvoie aux formes adaptées
+   (MAGIE.md § 4.3). Le carnet peut valider l’hypothèse « à encre égale, le rond couvre le plus » comme
+   une **page de géométrie**, sans icône de cercle magique.
+
+### 5.11 Les 14 glyphes : noms dans le monde
+
+La liste et les formes sont celles de **MAGIE.md § 2.2** (fait autorité). Ce siège propose les noms.
+Contrainte croisée : Pédagogie veut qu’aucun personnage n’énonce le **sens** d’un glyphe, Interaction
+veut que la lecture nomme un glyphe par **le nom que le joueur lui donne** (sinon son numéro de
+carnet). D’où **deux couches de noms** :
+
+- **Nom de forme** : ce que disent les personnages et le texte alternatif des patrons. C’est un nom de
+  métier qui décrit le dessin sans trahir l’effet (comme un tailleur de pierre nomme une moulure). On
+  peut dire « trace les Trois Dents » sans avoir dit « ça brûle ».
+- **Nom de légende** : le mot proposé sur les **cartes de sens** du carnet (vocabulaire demandé par
+  Pédagogie) et retenu par la légende officielle du Bureau. Le joueur peut le remplacer par le sien ;
+  la lecture affiche le nom du joueur.
+
+| # | Nom de travail (Magie) | Nom de forme (dit dans le monde) | Nom de légende (carte de sens) | Justification diégétique |
 |---|---|---|---|---|
-| Élément | **Eau** | deux ondulations parallèles | eau, courant, inondation | — |
-| Élément | **Roc** | chevrons de relief | pierre, élévation du sol | — |
-| Élément | **Bois** | trois petits ronds (signe d’arbre) | végétal, haie, ombre | — |
-| Élément | **Vent** | flèche empennée de la rose des vents | souffle, poussée d’air | — |
-| Élément | **Feu** | le *feu* au sens de foyer (petite flamme sur un point) : sur les vieilles cartes, on comptait les villages en *feux* | chaleur, lumière | 5 éléments, non classiques par l’ajout de Bois et le sens « foyer » de Feu : on sort du quatuor *Avatar* |
-| Zone | **Enceinte** | contour fermé (toute forme) | zone d’effet = l’intérieur | jamais un cercle par défaut (§7) |
-| Zone | **Levée** | trait ouvert | barrière, chemin, digue le long du trait | — |
-| Zone | **Repère** | croix dans un rond, ou triangle de borne | effet ponctuel sur une case | — |
-| Direction | **Cours** | flèche simple | vers où (pousser, faire couler) | — |
-| Direction | **Retour** | flèche à double pointe en crochet | vers soi (attirer) | — |
-| Direction | **Hausse** | flèche verticale barrée d’une ligne de niveau | élever / abaisser selon le sens | — |
-| Modificateur | **Pointillé** | trait discontinu | temporaire, réversible | il porte le thème de l’acte 3 |
-| Modificateur | **Double** | trait doublé | renforcé, durable | — |
-| Modificateur | **Hachure** | hachures dans l’enceinte | intensité (densité des hachures) | — |
-| (optionnel, 15ᵉ) | **Biffure** | trait qui barre un signe | inversion, annulation | à éviter si cela redonne à l’effacement un statut d’arme |
+| 1 | Feu | les **Trois Dents** | **Foyer** | sur les vieilles cartes on comptait les villages en *feux* ; le zigzag est la flamme stylisée des fours à chaux |
+| 2 | Eau | la **Double Onde** | **Eau** | signe hydrographique universel ; le plus évident de la légende, utile comme premier « j’ai compris » |
+| 3 | Vent | la **Boucle-à-tige** | **Vent** | la banderole de girouette des roses des vents ; « boucle » et non « spirale » pour ne pas la confondre avec le Pivot |
+| 4 | Pierre | l’**Escalier** | **Roc** | les gradins du relief et les marches taillées des bornes ; « Roc » pour ne pas doubler la « Pierre » des bornes elles-mêmes |
+| 5 | Lumière | l’**Étoile d’un trait** | **Fanal** | signe des phares et des points de visée ; distincte du Foyer, comme Magie le demande (Ombre = contraire) |
+| 6 | Sève | le **Trident** | **Pousse** | signe d’arbre en trois branches des cartes forestières ; « Pousse » dit le geste (germer, grimper), pas l’objet |
+| 7 | Inversion | le **Huit couché** | **Négatif** | les plaques de cuivre se gravent en négatif : ce qui est creux imprime en relief. Ilse, ancienne graveuse, en est la porteuse |
+| 8 | Élan | la **Fourche barrée** | **Halage** | les haleurs tirent les barges le long d’un trait : la flèche dit où, le Halage fait aller. Voir §9 sur la chèvre |
+| 9 | Tourbillon | la **Spirale** (*de gauche* / *de droite*) | **Pivot** | l’alidade de la planchette pivote sur une épingle : on vise en tournant autour d’un point. Les deux sens portent deux noms de forme, comme les deux gabarits d’A11 |
+| 10 | Tenue | le **Fer-à-cheval** | **Épingle** | on épingle une feuille pour qu’elle tienne le temps du levé, pas pour toujours ; les trois encoches de durée de Magie sont trois épingles qui sautent une à une |
+| 11 | Guet | l’**Œil** | **Guet** | le signe « point de vue » des cartes est un œil ; un repère qui attend qu’on passe. Nom gardé tel quel, il ne dit pas l’effet exact (déclenchement) |
+| 12 | Bord | le **Crochet** | **Bordure** | « les arpenteurs disent *bordure*, à l’école on dit *périmètre* » (PEDAGOGIE.md § 1.3) ; lisière, liseré |
+| 13 | Garde | la **Croisée** | **Réserve** | une *réserve* est une zone où l’on ne trace pas : c’est le « non » des Passeurs devenu signe. Porte le thème du consentement (acte 2) |
+| 14 | Miroir | les **Deux Barres** | **Pliure** | on plie la feuille fraîche et l’encre décalque de l’autre côté : la **contre-épreuve**, vraie technique de dessinateur. Elle inverse le sens, d’où le reflet qui inverse la rotation (É8) |
 
-Remarque pour Magie : *Enceinte* fait double emploi avec le contour décidé au point 2 du brief. Soit le
-contour **est** le glyphe Enceinte (et la famille Zone compte Enceinte/Levée/Repère comme trois formes
-de contour), soit Magie le retire de la liste. Je recommande la première lecture : elle rend la famille
-Zone visible et enseignable.
+**Matières inversées** (aucun glyphe en plus) : dans le monde, on dit « le Foyer en négatif », « l’Eau
+en négatif », etc. Les noms de légende sont ceux de Magie, déjà concrets : **Givre, Sécheresse, Calme,
+Effritement, Ombre, Flétrissure**.
+
+**Diégèse des règles de Magie demandées à ce siège** (MAGIE.md § 10) :
+- *Encre = longueur* : le tire-ligne contient une charge fixe (§3.1). Glyphes à longueur canonique ×
+  palier de taille (A3) : « un signe de légende se dessine toujours au même gabarit ; plus gros, il
+  boit plus ».
+- *Cases non inscriptibles* : l’eau qui court est un **lavis encore humide** sur la feuille, l’encre y
+  file (mais une flèche peut le **franchir**, comme un pont dessiné au-dessus) ; le mur est une mise au
+  net ancienne à **trait double**, qu’on ne retrace pas ; le verre et le brouillard sont des zones
+  **déjà encrées par quelqu’un d’autre**.
+- *Double contour* : le trait double des cartes, réservé à ce qui doit tenir (routes, digues).
+- *Miroir hors contour* (A10) : la Pliure est une **ligne de pli de la feuille**, pas un signe posé
+  dans une zone ; elle se trace donc n’importe où, y compris entre deux contours.
 
 ### 5.12 Cours sans école de sorciers
 
@@ -544,6 +615,36 @@ blanc** :
 - le Bureau n’est pas une caricature de colonisateur : il est aussi celui qui indemnise Val-Croisé ;
 - les Passeurs peuvent avoir tort (l’un d’eux veut l’Achèvement, parce que sa fille s’est perdue).
 
+### 5.15 Val-Croisé, feuille 12 : les dix énigmes de MAGIE.md § 7
+
+Vérification : les dix énigmes tiennent dans un seul village, chacune sur une **feuille de détail**
+(12-a à 12-j) à grande échelle. Aucune ne demande de changer la carte d’énigme de Magie : l’habillage
+renomme seulement les entités. Les glyphes nouveaux arrivent dans l’ordre de MAGIE.md § 7.3 ; la colonne
+« Source » dit s’ils viennent d’un **cours** (sort nommé, à décoder) ou d’un **patron trouvé**, en
+visant la moitié/moitié de PEDAGOGIE.md § 2.2.
+
+| É | Feuille | Habillage diégétique (une ligne) | Nouveau glyphe, source |
+|---|---|---|---|
+| 1 | 12-a, la place | Veille de la fête du relevé : allumer les trois lanternes de la place sans brûler les guirlandes de papier qui les encadrent. | Foyer : cours d’Aube (*Étincelle*) |
+| 2 | 12-b, le lavoir | Le four du lavoir a ses bûches trempées par la rivière déplacée ; les sacs de grain du meunier sont posés juste à côté. | Vent : patron peint sur la girouette du lavoir |
+| 3 | 12-c, la cour du moulin | La vanne du bief s’ouvre quand on charge sa dalle de contrepoids ; il y a une caisse et un rocher dans la cour. | Halage : cours de Jo (*Poussée*) |
+| 4 | 12-d, la rivière | La rivière d’Ilse coupe le village : rejoindre l’autre rive (la maison d’Ilse), avec un tronc de bois flotté échoué. | Négatif : Ilse, au normographe ; Roc : cours d’Aube (*Muret*) |
+| 5 | 12-e, la boulangerie | Rallumer le four, dégripper la roue du moulin à eau et arroser la jardinière, sans toucher le tonneau de poudre du feu d’artifice. | Eau : cours d’Aube (*Averse*, paire minimale de *Étincelle*) |
+| 6 | 12-f, le pré communal | Les moutons dorment ; un loup de la Marge observe depuis la lisière. Les enclore sans les déplacer. | Bordure : patron gravé autour de la margelle du puits ; Réserve : peinte sur la porte du pré par les Passeurs de passage |
+| 7 | 12-g, le moulin à vent | Les ronces descendues de la lisière envahissent la crête ; le moulin à vent, en bois, est au bas du pré sec. | Pousse : geste d’une Passeuse qui marchande au village (elle fait germer une graine) |
+| 8 | 12-h, la table d’orientation | Les deux statues de bornage doivent regarder la **table d’orientation** du belvédère, sans quitter leur socle. | Pivot et Pliure : cours de Jo (*le Pivot*) ; Pliure trouvée sur une feuille ancienne pliée en deux (le décalque est visible) |
+| 9 | 12-i, le jardin d’Ilse | Première nuit de gel : sauver les semis d’Ilse jusqu’à l’aube (3 tours), avec deux braseros de jardin. | Épingle : Ilse épingle ses feuilles sur la planchette, le patron est sur la tête des épingles |
+| 10 | 12-j, le potager | La chèvre de la cuisinière (la mère de Sacha) file vers le potager ; l’enclos est ouvert. Elle doit être enfermée avant d’arriver. | Guet : patron de l’Œil sur une borne du belvédère, d’où l’on voit tout le village |
+
+Absents des dix énigmes, comme chez Magie : **Fanal** (Lumière), gardé pour la Ligne des Bornes (visées
+de borne à borne, cristaux, nuit) au lot suivant. Sur les 13 glyphes des dix énigmes, 6 viennent d’un
+cours (Foyer, Eau, Roc, Halage, Négatif, Pivot) et 7 d’un patron ou d’un geste (Vent, Bordure, Réserve,
+Pousse, Pliure, Épingle, Guet) : l’équilibre visé par Pédagogie.
+
+Le récit de l’acte 1 s’appuie dessus : É4 (la rivière), É6 et É7 (le pré et le moulin que la rivière a
+fragilisés) sont les conséquences visibles de l’erreur d’Ilse ; É9 crée le lien avec elle ; É10 ferme
+la tranche verticale par un moment de Sacha.
+
 ---
 
 ## 6. Règles d’écriture
@@ -572,19 +673,18 @@ blanc** :
 
 1. **Constellations et Métier à tisser** sont des pistes du brief que je **rejette** : collision avec
    *Ōkami* et *Loom*, et faible diégèse de la grille (§3.5).
-2. **Le mot « sceau »** dans *le sceau, c’est la carte* : il porte toute l’ancienne charpente. En
-   interne, garder la formule ; dans le jeu, parler de **tracé** (et de *tracé-type* pour les sorts
-   connus). À valider avec Magie et Interaction.
-3. **Le contour circulaire** : le brief dit « contour » sans forme imposée. Je demande qu’aucune
-   interface, aucun tutoriel, aucun patron du premier chapitre ne mette en avant un cercle avec des
-   signes dedans : c’est l’image de couverture de WHA. Premier contour enseigné : un rectangle de
-   parcelle ou une forme libre autour d’un lit de rivière.
+2. **Le mot « sceau »** dans *le sceau, c’est la carte* : il porte toute l’ancienne charpente. Dans le
+   texte du jeu, on parle de **tracé** (et de *tracé-type* pour les sorts connus) ; le code et la doc
+   technique gardent « sceau ». **Adopté par le conseil (A16), sous réserve que Q1 = *Arpenteurs*.**
+3. **Le contour circulaire** : le conseil (A14) assume la leçon d’isopérimétrie ; ce siège prend en
+   charge l’esthétique qui l’empêche de devenir l’image de couverture de WHA (§5.10, cinq règles).
+   Premiers contours enseignés : bande, carré d’une case, losange de bornage.
 4. **« Cours façon Harry Potter »** : oui pour le rituel et les ratés, non pour l’institution. Les
    veillées itinérantes (§5.12) donnent le rituel sans l’école.
 5. **Le savoir perdu** : le brief demande d’où viennent les patrons ; j’ajoute **pourquoi ils n’ont pas
    d’étiquette**, et j’exige une raison banale (archives mal rangées) plutôt qu’un secret gardé, sans
    quoi l’on recrée l’ordre qui rature.
-6. **« Mode tampon »** : proposer **mode timbre** comme nom public, diégétique et non dévalorisant.
+6. **« Mode tampon »** : **mode timbre** comme nom public, diégétique et non dévalorisant (A16).
 
 ---
 
@@ -593,16 +693,17 @@ blanc** :
 ### Dépendances
 
 **Envers Magie (`MAGIE.md`)**
-- Liste finale des glyphes et familles ; dire si le contour **est** un glyphe de zone (§5.11).
-- Confirmer qu’**aucun effet ne cible un être vivant** : c’est la règle du monde (§5.1). Si Magie veut
-  des effets sur des créatures, il faut qu’ils passent par le terrain (haie, gué, pente).
-- Sémantique du **pointillé** (temporaire/réversible), qui porte l’acte 3.
-- Taille de grille (8×8 à 10×10) : le carroyage A-H/1-8 en dépend.
-- Valeurs d’encre réalistes pour l’énigme étalon de Val-Croisé (26 cases de trait est un ordre de
-  grandeur à vérifier).
+- Valider les **noms de forme** et **noms de légende** des 14 glyphes (§5.11) ; ce siège ne touche ni
+  aux formes ni aux effets.
+- Trancher le cas **Halage (Élan) sur un être vivant** (É10, solution C) au regard d’A9 (§9).
+- Garder les entités vivantes comme **repères** : jamais `vivant` dans un objectif du type « appliquer
+  X à l’être », toujours « l’être est enclos / à l’abri / de l’autre côté ».
+- Lot suivant : énigmes de Fanal (Lumière) sur la Ligne des Bornes (visées, cristaux, nuit).
 
 **Envers Pédagogie (`PEDAGOGIE.md`)**
-- Ordre des familles par acte ; réaffectation éventuelle des enseignants (§5.5).
+- Ordre des familles par acte ; réaffectation éventuelle des enseignants (§5.5) ; « la mentore » de
+  PEDAGOGIE.md § 8 est jouée par **Aube** (démonstration), relayée par Jo et Ilse.
+- Répartition cours / patrons trouvés de §5.15 (6 / 7) à confirmer avec la courbe de découverte § 5.3.
 - Seuils de « vérité terrain » pour valider une hypothèse du carnet.
 - Place des notions de géométrie que le monde rend naturelles : coordonnées, échelle, orientation,
   aire contre périmètre, triangulation (Ligne des Bornes). Lesquelles sont visées, lesquelles décoratives ?
@@ -610,14 +711,18 @@ blanc** :
 
 **Envers Interaction (`INTERACTION.md`)**
 - Présentation **minute (crayon) → mise au net (encre)** comme forme de la lecture avant lancement.
-- Mode timbre : blocs sans inscription, reconnaissables à la forme ; rendu « honnête moyen ».
+- Mode timbre : blocs sans inscription, reconnaissables à la forme ; rendu « honnête moyen » (qualité 0,6, A5).
+- Capture des patrons au carnet : frottis, croquis, geste observé (§5.7) ; textes alternatifs de forme
+  fournis par ce siège à partir des noms de forme (§5.11).
+- Rendu du contour selon §5.10 (pavage lavé, liseré de parcelle, glyphes jamais en couronne).
 - Accessibilité des couleurs conventionnelles (bleu/vert/bistre) : doublage par forme et motif.
-- Lisibilité du carroyage (A-H / 1-8) en tactile.
+- Lisibilité du carroyage (a–i / 1–9) en tactile, avec la loupe d’écriture (A1).
 
 **Envers Prototype (`PROTOTYPE.md`)**
 - Faisabilité d’une scène « feuille » : tuiles aquarelle vue du dessus + vignettes de lancement.
-- Tranche verticale proposée : **Val-Croisé, feuille 12** (une veillée, trois levés, l’énigme de la
-  rivière, une page de carnet, un patron sur une borne).
+- Tranche verticale : **Val-Croisé, feuille 12**, ses dix feuilles de détail = les dix énigmes (§5.15).
+- Support du trait : minute graphite, mise au net sépia au tire-ligne, papier clair par défaut, thème
+  sombre « calque bleu de nuit » (§5.10). Nom du prototype et clé de stockage : après Q9.
 - Ce qu’on récupère de `src/data/` : la structure des scènes (`story.ts`), du codex (`lore.ts`), des
   fiches (`characters.ts`) et des fins composées (`endings.ts`) est réutilisable ; le **contenu**
   narratif est à réécrire entièrement.
@@ -630,7 +735,7 @@ blanc** :
 | Lecture coloniale (« on cartographie les autres ») | élevée si mal écrit | §5.14 ; relecture sensible ; les Passeurs ont un non qui compte dans le jeu |
 | Monde perçu comme scolaire (« des cartes ») | moyenne | aventure d’expédition, humour d’équipe, Marge qui bouge, vignettes animées |
 | La Marge lue comme un « néant » à vaincre | moyenne | règle d’esthétique : papier nu, jamais sombre ; Passeurs heureux d’y vivre |
-| Le contour et les signes rappellent toujours WHA | moyenne | §7.3 : pas de cercle iconique, vocabulaire de carte |
+| Le contour et les signes rappellent toujours WHA ; l’économie pousse vers le rond (A14) | moyenne | §5.10 : pavage lavé, liseré de parcelle, glyphes jamais en couronne, fable de la courroie |
 | Trop de vocabulaire technique pour 10 ans | moyenne | un mot n’est nommé qu’après le geste ; glossaire dans le carnet |
 | Trois fins jugées « moralisatrices » | faible | aucune fin n’est récompensée mécaniquement ; chacune a un coût montré |
 | Dépendance au thème du consentement, déjà au cœur de l’ancien acte 3 | faible | c’est voulu : thème conservé, charpente changée |
@@ -648,22 +753,64 @@ blanc** :
 
 Recommandation : **A**, notée 66/70 (§4).
 
-**D2. Vocabulaire public** : « tracé » / « tracé-type » / « mode timbre » au lieu de « sceau » / « sort »
-/ « mode tampon » ? Recommandation : oui pour le texte du jeu, garder les termes du brief en interne.
-
-**D3. Vue de la scène** : la scène est la carte elle-même (vue du dessus, papier) ou un terrain dessiné
-avec la carte en surimpression ? Recommandation : **la carte elle-même**, avec vignettes au lancement.
-C’est moins coûteux et c’est littéralement *le sceau, c’est la carte*.
-
-**D4. Public cible** : 10-14 ans + adultes. Si le cœur visé est plutôt 8-11 ans, l’option C remonte.
+**D2 à D4, réglés par le conseil** : vocabulaire « tracé / tracé-type / mode timbre » (A16, si Q1 =
+*Arpenteurs*) ; la scène est la carte elle-même (consensus du conseil, § 1) ; noyau 10-13 ans, jouable
+dès 9 (A12, Q2). Si le porteur vise plutôt 8-11 ans, l’option C remonte.
 
 **D5. Fins** : trois issues (Achèvement / Marge laissée / Convention pointillée) dépendant de choix
 narratifs, ou une seule fin avec variations d’épilogue (réutilisation du système de tableaux de
 `endings.ts`) ? Recommandation : trois issues + tableaux, l’infrastructure existe.
 
-**D6. Règle « la carte ne montre pas les vivants »** : l’accepter comme loi physique du monde (aucun
-tracé ne vise une personne ou une bête) ? Recommandation : oui ; elle simplifie Magie, protège le
-public jeune et remplace l’interdit hérité de WHA.
+**D6. Loi du vivant** : réglée par A9 (le vivant n’est jamais une cible, il réagit au terrain, il
+figure sur la carte comme repère relevé) ; reste au porteur le cas Halage sur la chèvre (§9).
 
-**D7. Titre** : garder *KrazySpell* comme nom de projet, et proposer un titre de jeu (*Le Canevas*,
+**D7. Titre** (Q9) : garder *KrazySpell* comme nom de projet, et proposer un titre de jeu (*Le Canevas*,
 *Les Arpenteurs*, *La Minute*) ? À arbitrer après D1.
+
+---
+
+## 9. Relecture croisée (après CONSEIL.md A1–A16)
+
+**Ce que j’ai changé dans ce document**
+- Grille : carroyage **a–i / 1–9** (A1), coordonnées en minuscules comme MAGIE.md ; énigmes sur des
+  **feuilles de détail** 12-a à 12-j.
+- **Loi du vivant** reformulée selon A9 (§5.1) : la carte relève le terrain ; les êtres sont des repères
+  relevés, jamais des cibles, et réagissent au terrain ; végétaux cultivés = terrain.
+- **Glyphes** : mes 14 noms provisoires remplacés par deux couches de noms (forme / légende) pour les
+  14 glyphes réels de MAGIE.md § 2.2, avec justification (§5.11) ; diégèse des cases non inscriptibles,
+  du double contour, de la Pliure hors contour (A10), de l’encre à palier (A3).
+- **A14** : cinq règles de direction artistique et la fable de la courroie (§5.10).
+- **Mode timbre** aligné sur A5 (qualité 0,6, encre ×1,0) ; vocabulaire aligné sur A16 (§7).
+- **Val-Croisé** accueille les dix énigmes, habillage en une ligne chacune, avec la source de chaque
+  glyphe (cours ou patron) (§5.15) ; l’acte 1 renvoie à ces feuilles au lieu de mon énigme de rivière
+  (devenue impossible : l’eau courante n’est pas inscriptible).
+- Le **pointillé** de l’acte 3 n’est plus un glyphe : c’est une composition créée et nommée par le
+  joueur (14 glyphes, pas 15).
+- Personnages : glyphes portés réalignés sur l’ordre de Magie ; Aube tient le rôle de « la mentore ».
+- Capture au carnet (frottis, croquis, geste) et support du trait (graphite / sépia, papier clair)
+  fixés pour Interaction et Prototype ; D2 à D4 et D6 marqués comme réglés.
+
+**Contradictions restantes**
+1. **É10, solution C (MAGIE.md)** : `○1[Élan²] →S 3` déplace la chèvre, ce qui revient à cibler un être
+   (contraire à A9). Deux sorties : (a) le Halage **n’emporte que les entités non vivantes** (É10 garde
+   ses solutions A et B, donc ≥ 2) ; (b) on l’habille comme « le sol glisse sous elle ». Je recommande
+   (a), plus net pour le jeune public et pour la règle « jamais une cible ». À trancher par Magie ou le
+   porteur.
+2. **PEDAGOGIE.md § 8** raisonne encore en 10×10 (coordonnées D5, J10) avec des noms de glyphes d’avant
+   Magie (Chaleur, Souffle) et des sorts nommés (*Feu de camp*, *Averse*) différents de ceux de MAGIE.md
+   § 3.6 (*Étincelle*, *Brasier*). Rendu caduc par A1, mais la première heure doit être réécrite en
+   9×9 avec un seul jeu de noms ; je propose de garder les noms de sorts de Magie et *Averse* comme
+   paire minimale d’*Étincelle*.
+3. **Échelle G4 (PEDAGOGIE.md § 1.3)** suppose une « carte 5×5 qui commande un terrain 10×10 ». Le
+   conseil a retenu « la scène **est** la carte » : il n’y a pas de terrain séparé. Dans mon lore,
+   l’échelle existe entre feuille d’ensemble et feuilles de détail (navigation, pas mécanique de
+   tracé). Si Pédagogie tient à G4 comme compétence active, il faut une énigme dédiée (tracer sur la
+   feuille 12 pour agir sur une feuille de détail) : à arbitrer, hors prototype.
+4. **INTERACTION.md** propose un thème « craie/ardoise sombre par défaut » : je recommande papier clair
+   par défaut et « calque bleu de nuit » en sombre (la craie est le registre des Passeurs). Mineur.
+5. **MAGIE.md § 2.3** suggérait d’habiller la Tenue en « pointillé » ; je réserve le pointillé à la
+   création de l’acte 3 et nomme la Tenue **Épingle**, pour qu’une notion (durée de 3 tours) n’hérite pas
+   du sens politique « ici, ça peut changer ».
+6. Tout ce document reste **conditionnel à Q1** : si le porteur choisit *La Craie*, les noms de §5.11 et
+   l’habillage de §5.15 sont à refaire (les règles A9, A14, A16 tiennent dans les deux univers).
+
