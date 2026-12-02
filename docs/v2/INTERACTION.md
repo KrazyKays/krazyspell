@@ -24,7 +24,7 @@ Un dessin sur la grille (9×9, A1) contient quatre **types d’éléments** :
 | Élément | Ce qui compte (paramètres) | Reconnaissance |
 |---|---|---|
 | **Contour** | région de cases couverte (position, taille, forme) ; éventuellement famille de forme (rond / anguleux / allongé) | géométrique : fermeture + rastérisation, **pas** de gabarit |
-| **Glyphe** (12–15 classes) | classe ; orientation si la classe en a une ; position (dans quel contour, quelle case) ; taille relative au contour (au plus 3 paliers) | **classification** par nuage de points ($Q) |
+| **Glyphe** (14 classes, MAGIE § 2.2) | classe ; orientation si la classe en a une ; position (dans quel contour, quelle case) ; taille relative au contour (au plus 3 paliers) | **classification** par nuage de points ($Q) |
 | **Flèche** | case de départ, direction (8 directions), longueur L en cases **entières** (1–8), cible éventuelle (relais) | géométrique : trait ouvert + pointe |
 | **Axe** (A10) | orientation (H, V, deux diagonales) et position (ligne de centres ou de bords de cases) | glyphe *Miroir* (« = ») reconnu par $Q **et** posé hors de tout contour → promu élément de premier rang |
 
@@ -40,7 +40,7 @@ Contraintes : navigateur, mobile d’entrée de gamme, < 50 ms par décision, pa
 quelques exemples par classe (pas de corpus), multitrait, ordre et sens libres, invariance à
 l’échelle et à la position, **rotation à traiter classe par classe** (§ 2.3), explicable à l’écran.
 
-| Approche | Multitrait | Ordre / sens des traits | Rotation | Données | Coût (15 classes) | Explicable | Verdict |
+| Approche | Multitrait | Ordre / sens des traits | Rotation | Données | Coût (14 classes) | Explicable | Verdict |
 |---|---|---|---|---|---|---|---|
 | **$1** (Wobbrock 2007) | non | sens compte | invariante (angle indicatif) | 1–3 ex./classe | < 1 ms | oui (gabarit le plus proche) | non : unitrait |
 | **$N** (2010) | oui, en concaténant les permutations | gère par permutations (n!·2ⁿ) | invariante, bornable | 1–3 ex. | explose à 3+ traits (48 permutations pour 3 traits) | oui | non : combinatoire, faux positifs entre permutations |
@@ -63,7 +63,7 @@ Pourquoi $Q :
   ajoute une classe sans entraînement.
 - **Explicable** : le résultat est « le gabarit le plus proche, à telle distance, après telle
   rotation » ; on peut dessiner l’appariement point à point et montrer **où** le tracé s’écarte.
-- **Coût** : 15 classes × 3 gabarits × ~30 rotations testées = 1 350 appariements de 32 points ;
+- **Coût** : 14 classes × 3 gabarits (+ 1 pour le Tourbillon) × ~30 rotations testées ≈ 1 300 appariements de 32 points ;
   avec la table de $Q et l’abandon précoce : 3–10 ms en JS sur mobile 2020. Une décision par levée
   de doigt, pas par image.
 
@@ -281,7 +281,7 @@ Règles :
   l’orientation mesurées** (l’appariement $Q donne la correspondance point à point : on interpole
   chaque point vers son partenaire, ce qui donne une animation naturelle).
 - Le tracé brut reste dessous en filigrane à 20 % d’opacité (réglable, éteint par défaut au‑delà de
-  la maîtrise 2) : la qualité (§ 5) doit rester **visible**, sinon le nettoyage ment.
+  le niveau N3 de Pédagogie) : la qualité (§ 5) doit rester **visible**, sinon le nettoyage ment.
 - `prefers-reduced-motion` : remplacement instantané, sans morphose.
 - Petit retour sonore et haptique (§ 7.3, 7.4). Si le groupe est rouvert, le glyphe se « dé‑nettoie »
   (retour au brut) le temps de la nouvelle décision.
@@ -585,7 +585,7 @@ Ce qu’on peut raisonnablement promettre pour un jeu dont le cœur est le dessi
 |---|---|---|
 | Motricité réduite, fatigue | **complet** | mode timbre (§ 9) ; maintien de Lancer remplaçable ; pas de chronomètre dans le tracé ; cibles ≥ 44 px CSS (≥ 9 mm) ; aucune action à double geste obligatoire |
 | Tremblements | **complet** | stabilisateur « à corde » réglable 0–40 px (le pinceau suit le doigt avec retard, absorbant le tremblement) ; lissage renforcé ; rature désactivable ; régularité calculée **après** stabilisateur (non pénalisant) |
-| Dyspraxie | **complet** | ordre et sens des traits libres ; multitrait ; patron P0 toujours disponible avec chevrons d’ordre suggéré ; tolérances élargies (réglage « reconnaissance tolérante » : seuil 0,45 au lieu de 0,55) ; timbre |
+| Dyspraxie | **complet** | ordre et sens des traits libres ; multitrait ; patron complet toujours disponible avec chevrons d’ordre suggéré ; tolérances élargies (réglage « reconnaissance tolérante » : seuil 0,45 au lieu de 0,55) ; timbre |
 | Malvoyance | **bon** | zoom ×3 ; épaisseurs ×1,5 ; thème contraste élevé ; lecture textuelle complète ; sons par type ; repères de grille |
 | Lecteur d’écran, cécité | **partiel, assumé** | jouable au clavier en mode timbre avec lecture vocale ; les **formes** des glyphes restent un savoir visuel (description verbale possible, voir ci‑dessous) |
 | Daltonisme | **complet** | § 7.2 |
