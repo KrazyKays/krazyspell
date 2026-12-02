@@ -128,7 +128,7 @@ case que dans la bande 49,6–50,4 %, déjà signalée « limite » à l’écra
 
 - Un glyphe appartient au **plus petit contour qui contient son centroïde** (Interaction § 3.3).
 - Taille plafond : le glyphe ne dépasse pas la boîte de son contour (Interaction § 5.3).
-- Glyphe hors de tout contour : **flottant**, non lu. Le *Miroir* hors contour n’est pas un glyphe flottant : c’est un **axe** (§ 1.6, A10).
+- Glyphe hors de tout contour : **flottant**, non lu. Le *Miroir* n’est jamais rattaché à un contour, ni flottant : c’est un **axe**, où qu’il soit posé (§ 1.6, A10, A23).
 - **Contours imbriqués** : chacun est une zone ; les cases du petit sont aussi dans le grand
   (chevauchement, § 3.3). Exception : le **double contour**.
 - **Double contour (renfort)** : deux contours emboîtés dont l’écart reste ≤ 0,75 c sur ≥ 80 % du
@@ -158,7 +158,9 @@ dans un contour ou sur son bord. Le moteur reçoit : contour source A, direction
 
 ### 1.6 L’axe (glyphe Miroir)
 
-Le glyphe *Miroir* (double barre « = ») posé **hors de tout contour** définit une droite : la ligne
+Le glyphe *Miroir* (double barre « = ») définit une droite, **où qu’il soit posé** — hors de tout contour
+ou à l’intérieur de l’un d’eux (A23) : il vaut **toujours pour tout le sceau**, jamais pour le seul contour
+qui le contient ; sa position ne fixe que la **ligne de symétrie**. Cette droite est la ligne
 médiane entre ses deux barres, quantifiée en orientation (H, V, diagonale ↗, diagonale ↘) et en position
 (ligne de centres de cases ou ligne de bords de cases, la plus proche du centre du glyphe ; pour une
 diagonale, passant par le point de réseau le plus proche). Tout le sceau (contours, glyphes, flèches) est
@@ -168,7 +170,8 @@ ses cases non inscriptibles sont exclues comme pour un tracé. Un seul axe par s
 Conséquence géométrique exploitée (énigme 8) : **un reflet inverse le sens d’une rotation**.
 
 **Réglé par le conseil (A10)** : l’axe est un élément de premier rang du sceau, comme le contour ;
-Interaction ajoute la catégorie « axe » à sa segmentation. Un axe peut donc passer entre deux contours.
+Interaction ajoute la catégorie « axe » à sa segmentation. Un axe peut donc passer entre deux contours,
+ou traverser un contour : dans tous les cas il reflète le sceau entier (A23).
 
 ### 1.7 Limites par sceau
 
@@ -227,13 +230,13 @@ interface FlecheLue { source: string; dir: Dir8; L: number; type: 'canal' | 'vec
 | 1 | **Feu** | matière | zigzag à 3 pointes (flammes) | 1 | force | 3,5 | chauffe, allume, brûle, fond |
 | 2 | **Eau** | matière | vague à 2 périodes | 1 | force | 1,6 | mouille, éteint, abreuve, remplit |
 | 3 | **Vent** | matière | boucle sur tige (ℓ couché) | 1 | force | 2,2 | sèche, disperse, attise |
-| 4 | **Pierre** | matière | escalier à 2 marches | 1 | force | 2,5 | dresse un muret, comble, consolide |
+| 4 | **Pierre** | matière | escalier à 2 marches **inégales** (1ʳᵉ marche nettement plus large que la 2ᵉ, A22) | 1 | force | 2,5 | dresse un muret, comble, consolide |
 | 5 | **Lumière** | matière | étoile à 5 branches d’un trait | 1 | force | 4,8 | éclaire, révèle, allume les cristaux |
 | 6 | **Sève** | matière | trident | 2 | force | 2,6 | fait germer, pousser, grimper |
 | 7 | **Inversion** | opérateur | huit couché (lemniscate) | 1 | — | 2,9 | chaque matière du contour devient son contraire |
 | 8 | **Élan** | opérateur (force) | fourche en V barré (∀) | 2 | force | 2,6 | transforme la flèche en déplacement |
 | 9 | **Tourbillon** | opérateur | spirale de 2 tours — **une classe, deux gabarits** (gauche, droite) | 1 | chiralité (sens), pivot | 3,1 | fait pivoter d’un quart de tour |
-| 10 | **Tenue** | opérateur | arc sur barre (Ω) | 2 | — | 3,0 | la zone reste active 3 tours |
+| 10 | **Tenue** | opérateur | arc posé sur une barre **qui dépasse des deux côtés** ; l’arc touche la barre sans la traverser (A22) | 2 | — | 3,0 | la zone reste active 3 tours |
 | 11 | **Guet** | opérateur | œil (amande + trait traversant) | 2 | — | 3,6 | la zone dort jusqu’à ce qu’une entité y entre |
 | 12 | **Bord** | opérateur | crochet (J) | 1 | — | 1,8 | l’effet ne touche que les cases du bord |
 | 13 | **Garde** | opérateur | croix (+) | 2 | — | 2,0 | la zone est protégée de tout effet |
@@ -251,6 +254,8 @@ Vent ↔ **Calme**, Pierre ↔ **Effritement**, Lumière ↔ **Ombre**, Sève �
 | Vent / Bord | boucle-tige / crochet | crochet refermé = boucle | le crochet n’a pas de croisement (C7) |
 | Sève / Élan | trident / fourche | trois branches vs V barré | trident 2 traits sans croisement ; fourche 2 croisements |
 | Garde / Miroir | + / = | deux traits droits | croisement 1 vs 0 |
+| Feu / Pierre | zigzag / escalier | un escalier régulier tourné de 45° ressemble au zigzag (Interaction § 11.3) | marches **inégales** ; angles droits contre pointes aiguës ≤ 60° (A22) |
+| Tenue / Guet | arc sur barre / œil | arc qui traverse la barre = amande barrée ; arc fermé = dôme | barre qui dépasse, arc sans croisement (A22) |
 
 **Chiralité du Tourbillon (réglé, A11)** : une seule classe, deux gabarits (spirale gauche, spirale
 droite) ; le sens est un **paramètre mesuré** sur la forme (pas sur le sens du geste), comme l’orientation
