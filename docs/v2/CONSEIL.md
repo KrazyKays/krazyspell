@@ -100,11 +100,11 @@ tant que le porteur ne dit pas autre chose.
 
 | # | Question | Recommandation du conseil |
 |---|---|---|
-| Q1 | **Univers** : *Arpenteurs* (+ greffes Craie/Épure), *Arpenteurs* purs, *La Craie*, *L'Épure* | ***Les Arpenteurs* + greffes** (66/70), renforcé par Q2 : son ton lucide et ses enjeux (frontières, propriété) parlent à des adultes ; *La Craie*, pensée pour un public plus jeune, recule |
+| Q1 | **Univers** : *Arpenteurs* (+ greffes Craie/Épure), *Arpenteurs* purs, *La Craie*, *L'Épure* | ***Les Arpenteurs* + greffes** (68/70 après Q2) : ton lucide, enjeux adultes (propriété, dettes, frontières) ; l'alternative devient *L'Épure* (55), devant *La Craie* (54) |
 | Q2 | **Public** | **Tranché** : adultes, joueurs occasionnels à réguliers |
 | Q3 | **Exception au brief sur la lecture avant lancement** (A6 : effet « ? » pour un glyphe jamais observé, épreuves voilées facultatives) | Oui |
 | Q4 | **Encre des glyphes** (A3 : longueur canonique × palier, et non longueur réelle) | Oui |
-| Q5 | **Moyens** : environ 46 jours-développeur après arbitrages, soit 1 développeur ~11–12 semaines ou 2 développeurs ~7 semaines ; appareils de référence (Android milieu de gamme, iPad, ordinateur + souris) | Selon disponibilité ; acquérir les appareils avant P0 |
+| Q5 | **Moyens** : environ 46 jours-développeur après arbitrages, soit 1 développeur ~11–12 semaines ou 2 développeurs ~7 semaines, plus une semaine de test utilisateur (P5 en deux séances par joueur, avec reprise) ; appareils de référence (Android milieu de gamme, iPad, ordinateur + souris) | Selon disponibilité ; acquérir les appareils avant P0 |
 | Q6 | **Données de tracés** (calibration de la reconnaissance, RGPD) | **Simplifié par Q2** : corpus d'adultes volontaires, consentement écrit, tracés anonymes ; plus de collecte auprès de mineurs |
 | Q7 | **Télémétrie** du test utilisateur | Locale, opt-in, export manuel ; aucune donnée envoyée à un serveur |
 | Q8 | **Sort de la 0.6** si le prototype est retenu | Archive jouable figée (`legacy/0.6/`), code retiré de `main` |
@@ -121,7 +121,7 @@ Jalons de [PROTOTYPE.md](PROTOTYPE.md), § Plan, mis à jour par les arbitrages 
 | **P2** Lecture + simulation | rastérisation 50 % en entiers, un contour, lecture avant lancement (A6), monde en 4-voisinage | tests de rastérisation sur les fixtures de MAGIE.md annexe A |
 | **P3** 10 énigmes | énigmes de MAGIE.md § 7 dans l'ordre d'introduction d'A27, multi-contours dès l'énigme 5, revisites (É6 avec Garde, É8 avec Miroir) | chaque énigme ≥ 2 solutions trouvées par le solveur et rejouées par tracé synthétisé |
 | **P4** Patrons, carnet, timbre | estompage N0–N4, carnet par pages, mode timbre (A5), première heure de PEDAGOGIE.md | partie complète de la première heure en timbre comme en tracé |
-| **P5** Test utilisateur | 10 joueurs (protocoles PEDAGOGIE.md et INTERACTION.md § 12) | critères go/no-go de PROTOTYPE.md |
+| **P5** Test utilisateur | 10 adultes au minimum (moitié occasionnels, moitié réguliers), séance de 15–20 min puis reprise 3 à 7 jours plus tard | critères go/no-go de PROTOTYPE.md, tenus dans les deux groupes, dont la reprise (C13) et la fin de séance sur une découverte (C14) |
 
 **À lancer tout de suite, sans attendre le code** : collecte du corpus de tracés (P1) et recrutement
 des testeurs (P5).
