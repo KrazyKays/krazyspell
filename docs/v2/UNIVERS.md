@@ -122,8 +122,8 @@ dans leur lit. C’est aussi la fin de tout imprévu, et l’on décide de la vi
 blancs sans leur demander. Les enjeux sont concrets (un village inondé par une erreur de carte) puis
 politiques (qui a le droit de dessiner un lieu habité ?).
 
-**Ton et public.** Récit d’expédition, émerveillement, humour d’équipe. Noyau 10-13 ans, jouable dès 9, adultes (A12) : la
-carte parle aux deux (trésor, exploration ; géographie, pouvoir).
+**Ton et public.** Récit d’expédition, émerveillement, humour d’équipe. Public adulte, joueurs occasionnels à réguliers (A12, Q2) : la
+carte parle d’exploration, mais aussi de frontières, de propriété et de pouvoir.
 
 **Esthétique.** Vue du dessus **comme une carte** : papier grainé, aquarelle, encre sépia, couleurs
 conventionnelles (bleu de l’eau, vert des bois, bistre du relief). Les blancs sont du papier nu, pas du
@@ -243,8 +243,11 @@ parce que le brief demande que le lore **sorte de la mécanique** et que le jeu 
 | Potentiel éducatif (×3) | **5** — coordonnées, échelle, orientation, aire/périmètre, triangulation, « vérité terrain » | 3 — orthogonal, peu de géographie | **5** — constructions au compas, symétrie, projection | 3 — cycles, symétrie des rides |
 | Richesse narrative sur 3 actes (×2) | **5** — village → blanc → capitale ; question qui monte du local au politique | 4 — une seule ville | 3 — road movie de chantiers | 4 |
 | Faisabilité visuelle (×2) | **5** — la scène **est** une carte 2D vue du dessus | 5 | 3 — ouvrages qui se lèvent | 3 — eau animée |
-| Attrait (×2) | 4 — exploration, trésor | **5** — jeu de rue, pluie, bande | 3 | 4 |
-| **Total / 70** | **66** | 58 | 53 | 48 |
+| Attrait pour un public adulte (×2), recalculé après Q2 | **5** — exploration, enjeux de frontières et de propriété, ton lucide | 3 — charme réel, mais bande d’enfants, marelles et *Mary Poppins* tirent vers la jeunesse | 4 — l’artisanat et le compagnonnage parlent aux adultes | 4 — enjeu climatique |
+| **Total / 70** | **68** | 54 | 55 | 48 |
+
+Avant Q2 (public 10-14 ans), l’attrait était noté 4 / 5 / 3 / 4, soit 66 / 58 / 53 / 48. Le public
+adulte **renforce** la recommandation et fait passer *L’Épure* devant *La Craie* comme alternative.
 
 ### Recommandation : *Les Arpenteurs*, avec deux greffes
 
@@ -267,8 +270,9 @@ l’argument du troisième acte : tout n’a pas besoin d’être encré.
 **Greffe 2, prise à *L’Épure* : le gabarit comme outil digne.** Le mode tampon est le normographe,
 utilisé par la plus experte de la compagnie parce que sa main tremble (§5.8).
 
-**Si le porteur préfère un ton plus jeune et plus drôle**, *La Craie* est la seconde option sérieuse.
-Elle est faisable, mais plus pauvre en géographie et en géométrie.
+**Alternative, après Q2 : *L’Épure*** (55/70). Son public « 12+ et adultes » devient un atout, et sa
+géométrie de construction plaira aux amateurs d’*Euclidea* ; elle reste plus coûteuse à animer et doit
+désamorcer l’imagerie maçonnique. *La Craie* (54/70) recule : elle était l’option d’un public plus jeune.
 
 ---
 
@@ -301,8 +305,9 @@ note « troupeau, pré communal, ce matin », comme on note un point de vue. Un 
 eux, **réagissent au terrain** : ils s’écartent du Feu ou de la vapeur, contournent l’eau, ne se laissent
 pas emmurer (la Pierre ne se pose pas sous leurs pieds), suivent un chemin quand on en ouvre un. Une
 haie arrête un troupeau, un gué fait traverser quelqu’un ; rien ne blesse. Ce n’est pas un interdit
-moral mais une propriété des cartes, connue de tous : les jeunes joueurs sont protégés, l’interdit
-à la WHA disparaît, et les énigmes de Magie (moutons, chèvre, pousses) restent jouables.
+moral mais une propriété des cartes, connue de tous. C’est un parti pris de ton (la violence n’est
+jamais un outil de résolution, les conflits sont politiques et matériels), l’interdit à la WHA
+disparaît, et les énigmes de Magie (moutons, chèvre, pousses) restent jouables.
 
 Cas limites, à écrire ainsi : les **végétaux cultivés** (pousses, semis, ronces) sont du terrain,
 on peut les inclure dans une zone ; les **animaux** sont des repères mobiles dont la carte montre le
@@ -373,8 +378,8 @@ définit un glyphe isolé** : il montre un tracé-type entier, et c’est le jou
 |---|---|---|---|
 | **Aube Ferrandière** (52 ans), cheffe de levé | dirige la compagnie, pragmatique, chaleureuse, sans secret | **Démontre** : exemples résolus, tracés-types propres, patron complet à copier | cours 1 (*Étincelle*, *Goutte* : Feu, Eau), 2 (*Brasier*), 5 (*Lentille de vapeur*) |
 | **Joachim « Jo » Vernet** (35 ans), porte-mire et calculateur | sceptique, maniaque de la mesure, drôle malgré lui | **Fait expérimenter** : « change une seule chose à la fois », prédis puis vérifie | cours 3 (*Traînée de feu*, *Poussée* : Élan), 4 (*Muret*, bande, bloc : Pierre), 8 (*Pivot* : Tourbillon) |
-| **Pia Lestrade** (14 ans), aide-dessinatrice depuis deux ans | enthousiaste, rapide, imprécise ; jamais rivale | **Fait rater** : ses erreurs montrent les confusions fréquentes (contour trop grand, flèche à l’envers, encre épuisée) que le joueur diagnostique | cours 10 (lire le tracé d’un autre : ses propres tracés ratés servent de matière) |
-| **Sacha** (10 ans), enfant de la cuisinière | curieux·se, suit partout, genre non précisé | **Questionne** : « pourquoi là ? », « et si c’était plus petit ? » ; le joueur doit expliquer (effet d’apprentissage par l’explication) | — (pose les questions de chaque cours ; c’est à lui·elle que le joueur explique) |
+| **Pia Lestrade** (24 ans), dessinatrice depuis deux ans | enthousiaste, rapide, imprécise ; jamais rivale ; endettée auprès du Bureau pour ses instruments, elle a intérêt à l’Achèvement | **Fait rater** : ses erreurs montrent les confusions fréquentes (contour trop grand, flèche à l’envers, encre épuisée) que le joueur diagnostique | cours 10 (lire le tracé d’un autre : ses propres tracés ratés servent de matière) |
+| **Sacha** (11 ans), enfant de la cuisinière | curieux·se, suit partout, genre non précisé ; la seule personne de la compagnie qui n’a rien à gagner au contrat, d’où des questions sans arrière-pensée | **Questionne** : « pourquoi là ? », « et si c’était plus petit ? » ; le joueur doit expliquer (effet d’apprentissage par l’explication) | — (pose les questions de chaque cours ; c’est à lui·elle que le joueur explique) |
 | **Ilse Marrot** (78 ans), ancienne dessinatrice, retirée à Val-Croisé | a tracé la carte fausse de Val-Croisé il y a quarante ans, le **dit dès la première rencontre** ; trace au normographe à cause d’un tremblement | **Incarne l’erreur** comme apprentissage et le **mode tampon** comme outil digne | cours 6 (*Enclos* : Bord), 7 (anneau, *Abri* : Garde), 9 (*Veilleuse*, *Abri tenu* : Tenue) ; elle borne, protège, épingle |
 | **Ném** (âge inconnu, vers la trentaine), Passeur·e | guide dans la Marge ; parle peu notre langue au début, **montre par gestes** | **Transmet sans étiquette** : patrons par geste, contexte comme seul indice ; la connaissance passe dans la tête du joueur | aucun cours : incarne les glyphes **trouvés** dans la Marge (lot suivant) ; à l’acte 1, une Passeuse de passage fait le geste de la Pousse (É7) |
 | **Aurèle Battant** (60 ans), commissaire du Bureau à l’Achèvement | adversaire honnête ; enfant, sa caravane s’est perdue dans la Marge et sa sœur a eu les pieds gelés pendant trois jours | **Contre-argumente** : chaque acte, il pose la meilleure objection au joueur | — |
@@ -398,8 +403,9 @@ erreur publique et la raconte), l’adversaire n’est **pas** une ancienne él�
   Fil rouge : la rivière déplacée coule en eau vive au milieu du village (colonnes d–f de la feuille
   12-d, non inscriptibles : « l’encre ne prend pas sur l’eau qui court »). Traverser (É4), protéger le
   pré (É6), sauver le moulin (É7) sont autant de conséquences de l’erreur d’Ilse.
-- Les habitants ne sont pas d’accord : certains ont construit sur l’ancien lit. On ne retrace qu’après
-  les avoir écoutés.
+- Les habitants ne sont pas d’accord : certains ont construit sur l’ancien lit, d’autres ont gagné des
+  terres sur la rive neuve. Remettre la rivière, c’est déplacer qui perd : il n’y a pas de tracé neutre.
+  On ne retrace qu’après les avoir écoutés, et le Bureau indemnise mal.
 - **Question morale** : *qui répond d’une carte fausse ?* Réponse portée par l’acte : celui qui l’a
   tracée, en le disant, et en réparant avec ceux qui vivent dessus.
 
@@ -409,7 +415,8 @@ erreur publique et la raconte), l’adversaire n’est **pas** une ancienne él�
 - Le terrain change entre deux visites : on apprend à **répéter l’observation**, à distinguer ce qui est
   stable de ce qui ne l’est pas.
 - Les arpenteurs à gages relèvent une vallée pour un propriétaire ; le joueur voit le même outil servir
-  à prendre.
+  à prendre. Leur travail est légal, propre, et la compagnie a fait le même l’an dernier pour payer
+  l’hiver.
 - Battant arrive avec l’ordre de mission : l’**Achèvement**. On encrera toute la Marge en une saison,
   depuis la Salle de l’Atlas.
 - **Question morale** : *a-t-on le droit de dessiner un lieu où d’autres vivent ?* C’est la reprise du
@@ -418,7 +425,9 @@ erreur publique et la raconte), l’adversaire n’est **pas** une ancienne él�
 
 **Acte 3 — La Mise au net** (Méridienne, Point Zéro)
 - À Méridienne, la Salle de l’Atlas, le Bureau, les archives ouvertes. Battant expose son plan sans
-  rien cacher, et ses arguments sont bons.
+  rien cacher, et ses arguments sont bons. Le contrat de l’Achèvement ferait vivre la compagnie dix ans
+  (Pia y solderait ses dettes) ; certains Passeurs le soutiennent, lassés de perdre leurs enfants dans
+  le brouillard des routes : le joueur n’a pas de camp « propre ».
 - Le joueur dispose de tout le vocabulaire et doit **créer** (dernière marche de l’estompage) : une
   convention nouvelle, que la compagnie appelle provisoirement **le pointillé**, qui veut dire « ici, le
   terrain peut changer ; demandez ». Ce n’est **pas un 15ᵉ glyphe** : c’est une **composition** du
@@ -566,7 +575,7 @@ carnet). D’où **deux couches de noms** :
 | 9 | Tourbillon | la **Spirale** (*de gauche* / *de droite*) | **Pivot** | l’alidade de la planchette pivote sur une épingle : on vise en tournant autour d’un point. Les deux sens portent deux noms de forme, comme les deux gabarits d’A11 |
 | 10 | Tenue | le **Fer-à-cheval** | **Épingle** | on épingle une feuille pour qu’elle tienne le temps du levé, pas pour toujours ; les trois encoches de durée de Magie sont trois épingles qui sautent une à une |
 | 11 | Guet | l’**Œil** | **Guet** | le signe « point de vue » des cartes est un œil ; un repère qui attend qu’on passe. Nom gardé tel quel, il ne dit pas l’effet exact (déclenchement) |
-| 12 | Bord | le **Crochet** | **Bordure** | « les arpenteurs disent *bordure*, à l’école on dit *périmètre* » (PEDAGOGIE.md § 1.3) ; lisière, liseré |
+| 12 | Bord | le **Crochet** | **Bordure** | mot de métier pour le tour d’une zone (le « périmètre » sans référence scolaire, Q2) ; lisière, liseré |
 | 13 | Garde | la **Croisée** | **Réserve** | une *réserve* est une zone où l’on ne trace pas : c’est le « non » des Passeurs devenu signe. Porte le thème du consentement (acte 2) |
 | 14 | Miroir | les **Deux Barres** | **Pliure** | on plie la feuille fraîche et l’encre décalque de l’autre côté : la **contre-épreuve**, vraie technique de dessinateur. Elle inverse le sens, d’où le reflet qui inverse la rotation (É8) |
 
@@ -588,8 +597,10 @@ Effritement, Ombre, Flétrissure**.
 
 ### 5.12 Cours sans école de sorciers
 
-- **Veillée de légende** (le cours magistral) : le soir, à la Planchette, un membre de la compagnie
-  pose une minute sur la table et trace un tracé-type devant tout le monde (copier). Les autres
+- **Veillée de légende** (le cours) : le soir, à la Planchette, un membre de la compagnie pose une
+  minute sur la table et trace un tracé-type devant tout le monde (copier). Pour un public adulte, la
+  veillée est **brève et elliptique** (une ou deux minutes, une remarque, pas de leçon) et se saute
+  (« montre-moi » de Pédagogie). Les autres
   commentent, Pia tente, rate, et l’on regarde pourquoi (exemple d’erreur).
 - **Levé** (les travaux pratiques) : le lendemain, sur la feuille, le même tracé avec un patron partiel
   (compléter), puis sans patron (rappeler), puis dans une situation différente (varier).
@@ -659,8 +670,17 @@ la tranche verticale par un moment de Sacha.
 - **Joueur tutoyé, sans genre imposé** (inchangé) : tournures épicènes d’abord (« la recrue », « tu
   as tracé »), point médian seulement si inévitable. Sacha et Ném sans genre précisé ; reste de la
   distribution mixte et d’âges variés.
-- **Ton** : expédition chaleureuse et lucide. L’humour vient des personnages (Jo, Pia, Sacha), jamais
-  d’un clin d’œil au joueur. Pas de méchant de foire : Battant a la meilleure objection de chaque acte.
+- **Ton (public adulte, Q2)** : lucide et nuancé, chaleureux sans naïveté, jamais sombre par principe.
+  Les enjeux sont adultes et matériels : propriété, dettes, indemnités, frontières, ce qu’on doit à
+  ceux qui étaient là avant. Chaque camp a des intérêts **et** des raisons ; personne n’est puni par le
+  récit pour avoir eu tort. L’humour vient des personnages (Jo, Pia, Sacha), sec plutôt que
+  bon enfant, jamais d’un clin d’œil au joueur. Pas de méchant de foire : Battant a la meilleure
+  objection de chaque acte.
+- **Pas de pédagogie visible** : aucun dialogue ne « fait la leçon » au joueur, ni sur la géométrie ni
+  sur la morale ; aucune référence scolaire (pas de « à l’école on dit périmètre »). On fait confiance à
+  l’inférence, comme *Outer Wilds* ou *Chants of Sennaar*.
+- **Répliques courtes** : un joueur occasionnel reprend en 10–20 minutes ; chaque scène tient en peu de
+  lignes et se referme sur une découverte ou une question.
 - **Aucun texte ne révèle le sens d’un patron** avant que le joueur l’ait validé dans le carnet. Les
   personnages montrent, ils ne définissent pas (« regarde ce que ça fait à l’eau », pas « ce signe
   signifie Eau »). Exception : les tracés-types enseignés en veillée ont un nom, pas une définition.
@@ -670,7 +690,7 @@ la tranche verticale par un moment de Sacha.
 - **Pas d’incantation** : un tracé se lit, il ne se prononce pas (règle actuelle conservée).
 - Codex : 60 à 160 mots, une information nouvelle, un détail sensible (règle actuelle conservée).
 - Pas de violence sur des personnes ; les conséquences graves (inondation, gens perdus) arrivent hors
-  champ ou au passé, et sont toujours réparables en partie.
+  champ ou au passé, et sont réparables en partie, jamais effacées.
 - Mots à **bannir** du nouveau lore pour couper les ponts avec WHA : *atelier*, *maître·sse*,
   *apprenti·e*, *ordre*, *sceau* (dans le texte du jeu), *interdit*, *renégat*, *rature* comme arme.
 
@@ -742,7 +762,8 @@ la tranche verticale par un moment de Sacha.
 | Monde perçu comme scolaire (« des cartes ») | moyenne | aventure d’expédition, humour d’équipe, Marge qui bouge, vignettes animées |
 | La Marge lue comme un « néant » à vaincre | moyenne | règle d’esthétique : papier nu, jamais sombre ; Passeurs heureux d’y vivre |
 | Le contour et les signes rappellent toujours WHA ; l’économie pousse vers le rond (A14) | moyenne | §5.10 : pavage lavé, liseré de parcelle, glyphes jamais en couronne, fable de la courroie |
-| Trop de vocabulaire technique pour 10 ans | moyenne | un mot n’est nommé qu’après le geste ; glossaire dans le carnet |
+| Vocabulaire technique qui rebute un joueur occasionnel | moyenne | un mot n’est nommé qu’après le geste ; glossaire dans le carnet |
+| Ton adulte qui tourne au cynisme ou au sombre | moyenne | règle d’écriture : nuance sans noirceur ; chaque acte garde un moment de chaleur (veillée, fête du relevé) |
 | Trois fins jugées « moralisatrices » | faible | aucune fin n’est récompensée mécaniquement ; chacune a un coût montré |
 | Dépendance au thème du consentement, déjà au cœur de l’ancien acte 3 | faible | c’est voulu : thème conservé, charpente changée |
 
@@ -754,14 +775,15 @@ la tranche verticale par un moment de Sacha.
 |---|---|---|
 | **A. Arpenteurs + greffes (Craie : éphémère des Passeurs ; Épure : timbre/normographe)** — *recommandée* | la mécanique devient le métier du monde ; minute/mise au net, légende-carnet, mode timbre justifiés ; géométrie et démarche expérimentale au cœur ; 3 actes qui montent du village à la capitale ; scènes 2D faisables | un peu de fantaisie pure ; vigilance sur le sous-texte colonial |
 | B. Arpenteurs « purs » | plus simple à écrire | moins de contraste visuel ; justification plus faible des essais éphémères |
-| C. La Craie | ton plus jeune et plus drôle, très faisable, grille parfaite | une seule ville, géométrie plus pauvre, proximité *Mary Poppins / Chicory* |
-| D. L’Épure | meilleure géométrie de construction, gabarits parfaits | public plus âgé, animations coûteuses, imagerie maçonnique à désamorcer |
+| C. L’Épure (55/70, alternative après Q2) | meilleure géométrie de construction, gabarits parfaits, artisanat qui parle aux adultes | animations coûteuses, imagerie maçonnique à désamorcer, conflit moins fort |
+| D. La Craie (54/70) | très faisable, grille parfaite, ton vif | pensée pour un public plus jeune ; une seule ville, géométrie plus pauvre, proximité *Mary Poppins / Chicory* |
 
-Recommandation : **A**, notée 66/70 (§4).
+Recommandation : **A**, notée 68/70 après Q2 (66 avant) ; inchangée, renforcée par le public adulte (§4).
 
 **D2 à D4, réglés par le conseil** : vocabulaire « tracé / tracé-type / mode timbre » (A16, si Q1 =
-*Arpenteurs*) ; la scène est la carte elle-même (consensus du conseil, § 1) ; noyau 10-13 ans, jouable
-dès 9 (A12, Q2). Si le porteur vise plutôt 8-11 ans, l’option C remonte.
+*Arpenteurs*) ; la scène est la carte elle-même (consensus du conseil, § 1). **D4, public : réglé par le
+porteur (Q2, A12) : adultes, joueurs occasionnels à réguliers.** Conséquences reportées dans §3.1, §4,
+§5.5, §5.6, §5.12, §6 et les risques.
 
 **D5. Fins** : trois issues (Achèvement / Marge laissée / Convention pointillée) dépendant de choix
 narratifs, ou une seule fin avec variations d’épilogue (réutilisation du système de tableaux de
@@ -823,3 +845,6 @@ figure sur la carte comme repère relevé) ; le Halage n’emporte que le non-vi
    pour le glyphe Feu ; un cours qui dit « *Foyer tenu* » soufflerait le sens du glyphe. Je propose de
    renommer le tracé-type (*Veilleuse*, par exemple) plutôt que de changer la légende. À régler avec
    Pédagogie.
+8. **Public adulte (Q2)** : grille, ton, personnages (Pia passe à 24 ans, Sacha reste un enfant mais n’est
+   plus un miroir du joueur), arc (dettes, indemnités, Passeurs divisés) et D4 réalignés. La
+   recommandation ne change pas (68/70) ; l’alternative devient *L’Épure* (55) devant *La Craie* (54).

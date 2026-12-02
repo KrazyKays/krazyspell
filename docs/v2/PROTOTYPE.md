@@ -29,7 +29,7 @@ choix réels ; les écarts sont listés en § 13.
 | Étayage | N0 copier → N4 créer, par glyphe et par construction ; filigrane à 5 niveaux ; l’aide recule sur **reconnaissance + réussite, jamais sur la qualité** | A25, PEDAGOGIE § 2.3 |
 | Rythme des glyphes | Pierre trouvée avant É4 (Inversion y devient facultative), Garde après É6, Miroir après É8 ; les énigmes ne changent pas | A27 |
 | Entrées | souris, doigt, stylet **et clavier** (mode de premier rang) ; deux doigts = vue ; annulation **par trait**, appui long = effacer l’élément entier (A21) ; rature ; lancer par maintien 500 ms hors grille | INTERACTION § 6, § 8.1 |
-| Public | noyau 10–13 ans, jouable dès 9 ans, adultes | A12 |
+| Public | **adultes, joueurs occasionnels à réguliers** (décision du porteur, Q2) ; éducatif = plaisir de comprendre, sans référence scolaire ; **sessions courtes** (10–20 min) qui se ferment sur une découverte, **reprise facile** après une pause, profondeur pour les réguliers | A12, A30, § 2 bis |
 | Univers (si Q1 = *Arpenteurs*) | scène = feuille vue du dessus, papier/aquarelle/sépia ; lecture = « minute » au crayon, lancement = « mise au net » à l’encre ; tranche verticale **Val-Croisé, feuille 12** | UNIVERS § 5.10, CONSEIL § 5 |
 
 ## 1. Inventaire mesuré de l’existant (jalon 0.6)
@@ -584,9 +584,10 @@ Par module pur : `smooth`, `classify`, `recognize`, `quality`, `rasterize`, `com
 
 Protocole d’INTERACTION § 12.2, borné par CONSEIL Q6 pour le prototype :
 - Outil `v2.html#/calibration` (même pipeline d’entrée), export JSON, identifiant aléatoire, tranche
-  d’âge, main dominante, appareil. **Mineurs : 2–3 enfants de l’entourage avec accord parental écrit**
-  au prototype ; corpus complet (24 participants dont ≥ 12 du public cible, ≥ 4 gauchers, ≥ 3 avec
-  trouble moteur) **avant une bêta**.
+  d’âge, main dominante, appareil, habitude de jeu (occasionnel / régulier). **Adultes volontaires
+  uniquement**, consentement écrit, tracés anonymes (CONSEIL Q6) ; aucune collecte auprès de mineurs.
+  Prototype : ≥ 12 adultes ; corpus complet (24 participants, ≥ 4 gauchers, ≥ 3 avec trouble moteur
+  ou dyspraxie déclaré, moitié occasionnels) **avant une bêta**.
 - Par participant : 14 glyphes × 5 (dont 2 sous rotation imposée et 1 petit), 10 contours, 10 flèches,
   10 gribouillis ; avec patron et de mémoire.
 - **Stockage** : corpus brut **hors dépôt** (INTERACTION, RGPD) ; dans le dépôt, seulement un
@@ -658,8 +659,8 @@ finit par une démonstration sur `v2.html` en CI verte.
 | **P1 — Reconnaissance** | Gabarits générés au build ; `#/calibration` ; collecte (en parallèle, 1–2 semaines calendaires, à lancer **avant P0**) ; classement (rature / contour / flèche / groupe / axe) ; $Q + filtres + rotations tabulées ; palier, orientation, chiralité ; qualité 6 composantes ; ambiguïté et « ce n’est pas ça » ; gabarits personnels ; morphose ; matrice de confusion ; tests de propriété | **Top-1 au premier coup ≥ 90 % souris, ≥ 85 % doigt** (CONSEIL) ; toute paire < 3 % ; chiralité < 3 % d’erreur ; décision < 30 ms p95 sur entrée de gamme. **Arrêt si < 80 % au doigt** après deux itérations : retour au porteur (redessin des paires avec Magie, plancher de taille, gabarits personnels obligatoires) avant P2 | **8 j** + collecte |
 | **P2 — Lecture + simulation** | Composition **à un contour** (glyphes, palier → force, flèches canal/vecteur, encre A3) ; `SortLu` ; simulation 8 phases (sans Tenue/Guet/créatures) ; ~15 règles d’É1–É4 ; lecture L1/L2/L3 avec « ? » (A6) et explications ; minute → mise au net ; feuille de lecture repliable ; lancer par maintien | Tests dorés de MAGIE annexe A et des 10 sorts canoniques à un contour verts ; É1–É4 jouables de bout en bout et prouvées par le solveur (≥ 2 signatures) ; levée de doigt < 16 ms p95 sur milieu de gamme | **8 j** |
 | **P3 — 10 énigmes** | **Multi-contours** (≤ 4, union / intersection / différence, double contour, relais), **axe** Miroir et reflets, Tourbillon (pivot, sens), Élan multi-cases, Tenue, Guet, créatures, propagation 4/8 ; catalogue ~40 règles ; solveur complet ; synthétiseur de tracé ; saisie des **10 énigmes de MAGIE § 7**, avec les patrons placés selon A27 (Pierre avant É4, Garde après É6, Miroir après É8) ; écran d’énigme, rembobinage gratuit, médailles | `puzzles.test.ts` vert pour 10/10 (tests 1–7 de § 5.3) ; 3 personnes de l’équipe finissent les 10 énigmes sans aide | **10 j** |
-| **P4 — Patrons, carnet, timbre** | Patrons et filigranes à 5 niveaux ; `scaffold.ts` (N0–N4, ordonnanceur) ; carnet **par pages** (A26 : cartes, leurres, garde anti-force-brute, épreuves voilées) ; lecture sans nom avant validation (A24) ; **mode timbre** (A5) et **clavier** ; **première heure de PEDAGOGIE § 8** (É1 → É5 + épreuve ouverte) comme tranche verticale (Val-Croisé, feuille 12, si Q1 = *Arpenteurs*) ; son ; télémétrie opt-in (§ 7.2) ; ~150 chaînes FR via `t()` | La première heure se joue **en tracé comme en timbre** (CONSEIL) sans intervention ; e2e couvre timbre, clavier, carnet ; aucune télémétrie écrite sans consentement (test) | **10 j** |
-| **P5 — Test utilisateur** | Préparation (consentements, questionnaires, appareils, script d’animation), **10 joueurs** (5 enfants 10–12 ans, 5 adultes : PEDAGOGIE § 8.3) + test d’usage d’INTERACTION § 12.3, analyse, rapport | `docs/v2/TEST-P5.md` : chaque critère § 7.1 mesuré, décision proposée | **5 j** + 2 semaines calendaires |
+| **P4 — Patrons, carnet, timbre** | Patrons et filigranes à 5 niveaux ; `scaffold.ts` (N0–N4, ordonnanceur) ; carnet **par pages** (A26 : cartes, leurres, garde anti-force-brute, épreuves voilées) ; lecture sans nom avant validation (A24) ; **reprise** : le carnet s’ouvre au retour sur la dernière page active, l’énigme en cours et la dernière observation (« où j’en étais »), et chaque séance propose un point d’arrêt naturel après une découverte (§ 2 bis) ; **mode timbre** (A5) et **clavier** ; **première heure de PEDAGOGIE § 8** (É1 → É5 + épreuve ouverte) comme tranche verticale (Val-Croisé, feuille 12, si Q1 = *Arpenteurs*) ; son ; télémétrie opt-in (§ 7.2) ; ~150 chaînes FR via `t()` | La première heure se joue **en tracé comme en timbre** (CONSEIL) sans intervention ; e2e couvre timbre, clavier, carnet ; aucune télémétrie écrite sans consentement (test) | **10 j** |
+| **P5 — Test utilisateur** | Préparation (consentements, questionnaires, appareils, script d’animation), **10 adultes minimum, cible 12–16** (A30), moitié occasionnels, moitié réguliers ; **deux séances par joueur** : une courte (15–20 min) puis une reprise **3 à 7 jours plus tard** (30–40 min) ; + test d’usage d’INTERACTION § 12.3, analyse, rapport | `docs/v2/TEST-P5.md` : chaque critère § 7.1 mesuré, décision proposée | **5 j** + 3 semaines calendaires |
 
 **Total : ≈ 46 jours-développeur**, soit **≈ 11–12 semaines calendaires** pour un développeur seul, ou
 **≈ 7 semaines** à deux (P1 et le moteur de P2 en parallèle après P0, puis contenu P3 et carnet P4 en
@@ -680,9 +681,14 @@ inter-appareils.
 
 ### 7.1 Critères
 
-Mesurés à P5 sur **10 joueurs** (5 enfants 10–12 ans, 5 adultes), 40–60 min de v2 chacun (la première
-heure). B = bloquant. Avec 10 personnes, les chiffres sont des **indicateurs** : on les lit avec les
-observations qualitatives.
+Mesurés à P5 sur **10 adultes au minimum, 12–16 visés** (A30), **moitié joueurs occasionnels, moitié
+réguliers** (recrutement : questionnaire de 3 questions sur la fréquence de jeu ; « occasionnel » = moins
+d’une heure par semaine ou seulement sur téléphone). Chaque joueur fait **deux séances** : S1 courte
+(15–20 min, É1–É2 environ), puis S2 de reprise 3 à 7 jours plus tard (30–40 min, jusqu’à É5 et
+l’épreuve ouverte), sans rappel entre les deux. Les seuils « x/10 » s’appliquent en proportion. B =
+bloquant. Avec 10–16 personnes, les chiffres sont des **indicateurs** : on les lit avec les
+observations qualitatives, et **séparément pour occasionnels et réguliers** (un go exige que les
+critères B tiennent dans les deux groupes, pas seulement en moyenne).
 
 | # | Critère | Mesure | Seuil go | Source |
 |---|---|---|---|---|
@@ -694,27 +700,31 @@ observations qualitatives.
 | C5 bis B | Prédiction | 6 items de PEDAGOGIE § 6.5 (versions A/B équivalentes, grille papier 9×9) en début et en fin | ≥ 70 % en fin et ≥ +20 points | PEDAGOGIE § 6.5 |
 | C6 | Géométrie | contour économe choisi spontanément dans la dernière situation | ≥ 6/10 | PEDAGOGIE |
 | C7 | Démarche | au moins une page du carnet confirmée sans souffleur ; épreuves de prédiction justes ≥ 60 % | ≥ 8/10 joueurs | PEDAGOGIE § 4 |
-| C8 B | Plaisir | échelle à 5 visages « J’ai aimé » + « Je voudrais continuer » | médiane ≥ 4 ; ≥ 7/10 « continuer » | — |
+| C8 B | Plaisir | échelle de 1 à 5 « J’ai aimé » + « Je relancerais le jeu de moi-même » (oui/non), après S1 et après S2 | médiane ≥ 4 ; ≥ 7/10 « relancerais » après S2 | — |
+| C13 B | **Reprise** | début de S2, sans aide : temps jusqu’au premier lancer **utile** (qui fait avancer l’énigme en cours) ; et 2 questions « où en étais-tu, que cherchais-tu ? » répondues à l’aide du carnet | médiane ≤ 2 min ; ≥ 7/10 retrouvent leur fil (réponse juste) ; aucune page confirmée « oubliée » (réutilisée correctement dans S2) chez ≥ 7/10 | CONSEIL § 2 bis |
+| C14 | **Session courte** | S1 arrêtée à 15–20 min : la séance se termine sur une **découverte** (page du carnet confirmée, glyphe nouveau relevé ou énigme résolue dans les 3 dernières minutes), et le joueur sait dire ce qu’il veut essayer ensuite | ≥ 8/10 fins de S1 sur une découverte ; ≥ 7/10 nomment une intention pour la suite | CONSEIL § 2 bis |
 | C9 | Fluidité | temps médian du 1er point au lancer pour contour + 2 glyphes + flèche, dernières 10 min | ≤ 20 s, et en baisse ≥ 30 % sur la séance | — |
 | C10 | Timbre | les joueurs qui l’utilisent atteignent l’épreuve de clôture autant que les autres ; aucun ne dit « pas besoin de comprendre avec le timbre » | qualitatif | brief pt 11 |
 | C11 B | Technique | frame p95 ≤ 16,7 ms pendant le tracé (milieu de gamme) ; 0 erreur console ; 10/10 énigmes prouvées ; suite dorée identique sur Chromium, Firefox, Safari | tout vert | — |
 | C12 | Préférence (facultatif) | joueurs ayant aussi joué 15 min à la 0.6 (ordre contrebalancé) | ≥ 2/3 pour la v2 | — |
 
-**Règle** : **go** si tous les B passent et au moins 4 des 7 autres ; **itérer** (P4′, ≤ 2 semaines,
+**Règle** : **go** si tous les B passent (dans les deux groupes de joueurs) et au moins 4 des 8 autres ; **itérer** (P4′, ≤ 2 semaines,
 retest à 5 joueurs) si un seul B manque de peu (≤ 10 points relatifs, ou 1 joueur sur 10) ; **no-go** si
 C1 < 80 % au doigt, ou C8 médiane < 3, ou deux B échouent.
 
 ### 7.2 Protocole de mesure
 
 - **Télémétrie locale, anonyme, opt-in** (CONSEIL Q7) : désactivée par défaut ; activée en séance par
-  l’animateur avec l’accord du responsable légal. Événements : levée de doigt (durée, longueur,
+  l’animateur avec le consentement écrit du joueur adulte. Événements : levée de doigt (durée, longueur,
   appareil), reconnaissance (classe, s₁, marge, statut), annulation / correction (délai), cycles
   « lire → modifier » avant lancer (PEDAGOGIE § 6.2), lancer (`SortLu`, signature, encre), énigme
   résolue (signature répertoriée ou non), carnet (page vérifiée, ratée, observations entre deux),
   niveau N0–N4. **Aucun tracé brut** (option séparée pour le corpus), aucun identifiant, **aucun réseau** :
   export manuel en fichier JSON.
-- **Questionnaire** de fin (≤ 6 questions, visages pour les enfants) + questions hors jeu de PEDAGOGIE.
-- **Observation** : un animateur, pensée à voix haute pour les adultes, grille d’observation (blocages,
+- **Questionnaires** de fin de S1 et de S2 (≤ 6 questions chacun, échelles de 1 à 5) + questions hors jeu de
+  PEDAGOGIE + les 2 questions de reprise en début de S2 (C13). La télémétrie horodate la fin de S1 pour
+  mesurer C14 (dernière découverte avant l’arrêt).
+- **Observation** : un animateur, pensée à voix haute, grille d’observation (blocages,
   aides demandées, découverte du geste deux doigts, compréhension de « non lu » et des cases limites).
 - **Analyse** : `scripts/v2-analyse.mjs` agrège les exports en tableau des critères ; versionné.
 
@@ -753,7 +763,7 @@ Traduction anglaise après le go.
 
 | # | Risque | Prob. | Impact | Parade |
 |---|---|---|---|---|
-| R1 | Reconnaissance au doigt < 85 % (enfants, petits glyphes, paires Feu/Eau, Sève/Élan) | Moyenne | Fort | Formes conçues sous C1–C11 ; matrice de confusion avant de figer ; loupe ; plancher physique ; gabarits personnels ; arrêt P1 |
+| R1 | Reconnaissance au doigt < 85 % (petits glyphes, joueurs occasionnels peu précis au doigt, paires Feu/Eau, Sève/Élan) | Moyenne | Fort | Formes conçues sous C1–C11 ; matrice de confusion avant de figer ; loupe ; plancher physique ; gabarits personnels ; arrêt P1 |
 | R2 | Grille 9×9 trop petite au téléphone même avec loupe | Moyenne | Fort | Mesure P0 selon A1 bis (< 5,5 mm sans loupe, ou loupe sur > 50 % des contours au doigt) ; repli **7×7** — les énigmes 9×9 à périphérie murée (MAGIE § 1.2) se replient sans refonte si leur zone utile tient en 7×7 : **à vérifier énigme par énigme dès P3** |
 | R3 | Segmentation multi-contours (contours imbriqués, double contour vs deux zones, glyphe près d’un bord) | Moyenne | Fort | Phasage A7 ; classement affiché en couleur à chaque trait ; fixtures de cas limites ; repli MAGIE R10 (un contour + flèches) |
 | R4 | Ampleur du moteur de monde (8 phases, entités, créatures, Tenue/Guet) | Moyenne | Moyen | Phase par phase, É1–É4 d’abord ; É9–É10 reportables (§ 6) |
@@ -761,8 +771,9 @@ Traduction anglaise après le go.
 | R6 | Fuite de la lecture masquée (A6, A24) par le DOM, l’accessibilité ou la télémétrie | Moyenne | Moyen | Masquage dans `read` (type `Visible<T>`) ; test e2e qui cherche les noms de matières dans le DOM |
 | R7 | Non-déterminisme inter-navigateurs | Faible | Fort | Entiers, tables, fonctions transcendantes interdites, suite dorée sur 3 moteurs |
 | R8 | Explosion combinatoire du solveur avec ≤ 4 zones | Moyenne | Moyen | Bibliothèque de zones, dominance, ≤ 3 lancers ; à défaut, preuve par solutions documentées + aller-retour |
-| R9 | Échantillon de 10 joueurs trop petit | Forte | Moyen | Seuils larges, lecture qualitative, retest court |
-| R10 | Données d’enfants | Faible | Fort | Opt-in, pas d’identité, pas de serveur, corpus brut hors dépôt, accord parental écrit |
+| R9 | Échantillon de 10–16 joueurs trop petit, d’autant qu’il se scinde en deux groupes | Forte | Moyen | Seuils larges, lecture qualitative par groupe, retest court ; recrutement lancé tôt pour viser 16 |
+| R12 | Abandon entre S1 et S2 (reprise à 3–7 jours) | Moyenne | Moyen | Rendez-vous de S2 fixé dès le recrutement ; recruter 20 % de plus ; un abandon est lui-même un signal pour C13 |
+| R10 | Données personnelles des testeurs (tracés, télémétrie) | Faible | Moyen | Adultes volontaires, consentement écrit, opt-in, pas d’identité, pas de serveur, corpus brut hors dépôt (Q6) |
 | R11 | Dérive de périmètre | Moyenne | Moyen | Liste « hors prototype » ; toute addition passe par le porteur |
 
 ## 10. Dépendances (restant ouvertes après le conseil)
@@ -842,7 +853,11 @@ première version. Restent :
   signatures ; faisabilité en timbre et clavier ; corpus hors dépôt.
 - **Jalons et estimation** : 35 → **46 jours** (11–12 semaines seul, ~7 à deux) ; P0 mesure la grille,
   P2 à un contour, P3 multi-contours et monde complet, P4 première heure de PEDAGOGIE.
-- **Go/no-go** : 12–16 → **10 joueurs** (CONSEIL § 4) ; critères pédagogiques de PEDAGOGIE § 8.3 (Vent,
+- **Public adulte (Q2, A12, A30, § 2 bis)** : testeurs et corpus adultes seulement, moitié occasionnels,
+  moitié réguliers, 10 minimum et 12–16 visés ; P5 en deux séances (courte, puis reprise à 3–7 jours) ;
+  critères ajoutés C13 (reprise) et C14 (session courte close sur une découverte) ; plus aucune mention
+  d’enfants ni de consentement parental.
+- **Go/no-go** : seuils exprimés sur 10 joueurs (CONSEIL § 4) ; critères pédagogiques de PEDAGOGIE § 8.3 (Vent,
   contour économe) et test de prédiction § 6.5 (C5 bis) intégrés ; « non canonique » défini par la
   signature de MAGIE.
 - **Savoir et lecture** (A24–A26) : `Designation` (pas de nom de matière avant validation de la page,
@@ -869,12 +884,11 @@ Réglées par CONSEIL.md (ne demandent plus rien) :
    **A27**, appliqué à la saisie des énigmes (P3).
 8. ~~Validation du carnet par hypothèse, plafond de qualité du timbre, nom de matière dans la lecture,
    estompage par la qualité~~ — **réglé (A26, A5, A24, A25)** et appliqué en § 3.7, § 3.10, § 3.11.
+9. ~~Nombre de testeurs à P5~~ — **réglé (A30)** : 10 adultes minimum, 12–16 visés, moitié occasionnels,
+   moitié réguliers.
 
 Restent ouvertes :
 
-9. **Nombre de testeurs à P5** : CONSEIL § 4 dit 10 joueurs ; PEDAGOGIE § 8.3 renvoie encore à « 12-16
-   testeurs, 40 min » (ma première version) tout en exprimant ses seuils sur 10. Ce document suit le
-   CONSEIL (10, seuils sur 10) ; à harmoniser dans PEDAGOGIE.
 10. **Plancher de taille et ε de Douglas–Peucker dépendent de l’appareil** (INTERACTION § 6.1, MAGIE
     § 4.1), alors que MAGIE promet qu’un sort ne coûte pas différemment au doigt et à la souris : l’écart
     est faible (ε 0,10 vs 0,15 c, contours seulement depuis A3 bis) mais réel ; il est enregistré dans le
