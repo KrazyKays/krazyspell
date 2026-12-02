@@ -438,8 +438,8 @@ cases changent, et comment ? ». Ils couvrent ce qu’une session de 40 minutes 
 |---|---|---|---|
 | 1 | `○5[Feu²]` en bande c4-g4, parchemins en c3, e5 couverts à 25 % | Cases limites (règle des 50 %) | Bande d6-d2 verticale |
 | 2 | *Brasier* vs *Étincelle* sur bûches mouillées : lequel allume ? | Force = part du contour | Petit Feu dans un grand contour |
-| 3 | `○1[Eau²] →E 3` depuis b4 | Canal en ligne, s’arrête au premier obstacle | `○1[Eau²] →N 3` depuis e8, muret en e6 (le canal s’arrête en e7) |
-| 4 | `○1[Élan²] →E 2` sur une caisse (poids 2) avec un rocher sur le trajet | Translation, arrêt, poids | Diagonale `→NE 2` |
+| 3 | `○1[Eau²] →E 3` depuis b4 | Canal en ligne, s’arrête au premier obstacle | `○1[Eau²] →N 3` depuis e8, muret en e6 (le canal s’arrête sur le muret, en e6 ; vérifié par Magie, MAGIE.md § 13.2) |
+| 4 | `○1[Élan²] →E 2` sur une caisse (poids 2) avec un rocher sur le trajet | Translation, arrêt, poids | Diagonale `→NE 2` (un pas en diagonale est refusé si les deux cases orthogonales voisines sont bloquantes) |
 | 5 | `○1[Feu², Inversion]` sur une flaque | Contraire de la matière | `○1[Eau², Inversion]` sur de la boue |
 | 6 | `○2[Feu] ∩ ○2[Eau]` sur trois objets | Mélange dans le seul chevauchement | Chevauchement vertical |
 

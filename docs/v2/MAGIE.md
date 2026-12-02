@@ -370,7 +370,8 @@ jamais bloquante : le sort part tel qu’il est lu, et la lecture l’a annoncé
 
 ### 3.6 Dix sorts canoniques et leur décomposition
 
-Notation : `○n` = contour de n cases ; `[G^f]` = glyphe G de force f ; `→d L` = flèche ;
+Noms de sorts alignés sur `PEDAGOGIE.md` § 2.2 (A29 : aucun nom de sort ne contient un nom de
+légende de glyphe). Notation : `○n` = contour de n cases ; `[G^f]` = glyphe G de force f ; `→d L` = flèche ;
 `⊚` = double contour ; `∩` = chevauchement. Encre selon A3 (glyphe : L₁ × 0,5 / 1 / 1,5 selon le palier,
 § 4.1 ; opérateur : L₁), qualité correcte.
 
@@ -380,14 +381,14 @@ Notation : `○n` = contour de n cases ; `[G^f]` = glyphe G de force f ; `→d L
 | 2 | **Brasier** | `○1[Feu³]` (glyphe qui remplit le contour) | 10 | taille relative = force |
 | 3 | **Gué de givre** | `○1[Feu², Inversion] →E 3` | 16 | Inversion ; la flèche-canal franchit l’eau courante |
 | 4 | **Muret** | `○1[Pierre²] →E 4` (5 cases en ligne) | 13 | une ligne coûte sa longueur ; la même en bande `○5[Pierre]` coûte 14 |
-| 5 | **Poussée** | `○1[Élan²] →N 2` | 11 | vecteur, poids ≤ force |
+| 5 | **Bourrade** | `○1[Élan²] →N 2` | 11 | vecteur, poids ≤ force |
 | 6 | **Lanterne** | `○1[Lumière², Tenue]` | 13 | durée |
 | 7 | **Rideau de brume** | `○3[Eau, Vent]` en bande | 11 | mélange dans un contour |
 | 8 | **Lentille de vapeur** | `○2[Feu] ∩ ○2[Eau]` | 18 | intersection |
 | 9 | **Enclos** | `◇13[Pierre¹, Bord]` (losange) | 16 | bord vs intérieur, 4-connexité |
 | 10 | **Piège dormant** | `○1[Guet] ⇢ ◇13[Pierre, Bord]` | 27 | relais, temps |
 
-(L’Abri `○[Garde, Tenue]`, le Pivot `○1[Tourbillon]` et les Jumeaux `… + Miroir` sont introduits par
+(L’Abri `○[Garde, Tenue]`, la Volte `○1[Tourbillon]` et les Jumeaux `… + Miroir` sont introduits par
 les énigmes 7, 8, 9.)
 
 ### 3.7 Du sort connu à la création (modèle « apprendre une langue »)
@@ -401,8 +402,8 @@ d’un sort à l’autre (paires minimales, Pédagogie § 2.1), puis **substitue
 | inversion | `○1[Feu², Inversion]` | Gelure : gèle une flaque |
 | taille du glyphe | `○1[Feu³]` | Brasier |
 | forme / position du contour | `○5[Feu²]` en bande | Ligne de mèches (énigme 1) |
-| flèche | `○1[Feu²] →E 4` | Traînée de feu |
-| opérateur | `○1[Feu², Tenue]` | Foyer qui tient 3 tours (dégèle chaque tour) |
+| flèche | `○1[Feu²] →E 4` | Traînée ardente |
+| opérateur | `○1[Feu², Tenue]` | Veilleuse : tient 3 tours (dégèle chaque tour) |
 | deuxième contour | `○1[Feu] ∩ ○1[Eau]` | Vapeur ponctuelle |
 | symétrie | Étincelle + Miroir | deux foyers symétriques pour une seule encre |
 
@@ -1265,6 +1266,7 @@ dizaines de milliers d’états, < 1 s.
 | A1, A2, A7, A14 | repli 7×7 ; limites 40–60 % ; phasage multi-contours ; cercle assumé comme leçon | § 1.2, 1.3, 0, 4.3, R7 |
 | A24 | lecture : forme du glyphe ou étiquette du joueur avant validation de la page, jamais le nom de matière ; couleur d’effet après observation | § 0, 6 |
 | A27 | Pierre trouvée avant É4 : É4 reçoit une **mare** inscriptible (c5) et la solution « gué de pierre » (par 12), Inversion facultative ; É6 sans Garde : solution C « murets en diagonale » (29), la différence devient revisite ; É8 sans Miroir : solution B « trois quarts de tour » (32, budget 34), le reflet devient revisite ; § 7.3 vérifié énigme par énigme | § 7.2, 7.3 |
+| A29 | noms de sorts : Poussée → **Bourrade**, Pivot → **Volte**, Traînée de feu → **Traînée ardente**, « Foyer qui tient » → **Veilleuse** (Germoir, ex-Pousse, n’apparaît pas ici) | § 3.6, 3.7 |
 | — | correction : les échantillons de rastérisation peuvent tomber sur un bord (égalité tranchée par la règle semi-ouverte) | § 1.3 |
 
 Par / budget après recalcul : É1 15/29 · É2 10/18 · É3 12/28 · É4 12/22 · É5 18/27 · É6 16/33 ·
