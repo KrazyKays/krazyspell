@@ -27,7 +27,7 @@ Les désaccords avec le brief ou un autre siège sont marqués **[Désaccord]**.
 | Qualité de tracé | ne change **jamais** quelles cases ni quel glyphe ; tremblé (< 0,35) = force −1 ; net (≥ 0,85) = encre −20 % ; timbre = 0,6, encre ×1,0 (A5) | § 4.5 |
 | Monde | cases à étiquettes (terrain) + entités multi-cases ; **le vivant n’est jamais une cible**, il réagit au terrain (A9) ; voisinage **4** pour propagation, murs, Bord ; **8 directions** pour les flèches | § 5 |
 | Temps | un lancer = un **tour** ; résolution instantanée (propagation jusqu’à stabilité), puis « tour du monde » (créatures, Tenue, Guet) | § 5.3 |
-| Lecture | cases toujours ; effet d’un glyphe seulement s’il a déjà été observé (« ? » sinon) ; conséquences en chaîne seulement pour les règles **validées au carnet** (A6) | § 6 |
+| Lecture | cases toujours ; glyphe montré par sa **forme** ou l’**étiquette du joueur** tant que sa page n’est pas validée (jamais le nom de la matière, A24) ; couleur d’effet seulement après observation (« ? » sinon) ; conséquences en chaîne seulement pour les règles **validées au carnet** (A6) | § 6 |
 | Énigmes | 10 énigmes 9×9, une notion chacune, ≥ 2 solutions chiffrées, budget ≥ 1,5 × par et ≥ toutes les solutions documentées | § 7 |
 | Récompense | médailles sur **axes indépendants** (économe, juste, sobre, inventif) ; aucune ne bloque | § 9 |
 
@@ -727,14 +727,17 @@ Le brief (pt 3) exige que la lecture montre les cases touchées et l’effet pr�
 s’explique. Le brief (pt 7) veut aussi que le savoir reste dans la tête du joueur. **Arbitrage A6**
 (exception au brief, soumise au porteur Q3) : les **cases touchées sont toujours affichées** ; l’**effet**
 d’un glyphe n’est nommé que si le joueur l’a **déjà observé** (« ? » sinon) ; les **conséquences en
-chaîne** seulement pour les règles validées au carnet. Les épreuves de prédiction à lecture voilée sont
+chaîne** seulement pour les règles validées au carnet. **Arbitrage A24** : tant que la page du carnet
+d’un glyphe n’est pas validée, la lecture le désigne par sa **forme** (pictogramme du tracé) ou par
+l’**étiquette** que le joueur lui a donnée, **jamais** par le nom de la matière ; la **couleur d’effet**
+n’apparaît qu’après une première observation. Les épreuves de prédiction à lecture voilée sont
 facultatives, réservées à la confirmation d’une règle. L’erreur reste explicable : le lancer, gratuit à
 rembobiner, montre et explique.
 
 | Niveau | Contenu | Quand |
 |---|---|---|
-| **L1 — le sort** | cases touchées teintées par matière ; mélanges (hachures : fusion ; croix : annulation ; gris : brouillé) ; cases gardées ; cases limites (40–60 %, avec %) ; canaux ; positions d’arrivée des objets déplacés/tournés en fantôme ; pivot et sens ; axe et copie en filigrane ; par zone : matière (pictogramme du glyphe et **« ? »** si son effet n’a jamais été observé — la teinte des cases reste neutre), **force décomposée** (« moyen 2 + doublé 1 − tremblé 0 = 3 »), durée, Guet/relais ; **encre décomposée** (contour 9,2 + Feu moyen 3,5 = 13) ; avertissements § 3.5 | toujours, à chaque levée du doigt |
-| **L2 — les contacts** | liste des objets et terrains touchés : « tas de foin (e5) ← Feu 2 » (ou « ← ? ») ; refus mécaniques (`trop-lourd`, `pas-entierement`, `pierre-occupee`) ; les êtres ne sont jamais listés comme cibles (A9) | toujours |
+| **L1 — le sort** | cases touchées teintées par matière ; mélanges (hachures : fusion ; croix : annulation ; gris : brouillé) ; cases gardées ; cases limites (40–60 %, avec %) ; canaux ; positions d’arrivée des objets déplacés/tournés en fantôme ; pivot et sens ; axe et copie en filigrane ; par zone : glyphe (sa **forme**, ou l’**étiquette** du joueur ; le nom de matière seulement une fois la page du carnet validée, A24 ; **« ? »** et teinte **neutre** tant que l’effet n’a jamais été observé, couleur d’effet ensuite), **force décomposée** (« moyen 2 + doublé 1 − tremblé 0 = 3 »), durée, Guet/relais ; **encre décomposée** (contour 9,2 + Feu moyen 3,5 = 13) ; avertissements § 3.5 | toujours, à chaque levée du doigt |
+| **L2 — les contacts** | liste des objets et terrains touchés : « tas de foin (e5) ← ⚡ 2 » (forme du zigzag ou étiquette du joueur ; « Feu 2 » une fois la page validée ; « ← ? » si jamais observé) ; refus mécaniques (`trop-lourd`, `pas-entierement`, `pierre-occupee`) ; les êtres ne sont jamais listés comme cibles (A9) | toujours |
 | **L3 — les conséquences** | résultat prévu des **règles validées au carnet** (« brûle », « se propage jusqu’au moulin », « le mouton s’écartera ») ; pour une règle inconnue : « ? » sur la case | selon le niveau d’estompage (Pédagogie) : complet en N0–N1, réduit en N2, absent en défi |
 
 Après le lancer, l’**explication** : chaque case ou entité modifiée garde une chaîne cliquable
@@ -742,8 +745,9 @@ Après le lancer, l’**explication** : chaque case ou entité modifiée garde u
 la première fois devient une **observation** au carnet ; le joueur en fait une hypothèse (Pédagogie).
 
 Formulation courte de l’« effet prévu » pour la feuille de lecture (demande d’Interaction) :
-`<Matière> <force> sur <n> cases[, en canal vers <dir> sur <L>][, <durée>]` — ex. « Feu 3 sur 1 case,
-canal vers l’est sur 4 ». Les noms affichés sont ceux qu’Univers retiendra, ou des pictogrammes.
+`<Glyphe> <force> sur <n> cases[, en canal vers <dir> sur <L>][, <durée>]` — ex. « [zigzag] 3 sur 1 case,
+canal vers l’est sur 4 ». `<Glyphe>` = forme du tracé ou étiquette du joueur tant que la page du carnet
+n’est pas validée ; ensuite seulement le nom de légende retenu par Univers (A24).
 
 ---
 
@@ -1259,12 +1263,26 @@ dizaines de milliers d’états, < 1 s.
 | A9 | règle « le vivant n’est jamais une cible » (§ 5.1) ; réactions reformulées en réactions au terrain ; Élan sur objets seulement ; **É10-C retirée** (poussait la chèvre) ; É6 reformulée ; pousses = `vegetal` | § 5.1, 5.4–5.6, 7.2, 8 |
 | A10, A11 | axe = élément de premier rang ; Tourbillon une classe / deux gabarits, pivot = centre de la spirale | § 1.1, 1.4, 1.6, 2.2, 3.2, 5.5 |
 | A1, A2, A7, A14 | repli 7×7 ; limites 40–60 % ; phasage multi-contours ; cercle assumé comme leçon | § 1.2, 1.3, 0, 4.3, R7 |
+| A24 | lecture : forme du glyphe ou étiquette du joueur avant validation de la page, jamais le nom de matière ; couleur d’effet après observation | § 0, 6 |
+| A27 | Pierre trouvée avant É4 : É4 reçoit une **mare** inscriptible (c5) et la solution « gué de pierre » (par 12), Inversion facultative ; É6 sans Garde : solution C « murets en diagonale » (29), la différence devient revisite ; É8 sans Miroir : solution B « trois quarts de tour » (32, budget 34), le reflet devient revisite ; § 7.3 vérifié énigme par énigme | § 7.2, 7.3 |
 | — | correction : les échantillons de rastérisation peuvent tomber sur un bord (égalité tranchée par la règle semi-ouverte) | § 1.3 |
 
-Par / budget après recalcul : É1 15/29 · É2 10/18 · É3 12/28 · É4 14/22 · É5 18/27 · É6 16/33 ·
-É7 12/28 · É8 10/18 · É9 11/20 · É10 16/30. Chaque énigme garde ≥ 2 solutions (É10 : A et B).
+Par / budget après recalcul : É1 15/29 · É2 10/18 · É3 12/28 · É4 12/22 · É5 18/27 · É6 16/33 ·
+É7 12/28 · É8 10/34 (16 sans Miroir) · É9 11/20 · É10 16/30. Chaque énigme garde ≥ 2 solutions (É10 : A et B).
 
-### 13.2 Contradictions restantes dans les autres documents
+### 13.2 Test de prédiction de Pédagogie (C6, `PEDAGOGIE.md` § 6.5) vérifié contre mes règles
+
+| Item | Verdict | Correction |
+|---|---|---|
+| 1 — bande de Feu c4–g4, parchemins à 25 % (B : bande verticale d6–d2) | juste : 25 % < 50 %, le parchemin n’est pas dans la zone (§ 1.3) | — |
+| 2 — Brasier / Étincelle sur bûches mouillées (B : petit Feu dans grand contour) | juste : le palier est relatif au contour (§ 2.2), le mouillé demande force ≥ 2 | — |
+| 3 — `○1[Eau²] →E 3` depuis b4 | juste | — |
+| 3 B — `→N 3` depuis e8, muret en e6, « le canal s’arrête en e7 » | **faux** | le canal s’arrête **sur** la première case bloquante (§ 1.5) : il s’arrête **en e6**, le muret reçoit l’Eau (sans effet) ; e5 n’est pas touchée |
+| 4 — Élan E2 sur caisse poids 2, rocher sur le trajet (B : diagonale NE 2) | juste : arrêt devant le rocher (§ 5.5) | préciser pour B : un pas diagonal est **refusé** si les deux cases orthogonales voisines sont bloquantes |
+| 5 — `○1[Feu², Inversion]` sur flaque (B : `○1[Eau², Inversion]` sur boue) | juste : Givre → glace ; Sécheresse sur boue demande force 2, Eau² suffit | — |
+| 6 — `○2[Feu] ∩ ○2[Eau]` sur trois objets (B : recouvrement vertical) | juste : Feu ∩ Eau = annulation (croix) sur l’intersection seule | — |
+
+### 13.3 Contradictions restantes dans les autres documents
 
 | Document | Endroit | Contradiction | Ce qu’il faudrait |
 |---|---|---|---|
