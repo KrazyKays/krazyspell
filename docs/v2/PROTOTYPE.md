@@ -691,10 +691,64 @@ l’ordonnanceur et l’étayage calculé, −0,5 j sans aperçu des cases penda
 d’entraînement, partiellement compensés par la réutilisation du pipeline (démonstrations, carnet, terrain) ;
 +1 j en P3 pour la détection d’impasse embarquée (solveur en Web Worker, MAGIE § 4.7).
 
-Chemin critique : **P1**, puis **P3**. Collecte du corpus et recrutement des testeurs : **maintenant**.
+Chemin critique : **P1**, puis **P3**. Collecte du corpus : les tracés du porteur, seul testeur (§ 6.1).
 
 Hors prototype : générateur, défis du jour, partage, éditeur, médailles, anglais, duels, récit au-delà de
 la tranche verticale, synchronisation entre appareils.
+
+### 6.1 État des jalons
+
+**P0 — livré (0.7.0).** Feuille d'essai, calage, écran de mesure. Verdict A1 bis en attente des mesures
+sur le téléphone du porteur.
+
+**P1 — livré en première itération (0.8.0), critères de sortie à mesurer.** Décision du porteur : **il
+est le seul testeur** tant que le jeu ne lui convient pas pleinement (il est aussi, pour l'instant, le seul
+joueur). Le corpus de § 5.2 (≥ 12 adultes) est donc remplacé par **ses propres tracés** : les critères de
+P1 se mesurent sur sa main, dans `#/calibration` ; la généralisation à d'autres mains n'est **pas**
+mesurée et redevient un risque ouvert à traiter avant tout test avec d'autres joueurs (P5).
+
+Ce qui est livré :
+- `src/core/glyphs.ts` : les 14 gabarits de référence (MAGIE § 2.2), identifiants neutres `g01`…`g14`
+  (aucun nom dans le code de jeu, R1/R3) ; deux gabarits pour la spirale (A11).
+- `src/core/recognize.ts` : $Q écrit à la main (32 points, appariement glouton pondéré, abandon
+  précoce), recherche de rotation sur 360° (24 angles puis ±7,5° par pas de 2,5°, table de constantes
+  `trig.ts`, A18), filtre structurel, score, statut lu / ambigu / non lu, forme propre posée à la
+  position, la taille et l'orientation mesurées, indice géométrique du sens de la spirale, gabarits
+  personnels.
+- `src/core/arrow.ts` : flèches en un ou plusieurs traits, direction par la pointe, 8 directions.
+- `src/core/sheet.ts` : contours, flèches, groupes de traits (1,5 s, boîtes voisines, 3 traits),
+  appartenance au plus petit contour, limites (4 glyphes, 2 flèches par contour), palier de taille,
+  flèche redressée (L, relais), encre (A3, A34) arrondie à la goutte supérieure.
+- Feuille : nettoyage 350 ms après le dernier trait voisin, flèche redressée, choix entre deux formes
+  ambiguës (formes seules, sans nom), effacement d'un élément entier à l'appui long.
+- `#/calibration` : plan de 105 tracés (15 formes × 5 dont petit, tourné, de mémoire ; 10 contours ;
+  10 flèches ; 10 gribouillis), résultats (top-1 référence et personnel en validation croisée, paires
+  ≥ 3 %, sens de la spirale, flèches, gribouillis, erreur de case après calage, vitesse p95),
+  activation des modèles personnels, export, import.
+- Tests : `tests/unit/p1-recognition.test.ts` sur tracés synthétiques (rotation quelconque, taille,
+  étirement, ondulation, tremblement, ordre et sens des traits) : top-1 ≥ 97 % (98,9 % mesuré),
+  aucune paire ≥ 3 %, sens de la spirale toujours juste, ~8 ms par glyphe sous Node ; e2e au doigt
+  (glyphe nettoyé, flèche, étalonnage).
+
+Écarts assumés par rapport à § 3.4 et à INTERACTION § 2–3 :
+- **Échelle** : rayon quadratique moyen au lieu de la boîte englobante, qui change quand on tourne la
+  forme (une croix penchée paraissait 1,4 fois plus grande ; 90 % → 99 % à rotation quelconque).
+- **Score** : `s = 1 − 0,45 · d / (1,5 · d95)` ; avec `d / d95`, 5 % des tracés sincères étaient
+  rejetés par construction.
+- **Filtre structurel** : traits ± 1 et croisements ± 2 éliminatoires, pénalité au-delà ; les angles
+  vifs, trop instables d'une main à l'autre, sont retirés ; pénalité d'encre (longueur / diagonale)
+  contre les gribouillis. Croisements attendus fixés à 1 pour l'œil et la Tenue (contact ambigu).
+- **Lissage** : gain de vitesse du filtre One Euro porté de 0,02 à 0,1 ; à 0,02, un zigzag tracé vite
+  perdait un tiers de sa hauteur et devenait une vague.
+- **Nettoyage** : fondu enchaîné du tracé brut vers la forme propre (250 ms), pas encore de morphose
+  point à point.
+- **Rature** : une rature de 3 ou 4 allers-retours est géométriquement un zigzag à 3 pointes (Feu) ;
+  2,3 % des ratures synthétiques sont lues ainsi. Le plafond de 2 % se mesure sur les gribouillis réels.
+- **Pas encore faits** : repli par partitions d'un groupe, geste de rature (suppression), hystérésis du
+  palier, axe du Miroir (P3), correction « Ce n'est pas ça » à l'appui long (l'appui long efface).
+
+Sortie de P1 : sur le téléphone du porteur, top-1 ≥ 85 % au doigt (référence ou personnel), paires
+< 3 %, sens de la spirale < 3 %, gribouillis < 2 %, erreur de case < 2 %, reconnaissance < 30 ms p95.
 
 ## 7. Critères go/no-go et protocole
 

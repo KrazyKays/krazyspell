@@ -1,7 +1,7 @@
 {
   "name": "krazyspell",
   "private": true,
-  "version": "0.7.0",
+  "version": "0.8.0",
   "description": "Les Arpenteurs — jeu de magie tracée sur une grille, au téléphone (prototype).",
   "type": "module",
   "scripts": {

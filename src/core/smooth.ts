@@ -16,7 +16,7 @@ export interface OneEuroParams {
   dCutoff: number;
 }
 
-export const DEFAULT_ONE_EURO: OneEuroParams = { minCutoff: 1.2, beta: 0.02, dCutoff: 1.0 };
+export const DEFAULT_ONE_EURO: OneEuroParams = { minCutoff: 1.2, beta: 0.1, dCutoff: 1.0 };
 
 const TWO_PI = 6.283185307179586;
 

@@ -169,8 +169,8 @@ describe('feuille', () => {
   });
 
   it('l’appui long trouve l’élément sous le doigt', () => {
-    expect(elementAt(view, strokes, { x: 4.5 * Q, y: 4.5 * Q }, 20)).toBe(1);
-    expect(elementAt(view, strokes, { x: 200, y: 32 }, 20)).toBe(2);
+    expect(elementAt(view, strokes, { x: 4.5 * Q, y: 4.5 * Q }, 20)).toEqual([1]);
+    expect(elementAt(view, strokes, { x: 200, y: 32 }, 20)).toEqual([2]);
     expect(elementAt(view, strokes, { x: 8.5 * Q, y: 8.5 * Q }, 20)).toBe(null);
   });
 });

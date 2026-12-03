@@ -87,32 +87,75 @@ try {
   assert(s.elements[0].cells >= 5 && s.elements[0].cells <= 13, `nombre de cases hors plage : ${s.elements[0].cells}`);
   assert(s.ink > 0, 'encre nulle');
 
-  // Trait ouvert : reste brut.
   const g = await page.evaluate(() => window.__ap.geometry());
-  const line = Array.from({ length: 20 }, (_, i) => ({ x: g.left + g.margin + (1 + i * 0.25) * g.cell, y: g.top + g.margin + 8.2 * g.cell }));
+  const at = (cx, cy) => ({ x: g.left + g.margin + cx * g.cell, y: g.top + g.margin + cy * g.cell });
+  /** Polyligne densifiée (un point tous les 4 px), en coordonnées de case. */
+  const poly = (pts) => {
+    const out = [];
+    for (let i = 1; i < pts.length; i++) {
+      const a = at(...pts[i - 1]);
+      const b = at(...pts[i]);
+      const k = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / 4));
+      for (let j = i === 1 ? 0 : 1; j <= k; j++) out.push({ x: a.x + ((b.x - a.x) * j) / k, y: a.y + ((b.y - a.y) * j) / k });
+    }
+    return out;
+  };
+
+  // Glyphe dans le contour : un zigzag à 3 pointes, qui se nettoie (R3).
+  await touchPath(cdp, poly([[3.7, 4.9], [3.97, 4.1], [4.23, 4.9], [4.5, 4.1], [4.77, 4.9], [5.03, 4.1], [5.3, 4.9]]));
+  await page.waitForTimeout(800);
+  s = await sheet(page);
+  assert(s.elements.length === 2 && s.elements[1].kind === 'glyphe' && s.elements[1].glyph === 'g01', `glyphe non lu : ${JSON.stringify(s)} ${JSON.stringify(await page.evaluate(() => window.__ap.strokes()[1]))}`);
+
+  // Flèche qui part du contour vers l'est, tracée d'un trait avec sa pointe.
+  await touchPath(cdp, poly([[4.2, 5.4], [7.6, 5.4], [7.25, 5.15], [7.6, 5.4], [7.25, 5.65]]));
+  await page.waitForTimeout(400);
+  s = await sheet(page);
+  assert(s.elements.length === 3 && s.elements[2].kind === 'fleche' && s.elements[2].dir === 0, `flèche non lue : ${JSON.stringify(s)} ${JSON.stringify(await page.evaluate(() => window.__ap.strokes()[2]))}`);
+  await page.screenshot({ path: 'tests/e2e/screenshots/01-telephone.png' });
+
+  // Trait ouvert hors de tout contour : reste brut.
+  const line = Array.from({ length: 20 }, (_, i) => at(1 + i * 0.25, 8.2));
   await touchPath(cdp, line);
   await page.waitForTimeout(250);
   s = await sheet(page);
-  assert(s.elements.length === 2 && s.elements[1].kind === 'brut', `trait ouvert mal lu : ${JSON.stringify(s)}`);
+  assert(s.elements.length === 4 && s.elements[3].kind === 'brut', `trait ouvert mal lu : ${JSON.stringify(s)}`);
 
-  // Aucun mot d'effet n'apparaît dans l'interface (R1 : jamais d'aperçu).
+  // Aucun nom de glyphe ni mot d'effet n'apparaît dans l'interface (R1, R3).
   const text = (await page.locator('body').innerText()).toLowerCase();
-  for (const w of ['feu', 'eau', 'effet', 'dégât', 'soin']) assert(!new RegExp(`\\b${w}\\b`).test(text), `mot d'effet affiché : ${w}`);
-  await page.screenshot({ path: 'tests/e2e/screenshots/01-telephone.png' });
+  for (const w of ['feu', 'eau', 'effet', 'dégât', 'soin', 'flamme']) assert(!new RegExp(`\\b${w}\\b`).test(text), `mot d'effet affiché : ${w}`);
 
   // Toucher à deux doigts : annule le dernier trait.
   await twoFingerTap(cdp, g.left + 100, g.top + 100);
   await page.waitForTimeout(100);
   s = await sheet(page);
-  assert(s.elements.length === 1, `le toucher à deux doigts n'a pas annulé : ${s.elements.length}`);
+  assert(s.elements.length === 3, `le toucher à deux doigts n'a pas annulé : ${s.elements.length}`);
 
-  // Appui long sur le contour : l'efface.
-  const c = { x: g.left + g.margin + 4.5 * g.cell, y: g.top + g.margin + 4.5 * g.cell };
+  // Appui long sur le contour (loin du glyphe et de la flèche) : l'efface ; le reste n'est plus lu.
+  const c = at(3.5, 3.5);
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: c.x, y: c.y, id: 1 }] });
   await page.waitForTimeout(650);
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   s = await sheet(page);
-  assert(s.elements.length === 0, `l'appui long n'a pas effacé : ${JSON.stringify(s)}`);
+  assert(s.contours === 0 && s.elements.length === 2 && s.elements.every((e) => e.kind === 'brut'), `l'appui long n'a pas effacé : ${JSON.stringify(s)}`);
+
+  // Étalonnage : un tracé enregistré, un passé, puis les résultats.
+  await page.click('a[href="#/calibration"]');
+  await page.waitForFunction(() => window.__apCalib);
+  const cg = await page.evaluate(() => window.__apCalib.geometry());
+  const ring = Array.from({ length: 41 }, (_, i) => {
+    const a = (i / 40) * Math.PI * 2;
+    return { x: cg.left + cg.margin + (4.5 + 1.5 * Math.cos(a)) * cg.cell, y: cg.top + cg.margin + (4.5 + 1.5 * Math.sin(a)) * cg.cell };
+  });
+  await touchPath(cdp, ring);
+  await page.click('[data-act="save"]');
+  await page.click('[data-act="skip"]');
+  assert((await page.evaluate(() => window.__apCalib.count())) === 1, 'tracé d’étalonnage non enregistré');
+  await page.click('[data-act="compute"]');
+  await page.waitForFunction(() => !document.querySelector('[data-testid="report"]').textContent.includes('Calcul'));
+  await page.screenshot({ path: 'tests/e2e/screenshots/03-etalonnage.png', fullPage: true });
+  await page.click('.ap-back');
+  await page.waitForFunction(() => window.__ap);
 
   // Mesures enregistrées et écran de mesure.
   const m = await page.evaluate(() => window.__ap.measures());
@@ -145,11 +188,11 @@ try {
   await dp.keyboard.press('Control+z');
   s = await sheet(dp);
   assert(s.elements.length === 0, 'Ctrl+Z n’a pas annulé');
-  await dp.screenshot({ path: 'tests/e2e/screenshots/03-bureau.png' });
+  await dp.screenshot({ path: 'tests/e2e/screenshots/04-bureau.png' });
   await desk.close();
 
   assert(errors.length === 0, `erreurs dans la page :\n${errors.join('\n')}`);
-  console.log('P0 : test de fumée réussi');
+  console.log('P0–P1 : test de fumée réussi');
 } catch (e) {
   failed = true;
   console.error(e);

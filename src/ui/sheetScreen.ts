@@ -1,5 +1,5 @@
 /**
- * Écran de la feuille (jalon P0) : tracer au doigt, à la souris ou au stylet sur la grille.
+ * Écran de la feuille (jalons P0 et P1) : tracer au doigt, à la souris ou au stylet sur la grille.
  *
  * Capture (PROTOTYPE § 3.2) : un doigt dessine ; deux doigts déplacent ou zooment la vue
  * (si le second doigt arrive moins de 150 ms après le premier, le trait commencé est
@@ -8,18 +8,26 @@
  *
  * Rendu : Canvas 2D sur trois calques (feuille, encre lue, trait en cours) + une loupe
  * d'écriture facultative qui montre la zone sous le doigt agrandie deux fois.
- * À la levée du doigt, un contour fermé se cale sur la grille (R2) en 220 ms ; un trait qui
- * n'est pas lu reste pâle. Aucune case n'est jamais mise en surbrillance.
+ * À la levée du doigt, un contour fermé se cale sur la grille (R2) en 220 ms et une flèche se
+ * redresse ; un glyphe reconnu se nettoie 350 ms après le dernier trait voisin (R3) : il devient
+ * sa forme propre, à l'encre de la feuille, sans nom ni couleur. Un dessin qui n'est pas lu reste
+ * pâle. Aucune case n'est jamais mise en surbrillance, aucun effet n'est montré (R1).
  */
 import { Q, countCells } from '../core/grid';
-import { elementAt, readSheet, type SheetView, type Stroke } from '../core/sheet';
+import type { P } from '../core/geometry';
+import type { GlyphId } from '../core/glyphs';
+import { elementAt, groupKey, readSheet, type ElementView, type SheetView, type Stroke } from '../core/sheet';
 import { smoothAndQuantize, type RawSample } from '../core/smooth';
 import { SHEET_MARGIN, cellPx, sheetWidth } from './layout';
 import { measures, recordContour, recordFrame, recordLift, saveSettings, settings } from './store';
+import { recognizer } from './recognition';
+import { shapeSvg } from './shapes';
 import { S } from './strings';
 
 export const INK_BUDGET = 60;
 const SNAP_MS = 220;
+const CLEAN_DELAY_MS = 350;
+const CLEAN_MS = 250;
 const LONG_PRESS_MS = 500;
 const MOVE_TOLERANCE_PX = 10;
 const SECOND_FINGER_MS = 150;
@@ -59,12 +67,17 @@ const state = {
   n: settings.grid,
   strokes: [] as Stroke[],
   nextId: 1,
+  /** Choix du joueur entre deux formes ambiguës (clé : traits du groupe). */
+  choices: new Map<string, GlyphId>(),
 };
 
 export function clearSheetState(n = settings.grid): void {
   state.n = n;
   state.strokes = [];
+  state.choices.clear();
 }
+
+const elementKey = (e: ElementView) => `${e.kind}:${groupKey(e.strokeIds)}`;
 
 export function mountSheet(root: HTMLElement): () => void {
   if (state.n !== settings.grid) clearSheetState(settings.grid);
@@ -89,8 +102,10 @@ export function mountSheet(root: HTMLElement): () => void {
       <button type="button" data-act="loupe" aria-pressed="false">${S.loupe}</button>
       <button type="button" data-act="view" aria-label="${S.resetViewLabel}">${S.resetView}</button>
       <button type="button" data-act="clear" aria-label="${S.clearLabel}">${S.clear}</button>
+      <a class="ap-btn-link" href="#/calibration" aria-label="${S.calibrationLabel}">${S.calibration}</a>
       <a class="ap-btn-link" href="#/mesures" aria-label="${S.measuresLabel}">${S.measures}</a>
     </nav>
+    <div class="ap-choices" aria-live="polite"></div>
     <p class="ap-hint">${S.hint}</p>
     <p class="ap-hint ap-hint-small">${S.hintGestures}</p>
     <p class="ap-status" role="status" aria-live="polite"></p>
@@ -111,14 +126,19 @@ export function mountSheet(root: HTMLElement): () => void {
   const status = page.querySelector<HTMLParagraphElement>('.ap-status')!;
   const loupeBtn = page.querySelector<HTMLButtonElement>('[data-act="loupe"]')!;
   const clearBtn = page.querySelector<HTMLButtonElement>('[data-act="clear"]')!;
+  const choicesEl = page.querySelector<HTMLDivElement>('.ap-choices')!;
 
   const n = state.n;
   let W = 0;
   let cell = 0;
   let dpr = 1;
   let view: View = { s: 1, tx: 0, ty: 0 };
-  let sheet: SheetView = readSheet(state.strokes, n);
-  const snapAnim = new Map<number, number>();
+  const read = () => readSheet(state.strokes, n, { recognizer: recognizer(), choices: state.choices });
+  let sheet: SheetView = read();
+  /** Début de l'animation de chaque élément lu (calage, redressement, nettoyage). */
+  const anim = new Map<string, number>();
+  let lastStrokeEnd = 0;
+  for (const e of sheet.elements) anim.set(elementKey(e), -Infinity);
   const pointers = new Map<number, { x: number; y: number; type: string }>();
   const ignored = new Set<number>();
   let liveStroke: Live | null = null;
@@ -224,7 +244,22 @@ export function mountSheet(root: HTMLElement): () => void {
     if (close) ctx.closePath();
   }
 
-  /** Dessine l'encre lue. Renvoie vrai si une animation de calage est en cours. */
+  function strokeLines(ctx: CanvasRenderingContext2D, lines: readonly (readonly P[])[], close = false): void {
+    for (const l of lines) {
+      strokePath(ctx, l, close);
+      ctx.stroke();
+    }
+  }
+
+  /** Progression 0→1 de l'animation d'un élément ; `waiting` si elle n'a pas commencé. */
+  function progress(e: ElementView, now: number, ms: number): { k: number; busy: boolean } {
+    const start = anim.get(elementKey(e)) ?? -Infinity;
+    if (now < start) return { k: 0, busy: true };
+    const k = reducedMotion ? 1 : Math.min(1, (now - start) / ms);
+    return { k, busy: k < 1 };
+  }
+
+  /** Dessine l'encre lue. Renvoie vrai si une animation est en cours. */
   function renderInk(now: number): boolean {
     const ctx = ink.getContext('2d')!;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -233,47 +268,59 @@ export function mountSheet(root: HTMLElement): () => void {
     ctx.lineJoin = 'round';
     ctx.lineCap = 'round';
     let animating = false;
-    sheet.elements.forEach((e, i) => {
-      const stroke = state.strokes[i];
+    const byId = new Map(state.strokes.map((s) => [s.id, s]));
+    for (const e of sheet.elements) {
+      const raw = e.strokeIds.map((id) => byId.get(id)?.pts ?? []);
       if (e.kind === 'brut') {
-        // Trait non lu : pâle, en pointillé, il ne compte pas.
+        // Dessin non lu : pâle, en pointillé, il ne compte pas.
         ctx.globalAlpha = 0.55;
         ctx.strokeStyle = colors.raw;
         ctx.lineWidth = 1.6;
         ctx.setLineDash([4, 4]);
-        strokePath(ctx, stroke.pts, false);
-        ctx.stroke();
+        strokeLines(ctx, raw);
         ctx.setLineDash([]);
         ctx.globalAlpha = 1;
-        return;
+        continue;
       }
-      const start = snapAnim.get(stroke.id);
-      let k = 1;
-      if (start !== undefined) {
-        k = reducedMotion ? 1 : Math.min(1, (now - start) / SNAP_MS);
-        if (k >= 1) snapAnim.delete(stroke.id);
-        else animating = true;
+      if (e.kind === 'glyphe' && e.status === 'ambigu') {
+        // Ambigu : le tracé reste brut ; les deux formes possibles sont proposées sous la feuille.
+        ctx.strokeStyle = colors.ink;
+        ctx.lineWidth = 2.2;
+        strokeLines(ctx, raw);
+        continue;
       }
-      // Le trait brut se rétracte vers le contour calé : il s'efface, il reste en filigrane.
-      const rawAlpha = settings.filigree ? 1 - 0.85 * k : 1 - k;
+      const { k, busy } = progress(e, now, e.kind === 'glyphe' ? CLEAN_MS : SNAP_MS);
+      if (busy) animating = true;
+      // Le tracé brut s'efface et reste en filigrane léger : la qualité du geste reste visible.
+      const rawAlpha = settings.filigree ? 1 - 0.8 * k : 1 - k;
       if (rawAlpha > 0.01) {
         ctx.globalAlpha = rawAlpha;
         ctx.strokeStyle = colors.ink;
         ctx.lineWidth = 2.2;
-        strokePath(ctx, stroke.pts, true);
-        ctx.stroke();
+        strokeLines(ctx, raw, e.kind === 'contour');
+      }
+      if (k <= 0) {
+        ctx.globalAlpha = 1;
+        continue;
       }
       ctx.globalAlpha = k;
       ctx.strokeStyle = colors.ink;
       ctx.lineWidth = 2.6;
-      ctx.lineJoin = 'miter';
-      for (const loop of e.loops) {
-        strokePath(ctx, loop.map((v) => ({ x: v.x * Q, y: v.y * Q })), true);
-        ctx.stroke();
+      if (e.kind === 'contour') {
+        ctx.lineJoin = 'miter';
+        strokeLines(
+          ctx,
+          e.loops.map((loop) => loop.map((v) => ({ x: v.x * Q, y: v.y * Q }))),
+          true,
+        );
+        ctx.lineJoin = 'round';
+      } else if (e.kind === 'glyphe') {
+        strokeLines(ctx, e.clean);
+      } else {
+        strokeLines(ctx, arrowLines(e.from, e.to));
       }
-      ctx.lineJoin = 'round';
       ctx.globalAlpha = 1;
-    });
+    }
     return animating;
   }
 
@@ -362,7 +409,7 @@ export function mountSheet(root: HTMLElement): () => void {
     meter.setAttribute('aria-label', S.inkLabel(used, INK_BUDGET));
     let cells = 0;
     for (const e of sheet.elements) if (e.kind === 'contour') cells += countCells(e.cells);
-    live.setAttribute('aria-label', S.sheetLabel(n, sheet.contours, cells, used, INK_BUDGET));
+    live.setAttribute('aria-label', S.sheetLabel(n, sheet.contours, cells, sheet.glyphs, sheet.arrows, used, INK_BUDGET));
   }
 
   function announce(text: string): void {
@@ -372,9 +419,48 @@ export function mountSheet(root: HTMLElement): () => void {
   }
 
   // ───────── Modèle ─────────
+  /** Relit la feuille et programme l'animation des éléments qui viennent d'apparaître. */
   function refresh(): void {
-    sheet = readSheet(state.strokes, n);
+    sheet = read();
+    const now = performance.now();
+    const seen = new Set<string>();
+    for (const e of sheet.elements) {
+      const key = elementKey(e);
+      seen.add(key);
+      if (anim.has(key) || e.kind === 'brut') continue;
+      // Un glyphe attend 350 ms sans trait voisin avant de se nettoyer (multitrait en cours).
+      anim.set(key, e.kind === 'glyphe' ? Math.max(now, lastStrokeEnd + CLEAN_DELAY_MS) : now);
+    }
+    for (const key of [...anim.keys()]) if (!seen.has(key)) anim.delete(key);
+    renderChoices();
     renderAll();
+  }
+
+  /** Formes ambiguës : les deux formes propres possibles, sans nom ; toucher l'une choisit. */
+  function renderChoices(): void {
+    choicesEl.innerHTML = '';
+    for (const e of sheet.elements) {
+      if (e.kind !== 'glyphe' || e.status !== 'ambigu') continue;
+      const row = el('div', 'ap-choice-row');
+      row.setAttribute('role', 'group');
+      row.setAttribute('aria-label', S.ambiguous);
+      const label = el('span', 'ap-choice-label');
+      label.textContent = S.ambiguous;
+      row.append(label);
+      e.alternatives.forEach((id, i) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'ap-choice';
+        b.setAttribute('aria-label', S.shapeChoice(i + 1));
+        b.innerHTML = shapeSvg(id, e.sens === 'antihoraire' ? 1 : 0);
+        b.addEventListener('click', () => {
+          state.choices.set(groupKey(e.strokeIds), id);
+          refresh();
+        });
+        row.append(b);
+      });
+      choicesEl.append(row);
+    }
   }
 
   function undo(): void {
@@ -383,17 +469,18 @@ export function mountSheet(root: HTMLElement): () => void {
       return;
     }
     if (!state.strokes.length) return;
-    state.strokes.pop();
+    const gone = state.strokes.pop()!;
+    for (const key of [...state.choices.keys()]) if (key.split(',').includes(String(gone.id))) state.choices.delete(key);
     refresh();
     announce(S.undone);
   }
 
   function eraseAt(lx: number, ly: number): boolean {
     const u = toUnits(lx, ly);
-    const id = elementAt(sheet, state.strokes, u, 0.3 * Q);
-    if (id === null) return false;
-    state.strokes = state.strokes.filter((s) => s.id !== id);
-    snapAnim.delete(id);
+    const ids = elementAt(sheet, state.strokes, u, 0.3 * Q);
+    if (ids === null) return false;
+    state.strokes = state.strokes.filter((s) => !ids.includes(s.id));
+    state.choices.delete(groupKey(ids));
     refresh();
     announce(S.erased);
     return true;
@@ -458,18 +545,21 @@ export function mountSheet(root: HTMLElement): () => void {
     }
     const t = performance.now();
     const pts = smoothAndQuantize(ls.samples);
-    const stroke: Stroke = { id: state.nextId++, pts, pointer: ls.type, loupe: settings.loupe && ls.type !== 'mouse' };
+    const stroke: Stroke = {
+      id: state.nextId++,
+      pts,
+      pointer: ls.type,
+      loupe: settings.loupe && ls.type !== 'mouse',
+      t0: Math.round(ls.t0),
+      t1: Math.round(t),
+    };
     state.strokes.push(stroke);
-    sheet = readSheet(state.strokes, n);
-    recordLift(performance.now() - t);
-    const read = sheet.elements[sheet.elements.length - 1];
-    if (read.kind === 'contour') {
-      snapAnim.set(stroke.id, performance.now());
-      recordContour({ pointer: stroke.pointer, loupe: stroke.loupe, grid: n });
-    }
-    renderInk(performance.now());
+    lastStrokeEnd = t;
     renderLive();
-    updateMeter();
+    refresh();
+    recordLift(performance.now() - t);
+    const mine = sheet.elements.find((e) => e.strokeIds.includes(stroke.id));
+    if (mine?.kind === 'contour') recordContour({ pointer: stroke.pointer, loupe: stroke.loupe, grid: n });
     requestFrame();
   }
 
@@ -628,7 +718,7 @@ export function mountSheet(root: HTMLElement): () => void {
     clearArmed = 0;
     clearBtn.textContent = S.clear;
     state.strokes = [];
-    snapAnim.clear();
+    state.choices.clear();
     refresh();
   });
 
@@ -638,14 +728,23 @@ export function mountSheet(root: HTMLElement): () => void {
       n,
       contours: sheet.contours,
       ink: sheet.ink,
+      glyphs: sheet.glyphs,
+      arrows: sheet.arrows,
       elements: sheet.elements.map((e) =>
-        e.kind === 'contour' ? { kind: e.kind, cells: e.cellCount, loops: e.loops.length, ink: e.ink } : { kind: e.kind, reason: e.reason },
+        e.kind === 'contour'
+          ? { kind: e.kind, cells: e.cellCount, loops: e.loops.length, ink: e.ink }
+          : e.kind === 'glyphe'
+            ? { kind: e.kind, glyph: e.glyph, status: e.status, palier: e.palier, sens: e.sens, strokes: e.strokeIds.length }
+            : e.kind === 'fleche'
+              ? { kind: e.kind, dir: e.dir, length: e.length, relay: e.relay !== null }
+              : { kind: e.kind, reason: e.reason },
       ),
     }),
     geometry: () => {
       const r = live.getBoundingClientRect();
       return { left: r.left, top: r.top, margin: SHEET_MARGIN, cell, view: { ...view } };
     },
+    strokes: () => state.strokes.map((st) => st.pts),
     measures: () => ({ frames: measures.frames.length, lift: measures.lift.length, contours: measures.contours.length }),
   };
 
@@ -661,6 +760,23 @@ export function mountSheet(root: HTMLElement): () => void {
     if (frameReq) cancelAnimationFrame(frameReq);
     loupeCanvas.remove();
   };
+}
+
+/** Flèche redressée : la hampe et une pointe de deux barbes (un tiers de case, à 30°). */
+function arrowLines(from: P, to: P): P[][] {
+  const dx = to.x - from.x;
+  const dy = to.y - from.y;
+  const len = Math.hypot(dx, dy) || 1;
+  const ux = dx / len;
+  const uy = dy / len;
+  const b = Q / 3;
+  const c = Math.cos(Math.PI / 6);
+  const s = Math.sin(Math.PI / 6);
+  const barb = (sign: number) => ({ x: to.x - b * (ux * c - sign * uy * s), y: to.y - b * (uy * c + sign * ux * s) });
+  return [
+    [from, to],
+    [barb(1), to, barb(-1)],
+  ];
 }
 
 function el(tag: string, cls: string): HTMLElement {
