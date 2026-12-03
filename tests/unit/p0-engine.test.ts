@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { Q, countCells, emptyCells, sameCells, type Pt } from '../../../src/v2/core/grid';
-import { coverage, coverageOracle, rasterize } from '../../../src/v2/core/rasterize';
-import { loopsToUnits, perimeter, snapCells } from '../../../src/v2/core/snap';
-import { isClosed } from '../../../src/v2/core/classify';
-import { smoothAndQuantize, type RawSample } from '../../../src/v2/core/smooth';
-import { elementAt, readSheet, type Stroke } from '../../../src/v2/core/sheet';
+import { Q, countCells, emptyCells, sameCells, type Pt } from '../../src/core/grid';
+import { coverage, coverageOracle, rasterize } from '../../src/core/rasterize';
+import { loopsToUnits, perimeter, snapCells } from '../../src/core/snap';
+import { isClosed } from '../../src/core/classify';
+import { smoothAndQuantize, type RawSample } from '../../src/core/smooth';
+import { elementAt, readSheet, type Stroke } from '../../src/core/sheet';
 
 const N = 9;
 
@@ -196,7 +196,7 @@ describe('lissage et quantification', () => {
   });
 });
 
-import { verdict } from '../../../src/v2/ui/measuresScreen';
+import { verdict } from '../../src/ui/measuresScreen';
 describe('verdict A1 bis', () => {
   it('replie en 7×7 sous 5,5 mm ou au-delà de 50 % de loupe, sinon garde 9×9', () => {
     expect(verdict(5.4, 0.1)).toBe('fallback');

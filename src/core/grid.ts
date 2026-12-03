@@ -1,5 +1,5 @@
 /**
- * Les Arpenteurs — prototype v2, jalon P0.
+ * Les Arpenteurs — prototype, jalon P0.
  * Repère de la feuille : toutes les décisions se prennent en entiers.
  *
  * Une case mesure Q = 64 unités. Une grille de n×n cases (9 par défaut, 7 en repli,

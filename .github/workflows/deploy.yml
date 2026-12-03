@@ -27,7 +27,7 @@ jobs:
       - run: npm ci
       - name: Vérification des types
         run: npm run typecheck
-      - name: Tests unitaires (moteur et contenu)
+      - name: Tests unitaires (moteur)
         run: npm test
       - name: Build
         run: npm run build
@@ -36,7 +36,6 @@ jobs:
           npm install --no-save playwright@1.63.0
           npx playwright install --with-deps chromium
           npm run test:e2e
-          npm run test:e2e:v2
       - uses: actions/upload-pages-artifact@v3
         if: github.event_name != 'pull_request'
         with:

@@ -1,8 +1,8 @@
 {
   "name": "krazyspell",
   "private": true,
-  "version": "0.6.0",
-  "description": "L'Atelier des Sceaux — RPG éducatif de magie par glyphes, jouable dans le navigateur.",
+  "version": "0.7.0",
+  "description": "Les Arpenteurs — jeu de magie tracée sur une grille, au téléphone (prototype).",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -11,9 +11,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:e2e": "node tests/e2e/smoke.mjs",
-    "i18n:extract": "node scripts/i18n-extract.mjs",
-    "test:e2e:v2": "node tests/e2e/v2-smoke.mjs"
+    "test:e2e": "node tests/e2e/smoke.mjs"
   },
   "devDependencies": {
     "typescript": "^5.9.0",

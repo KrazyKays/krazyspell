@@ -69,46 +69,46 @@ export function clearSheetState(n = settings.grid): void {
 export function mountSheet(root: HTMLElement): () => void {
   if (state.n !== settings.grid) clearSheetState(settings.grid);
   root.innerHTML = '';
-  const page = el('main', 'v2-page');
+  const page = el('main', 'ap-page');
   page.innerHTML = `
-    <header class="v2-head">
+    <header class="ap-head">
       <h1>${S.title}</h1>
-      <p class="v2-sub">${S.subtitle}</p>
+      <p class="ap-sub">${S.subtitle}</p>
     </header>
-    <div class="v2-sheet" data-testid="sheet">
-      <canvas class="v2-layer" data-layer="base" aria-hidden="true"></canvas>
-      <canvas class="v2-layer" data-layer="ink" aria-hidden="true"></canvas>
-      <canvas class="v2-layer v2-input" data-layer="live" role="img"></canvas>
+    <div class="ap-sheet" data-testid="sheet">
+      <canvas class="ap-layer" data-layer="base" aria-hidden="true"></canvas>
+      <canvas class="ap-layer" data-layer="ink" aria-hidden="true"></canvas>
+      <canvas class="ap-layer ap-input" data-layer="live" role="img"></canvas>
     </div>
-    <div class="v2-ink" role="meter" aria-valuemin="0" aria-valuemax="${INK_BUDGET}">
-      <div class="v2-ink-track"><div class="v2-ink-fill"></div></div>
-      <span class="v2-ink-over" hidden>${S.inkOver}</span>
+    <div class="ap-ink" role="meter" aria-valuemin="0" aria-valuemax="${INK_BUDGET}">
+      <div class="ap-ink-track"><div class="ap-ink-fill"></div></div>
+      <span class="ap-ink-over" hidden>${S.inkOver}</span>
     </div>
-    <nav class="v2-tools" aria-label="Outils">
+    <nav class="ap-tools" aria-label="Outils">
       <button type="button" data-act="undo" aria-label="${S.undo}">${S.undoShort}</button>
       <button type="button" data-act="loupe" aria-pressed="false">${S.loupe}</button>
       <button type="button" data-act="view" aria-label="${S.resetViewLabel}">${S.resetView}</button>
       <button type="button" data-act="clear" aria-label="${S.clearLabel}">${S.clear}</button>
-      <a class="v2-btn-link" href="#/mesures" aria-label="${S.measuresLabel}">${S.measures}</a>
+      <a class="ap-btn-link" href="#/mesures" aria-label="${S.measuresLabel}">${S.measures}</a>
     </nav>
-    <p class="v2-hint">${S.hint}</p>
-    <p class="v2-hint v2-hint-small">${S.hintGestures}</p>
-    <p class="v2-status" role="status" aria-live="polite"></p>
+    <p class="ap-hint">${S.hint}</p>
+    <p class="ap-hint ap-hint-small">${S.hintGestures}</p>
+    <p class="ap-status" role="status" aria-live="polite"></p>
   `;
   root.append(page);
-  const loupeCanvas = el('canvas', 'v2-loupe') as HTMLCanvasElement;
+  const loupeCanvas = el('canvas', 'ap-loupe') as HTMLCanvasElement;
   loupeCanvas.setAttribute('aria-hidden', 'true');
   loupeCanvas.hidden = true;
   document.body.append(loupeCanvas);
 
-  const sheetEl = page.querySelector<HTMLDivElement>('.v2-sheet')!;
+  const sheetEl = page.querySelector<HTMLDivElement>('.ap-sheet')!;
   const base = page.querySelector<HTMLCanvasElement>('[data-layer="base"]')!;
   const ink = page.querySelector<HTMLCanvasElement>('[data-layer="ink"]')!;
   const live = page.querySelector<HTMLCanvasElement>('[data-layer="live"]')!;
-  const meter = page.querySelector<HTMLDivElement>('.v2-ink')!;
-  const fill = page.querySelector<HTMLDivElement>('.v2-ink-fill')!;
-  const over = page.querySelector<HTMLSpanElement>('.v2-ink-over')!;
-  const status = page.querySelector<HTMLParagraphElement>('.v2-status')!;
+  const meter = page.querySelector<HTMLDivElement>('.ap-ink')!;
+  const fill = page.querySelector<HTMLDivElement>('.ap-ink-fill')!;
+  const over = page.querySelector<HTMLSpanElement>('.ap-ink-over')!;
+  const status = page.querySelector<HTMLParagraphElement>('.ap-status')!;
   const loupeBtn = page.querySelector<HTMLButtonElement>('[data-act="loupe"]')!;
   const clearBtn = page.querySelector<HTMLButtonElement>('[data-act="clear"]')!;
 
@@ -633,7 +633,7 @@ export function mountSheet(root: HTMLElement): () => void {
   });
 
   // Points d'accès pour les tests de bout en bout (lecture seule).
-  (window as unknown as { __v2: unknown }).__v2 = {
+  (window as unknown as { __ap: unknown }).__ap = {
     sheet: () => ({
       n,
       contours: sheet.contours,

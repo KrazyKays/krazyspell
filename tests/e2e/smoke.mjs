@@ -1,24 +1,19 @@
-// Test de fumée de bout en bout : lance le build via `vite preview` et joue le début du jeu.
+// Test de fumée du prototype « Les Arpenteurs » (jalon P0).
 // Usage : npm run build && npm run test:e2e
-// Voir docs/QA.md pour la stratégie de test complète.
+// Téléphone 390×844 avec toucher réel (CDP) puis bureau à la souris.
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
-// Playwright peut être installé globalement (CI/conteneur) ou localement.
 const { chromium } = require('playwright');
 import { spawn } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
 import { createServer } from 'node:net';
 
-// Port libre choisi à chaque exécution : un serveur resté ouvert par une exécution
-// précédente ne peut pas fausser le test (on testerait sinon un ancien build).
 const PORT = await new Promise((resolve) => {
   const srv = createServer().listen(0, () => {
     const p = srv.address().port;
     srv.close(() => resolve(p));
   });
 });
-// On lance Vite directement avec Node (et non via `npx`) : `server.kill()` arrête alors
-// réellement le serveur au lieu de laisser un processus orphelin.
 const server = spawn(process.execPath, ['node_modules/vite/bin/vite.js', 'preview', '--port', String(PORT), '--strictPort', '--bypass-lock'], { stdio: 'pipe' });
 for (let i = 0; i < 50; i++) {
   try {
@@ -29,142 +24,137 @@ for (let i = 0; i < 50; i++) {
   await new Promise((r) => setTimeout(r, 200));
 }
 mkdirSync('tests/e2e/screenshots', { recursive: true });
+const URL = `http://localhost:${PORT}/`;
 const errors = [];
 const browser = await chromium.launch();
 let failed = false;
+
+function assert(cond, msg) {
+  if (!cond) throw new Error(msg);
+}
+
+/** Points (px client) d'un cercle autour du centre de la case (cx, cy), rayon r en cases. */
+async function circle(page, cx, cy, r, steps = 48) {
+  const g = await page.evaluate(() => window.__ap.geometry());
+  const pts = [];
+  for (let i = 0; i <= steps; i++) {
+    const a = (i / steps) * Math.PI * 2;
+    pts.push({
+      x: g.left + g.margin + (cx + 0.5 + r * Math.cos(a)) * g.cell,
+      y: g.top + g.margin + (cy + 0.5 + r * Math.sin(a)) * g.cell,
+    });
+  }
+  return pts;
+}
+
+async function touchPath(cdp, pts, stepMs = 8) {
+  const tp = (p) => [{ x: p.x, y: p.y, id: 1, radiusX: 4, radiusY: 4, force: 1 }];
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: tp(pts[0]) });
+  for (const p of pts.slice(1)) {
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: tp(p) });
+    await new Promise((r) => setTimeout(r, stepMs));
+  }
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+}
+
+async function twoFingerTap(cdp, x, y) {
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y, id: 1 }] });
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y, id: 1 }, { x: x + 60, y, id: 2 }] });
+  await new Promise((r) => setTimeout(r, 60));
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+}
+
+const sheet = (page) => page.evaluate(() => window.__ap.sheet());
+
 try {
-  const context = await browser.newContext({ viewport: { width: 1360, height: 900 } });
-  const page = await context.newPage();
+  // ───── Téléphone, au doigt ─────
+  const phone = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 });
+  const page = await phone.newPage();
   page.on('pageerror', (e) => errors.push(String(e)));
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
-  await page.goto(`http://localhost:${PORT}/`);
-  await page.fill('#player-name', 'Lune');
-  await page.click('#new-game');
-  // Prologue
-  for (let i = 0; i < 40 && (await page.locator('.scene-overlay').count()); i++) {
-    await page.locator('.scene-overlay .btn.primary').click();
-  }
-  await page.screenshot({ path: 'tests/e2e/screenshots/01-atelier.png' });
-  // Première leçon : parcourir en passant les tracés et en répondant aux quiz
-  await page.goto(`http://localhost:${PORT}/#/lecon/l-premier-trait`);
-  for (let step = 0; step < 40; step++) {
-    if (await page.locator('.lesson-step h2:has-text("Leçon terminée")').count()) break;
-    if (await page.locator('.trace-canvas').count()) {
-      // Un gribouillis doit échouer, puis un vrai tracé le long du modèle doit réussir.
-      await scribble(page);
-      await page.click('button:has-text("Vérifier le tracé")');
-      if (await page.locator('.trace-feedback.ok').count()) throw new Error('Un gribouillis a été accepté comme tracé');
-      await page.click('.tracer button:has-text("Effacer")');
-      await traceModel(page);
-      await page.click('button:has-text("Vérifier le tracé")');
-      if (!(await page.locator('.trace-feedback.ok').count())) throw new Error('Un tracé fidèle a été refusé : ' + (await page.locator('.trace-feedback').innerText()));
-      // Les répétitions suivantes sont passées (le bouton reste pour qui ne peut pas tracer).
-      await page.click('button:has-text("Passer le tracé")');
-      continue;
-    }
-    const choices = page.locator('.choice');
-    if (await choices.count()) {
-      const n = await choices.count();
-      for (let k = 0; k < n; k++) {
-        await choices.nth(k).click();
-        if (await page.locator('.choice.right').count()) break;
-      }
-    }
-    const next = page.locator('.lesson-step .row.end .btn.primary:not([disabled])').first();
-    if (await next.count()) await next.click();
-    else break;
-  }
-  if (!(await page.locator('.lesson-step h2:has-text("Leçon terminée")').count())) throw new Error('La première leçon ne se termine pas');
-  await page.screenshot({ path: 'tests/e2e/screenshots/02-lecon.png' });
-  // Scènes éventuelles
-  for (let i = 0; i < 40 && (await page.locator('.scene-overlay').count()); i++) await page.locator('.scene-overlay .btn.primary').click();
-  // Table à dessin : poser la Flamme et lancer sur la bougie
-  await page.goto(`http://localhost:${PORT}/#/table`);
-  await page.click('.palette-glyph:has-text("Flamme")');
-  // Un sceau de contact sur une cible lointaine est refusé avant de dépenser de l’encre.
-  const inkBefore = await page.evaluate(() => window.__atelier.game.state.ink);
-  await page.click('.entity:has-text("Lanterne")');
-  await page.click('.reading-actions .btn.primary');
-  await page.waitForTimeout(950);
-  if ((await page.evaluate(() => window.__atelier.game.state.ink)) !== inkBefore) throw new Error('Un lancer hors de portée a consommé de l’encre');
-  await page.click('.entity:has-text("Lanterne")');
-  await page.click('.entity:has-text("Bougie")');
-  await page.click('.reading-actions .btn.primary');
-  await page.waitForTimeout(400);
-  const trail = await page.locator('.trail').innerText();
-  if (!/embrase/.test(trail)) throw new Error('La bougie ne s’est pas allumée : ' + trail);
-  await page.waitForTimeout(1000);
-  await page.screenshot({ path: 'tests/e2e/screenshots/03-table.png' });
-  // Déplacement au clic : prendre le glyphe de l'anneau puis le poser ailleurs
-  await page.click('.seal-toolbar button:has-text("Effacer")');
-  await page.click('.palette-glyph:has-text("Flamme")');
-  await page.click('.palette-glyph:has-text("Flamme")'); // le centre est pris : va dans l'anneau
-  const ring = page.locator('.seal-svg .slot:not(.core)');
-  await ring.nth(0).click();
-  if (!(await page.locator('.slot.picked').count())) throw new Error('Le glyphe n’est pas pris en main');
-  await ring.nth(2).click();
-  const filled = await ring.evaluateAll((els) => els.map((e) => e.classList.contains('filled')));
-  if (filled[0] || !filled[2]) throw new Error('Le déplacement au clic a échoué : ' + JSON.stringify(filled));
-  for (const r of ['grimoire', 'grimoire/regles', 'carte', 'journal', 'lecons', 'lieu/brumeval']) {
-    await page.goto(`http://localhost:${PORT}/#/${r}`);
-    for (let i = 0; i < 40 && (await page.locator('.scene-overlay').count()); i++) await page.locator('.scene-overlay .btn.primary').click();
-    await page.waitForTimeout(150);
-    await page.screenshot({ path: `tests/e2e/screenshots/04-${r.replace('/', '-')}.png`, fullPage: true });
-  }
-  // Mobile
-  const m = await context.newPage();
-  await m.setViewportSize({ width: 390, height: 844 });
-  m.on('pageerror', (e) => errors.push(String(e)));
-  await m.goto(`http://localhost:${PORT}/`);
-  await m.click('#continue');
-  for (let i = 0; i < 40 && (await m.locator('.scene-overlay').count()); i++) await m.locator('.scene-overlay .btn.primary').click();
-  await m.goto(`http://localhost:${PORT}/#/table`);
-  await m.screenshot({ path: 'tests/e2e/screenshots/05-mobile-table.png', fullPage: true });
-  if (errors.length) throw new Error('Erreurs console :\n' + errors.join('\n'));
-  console.log('✔ Test de fumée réussi');
+  await page.goto(URL);
+  await page.waitForFunction(() => window.__ap);
+  const cdp = await phone.newCDPSession(page);
+
+  let s = await sheet(page);
+  assert(s.n === 9 && s.elements.length === 0, `feuille initiale inattendue : ${JSON.stringify(s)}`);
+
+  // Contour fermé : cercle de rayon 1,47 case autour de e5 → 9 cases (annexe A de MAGIE).
+  await touchPath(cdp, await circle(page, 4, 4, 1.47));
+  await page.waitForTimeout(300);
+  s = await sheet(page);
+  assert(s.elements.length === 1 && s.elements[0].kind === 'contour', `contour non lu : ${JSON.stringify(s)}`);
+  assert(s.elements[0].cells >= 5 && s.elements[0].cells <= 13, `nombre de cases hors plage : ${s.elements[0].cells}`);
+  assert(s.ink > 0, 'encre nulle');
+
+  // Trait ouvert : reste brut.
+  const g = await page.evaluate(() => window.__ap.geometry());
+  const line = Array.from({ length: 20 }, (_, i) => ({ x: g.left + g.margin + (1 + i * 0.25) * g.cell, y: g.top + g.margin + 8.2 * g.cell }));
+  await touchPath(cdp, line);
+  await page.waitForTimeout(250);
+  s = await sheet(page);
+  assert(s.elements.length === 2 && s.elements[1].kind === 'brut', `trait ouvert mal lu : ${JSON.stringify(s)}`);
+
+  // Aucun mot d'effet n'apparaît dans l'interface (R1 : jamais d'aperçu).
+  const text = (await page.locator('body').innerText()).toLowerCase();
+  for (const w of ['feu', 'eau', 'effet', 'dégât', 'soin']) assert(!new RegExp(`\\b${w}\\b`).test(text), `mot d'effet affiché : ${w}`);
+  await page.screenshot({ path: 'tests/e2e/screenshots/01-telephone.png' });
+
+  // Toucher à deux doigts : annule le dernier trait.
+  await twoFingerTap(cdp, g.left + 100, g.top + 100);
+  await page.waitForTimeout(100);
+  s = await sheet(page);
+  assert(s.elements.length === 1, `le toucher à deux doigts n'a pas annulé : ${s.elements.length}`);
+
+  // Appui long sur le contour : l'efface.
+  const c = { x: g.left + g.margin + 4.5 * g.cell, y: g.top + g.margin + 4.5 * g.cell };
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: c.x, y: c.y, id: 1 }] });
+  await page.waitForTimeout(650);
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  s = await sheet(page);
+  assert(s.elements.length === 0, `l'appui long n'a pas effacé : ${JSON.stringify(s)}`);
+
+  // Mesures enregistrées et écran de mesure.
+  const m = await page.evaluate(() => window.__ap.measures());
+  assert(m.lift >= 2 && m.contours >= 1, `mesures absentes : ${JSON.stringify(m)}`);
+  await page.click('a[href="#/mesures"]');
+  await page.waitForSelector('[data-testid="verdict"]');
+  await page.screenshot({ path: 'tests/e2e/screenshots/02-mesures.png', fullPage: true });
+  await page.locator('input[name="grid"][value="7"]').check();
+  await page.click('.ap-back');
+  await page.waitForFunction(() => window.__ap && window.__ap.sheet().n === 7);
+  await phone.close();
+
+  // ───── Bureau, à la souris ─────
+  const desk = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const dp = await desk.newPage();
+  dp.on('pageerror', (e) => errors.push(String(e)));
+  dp.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+  await dp.goto(URL);
+  await dp.evaluate(() => localStorage.clear());
+  await dp.reload();
+  await dp.waitForFunction(() => window.__ap);
+  const pts = await circle(dp, 2, 2, 1.05);
+  await dp.mouse.move(pts[0].x, pts[0].y);
+  await dp.mouse.down();
+  for (const p of pts.slice(1)) await dp.mouse.move(p.x, p.y, { steps: 2 });
+  await dp.mouse.up();
+  await dp.waitForTimeout(300);
+  s = await sheet(dp);
+  assert(s.n === 9 && s.elements.length === 1 && s.elements[0].kind === 'contour', `contour souris non lu : ${JSON.stringify(s)}`);
+  await dp.keyboard.press('Control+z');
+  s = await sheet(dp);
+  assert(s.elements.length === 0, 'Ctrl+Z n’a pas annulé');
+  await dp.screenshot({ path: 'tests/e2e/screenshots/03-bureau.png' });
+  await desk.close();
+
+  assert(errors.length === 0, `erreurs dans la page :\n${errors.join('\n')}`);
+  console.log('P0 : test de fumée réussi');
 } catch (e) {
   failed = true;
-  console.error('✘', e.message);
+  console.error(e);
 } finally {
   await browser.close();
   server.kill();
 }
 process.exit(failed ? 1 : 0);
-
-async function traceModel(page) {
-  const strokes = await page.evaluate(() => {
-    const d = document.querySelector('.trace-model').getAttribute('d');
-    return d.match(/[Mm][^Mm]*/g).map((sub) => {
-      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-      const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-      p.setAttribute('d', sub);
-      svg.append(p);
-      document.body.append(svg);
-      const pts = [];
-      for (let t = 0; t <= p.getTotalLength(); t += 3) {
-        const q = p.getPointAtLength(t);
-        pts.push([q.x, q.y]);
-      }
-      svg.remove();
-      return pts;
-    });
-  });
-  const box = await page.locator('.trace-canvas').boundingBox();
-  for (const st of strokes) {
-    await page.mouse.move(box.x + (st[0][0] / 100) * box.width, box.y + (st[0][1] / 100) * box.height);
-    await page.mouse.down();
-    for (const [x, y] of st.slice(1)) await page.mouse.move(box.x + (x / 100) * box.width, box.y + (y / 100) * box.height);
-    await page.mouse.up();
-  }
-}
-
-async function scribble(page) {
-  const box = await page.locator('.trace-canvas').boundingBox();
-  await page.mouse.move(box.x + 5, box.y + 5);
-  await page.mouse.down();
-  for (let y = 5; y <= 95; y += 6) {
-    await page.mouse.move(box.x + box.width * 0.95, box.y + (box.height * y) / 100, { steps: 4 });
-    await page.mouse.move(box.x + box.width * 0.05, box.y + (box.height * (y + 3)) / 100, { steps: 4 });
-  }
-  await page.mouse.up();
-}

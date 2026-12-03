@@ -1,87 +1,58 @@
-# L’Atelier des Sceaux
+# Les Arpenteurs
 
-> *Dans le Val de Vélin, la magie ne se reçoit pas : elle se dessine.*
+Un jeu de magie **tracée** sur une grille, pensé pour le **téléphone** (le doigt d’abord, la souris
+aussi). Le joueur dessine son sort de A à Z : la position, la forme et la taille du tracé décident de
+la zone de la grille sur laquelle il agit. Aucun aperçu de l’effet n’est jamais affiché : on apprend
+ce que font les glyphes en cours et à l’entraînement, puis on compose ses propres sorts.
 
-Un **RPG éducatif de magie par glyphes**, jouable dans le navigateur, inspiré dans son esprit de *Witch Hat Atelier* (la magie comme artisanat dessiné, l’apprentissage en atelier, la responsabilité des Interdits) mais avec un univers, des personnages et un système entièrement originaux.
+Public visé : adultes, joueurs occasionnels à réguliers.
 
-Tu entres comme apprenti·e à l’atelier de la Plume Haute. Tu y apprends des glyphes, tu comprends leurs lois — stabilité, harmonies, conflits, fusions, inversions — et tu inventes tes propres sorts pour résoudre les problèmes de la vallée, pendant que la Source d’Encre de Brumeval se tarit et que des sceaux gris apparaissent dans la vallée.
+## État : prototype, jalon P0 (0.7.0)
 
-## Jouer
+La feuille d’essai est jouable :
 
-- **En ligne** : déployé automatiquement sur GitHub Pages à chaque push sur `main` (voir *Déploiement*).
-- **En local** :
+- tracé au doigt, à la souris ou au stylet sur une grille 9×9 (repli 7×7) ;
+- un contour fermé se **cale sur la grille** à la levée du doigt ; un trait ouvert reste pâle et n’est pas lu ;
+- deux doigts pour déplacer ou zoomer, toucher à deux doigts ou Ctrl+Z pour annuler, appui long pour
+  effacer un tracé, loupe d’écriture, jauge d’encre ;
+- écran de mesure (`#/mesures`) : taille réelle d’une case, usage de la loupe, fluidité, verdict
+  9×9 / 7×7, export manuel des mesures (rien ne quitte l’appareil).
 
-```bash
-npm install
-```
+Les jalons suivants (reconnaissance des glyphes, lancer et simulation, énigmes, cours et carnet, test
+utilisateur) sont décrits dans [`docs/v2/PROTOTYPE.md`](docs/v2/PROTOTYPE.md) § 6.
 
-```bash
-npm run dev
-```
+## Conception
 
-## Ce que contient la version jouable (actes 1 à 3, jalon 0.6)
+Les documents de conception sont dans [`docs/v2/`](docs/v2/) :
 
-| Système | Contenu |
+| Document | Sujet |
 |---|---|
-| **Glyphes** | 29 glyphes en 4 familles (8 cœurs, 4 formes, 4 vecteurs, 13 modulateurs), chacun avec tracé, coût, stabilité, harmonies/conflits, 3 propriétés révélées par la compréhension, et lore |
-| **Moteur de sceaux** | Lecture déterministe : cercle, encre, adjacence dans l’anneau, tension avec le cœur, contradictions, fusions (11 éléments composés), inversions, puissance, durée, coût. Chaque point de stabilité est expliqué à l’écran |
-| **Monde systémique** | ~70 règles de réaction (feu, eau, givre, vent, pierre, lumière, sève et leurs dérivés) sur des entités à tags : plusieurs solutions possibles à chaque problème |
-| **Leçons** | 14 leçons (observer → tracer → comprendre → appliquer) avec tracé des glyphes au doigt/à la souris, quiz de raisonnement et défis à la table à dessin |
-| **Table à dessin** | Éditeur de sceaux (clic ou glisser-déposer), visualisation des harmonies/conflits, lecture en direct, banc d’essai bac-à-sable, grimoire de sorts |
-| **Énigmes** | Scènes à objectifs, budget d’encre, 3 étoiles (résolution, propreté, élégance) |
-| **Progression** | 5 rangs, savoir, compréhension des glyphes (appris → étudié → maîtrisé), cercles double et étoilé, déblocage de lieux |
-| **Économie** | Encre (réserve + ration quotidienne de la Source), 7 matériaux récoltés par lieu, 5 recettes d’encre dont 3 encres spéciales aux effets distincts |
-| **Rejouabilité** | Commissions quotidiennes tirées de façon reproductible, étoiles d’énigmes, solutions multiples, carnet de découvertes, signatures de sorts |
-| **Artisanat (0.2)** | Tête du sceau (l’ordre compte), ligatures (deux glyphes par emplacement), météo qui favorise certains éléments, 6 outils de pupitre, 25 défis de virtuosité |
-| **Acte 2 (0.3)** | Glyphes Écho, Voile, Mémoire, Temps ; duels de sceaux non violents (lire, contrer, parer, renvoyer, leurrer) ; encres qui vieillissent ; Col des Échos, Monastère des Copistes, Cime des Vents |
-| **Communauté (0.4)** | Défi du jour commun (graine = date) avec classement d’élégance et série ; énigmes générées à l’infini et prouvées faisables par un solveur ; éditeur de scènes ; partage de sceaux (ex-libris) et d’énigmes par code |
-| **Acte 3 (0.5)** | Hameaux gris, Concile, Source sous la Cime ; choix de scène, sept mains, sceau final moral (pacte, ancrage ou effacement) et épilogue composé ; son synthétisé, voix, contraste renforcé, interface en anglais |
-| **Transmission (0.6)** | Jeu entièrement jouable en anglais ; Nouvelle partie + (grimoire conservé, glyphes qui reviennent au niveau atteint, énigmes remixées à chaque cycle) ; énigmes « la main sûre » à stabilité minimale |
-| **Narration** | 9 personnages, 3 chapitres, scènes dialoguées, codex de 36 pages, Trois Interdits inscrits dans les règles mêmes du moteur |
+| [`BRIEF.md`](docs/v2/BRIEF.md) | Cadre commun et révision du porteur (R1–R7), qui fait autorité |
+| [`CONSEIL.md`](docs/v2/CONSEIL.md) | Synthèse, arbitrages et décisions du porteur |
+| [`MAGIE.md`](docs/v2/MAGIE.md) | Système de magie : glyphes, contours, encre, énigmes |
+| [`PEDAGOGIE.md`](docs/v2/PEDAGOGIE.md) | Apprentissage : cours, veillées, table à sable, carnet |
+| [`UNIVERS.md`](docs/v2/UNIVERS.md) | Univers et récit |
+| [`INTERACTION.md`](docs/v2/INTERACTION.md) | Saisie, ergonomie, accessibilité |
+| [`PROTOTYPE.md`](docs/v2/PROTOTYPE.md) | Architecture, tests, plan de production |
 
 ## Développement
 
-| Commande | Rôle |
-|---|---|
-| `npm run dev` | Serveur de développement Vite |
-| `npm run build` | Vérification des types + build de production dans `dist/` |
-| `npm test` | Tests unitaires (moteur, contenu, leçons, énigmes, économie) |
-| `npm run test:e2e` | Test de fumée navigateur (après `npm run build`, nécessite Playwright) |
-
-Pile : **TypeScript + Vite**, sans framework UI ni dépendance d’exécution. Le jeu est une application statique : tout tient dans `dist/`.
-
-## Structure
-
-```
-src/
-  core/        moteur pur, testable sans navigateur
-    types.ts     contrat de données (tout le contenu est typé)
-    spell.ts     lecture déterministe des sceaux
-    world.ts     simulation des scènes (réactions à tags)
-    game.ts      état, progression, quêtes, commissions, narration
-    trace.ts     évaluation du tracé des glyphes
-    save.ts      sauvegarde locale, export/import
-  data/        contenu : glyphes, éléments, réactions, leçons, énigmes, quêtes, commissions, lore, scènes
-  ui/          interface (DOM natif) : coquille, table à dessin, scènes, écrans
-  styles/      feuille de style (thème parchemin, mode sombre automatique)
-tests/
-  unit/        Vitest
-  e2e/         test de fumée Playwright
-docs/          bible du conseil, game design, pédagogie, lore, architecture, roadmap, QA
+```bash
+npm install
+npm run dev        # serveur local ; ajouter -- --host pour l’ouvrir depuis un téléphone du même réseau
+npm run typecheck
+npm test           # tests unitaires du moteur
+npm run build
+npm run test:e2e   # test de fumée Playwright sur le build (toucher 390×844 et souris)
 ```
 
-## Documentation
-
-- [docs/COUNCIL.md](docs/COUNCIL.md) — le conseil de conception et la bible partagée (identifiants contractuels)
-- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — architecture et extension du jeu
-- [docs/GAME_DESIGN.md](docs/GAME_DESIGN.md) — boucle de jeu, système de magie chiffré, économie
-- [docs/PEDAGOGY.md](docs/PEDAGOGY.md) — approche pédagogique et carte des compétences
-- [docs/LORE.md](docs/LORE.md) — l’univers du Val de Vélin
-- [docs/ROADMAP.md](docs/ROADMAP.md) — feuille de route
-- [docs/QA.md](docs/QA.md) — stratégie de test
+TypeScript strict, Vite, Vitest, aucune dépendance d’exécution. Le moteur (`src/core`) est pur et
+déterministe : arithmétique entière, aucun accès au navigateur. L’interface est dans `src/ui`.
 
 ## Déploiement
 
-Le workflow `.github/workflows/deploy.yml` vérifie les types, lance les tests, construit et publie sur GitHub Pages à chaque push sur `main`.
-Activation, une seule fois : *Settings → Pages → Build and deployment → Source : GitHub Actions*.
-Le build utilise des chemins relatifs (`base: './'`) et un routage par ancre (`#/…`) : il fonctionne sous n’importe quel sous-chemin, sans configuration.
+Chaque push sur `main` lance les tests, le build et le déploiement sur GitHub Pages
+(`.github/workflows/deploy.yml`).
+
+L’ancien jeu (*L’Atelier des Sceaux*, 0.6) a été retiré ; il reste dans l’historique git
+(commit `7612d93`).

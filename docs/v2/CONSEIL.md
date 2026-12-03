@@ -148,10 +148,10 @@ tant que le porteur ne dit pas autre chose.
 | Q2 | **Public** | **Tranché** : adultes, joueurs occasionnels à réguliers |
 | Q3 | Lecture avant lancement | **Sans objet** : aucun aperçu (R1) |
 | Q4 | **Encre** | **Tranché par le conseil** : glyphes à longueur canonique × palier (A3), contour au périmètre calé (A34) |
-| Q5 | **Moyens** (P0 lancé) : environ 42 jours-développeur, soit 1 développeur ~10 semaines ou 2 développeurs ~6 semaines, plus le test utilisateur en deux séances ; appareils de référence : téléphone Android de milieu de gamme, puis iPhone | Selon disponibilité ; acquérir le téléphone de référence avant P0 |
+| Q5 | **Moyens** (P0 livré, P1 à lancer) : environ 42 jours-développeur, soit 1 développeur ~10 semaines ou 2 développeurs ~6 semaines, plus le test utilisateur en deux séances ; appareils de référence : téléphone Android de milieu de gamme, puis iPhone | Selon disponibilité ; acquérir le téléphone de référence avant P0 |
 | Q6 | **Données de tracés** (calibration de la reconnaissance) | Adultes volontaires, consentement écrit, tracés anonymes |
 | Q7 | **Télémétrie** du test utilisateur | Locale, opt-in, export manuel ; aucune donnée envoyée à un serveur |
-| Q8 | **Sort de la 0.6** si le prototype est retenu | Archive jouable figée (`legacy/0.6/`), code retiré de `main` |
+| Q8 | **Sort de la 0.6** | **Tranché : supprimée** de `main` dès la fin de P0 (0.7.0), sans archive jouable ; elle reste dans l’historique git (`7612d93`) |
 | Q9 | **Titre du jeu** | **Tranché : *Les Arpenteurs*** |
 | Q10 | **Appareil principal** | **Tranché : téléphone** (§ 2 ter) |
 | Q11 | **Terrain d'entraînement : peut-on y recopier la scène en cours ?** | **Tranché : non** : on y pose des accessoires génériques à la main (PEDAGOGIE DP1). Recopier la scène serait un aperçu déguisé, contraire à R1 |

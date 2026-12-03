@@ -30,7 +30,7 @@ export function verdict(cellMm: number | null, loupeShare: number | null): Verdi
 export function mountMeasures(root: HTMLElement): () => void {
   root.innerHTML = '';
   const page = document.createElement('main');
-  page.className = 'v2-page v2-measures';
+  page.className = 'ap-page ap-measures';
   root.append(page);
 
   const defaultCard = Math.round(Math.min(sheetWidth() - 32, 330));
@@ -55,22 +55,22 @@ export function mountMeasures(root: HTMLElement): () => void {
     const verdictText = v === 'keep' ? S.mVerdictKeep : v === 'fallback' ? S.mVerdictFallback : S.mVerdictPending;
 
     page.innerHTML = `
-      <header class="v2-head">
-        <a class="v2-back" href="#/">${S.back}</a>
+      <header class="ap-head">
+        <a class="ap-back" href="#/">${S.back}</a>
         <h1>${S.mTitle}</h1>
-        <p class="v2-sub">${S.mIntro}</p>
+        <p class="ap-sub">${S.mIntro}</p>
       </header>
 
-      <section class="v2-card v2-verdict" data-verdict="${v}" aria-live="polite">
+      <section class="ap-card ap-verdict" data-verdict="${v}" aria-live="polite">
         <h2>${S.mVerdictTitle}</h2>
         <p data-testid="verdict"><strong>${verdictText}</strong></p>
       </section>
 
-      <section class="v2-card">
+      <section class="ap-card">
         <h2>${S.mCellTitle}</h2>
         <p>${S.mCellHelp}</p>
-        <div class="v2-cardbar" style="width:${cardPx}px" aria-hidden="true"></div>
-        <label class="v2-row">
+        <div class="ap-cardbar" style="width:${cardPx}px" aria-hidden="true"></div>
+        <label class="ap-row">
           <span>${S.mCardBar}</span>
           <input type="range" data-k="card" min="120" max="${Math.max(400, Math.round(W))}" step="1" value="${cardPx}" />
           <output>${cardPx} px</output>
@@ -78,18 +78,18 @@ export function mountMeasures(root: HTMLElement): () => void {
         <p data-testid="cell-mm">${cellMm === null ? S.mCellPending : `${S.mCellResult(cellMm.toFixed(2).replace('.', ','))} ${cellMm >= CELL_MIN_MM ? S.mCellOk : S.mCellKo}`}</p>
       </section>
 
-      <section class="v2-card">
+      <section class="ap-card">
         <h2>${S.mLoupeTitle}</h2>
         <p>${S.mLoupeResult(withLoupe, finger.length)}</p>
         <p>${loupeShare === null ? S.mLoupeFew : loupeShare > LOUPE_MAX_SHARE ? S.mLoupeKo : S.mLoupeOk}</p>
       </section>
 
-      <section class="v2-card">
+      <section class="ap-card">
         <h2>${S.mPerfTitle}</h2>
         ${
           f95 === null && l95 === null
             ? `<p>${S.mNoData}</p>`
-            : `<table class="v2-table">
+            : `<table class="ap-table">
                 <thead><tr><th></th><th>médiane</th><th>p95</th><th>budget</th><th></th></tr></thead>
                 <tbody>
                   <tr><th scope="row">${S.mFrames}</th><td>${fmt(f50)}</td><td>${fmt(f95)}</td><td>${FRAME_BUDGET_MS} ms</td>
@@ -98,35 +98,35 @@ export function mountMeasures(root: HTMLElement): () => void {
                     <td>${l95 === null ? '' : l95 <= LIFT_BUDGET_MS ? S.mPerfOk : S.mPerfKo}</td></tr>
                 </tbody>
               </table>
-              <p class="v2-small">${measures.frames.length} images, ${measures.lift.length} levées.</p>`
+              <p class="ap-small">${measures.frames.length} images, ${measures.lift.length} levées.</p>`
         }
       </section>
 
-      <section class="v2-card">
+      <section class="ap-card">
         <h2>${S.mGridTitle}</h2>
         <p>${S.mGridHelp}</p>
-        <div class="v2-choice" role="radiogroup" aria-label="${S.mGridTitle}">
+        <div class="ap-choice" role="radiogroup" aria-label="${S.mGridTitle}">
           <label><input type="radio" name="grid" value="${DEFAULT_GRID}" ${settings.grid === DEFAULT_GRID ? 'checked' : ''}/> ${S.mGrid9}</label>
           <label><input type="radio" name="grid" value="${FALLBACK_GRID}" ${settings.grid === FALLBACK_GRID ? 'checked' : ''}/> ${S.mGrid7}</label>
         </div>
-        <label class="v2-check"><input type="checkbox" data-k="filigree" ${settings.filigree ? 'checked' : ''}/> ${S.mFiligree}</label>
+        <label class="ap-check"><input type="checkbox" data-k="filigree" ${settings.filigree ? 'checked' : ''}/> ${S.mFiligree}</label>
       </section>
 
-      <section class="v2-card">
+      <section class="ap-card">
         <h2>${S.mDataTitle}</h2>
-        <div class="v2-tools">
+        <div class="ap-tools">
           <button type="button" data-act="export">${S.mExport}</button>
           <button type="button" data-act="reset">${S.mReset}</button>
         </div>
-        <textarea class="v2-export" readonly hidden aria-label="${S.mExport}"></textarea>
-        <p class="v2-status" role="status" aria-live="polite"></p>
+        <textarea class="ap-export" readonly hidden aria-label="${S.mExport}"></textarea>
+        <p class="ap-status" role="status" aria-live="polite"></p>
       </section>
     `;
     wire(cellMm, loupeShare, v);
   }
 
   function say(text: string): void {
-    const st = page.querySelector<HTMLParagraphElement>('.v2-status');
+    const st = page.querySelector<HTMLParagraphElement>('.ap-status');
     if (!st) return;
     st.textContent = text;
     window.clearTimeout(statusTimer);
@@ -135,7 +135,7 @@ export function mountMeasures(root: HTMLElement): () => void {
 
   function wire(cellMm: number | null, loupeShare: number | null, v: Verdict): void {
     const range = page.querySelector<HTMLInputElement>('[data-k="card"]')!;
-    const bar = page.querySelector<HTMLDivElement>('.v2-cardbar')!;
+    const bar = page.querySelector<HTMLDivElement>('.ap-cardbar')!;
     const out = range.nextElementSibling as HTMLOutputElement;
     range.addEventListener('input', () => {
       bar.style.width = `${range.value}px`;
@@ -179,7 +179,7 @@ export function mountMeasures(root: HTMLElement): () => void {
         await navigator.clipboard.writeText(data);
         say(S.mExported);
       } catch {
-        const ta = page.querySelector<HTMLTextAreaElement>('.v2-export')!;
+        const ta = page.querySelector<HTMLTextAreaElement>('.ap-export')!;
         ta.hidden = false;
         ta.value = data;
         ta.select();

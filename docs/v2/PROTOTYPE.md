@@ -128,6 +128,14 @@ réécrire (world, solver, trace, share) ; le reste est abandonné pour la v2 ma
 
 ## 2. Stratégie : prototype isolé, cohabitation, bascule
 
+> **Décision du porteur (après P0, 0.7.0) : la 0.6 est supprimée sans attendre le go.** Il n'y a ni
+> cohabitation, ni `legacy/0.6/`, ni lien « ancienne version » : la 0.6 reste seulement dans
+> l'historique git (dernier commit qui la contient : `7612d93`). Les chemins ci-dessous se lisent sans
+> le préfixe `v2` : `index.html` sert le prototype, `src/core/`, `src/ui/`, `src/main.ts`, `tests/unit/`,
+> `tests/e2e/smoke.mjs`. La règle d'isolation (§ 2.3) se réduit au moteur : `src/core` n'importe que
+> `src/core`, sans DOM ni fonction transcendante. Les clés de stockage `krazyspell-v2/*` sont gardées.
+> En cas de no-go (§ 2.4), on itère sur le prototype : il n'y a plus de 0.6 vers laquelle revenir.
+
 ### 2.1 Où
 
 **Sur `main`, dans `src/v2/`, avec un second point d’entrée `v2.html`** (accord des cinq sièges, CONSEIL § 1).
