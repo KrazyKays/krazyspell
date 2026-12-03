@@ -188,6 +188,29 @@ describe('flèches', () => {
     expect(arrowShape([pts])).toEqual({ tip: { x: 485, y: 346 }, tail: { x: 269, y: 346 } });
   });
 
+  it('une longue flèche dont une barbe se replie près de la hampe reste lue (tracé de la CI)', () => {
+    const pts = [[269, 346], [485, 346], [483, 345], [479, 343], [474, 339], [470, 336], [466, 332], [468, 332], [471, 334], [475, 336], [480, 337], [485, 340], [483, 345], [480, 349], [476, 353], [474, 356], [464, 362]].map(([x, y]) => ({ x, y }));
+    expect(arrowShape([pts])).toEqual({ tip: { x: 485, y: 346 }, tail: { x: 269, y: 346 } });
+  });
+
+  it('une flèche tremblée reste lue dans la bonne direction', () => {
+    const r = rng(31);
+    let ok = 0;
+    for (let i = 0; i < 160; i++) {
+      const dir = i % 8;
+      const [s] = arrow(dir, 1.5 + r() * 4, true, r() < 0.5);
+      const noisy = s.flatMap((p, j) => {
+        if (j === 0) return [p];
+        const q = s[j - 1];
+        const k = Math.max(1, Math.ceil(Math.hypot(p.x - q.x, p.y - q.y) / 6));
+        return Array.from({ length: k }, (_, m) => ({ x: Math.round(q.x + ((p.x - q.x) * (m + 1)) / k + (r() - 0.5) * 4), y: Math.round(q.y + ((p.y - q.y) * (m + 1)) / k + (r() - 0.5) * 4) }));
+      });
+      const shape = arrowShape([noisy]);
+      if (shape && quantizeDir(shape.tip.x - shape.tail.x, shape.tip.y - shape.tail.y) === dir) ok++;
+    }
+    expect(ok / 160).toBeGreaterThanOrEqual(0.95);
+  });
+
   it('une flèche courte (moins d’une case) n’est pas lue', () => {
     expect(arrowShape(arrow(0, 0.7))).toBeNull();
   });

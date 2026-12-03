@@ -6,7 +6,7 @@
  * direction vient de la pointe, jamais du sens du geste : une flèche tracée de la pointe vers
  * la queue est la même flèche. Sans pointe, le trait n'est pas une flèche.
  */
-import { boxDiag, boxOf, dist, simplify, type P } from './geometry';
+import { dist, simplify, type P } from './geometry';
 import { Q } from './grid';
 
 export interface ArrowShape {
@@ -31,7 +31,9 @@ const COS_BARB_MAX = 0.97; // 15°
 
 /** Découpe les traits simplifiés en « courses » : suites de segments presque alignés. */
 function runs(strokes: readonly (readonly P[])[]): Run[] {
-  const tol = Math.max(0.08 * Q, 0.05 * boxDiag(boxOf(strokes)));
+  // Tolérance fixe en fraction de case : proportionnelle à la flèche, elle effaçait les barbes
+  // d'une longue flèche (une barbe repliée près de la hampe passait sous le seuil).
+  const tol = 0.08 * Q;
   const out: Run[] = [];
   for (const s of strokes) {
     const pts = simplify(s, tol);
