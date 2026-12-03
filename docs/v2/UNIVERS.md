@@ -2,7 +2,8 @@
 
 Siège **Univers & narration**. Ce document construit sur `docs/v2/BRIEF.md` : le sort se dessine sur une
 grille, *le sceau, c’est la carte*, l’encre est la longueur du trait, les patrons ne portent pas
-d’étiquette, le savoir est dans la tête du joueur, il y a un carnet d’hypothèses et un mode tampon.
+d’étiquette, le savoir est dans la tête du joueur, il y a un carnet et un mode tampon (carnet devenu
+bloc-notes libre, voir la révision R1–R7 en fin de document).
 Ici, on cherche le **monde où cette mécanique est une évidence**, et on vérifie qu’il ne copie pas
 une œuvre connue.
 
@@ -95,14 +96,15 @@ vie de ceux qui habitent les blancs.
 - *Encre = longueur* : le **tire-ligne** (vrai outil de dessinateur) contient une quantité fixe
   d’encre ; un trait plus long en vide plus. La géométrie apparaît d’elle-même : à encre égale, un
   contour rond enferme plus de cases qu’un contour allongé (périmètre contre aire).
-- *Lecture avant lancement* : les arpenteurs dessinent d’abord la **minute** au crayon (brouillon de
-  terrain), puis font la **mise au net** à l’encre. La minute montre ce qui arrivera et s’efface
-  gratuitement ; l’encrage lance. C’est exactement la décision 3 du brief, avec un mot de métier.
+- *Tracer puis lancer* (révisé par R1) : les arpenteurs dessinent d’abord la **minute** au crayon
+  (brouillon de terrain), puis font la **mise au net** à l’encre. **La mine de plomb ne parle pas au
+  terrain** : la minute n’agit pas et n’annonce rien, elle se gomme tant qu’on n’a pas encré. Seul
+  l’encrage lance, et l’encre ne s’efface pas (R5).
 - *Patrons sans étiquette* : sur les vieilles cartes, les signes conventionnels sont là mais la
   **légende** manque (perdue, jamais écrite parce que « tout le monde savait », ou déchirée). On en
   trouve aussi gravés sur des bornes ou dessinés dans la poussière par des habitants.
-- *Carnet* : le **carnet de terrain** consigne les relevés. Les hypothèses du joueur **reconstruisent
-  la légende**, et le carnet, c’est cette légende qui se remplit.
+- *Carnet* (révisé par R4) : le **carnet de terrain** personnel, où l’arpenteur note et croque ce qu’il
+  veut ; le jeu ne le lit pas. Seul outil : **décalquer** un de ses propres tracés sur une page.
 - *Tampon* : les **timbres de légende** et le **normographe** (gabarit à trous) ont existé en
   cartographie. On les utilise quand la main tremble ou quand il faut aller vite ; ils ne disent pas
   quel signe poser ni où.
@@ -239,7 +241,7 @@ parce que le brief demande que le lore **sorte de la mécanique** et que le jeu 
 | Critère (coef.) | Arpenteurs | Craie | Épure | Estran |
 |---|---|---|---|---|
 | Originalité (×2) | 4 — *Carto* existe, mais rien de proche avec dessin + grammaire | 3 — *Mary Poppins*, *Chicory* | 4 | 4 |
-| Cohérence avec la mécanique (×3) | **5** — carroyage, échelle, minute/mise au net, légende = carnet, timbres | **5** — pavés, craie qui s’use, pochoirs | 4 — gabarits parfaits, éléments forcés | 3 — grille prétexte, marée = pression |
+| Cohérence avec la mécanique (×3) | **5** — carroyage, échelle, minute/mise au net, carnet de terrain, timbres | **5** — pavés, craie qui s’use, pochoirs | 4 — gabarits parfaits, éléments forcés | 3 — grille prétexte, marée = pression |
 | Potentiel éducatif (×3) | **5** — coordonnées, échelle, orientation, aire/périmètre, triangulation, « vérité terrain » | 3 — orthogonal, peu de géographie | **5** — constructions au compas, symétrie, projection | 3 — cycles, symétrie des rides |
 | Richesse narrative sur 3 actes (×2) | **5** — village → blanc → capitale ; question qui monte du local au politique | 4 — une seule ville | 3 — road movie de chantiers | 4 |
 | Faisabilité visuelle (×2) | **5** — la scène **est** une carte 2D vue du dessus | 5 | 3 — ouvrages qui se lèvent | 3 — eau animée |
@@ -254,8 +256,8 @@ adulte **renforce** la recommandation et fait passer *L’Épure* devant *La Cra
 1. **Le monde est une carte inachevée** est le seul concept où *le sceau, c’est la carte* n’est pas une
    métaphore : la scène est une feuille, tracer dessus est le métier, et le carroyage est la grille.
 2. Il apporte **gratuitement** trois éléments que les autres sièges devraient sinon justifier :
-   la lecture avant lancement (**minute** au crayon / **mise au net** à l’encre), le carnet (**la
-   légende à reconstituer**) et le mode tampon (**timbres et normographe**).
+   l’irréversibilité du lancer (**minute** au crayon / **mise au net** à l’encre), le carnet (**carnet de
+   terrain**) et le mode tampon (**timbres et normographe**).
 3. La matière enseignée (géométrie intuitive + démarche expérimentale) **est** le métier d’arpenteur :
    repérer une case, choisir une échelle, orienter, mesurer, vérifier sur le terrain.
 4. Son conflit porte le thème du consentement plus naturellement que le lore actuel : « dessiner un
@@ -263,8 +265,7 @@ adulte **renforce** la recommandation et fait passer *L’Épure* devant *La Cra
 
 **Greffe 1, prise à *La Craie* : l’éphémère.** Les Passeurs de la Marge tracent dans la poussière, à
 la craie ou au charbon, et le vent ou la pluie effacent. Cela donne au monde une seconde manière de
-dessiner (provisoire, sans encre), qui permet de justifier les essais gratuits, les énigmes qui se
-réinitialisent et une esthétique contrastée (encre de cartographe contre poussière). C’est aussi
+dessiner (provisoire, sans encre), une esthétique contrastée (encre de cartographe contre poussière). C’est aussi
 l’argument du troisième acte : tout n’a pas besoin d’être encré.
 
 **Greffe 2, prise à *L’Épure* : le gabarit comme outil digne.** Le mode tampon est le normographe,
@@ -296,6 +297,15 @@ description » ; les Passeurs disent « le pays se laisse décrire par politesse
 
 **Règle d’or du monde** (sert la décision 3 du brief) : *la carte fait ce que tu as tracé, pas ce que
 tu voulais.* Une carte fausse fait advenir un terrain faux.
+
+**L’encre ne s’efface pas, la feuille se recommence** (R5). L’encre d’arpenteur mord le papier : un
+trait encré ne se gratte pas, et ce qu’il a fait au terrain est fait. Mais le terrain suit **la feuille
+en usage**, pas l’encre en général : chaque feuille est tirée d’une **plaque de cuivre** gravée par le
+Bureau, qui garde l’état relevé du lieu. Quand une feuille est gâchée, on la **déchire** et l’on en tire
+une vierge de la plaque : le lieu revient à l’état gravé, et le tire-ligne est rechargé. C’est un geste
+connu, un peu coûteux (on dit « user un tirage »), jamais honteux. Ce qui ne revient pas, c’est ce qui
+a été encré sur la plaque elle-même : c’est l’enjeu de l’Achèvement (acte 3), qui veut graver la Marge
+pour de bon.
 
 **Loi du vivant : la carte relève le terrain, pas les êtres** (alignée sur l’arbitrage A9). Une
 carte décrit des sols, des eaux, des murs, des cultures, des bois : tout cela est du **terrain**, et un
@@ -371,8 +381,9 @@ d’entrée de la compétence d’échelle G4 de Pédagogie.
 ### 5.5 Personnages (7), avec leur fonction pédagogique
 
 Chaque personnage a **une fonction pédagogique principale**. Les cours sont ceux de PEDAGOGIE.md § 3.2
-(dix cours calés sur É1–É10, 7 glyphes portés par des tracés-types, 7 trouvés ; A33) ; **aucun mentor ne nomme ni ne
-définit un glyphe isolé** : il montre un tracé-type entier, et c’est le joueur qui décompose.
+(dix cours calés sur É1–É10, 7 glyphes enseignés, 7 trouvés ; A33). Révision R6 : en cours, le mentor
+**dit ce que font** les 7 glyphes enseignés et peut les nommer par leur nom de légende ; il ne nomme ni
+n’explique jamais un des 7 glyphes trouvés.
 
 | Personnage | Rôle dans le récit | Fonction pédagogique | Cours qu’il ou elle donne (PEDAGOGIE.md § 3.2) |
 |---|---|---|---|
@@ -449,22 +460,23 @@ erreur publique et la raconte), l’adversaire n’est **pas** une ancienne él�
   et leurs cartouches de légende ont été rangées séparément, et beaucoup de légendes se sont perdues.
   **Aucune conspiration** : c’est une négligence ordinaire d’archives, que le Bureau regrette
   publiquement. Ce point est essentiel pour se distinguer de l’ordre qui rature.
-- **Capture dans le carnet** (demandé par Interaction) : trois formes diégétiques, une par support.
-  **Frottis** (papier posé sur une borne gravée et frotté au graphite : on repasse le patron), **croquis**
-  (recopier une enseigne ou une feuille ancienne : on retrace par-dessus un filigrane), **geste observé**
-  (un personnage trace ; le carnet garde l’animation, rejouable). Chaque patron reçoit un texte
-  alternatif de **forme** écrit par ce siège, en reprenant le nom de forme (§5.11) : « trois dents en
-  zigzag, d’un seul trait ».
+- **Pas de capture automatique** (R4) : le joueur recopie lui-même un patron dans son carnet s’il le
+  veut, au doigt, comme un arpenteur croque une borne. Chaque patron reçoit un texte alternatif de
+  **forme** écrit par ce siège, en reprenant le nom de forme (§5.11) : « trois dents en zigzag, d’un
+  seul trait ».
 - **Supports dans le monde** : bornes gravées (pierre), minutes anciennes (papier taché), enseignes et
   repères peints sur les maisons (comme les repères de nivellement sur nos mairies), gestes des Passeurs
   (animation de personnage), dessins dans la poussière (éphémères : à relever avant le vent).
 - **Le contexte comme indice** : un signe gravé sur la margelle d’un puits, un autre sur une borne de
   sommet, un autre peint sur une grange incendiée. Le joueur rapproche lui-même.
-- **Le carnet de terrain** : le jeu y note automatiquement les **relevés** (date, feuille, case, signe
-  vu, ce qui s’est passé). La page centrale est **la légende**, avec des cases vides à côté de chaque
-  signe rencontré. Le joueur y propose un sens (« ce signe = eau ? »). Le jeu valide quand assez de
-  relevés concordent : en jargon, la **vérité terrain**. Une hypothèse validée s’encre ; une hypothèse
-  en attente reste au crayon.
+- **Le carnet de terrain** (R4) : un carnet à couverture toile, quadrillé au même pas que les feuilles,
+  que chaque arpenteur tient pour soi. Le joueur y dessine et écrit ce qu’il veut ; **le jeu ne le lit ni
+  ne le juge**, aucune observation n’y est notée à sa place. Un seul outil factuel : le **décalque**,
+  qui colle sur une page la copie exacte d’un de ses tracés (tel quel, sans interprétation), comme on
+  décalque une minute sur papier calque pour la garder. Dans le monde, chaque personnage a le sien et
+  personne ne lit celui des autres : Jo y aligne des colonnes de mesures, Pia y dessine des visages,
+  Ilse n’en tient plus (« j’ai tout dans les mains »). C’est le seul objet du jeu qui appartient
+  entièrement au joueur.
 - **Les tracés-types** (sorts connus et nommés) ont une page à part, le **recueil**, où les créations du
   joueur entrent sous le nom qu’il choisit. Aucune n’est meilleure qu’une autre « parce qu’elle a un
   nom » (brief, point 12).
@@ -488,6 +500,10 @@ signes répétés (arbres, maisons), gabarits troués pour tracer des formes ré
 
 Nom de travail proposé pour le mode : **mode timbre**.
 
+**Nettoyage du glyphe (R3)** : à la levée du doigt, le glyphe reconnu se redessine comme passé au
+normographe : forme propre, sans nom, sans couleur, sans effet. Dans le monde, c’est le geste d’Ilse
+qui repasse un signe au gabarit : il confirme ce qui a été **lu**, pas ce que ça fera.
+
 ### 5.9 Ce qu’on garde des thèmes actuels
 
 | Thème actuel | Forme v2 |
@@ -495,7 +511,7 @@ Nom de travail proposé pour le mode : **mode timbre**.
 | « Il fait ce que tu as écrit » | « La carte fait ce que tu as tracé, pas ce que tu voulais » |
 | Artisanat, signer son sceau | Chaque feuille porte le nom de qui l’a dessinée ; Ilse a signé la sienne et assume |
 | Transmission (Oriane → joueur → Tibo) | Aube / Jo / Ilse / Ném → joueur → Sacha |
-| L’erreur comme apprentissage | Acte 1 entier, et la minute (on se trompe au crayon, gratuitement) |
+| L’erreur comme apprentissage | Acte 1 entier ; on se trompe pour de bon à l’encre, on recommence sur une feuille vierge (R5), on s’essaie sans risque à la table à sable (R6) |
 | Consentement (acte 3 actuel) | Acte 2 : on demande avant de relever un lieu habité, et on accepte un non |
 | Désarmer, pas vaincre | Aucun tracé ne vise un vivant (§5.1) ; les confrontations sont des **contre-levés** : on corrige la feuille de l’autre devant témoins, on ne blesse personne |
 | Mémoire et effacement | Transformé : la Marge est le droit de ne pas être fixé, l’éphémère des Passeurs |
@@ -512,8 +528,8 @@ Nom de travail proposé pour le mode : **mode timbre**.
   de calque sur table lumineuse), pas une ardoise : la craie appartient aux Passeurs.
 - **Marge** : papier nu, quelques traits de crayon qui se déplacent lentement ; jamais de brouillard
   noir ni de « néant ».
-- **Lancement** : la minute au crayon gris, puis l’encre qui coule le long du trait, puis les signes
-  qui se lèvent en vignettes (eau qui scintille, haie qui pousse). Une petite équipe peut produire cela
+- **Lancement** : la minute au crayon gris (aucun aperçu, R1), puis l’encre qui coule le long du trait,
+  puis les signes qui se lèvent en vignettes (eau qui scintille, haie qui pousse). Une petite équipe peut produire cela
   avec une bibliothèque de tuiles et des sprites simples.
 - **Son** : plume qui gratte (pitch selon la qualité du trait, idée à soumettre à Interaction),
   chaîne d’arpenteur, cliquetis de la mire, timbre qui tamponne ; musique de voyage (cordes, accordéon,
@@ -525,10 +541,10 @@ Le cercle **est** le contour le plus économe (isopérimétrie) : c’est une d�
 offrir, pas cacher. Ce qui rappelle WHA, c’est une **image** : un anneau lumineux, ornementé, avec des
 signes rangés en couronne. La direction artistique coupe cette image à cinq endroits :
 
-1. **Le résultat est un pavage, pas un anneau.** Après la lecture, le trait de contour retombe en
-   graphite pâle et ce qui reste à l’écran, ce sont les **cases lavées** à l’aquarelle (règle des 50 %,
-   A2). Un « cercle » de 3 cases de rayon devient une tache crénelée de 29 cases. Le joueur voit
-   d’abord des cases, jamais un rond net.
+1. **Le contour se cale sur le carroyage, il ne reste pas rond** (R2). À la levée du doigt, le trait se
+   redessine sur les lignes de la grille : un « cercle » de 3 cases de rayon devient un polygone en
+   escalier de 29 cases. Aucune case n’est surlignée ; c’est le trait calé qui montre ce qui est inclus,
+   comme une limite de parcelle suit les bornes. Le joueur ne voit jamais un rond net.
 2. **Le contour est une limite de parcelle**, pas un sceau : trait-point de cadastre ou liseré coloré
    intérieur, sans épaisseur décorative, sans lueur, sans double anneau ornemental (le double contour
    de Magie se rend comme le **trait double** des cartes : deux lignes fines parallèles).
@@ -543,29 +559,27 @@ signes rangés en couronne. La direction artistique coupe cette image à cinq en
    promit « autant de terre qu’en entoure ta courroie » la tailla en lanière et fit un rond. Jo en tire
    un dicton : « À chaîne égale, le rond prend le plus. » Et il ajoute aussitôt, pour la règle des 50 %
    : « mais sur un carroyage, le carré aligné ne perd presque rien », ce qui renvoie aux formes adaptées
-   (MAGIE.md § 4.3). Le carnet peut valider l’hypothèse « à encre égale, le rond couvre le plus » comme
-   une **page de géométrie**, sans icône de cercle magique.
+   (MAGIE.md § 4.3). Le joueur peut en faire une page de son carnet ; le jeu ne la valide pas (R4).
 
 ### 5.11 Les 14 glyphes : noms dans le monde
 
 La liste et les formes sont celles de **MAGIE.md § 2.2** (fait autorité). Ce siège propose les noms.
-Contrainte croisée : Pédagogie veut qu’aucun personnage n’énonce le **sens** d’un glyphe, Interaction
-veut que la lecture nomme un glyphe par **le nom que le joueur lui donne** (sinon son numéro de
-carnet). D’où **deux couches de noms** :
+Après la révision du porteur (R1, R4, R6), l’interface ne nomme **aucun** glyphe (pas de lecture), le
+carnet n’a plus de cartes de sens, et seuls les cours disent ce que font les 7 glyphes enseignés. D’où
+**deux couches de noms** :
 
-- **Nom de forme** : le texte alternatif des patrons et l’index du carnet avant validation. C’est un nom
-  de métier qui décrit le dessin sans trahir l’effet (comme un tailleur de pierre nomme une moulure).
-  **Les personnages ne l’emploient pas** pour désigner un glyphe isolé : ils nomment des tracés-types
-  entiers (« refais l’*Étincelle* ») et montrent du doigt (« ce trait-là ») ; seuls les Passeurs, qui
-  n’ont pas de légende, nomment parfois une forme (« les trois dents »), sans en dire l’effet.
-- **Nom de légende** : le mot proposé sur les **cartes de sens** du carnet (vocabulaire demandé par
-  Pédagogie) et retenu par la légende officielle du Bureau. Le joueur peut le remplacer par le sien ;
-  la lecture affiche le nom du joueur.
+- **Nom de forme** : le texte alternatif des patrons, et la manière dont les Passeurs désignent une
+  forme sans en dire l’effet (« les trois dents »). Un nom de métier qui décrit le dessin, comme un
+  tailleur de pierre nomme une moulure.
+- **Nom de légende** : pour les **7 glyphes enseignés**, le nom que le mentor dit en cours, avec ce que
+  fait le glyphe (R6) : Foyer, Eau, Roc, Halage, Bordure, Pivot, Épingle. Pour les **7 trouvés**, c’est
+  un nom de travail pour l’écriture, **jamais dit ni affiché** dans le jeu ; le joueur les nomme dans
+  son carnet s’il le veut.
 
-| # | Nom de travail (Magie) | Nom de forme (alt, index du carnet) | Nom de légende (carte de sens) | Justification diégétique |
+| # | Nom de travail (Magie) | Nom de forme (alt, index du carnet) | Nom de légende (dit en cours si enseigné ; interne si trouvé) | Justification diégétique |
 |---|---|---|---|---|
 | 1 | Feu | les **Trois Dents** | **Foyer** | sur les vieilles cartes on comptait les villages en *feux* ; le zigzag est la flamme stylisée des fours à chaux |
-| 2 | Eau | la **Double Onde** | **Eau** | signe hydrographique universel ; le plus évident de la légende, utile comme premier « j’ai compris » |
+| 2 | Eau | la **Double Onde** | **Eau** | signe hydrographique universel ; le premier nommé en cours (cours 1, avec le Foyer) |
 | 3 | Vent | la **Boucle-à-tige** | **Vent** | la banderole de girouette des roses des vents ; « boucle » et non « spirale » pour ne pas la confondre avec le Pivot |
 | 4 | Pierre | l’**Escalier** | **Roc** | les gradins du relief et les marches taillées des bornes ; « Roc » pour ne pas doubler la « Pierre » des bornes elles-mêmes |
 | 5 | Lumière | l’**Étoile d’un trait** | **Fanal** | signe des phares et des points de visée ; distincte du Foyer, comme Magie le demande (Ombre = contraire) |
@@ -597,13 +611,21 @@ Effritement, Ombre, Flétrissure**.
 
 ### 5.12 Cours sans école de sorciers
 
-- **Veillée de légende** (le cours) : le soir, à la Planchette, un membre de la compagnie pose une
-  minute sur la table et trace un tracé-type devant tout le monde (copier). Pour un public adulte, la
-  veillée est **brève et elliptique** (une ou deux minutes, une remarque, pas de leçon) et se saute
-  (« montre-moi » de Pédagogie). Les autres
-  commentent, Pia tente, rate, et l’on regarde pourquoi (exemple d’erreur).
-- **Levé** (les travaux pratiques) : le lendemain, sur la feuille, le même tracé avec un patron partiel
-  (compléter), puis sans patron (rappeler), puis dans une situation différente (varier).
+- **Veillée de légende** (le cours, R6) : le soir, à la Planchette, un membre de la compagnie trace un
+  tracé-type devant tout le monde, **le nomme et dit ce que fait chaque glyphe enseigné** qu’il contient
+  (« le Foyer chauffe ; la flèche fait couler »). Comme un cours de Poudlard, mais à la lueur d’une
+  lampe de roulotte. Pour un public adulte, la veillée est **brève** (une ou deux minutes) et se saute
+  (« montre-moi » de Pédagogie). Pia tente, rate, et l’on regarde pourquoi.
+- **La table à sable** (le terrain d’entraînement, R6) : au fond de la Planchette, une caisse à sable
+  sous un verre quadrillé, comme les caisses à sable où l’on prépare les levés et les manœuvres. On y
+  modèle en miniature un bout de terrain avec des accessoires (bougie, flaque, caisse, plants,
+  figurine de mouton) ; ce qu’on trace sur le verre n’agit **que sur le sable**, jamais sur le pays.
+  Encre de craie grasse : elle s’essuie d’un revers de chiffon. C’est le seul endroit sans
+  conséquence, et le seul où l’on peut tester librement un glyphe trouvé. Elle est aussi dans le monde
+  : Jo y prépare chaque feuille avant de toucher au terrain.
+- **Levé** (les travaux pratiques) : le lendemain, sur la feuille réelle, le même tracé avec un patron
+  partiel (compléter), puis sans patron (rappeler), puis dans une situation différente (varier). Ici,
+  l’encre est définitive (R5).
 - **Rendu de feuille** (l’examen) : une feuille entière à corriger ; Battant ou le Bureau la contrôlent.
 - **Recrutement de Sacha** (le tutorat inversé) : à l’acte 3, le joueur anime une veillée.
 
@@ -681,9 +703,11 @@ la tranche verticale par un moment de Sacha.
   l’inférence, comme *Outer Wilds* ou *Chants of Sennaar*.
 - **Répliques courtes** : un joueur occasionnel reprend en 10–20 minutes ; chaque scène tient en peu de
   lignes et se referme sur une découverte ou une question.
-- **Aucun texte ne révèle le sens d’un patron** avant que le joueur l’ait validé dans le carnet. Les
-  personnages montrent, ils ne définissent pas (« regarde ce que ça fait à l’eau », pas « ce signe
-  signifie Eau »). Exception : les tracés-types enseignés en veillée ont un nom, pas une définition.
+- **Aucun texte ne révèle le sens d’un glyphe trouvé**, jamais (R1, R6) : ni personnage, ni interface,
+  ni codex. Les **glyphes enseignés** sont nommés et expliqués en veillée, sobrement (« le Foyer
+  chauffe »), puis plus jamais rappelés par le jeu : le savoir est dans la tête et le carnet du joueur.
+- **L’encre est irréversible** (R5) : les personnages le disent comme une évidence de métier (« ce qui
+  est encré est encré »), sans dramatiser ; recommencer une feuille n’a rien de honteux.
 - Une scène ne cite un glyphe que si le joueur l’a plausiblement rencontré (règle actuelle conservée).
 - **Vocabulaire de métier, concret** : minute, mise au net, carroyage, feuille, borne, mire, chaîne,
   timbre. Chaque terme technique est introduit par un geste avant d’être nommé.
@@ -730,17 +754,16 @@ la tranche verticale par un moment de Sacha.
 - Ordre des familles par acte ; réaffectation éventuelle des enseignants (§5.5) ; « la mentore » de
   PEDAGOGIE.md § 8 est jouée par **Aube** (démonstration), relayée par Jo et Ilse.
 - Répartition cours / patrons trouvés de §5.15 : 7 / 7, alignée sur PEDAGOGIE.md § 2.3 et A33.
-- Seuils de « vérité terrain » pour valider une hypothèse du carnet.
+- Contenu des veillées (R6) : ce que chaque mentor dit des 7 glyphes enseignés, en une phrase.
 - Place des notions de géométrie que le monde rend naturelles : coordonnées, échelle, orientation,
   aire contre périmètre, triangulation (Ligne des Bornes). Lesquelles sont visées, lesquelles décoratives ?
 - Usage des erreurs de Pia comme exemples d’erreurs à diagnostiquer.
 
 **Envers Interaction (`INTERACTION.md`)**
-- Présentation **minute (crayon) → mise au net (encre)** comme forme de la lecture avant lancement.
+- **Minute (crayon, sans aucun aperçu) → mise au net (encre, irréversible)** comme deux états du tracé (R1, R5).
 - Mode timbre : blocs sans inscription, reconnaissables à la forme ; rendu « honnête moyen » (qualité 0,6, A5).
-- Capture des patrons au carnet : frottis, croquis, geste observé (§5.7) ; textes alternatifs de forme
-  fournis par ce siège à partir des noms de forme (§5.11).
-- Rendu du contour selon §5.10 (pavage lavé, liseré de parcelle, glyphes jamais en couronne).
+- Carnet libre et outil de décalque (R4) ; textes alternatifs de forme fournis par ce siège (§5.11).
+- Rendu du contour selon §5.10 (calé sur le carroyage, liseré de parcelle, glyphes jamais en couronne).
 - Accessibilité des couleurs conventionnelles (bleu/vert/bistre) : doublage par forme et motif.
 - Lisibilité du carroyage (a–i / 1–9) en tactile, avec la loupe d’écriture (A1).
 
@@ -761,7 +784,7 @@ la tranche verticale par un moment de Sacha.
 | Lecture coloniale (« on cartographie les autres ») | élevée si mal écrit | §5.14 ; relecture sensible ; les Passeurs ont un non qui compte dans le jeu |
 | Monde perçu comme scolaire (« des cartes ») | moyenne | aventure d’expédition, humour d’équipe, Marge qui bouge, vignettes animées |
 | La Marge lue comme un « néant » à vaincre | moyenne | règle d’esthétique : papier nu, jamais sombre ; Passeurs heureux d’y vivre |
-| Le contour et les signes rappellent toujours WHA ; l’économie pousse vers le rond (A14) | moyenne | §5.10 : pavage lavé, liseré de parcelle, glyphes jamais en couronne, fable de la courroie |
+| Le contour et les signes rappellent toujours WHA ; l’économie pousse vers le rond (A14) | moyenne | §5.10 : contour calé en escalier, liseré de parcelle, glyphes jamais en couronne, fable de la courroie |
 | Vocabulaire technique qui rebute un joueur occasionnel | moyenne | un mot n’est nommé qu’après le geste ; glossaire dans le carnet |
 | Ton adulte qui tourne au cynisme ou au sombre | moyenne | règle d’écriture : nuance sans noirceur ; chaque acte garde un moment de chaleur (veillée, fête du relevé) |
 | Trois fins jugées « moralisatrices » | faible | aucune fin n’est récompensée mécaniquement ; chacune a un coût montré |
@@ -769,16 +792,16 @@ la tranche verticale par un moment de Sacha.
 
 ### Décisions à trancher par le porteur du projet
 
-**D1. Choix de l’univers (la décision principale).**
+**D1. Choix de l’univers : tranché par le porteur (R7) : *Les Arpenteurs* + greffes.** Tableau conservé pour mémoire.
 
 | Option | Ce que tu obtiens | Ce que tu perds |
 |---|---|---|
-| **A. Arpenteurs + greffes (Craie : éphémère des Passeurs ; Épure : timbre/normographe)** — *recommandée* | la mécanique devient le métier du monde ; minute/mise au net, légende-carnet, mode timbre justifiés ; géométrie et démarche expérimentale au cœur ; 3 actes qui montent du village à la capitale ; scènes 2D faisables | un peu de fantaisie pure ; vigilance sur le sous-texte colonial |
+| **A. Arpenteurs + greffes (Craie : éphémère des Passeurs ; Épure : timbre/normographe)** — **retenue** | la mécanique devient le métier du monde ; minute/mise au net, carnet de terrain, mode timbre justifiés ; géométrie et démarche expérimentale au cœur ; 3 actes qui montent du village à la capitale ; scènes 2D faisables | un peu de fantaisie pure ; vigilance sur le sous-texte colonial |
 | B. Arpenteurs « purs » | plus simple à écrire | moins de contraste visuel ; justification plus faible des essais éphémères |
 | C. L’Épure (55/70, alternative après Q2) | meilleure géométrie de construction, gabarits parfaits, artisanat qui parle aux adultes | animations coûteuses, imagerie maçonnique à désamorcer, conflit moins fort |
 | D. La Craie (54/70) | très faisable, grille parfaite, ton vif | pensée pour un public plus jeune ; une seule ville, géométrie plus pauvre, proximité *Mary Poppins / Chicory* |
 
-Recommandation : **A**, notée 68/70 après Q2 (66 avant) ; inchangée, renforcée par le public adulte (§4).
+Choix du porteur : **A** (68/70 après Q2, 66 avant), conforme à la recommandation (§4).
 
 **D2 à D4, réglés par le conseil** : vocabulaire « tracé / tracé-type / mode timbre » (A16, si Q1 =
 *Arpenteurs*) ; la scène est la carte elle-même (consensus du conseil, § 1). **D4, public : réglé par le
@@ -848,3 +871,35 @@ figure sur la carte comme repère relevé) ; le Halage n’emporte que le non-vi
 8. **Public adulte (Q2)** : grille, ton, personnages (Pia passe à 24 ans, Sacha reste un enfant mais n’est
    plus un miroir du joueur), arc (dettes, indemnités, Passeurs divisés) et D4 réalignés. La
    recommandation ne change pas (68/70) ; l’alternative devient *L’Épure* (55) devant *La Craie* (54).
+
+---
+
+## 10. Révision R1–R7 (BRIEF.md, « Révision du porteur » ; CONSEIL.md § 0)
+
+**Ce qui change dans ce document**
+
+| Décision | Conséquence dans l’univers | Où |
+|---|---|---|
+| **R1** aucun aperçu de l’effet | la **minute** au crayon reste, mais n’annonce rien : « la mine de plomb ne parle pas au terrain ». Elle n’est plus une lecture avant lancement, seulement le brouillon qu’on gomme librement tant qu’on n’a pas encré | §3.1, §5.10 |
+| **R2** contour calé sur la grille, pas de surbrillance | les « cases lavées » disparaissent : le contour se redessine **en escalier sur le carroyage**, comme une limite de parcelle suit les bornes. C’est aussi une meilleure parade au cercle à signes (A14) : aucun rond ne survit au calage | §5.10 |
+| **R3** nettoyage du glyphe | le glyphe se redessine au **normographe** : forme propre, sans nom ni effet | §5.8 |
+| **R4** carnet = bloc-notes libre | plus de légende à reconstituer, de cartes de sens, de vérité terrain ni de captures automatiques. Le **carnet de terrain** est personnel, non lu par le jeu ; seul outil : le **décalque** d’un de ses tracés | §3.1, §5.7 |
+| **R5** sort irréversible, scène recommençable | l’encre mord le papier ; on **déchire la feuille** et on en tire une vierge de la plaque de cuivre du Bureau (lieu remis à l’état gravé, tire-ligne rechargé). Relie la mécanique à l’enjeu de l’acte 3 (graver la Marge sur la plaque) | §5.1 |
+| **R6** les cours enseignent, terrain d’entraînement | les veillées nomment et expliquent les **7 glyphes enseignés** (Foyer, Eau, Roc, Halage, Bordure, Pivot, Épingle) ; les 7 trouvés restent sans nom ni explication. Terrain d’entraînement : la **table à sable** de la Planchette, caisse à sable sous verre quadrillé, sans effet sur le pays | §5.5, §5.11, §5.12, §6 |
+| **R7** adultes, téléphone, *Arpenteurs* | D1 tranché ; le reste de la révision adulte (§9, point 8) tient. Téléphone : le carnet, la table à sable et les veillées doivent tenir en écran portrait (à voir avec Interaction) | §8 |
+
+**Points devenus caducs ailleurs dans ce document** (conservés dans §9 comme historique) : toute mention
+de lecture avant lancement, de « ? », de validation du carnet, de rembobinage gratuit, de cases limites
+signalées ou de cases surlignées.
+
+**Contradictions ou risques nouveaux**
+- La minute ne montrant plus rien, sa seule raison d’être dans l’interface est le **gommage gratuit
+  avant encrage** (brief, point 10). Si Interaction supprime aussi cet état, la minute devient un mot
+  de récit (le brouillon que dessinent les personnages) et rien de plus.
+- **« Recommencer la feuille »** coûte-t-il quelque chose (temps, réplique, compteur de tirages) ? Je
+  recommande **rien de mécanique**, seulement une réplique de métier : la punition contredirait
+  l’expérimentation. À trancher avec Magie (budgets, R5).
+- **Table à sable et glyphes trouvés** : si l’on peut tout y tester, la découverte d’un glyphe trouvé se
+  fait au calme ; c’est voulu (R6 « tester librement »), mais Pédagogie doit dire si certains effets
+  (propagation, créatures) y sont absents pour garder des surprises sur le terrain.
+
