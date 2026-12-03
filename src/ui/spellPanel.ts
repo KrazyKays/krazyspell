@@ -1,0 +1,128 @@
+// Composition et lancement des sorts : saisie libre au clavier ou tuiles de mots.
+
+import { lookup } from '../lang/lexicon';
+import { describeMishap } from '../lang/spell';
+import type { CastRecord } from '../game/run';
+import { h, toast } from './dom';
+import { knownWords, learn, progress } from './store';
+import { meaningLabel } from './grimoire';
+
+export interface SpellPanel {
+  el: HTMLElement;
+  refreshTiles(): void;
+  setEnabled(on: boolean): void;
+}
+
+export function spellPanel(onCast: (text: string) => CastRecord | null): SpellPanel {
+  const input = h('input', {
+    class: 'incantation',
+    type: 'text',
+    placeholder: 'Écris ton incantation…',
+    autocomplete: 'off',
+    autocapitalize: 'off',
+    spellcheck: false,
+    'aria-label': 'Incantation',
+  });
+  const castBtn = h('button', { class: 'cast', text: 'Lancer ✦' });
+  const tiles = h('div', { class: 'tiles' });
+  const journal = h('ol', { class: 'journal' });
+
+  const doCast = () => {
+    const text = input.value.trim();
+    const rec = onCast(text);
+    if (!rec) return;
+    const fresh: string[] = [];
+    for (const t of rec.spell.tokens) if (t.word && learn(t.word.text, 'decouvert')) fresh.push(t.word.text);
+    for (const w of fresh) toast(`Nouveau mot découvert : « ${w} »`, 'gold');
+    if (fresh.length) refreshTiles();
+    addJournal(rec, fresh);
+    input.select();
+  };
+
+  const addJournal = (rec: CastRecord, fresh: string[]) => {
+    const words = h('div', { class: 'j-words' });
+    if (rec.spell.tokens.length === 0) words.append(h('span', { class: 'muted', text: '(silence)' }));
+    for (const t of rec.spell.tokens) {
+      const label = t.word ? t.word.text : t.raw;
+      const cls = !t.word ? 'w unknown' : fresh.includes(t.word.text) ? 'w fresh' : 'w';
+      words.append(h('span', { class: cls, text: t.count > 1 ? `${label} ×${t.count}` : label }));
+    }
+    const notes = [...rec.spell.mishaps.map(describeMishap), ...rec.result.notes];
+    const li = h(
+      'li',
+      {},
+      words,
+      h('span', { class: 'syll', text: `${rec.spell.syllables} syl.` }),
+      ...notes.map((n) => h('div', { class: 'j-note', text: n })),
+    );
+    journal.prepend(li);
+    while (journal.children.length > 12) journal.lastChild?.remove();
+  };
+
+  const refreshTiles = () => {
+    tiles.replaceChildren();
+    const words = knownWords();
+    if (words.length === 0) tiles.append(h('span', { class: 'muted', text: 'Aucun mot connu pour l’instant.' }));
+    for (const text of words) {
+      const w = lookup(text)!;
+      const label = progress.validated.length ? meaningLabel(w) : undefined;
+      tiles.append(
+        h('button', {
+          class: `tile ${progress.known[text] === 'decouvert' ? 'found' : ''}`,
+          text,
+          title: label ? `${text} — ${label}` : `${text} (sens à découvrir)`,
+          onclick: () => {
+            input.value = (input.value.trim() + ' ' + text).trim() + ' ';
+            input.focus();
+          },
+        }),
+      );
+    }
+    tiles.append(
+      h('button', {
+        class: 'tile ghost',
+        text: '⌫',
+        title: 'Effacer le dernier mot',
+        onclick: () => {
+          input.value = input.value.trim().split(/\s+/).slice(0, -1).join(' ') + ' ';
+          input.focus();
+        },
+      }),
+      h('button', {
+        class: 'tile ghost',
+        text: 'Effacer',
+        onclick: () => {
+          input.value = '';
+          input.focus();
+        },
+      }),
+    );
+  };
+
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      doCast();
+    }
+  });
+  castBtn.addEventListener('click', doCast);
+  refreshTiles();
+
+  const el = h(
+    'section',
+    { class: 'spell-panel' },
+    h('div', { class: 'row' }, input, castBtn),
+    h('p', { class: 'help', text: 'Vise en cliquant dans la scène. Tape les mots ou touche les tuiles. Entrée pour lancer.' }),
+    tiles,
+    h('h3', { text: 'Journal' }),
+    journal,
+  );
+  return {
+    el,
+    refreshTiles,
+    setEnabled(on) {
+      input.disabled = !on;
+      castBtn.disabled = !on;
+    },
+  };
+}
