@@ -47,6 +47,8 @@ Nouveaux arbitrages après la révision :
 | A34 | **Encre du contour** | **Le périmètre du contour calé, en côtés de case** (Interaction et Pédagogie d'accord) | On paie ce qu'on voit. Aire et périmètre deviennent exacts, et la loi « côté ×2 → aire ×4 » aussi. La leçon d'isopérimétrie change de forme sans disparaître : sur une grille, c'est le carré qui couvre le plus pour un périmètre donné, et un contour en escalier coûte autant que sa boîte |
 | A35 | **Recommencer une feuille** | **Gratuit** : budget d'encre rendu, scène remise à son état initial | Recommencer n'est pas une punition, c'est la seule façon de ne jamais rester bloqué (R5) |
 | A36 | **Glyphe trouvé dans l'énigme qui le fait découvrir** | **Jamais exigé** : chaque énigme garde au moins une solution sans lui (proposition DP5 de Pédagogie) | Sans aperçu ni validation, l'exiger serait un pari |
+| A38 | **Miroir posé dans un contour** (révise A22) | **Non lu** : un axe se trace hors de tout contour, à travers la grille, et se cale sur une ligne ; il vaut pour tout le sceau (règle d'Interaction, recommandée par Magie) | Une seule façon de poser un axe, visible au calage ; É8 n'en dépend pas |
+| A39 | **Budgets sans rembobinage** | Formule de Magie : budget = max(1,5 × par ; solution la plus chère + 2 ; erreur typique + réparation). Pars et budgets : MAGIE.md § 7 | Laisse de la place à une erreur de tracé et à sa réparation sans forcer à recommencer |
 | A37 | **Lancement** | Maintien de 800 ms, bouton inactif pendant le tracé ; « Recommencer la scène » mis en avant quand l'encre est épuisée | Un sort irréversible doit être lancé volontairement |
 
 ## 1. Ce sur quoi les cinq sièges s'accordent
