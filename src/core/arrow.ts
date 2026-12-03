@@ -2,7 +2,8 @@
  * Flèches (INTERACTION § 3.4, MAGIE § 1.5).
  *
  * Une flèche est une hampe droite d'au moins une case, avec une pointe à un seul bout : deux
- * barbes courtes, de part et d'autre de la hampe, qui repartent en arrière (15° à 75°). La
+ * barbes, de part et d'autre de la hampe, qui repartent en arrière (6° à 80°) et restent plus
+ * courtes que la hampe (les vraies mains font de grandes pointes : jusqu'à 60 % de la hampe). La
  * direction vient de la pointe, jamais du sens du geste : une flèche tracée de la pointe vers
  * la queue est la même flèche. Sans pointe, le trait n'est pas une flèche.
  */
@@ -22,12 +23,13 @@ interface Run {
 }
 
 const COS_MERGE = 0.9; // deux segments presque alignés forment une même hampe
-const BARB_MIN = 0.15 * Q;
-const BARB_MAX = 0.9 * Q;
-const BARB_RATIO = 0.45; // une barbe ≤ 45 % de la hampe (sinon c'est un V)
 const NEAR = 0.35 * Q;
-const COS_BARB_MIN = 0.26; // 75°
-const COS_BARB_MAX = 0.97; // 15°
+/** La pointe se tient dans les 75 % de la hampe les plus proches de E, à moins de 95 % de E (un V aux bras égaux est refusé). */
+const HEAD_DEPTH = 0.75;
+const HEAD_REACH = 0.95;
+const MAX_INK_RATIO = 3.5;
+const COS_BARB_MIN = 0.17; // 80°
+const COS_BARB_MAX = 0.995; // 6°
 
 /** Découpe les traits simplifiés en « courses » : suites de segments presque alignés. */
 function runs(strokes: readonly (readonly P[])[]): Run[] {
@@ -68,39 +70,64 @@ export function arrowShape(strokes: readonly (readonly P[])[]): ArrowShape | nul
   let shaft = rs[0];
   for (const r of rs) if (r.chord > shaft.chord) shaft = r;
   if (shaft.chord < Q || shaft.len > 1.25 * shaft.chord) return null;
-  const heads = [headAt(shaft.a, shaft.b, shaft, rs), headAt(shaft.b, shaft.a, shaft, rs)];
+  // Encre totale : une flèche, pointe comprise, dépasse rarement 3,3 hampes ; une rature de
+  // quatre allers-retours ou plus en fait au moins 4.
+  let ink = 0;
+  for (const s of strokes) for (let i = 1; i < s.length; i++) ink += dist(s[i - 1], s[i]);
+  if (ink > MAX_INK_RATIO * shaft.chord) return null;
+  const pts = strokes.flat();
+  const heads = [headAt(shaft.a, shaft.b, shaft.chord, pts), headAt(shaft.b, shaft.a, shaft.chord, pts)];
   if (heads[0] === heads[1]) return null; // pas de pointe, ou deux pointes
   return heads[0] ? { tip: shaft.a, tail: shaft.b } : { tip: shaft.b, tail: shaft.a };
 }
 
-/** Y a-t-il une pointe au bout E de la hampe (O étant l'autre bout) ? */
-function headAt(e: P, o: P, shaft: Run, rs: readonly Run[]): boolean {
-  const ux = (o.x - e.x) / shaft.chord;
-  const uy = (o.y - e.y) / shaft.chord;
-  let left = false;
-  let right = false;
-  for (const r of rs) {
-    if (r === shaft) continue;
-    const maxLen = Math.min(BARB_MAX, BARB_RATIO * shaft.chord);
-    const da = dist(r.a, e);
-    const db = dist(r.b, e);
-    // Le bout ancré à la pointe est le plus proche d'elle (un aller-retour a ses deux bouts près).
-    const nearA = da <= db;
-    const isBarb = r.chord >= BARB_MIN && r.chord <= maxLen && Math.min(da, db) <= NEAR;
-    if (!isBarb) {
-      if (r.chord > 0.2 * Q) return false; // un autre morceau : ce n'est pas une flèche simple
-      continue;
+/**
+ * Y a-t-il une pointe au bout E de la hampe (O étant l'autre bout) ?
+ *
+ * On regarde toute l'encre qui s'écarte de la hampe, quelle que soit la façon dont elle a été
+ * tracée (barbes droites ou courbes, aller-retour, traits séparés). C'est une pointe si :
+ *  - toute cette encre se tient près de E, en arrière de la pointe (≤ 75 % de la hampe) ;
+ *  - il y en a des deux côtés de la hampe, accrochée à E, avec un écart latéral visible ;
+ *  - de chaque côté, la barbe repart en arrière avec un angle de 6° à 80°.
+ * Une croix (barre au milieu), un V (bras aussi long que la hampe), une double barre (un seul côté)
+ * ou un crochet (un seul côté) n'en sont pas.
+ */
+function headAt(e: P, o: P, chord: number, pts: readonly P[]): boolean {
+  const ux = (o.x - e.x) / chord;
+  const uy = (o.y - e.y) / chord;
+  const offTol = Math.max(0.12 * Q, 0.025 * chord);
+  const attach = Math.max(NEAR, 0.25 * chord);
+  const side = [
+    { n: 0, near: Infinity, far: 0, fx: 0, fy: 0, spread: 0 },
+    { n: 0, near: Infinity, far: 0, fx: 0, fy: 0, spread: 0 },
+  ];
+  for (const p of pts) {
+    const dx = p.x - e.x;
+    const dy = p.y - e.y;
+    const along = dx * ux + dy * uy; // vers la queue
+    const lat = ux * dy - uy * dx; // côté
+    // Sur la hampe (entre ses bouts, à moins de offTol) : ce n'est pas de la pointe.
+    if (Math.abs(lat) <= offTol && along >= -offTol && along <= chord + offTol) continue;
+    // Un petit crochet au départ de la queue (le doigt qui se pose) ne compte pas.
+    if (dist(p, o) <= NEAR) continue;
+    const d = Math.sqrt(dx * dx + dy * dy);
+    if (along > HEAD_DEPTH * chord || along < -0.35 * chord || d > HEAD_REACH * chord) return false;
+    const sd = side[lat > 0 ? 0 : 1];
+    sd.n++;
+    sd.near = Math.min(sd.near, d);
+    sd.spread = Math.max(sd.spread, Math.abs(lat));
+    if (d > sd.far) {
+      sd.far = d;
+      sd.fx = dx / d;
+      sd.fy = dy / d;
     }
-    const n = nearA ? r.a : r.b;
-    const f = nearA ? r.b : r.a;
-    const vx = (f.x - n.x) / r.chord;
-    const vy = (f.y - n.y) / r.chord;
-    const c = ux * vx + uy * vy;
-    if (c < COS_BARB_MIN || c > COS_BARB_MAX) return false;
-    if (ux * vy - uy * vx > 0) left = true;
-    else right = true;
   }
-  return left && right;
+  const minSpread = 1.2 * offTol;
+  return side.every((sd) => {
+    if (!sd.n || sd.near > attach || sd.spread < minSpread) return false;
+    const c = sd.fx * ux + sd.fy * uy;
+    return c >= COS_BARB_MIN && c <= COS_BARB_MAX;
+  });
 }
 
 /** Les 8 directions, dans le sens horaire à l'écran à partir de l'est (y vers le bas). */

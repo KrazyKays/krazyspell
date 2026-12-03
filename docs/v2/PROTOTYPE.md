@@ -726,7 +726,7 @@ Ce qui est livré :
   ≥ 3 %, sens de la spirale, flèches, gribouillis, erreur de case après calage, vitesse p95),
   activation des modèles personnels, export, import.
 - Tests : `tests/unit/p1-recognition.test.ts` sur tracés synthétiques (rotation quelconque, taille,
-  étirement, ondulation, tremblement, ordre et sens des traits) : top-1 ≥ 97 % (98,9 % mesuré),
+  étirement, ondulation, tremblement, ordre et sens des traits) : top-1 ≥ 97 % (99,7 % mesuré en 0.8.1),
   aucune paire ≥ 3 %, sens de la spirale toujours juste, ~8 ms par glyphe sous Node ; e2e au doigt
   (glyphe nettoyé, flèche, étalonnage).
 
@@ -742,10 +742,39 @@ Ce qui est livré :
   perdait un tiers de sa hauteur et devenait une vague.
 - **Nettoyage** : fondu enchaîné du tracé brut vers la forme propre (250 ms), pas encore de morphose
   point à point.
-- **Rature** : une rature de 3 ou 4 allers-retours est géométriquement un zigzag à 3 pointes (Feu) ;
-  2,3 % des ratures synthétiques sont lues ainsi. Le plafond de 2 % se mesure sur les gribouillis réels.
+- **Rature** : un aller-retour ouvert (pointes à 30° ou plus) est géométriquement un zigzag à 3 pointes
+  (Feu) et se lit ainsi, c'est voulu. Une rature serrée se reconnaît à ses demi-tours (virages de plus
+  de 162°) : au moins deux, et au moins un virage sur trois, l'écartent de tout glyphe. Ratures
+  synthétiques serrées d'au moins une case : 2,3 % lues comme un glyphe. Sous une case, le tremblement
+  brouille les demi-tours. Le plafond de 2 % se mesure sur les gribouillis réels.
 - **Pas encore faits** : repli par partitions d'un groupe, geste de rature (suppression), hystérésis du
   palier, axe du Miroir (P3), correction « Ce n'est pas ça » à l'appui long (l'appui long efface).
+
+**Premier corpus du porteur (3 décembre 2026, 105 tracés au doigt) et réglage qui a suivi (0.8.1).**
+
+| Mesure | Avant réglage | Après |
+|---|---|---|
+| Glyphes, top-1 référence | 43 % (presque tout « non lu ») | 96 % |
+| Glyphes, top-1 avec modèles personnels (validation croisée) | 88 % | 97 % |
+| Flèches lues, bonne direction | 0/10 | 10/10 |
+| Gribouillis acceptés | 0/10 | 0/10 |
+| Contours calés exacts | 10/10 | 10/10 |
+| Sens de la spirale faux | 0 | 0 |
+| Paires ≥ 3 % | Feu/Tourbillon | Croix/Bord, Garde/Œil (1 tracé sur 10 chacune) |
+
+Ce qui a changé :
+- **Seuils d95** : le maximum du seuil synthétique et du 80ᵉ centile des distances de la main du
+  porteur. Ses tracés sont bien plus loin des gabarits que le bruit synthétique (Feu irrégulier et
+  presque carré, Sève, Œil, Garde, Miroir) ; la main d'un autre joueur n'est pas mesurée (P5).
+- **Classement** : par distance brute, les formes sous leur seuil de rejet d'abord ; ambigu si la
+  deuxième forme acceptable est à moins de 1,2 fois la distance de la première (au lieu d'un écart de
+  score, qui comparait des seuils différents).
+- **Double barre** : un second gabarit aux barres très espacées (proportion de la main du porteur). Le
+  plan d'étalonnage ne demande les variantes que pour la spirale (sens), pas les proportions.
+- **Flèches** : la pointe se lit sur toute l'encre hors de la hampe (barbes courbes, longues jusqu'à 75 %
+  de la hampe, presque parallèles jusqu'à 6°, aller-retour, petit crochet au départ de la queue
+  ignoré) ; plafond d'encre de 3,5 hampes contre les hachures.
+- Le corpus brut n'est pas versé au dépôt (dépôt public) ; seuls les seuils qui en dérivent le sont.
 
 Sortie de P1 : sur le téléphone du porteur, top-1 ≥ 85 % au doigt (référence ou personnel), paires
 < 3 %, sens de la spirale < 3 %, gribouillis < 2 %, erreur de case < 2 %, reconnaissance < 30 ms p95.

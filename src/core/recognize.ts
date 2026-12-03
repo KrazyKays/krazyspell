@@ -19,7 +19,8 @@ import { ANGLE_STEPS, COS, SIN } from './trig';
 
 export const N_POINTS = 32;
 export const S_ACCEPT = 0.55;
-export const S_MARGIN = 0.12;
+/** Le deuxième candidat doit être au moins 1,2 fois plus loin que le premier, sinon c'est ambigu. */
+export const AMBIGUITY_RATIO = 1.2;
 /** Pas de la recherche grossière de rotation, en pas de table (6 × 2,5° = 15°). */
 const COARSE = 6;
 /** Affinage autour des deux meilleurs angles grossiers : ±3 pas de 2,5°. */
@@ -27,25 +28,25 @@ const FINE = 3;
 const STARTS = Math.floor(Math.sqrt(N_POINTS));
 
 /**
- * d95 de départ par classe : 95ᵉ centile des distances de tracés synthétiques bruités à leur
- * gabarit (tests/unit/recognize.test.ts le recalcule et vérifie l'ordre de grandeur). Les tracés
- * d'étalonnage du joueur le remplacent (écran #/calibration).
+ * d95 de départ par classe : le maximum du 95ᵉ centile des distances de tracés synthétiques bruités
+ * et du 80ᵉ centile des distances de la main du porteur (premier corpus, PROTOTYPE § 6.1). Les
+ * tracés d'étalonnage du joueur le remplacent (écran #/calibration).
  */
 export const DEFAULT_D95: Readonly<Record<GlyphId, number>> = {
-  g01: 0.55,
-  g02: 0.34,
-  g03: 0.25,
-  g04: 0.2,
-  g05: 0.49,
-  g06: 0.39,
-  g07: 0.28,
-  g08: 0.33,
-  g09: 0.26,
-  g10: 0.4,
-  g11: 0.37,
-  g12: 0.16,
-  g13: 0.73,
-  g14: 0.38,
+  g01: 1.39,
+  g02: 0.68,
+  g03: 0.82,
+  g04: 0.48,
+  g05: 0.79,
+  g06: 2,
+  g07: 0.58,
+  g08: 0.76,
+  g09: 0.55,
+  g10: 0.75,
+  g11: 1.45,
+  g12: 0.64,
+  g13: 1.28,
+  g14: 1.31,
 };
 
 export interface Cloud {
@@ -65,6 +66,8 @@ export interface Features {
   crossings: number;
   /** Angles vifs (virage de plus de 50°) sur le tracé simplifié. */
   corners: number;
+  /** Demi-tours (le trait repart sur lui-même) : la marque d'une rature. */
+  hairpins: number;
   /** Longueur d'encre rapportée à la diagonale de la boîte (un gribouillis l'a très haute). */
   ratio: number;
 }
@@ -238,11 +241,13 @@ function fullMatch(a: Cloud, b: Cloud, minSoFar: number): number {
 // ───────── Caractéristiques ─────────
 
 const COS_CORNER = 0.64; // virage de plus de 50°
+const COS_HAIRPIN = -0.95; // demi-tour : le trait repart sur lui-même (moins de 18° d'ouverture)
 
 export function features(strokes: readonly (readonly P[])[]): Features {
   const diag = boxDiag(boxOf(strokes)) || 1;
   const simple = strokes.map((s) => simplify(s, 0.04 * diag));
   let corners = 0;
+  let hairpins = 0;
   let ink = 0;
   for (const s of strokes) ink += length(s);
   for (const s of simple)
@@ -252,9 +257,11 @@ export function features(strokes: readonly (readonly P[])[]): Features {
       const bx = s[i + 1].x - s[i].x;
       const by = s[i + 1].y - s[i].y;
       const na = Math.sqrt(ax * ax + ay * ay) * Math.sqrt(bx * bx + by * by);
-      if (na > 0 && (ax * bx + ay * by) / na < COS_CORNER) corners++;
+      const c = na > 0 ? (ax * bx + ay * by) / na : 1;
+      if (c < COS_CORNER) corners++;
+      if (c < COS_HAIRPIN) hairpins++;
     }
-  return { strokes: strokes.length, crossings: crossings(simple), corners, ratio: ink / diag };
+  return { strokes: strokes.length, crossings: crossings(simple), corners, hairpins, ratio: ink / diag };
 }
 
 /**
@@ -265,6 +272,9 @@ export function structuralFactor(a: Features, t: Features): number {
   const ds = Math.abs(a.strokes - t.strokes);
   const dx = Math.abs(a.crossings - t.crossings);
   if (ds > 1 || dx > 2) return 0;
+  // Rature : au moins deux demi-tours, et plus de la moitié des virages en sont. Aucun glyphe
+  // n'en a ; un zigzag de feu, même haut et serré, garde des pointes ouvertes (≥ 20°).
+  if (a.hairpins >= 2 && 3 * a.hairpins >= a.corners && a.hairpins > 2 * t.hairpins) return 0;
   let f = 1 + 0.25 * (ds + Math.max(0, dx - 1));
   const r = a.ratio / t.ratio;
   if (r > 1.35) f *= 1 + (r - 1.35);
@@ -336,7 +346,13 @@ export class Recognizer {
       const prev = best.get(t.id);
       if (!prev || r.d < prev.d) best.set(t.id, { id: t.id, d: r.d, s, template: t, angle: r.angle });
     }
-    const ranked = [...best.values()].sort((a, b) => b.s - a.s || (a.id < b.id ? -1 : 1));
+    // Classement par distance brute : le plus proche gabarit d'abord (le seuil par classe ne sert
+    // qu'au rejet ; classer par score attirait les tracés vers les classes aux seuils larges).
+    const byD = (a: ClassScore, b: ClassScore) => a.d - b.d || (a.id < b.id ? -1 : 1);
+    const all = [...best.values()];
+    // Les candidats sous leur seuil de rejet d'abord : une forme plus proche mais hors de son
+    // propre seuil ne doit pas masquer la bonne.
+    const ranked = [...all.filter((c) => c.s >= S_ACCEPT).sort(byD), ...all.filter((c) => c.s < S_ACCEPT).sort(byD)];
     return { status: decide(ranked), ranked, norm, features: feats };
   }
 }
@@ -385,9 +401,13 @@ export function score(d: number, d95: number): number {
   return 1 - ((1 - S_ACCEPT) * d) / (REJECT_AT_D95 * d95);
 }
 
+/**
+ * Lu si le plus proche est sous son seuil de rejet et nettement plus proche que le deuxième
+ * (rapport des distances ≥ AMBIGUITY_RATIO) ; ambigu s'ils sont presque à égalité ; sinon non lu.
+ */
 function decide(ranked: readonly ClassScore[]): RecognitionStatus {
   if (!ranked.length || ranked[0].s < S_ACCEPT) return 'non-lu';
-  if (ranked.length > 1 && ranked[0].s - ranked[1].s < S_MARGIN) return 'ambigu';
+  if (ranked.length > 1 && ranked[1].s >= S_ACCEPT && ranked[1].d < AMBIGUITY_RATIO * ranked[0].d) return 'ambigu';
   return 'lu';
 }
 

@@ -208,7 +208,7 @@ export function evaluate(samples: readonly Sample[]): Report {
   };
 }
 
-/** Plan d'étalonnage : 15 formes × 5 (2 avec modèle, 1 petit, 1 tourné, 1 de mémoire), 10 contours, 10 flèches, 10 gribouillis. */
+/** Plan d'étalonnage : 15 formes (14 glyphes, la spirale dans ses deux sens) × 5 (2 avec modèle, 1 petit, 1 tourné, 1 de mémoire), 10 contours, 10 flèches, 10 gribouillis. */
 export function calibrationPlan(n: number, seed = 1): Prompt[] {
   let a = seed >>> 0;
   const rnd = () => {
@@ -220,7 +220,9 @@ export function calibrationPlan(n: number, seed = 1): Prompt[] {
   };
   const prompts: Prompt[] = [];
   for (const g of GLYPHS)
-    for (let v = 0; v < g.templates.length; v++)
+    // Les variantes ne se demandent que pour une forme chirale (les deux sens de la spirale) ;
+    // ailleurs, ce ne sont que des proportions de référence.
+    for (let v = 0; v < (g.rotation === 'chirale' ? g.templates.length : 1); v++)
       for (const mode of ['modele', 'modele', 'petit', 'tourne', 'memoire'] as GlyphMode[])
         prompts.push({ kind: 'glyphe', id: g.id, variant: v, mode, angle: mode === 'tourne' ? 20 + Math.floor(rnd() * 141) : 0 });
   for (let i = 0; i < 10; i++) {

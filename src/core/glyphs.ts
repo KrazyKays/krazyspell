@@ -222,6 +222,11 @@ export const GLYPHS: readonly GlyphDef[] = [
         [0, 0, 1000, 0],
         [0, 400, 1000, 400],
       ],
+      // Barres très espacées, telles que la main les trace souvent.
+      [
+        [0, 0, 1000, 0],
+        [0, 800, 1000, 800],
+      ],
     ],
   },
 ];
