@@ -12,7 +12,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "node tests/e2e/smoke.mjs",
-    "i18n:extract": "node scripts/i18n-extract.mjs"
+    "i18n:extract": "node scripts/i18n-extract.mjs",
+    "test:e2e:v2": "node tests/e2e/v2-smoke.mjs"
   },
   "devDependencies": {
     "typescript": "^5.9.0",
