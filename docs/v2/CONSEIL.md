@@ -19,6 +19,27 @@ Aucune contradiction connue ne subsiste entre documents ; les décisions de dire
 (§ 3). Rien n'a encore été implémenté ni mesuré : tous les chiffres (coûts, seuils, taux de
 reconnaissance) sont des cibles calculées à la main, à vérifier par le code et les tests de P0–P2.
 
+## 0. Révision du porteur (fait autorité sur tout ce document)
+
+Après le premier conseil, le porteur du projet a tranché (détail : BRIEF.md, « Révision du porteur ») :
+**aucun aperçu de l'effet jamais** (R1), **pas de surbrillance des cases, le contour se cale sur la
+grille** (R2), **nettoyage du glyphe sans nom ni effet** (R3), **carnet = bloc-notes libre avec copie de
+tracé** (R4), **sort irréversible, scène recommençable** (R5), **les cours enseignent, terrain
+d'entraînement** (R6), **adultes, téléphone, *Arpenteurs*** (R7).
+
+Arbitrages rendus caducs ou modifiés :
+
+| Arbitrage | Statut |
+|---|---|
+| A6 (lecture avant lancement, « ? », épreuves voilées) | **caduc** (R1) |
+| A24 (nom de la matière dans la lecture) | **caduc** (R1) ; reste vrai que l'interface ne nomme jamais un glyphe trouvé |
+| A26 (validation du carnet par page) | **caduc** (R4) |
+| A25 (ce qui fait reculer l'aide) | **à revoir** : l'aide est celle des cours et des patrons, pas du carnet |
+| A29 (noms de sorts qui trahissent un glyphe) | **assoupli** : vaut pour les glyphes trouvés ; un glyphe enseigné peut être nommé en cours (R6) |
+| A2 (cases à ≥ 50 %, cases limites affichées) | **modifié** : le contour calé sur la grille (R2) supprime l'ambiguïté des cases limites |
+| A32 (budgets d'É8) et tout « rembobinage gratuit » | **modifié** (R5) : chaque lancer coûte pour de bon ; budgets et pars à revoir |
+| Q3 (exception sur la lecture) | **sans objet** (R1) |
+
 ## 1. Ce sur quoi les cinq sièges s'accordent
 
 - **Le sceau, c'est la carte.** On dessine sur la grille de la scène ; la scène *est* la carte (vue du

@@ -79,3 +79,29 @@ La synthèse et les arbitrages entre sièges sont dans `docs/v2/CONSEIL.md`.
 Règles d’écriture : pas de remplissage ; chaque affirmation sert une décision ; on préfère un exemple
 concret (une case, un trait, une énigme) à une généralité. Les sièges peuvent débattre entre eux et
 contredire le brief en signalant le désaccord explicitement.
+
+## Révision du porteur du projet (après le premier conseil) — fait autorité sur tout ce qui précède
+
+Ces décisions remplacent celles du brief qui les contredisent (notamment 3, 6, 7 et 8) et tous les
+arbitrages du conseil qui en dépendaient.
+
+- **R1. Aucun aperçu de l'effet, jamais.** Avant le lancement, l'interface ne dit rien de ce que fera le
+  sort : ni effet, ni nom, ni couleur, ni « ? », ni conséquences, à aucun moment du jeu.
+- **R2. Pas de surbrillance des cases.** Le *où* se lit sur le dessin lui-même : à la levée du doigt, le
+  contour **se cale sur les lignes de la grille**, ce qui montre exactement les cases incluses. La flèche
+  se redresse sur l'une des 8 directions de la même façon.
+- **R3. Nettoyage du glyphe autorisé.** À la levée du doigt, le glyphe reconnu est redessiné proprement
+  (forme seule, sans nom, couleur ni effet). C'est la confirmation de *ce que le jeu a lu*, jamais de *ce
+  que ça fait*. Il sépare l'erreur de tracé de l'erreur de compréhension.
+- **R4. Le carnet est un bloc-notes libre.** Le joueur y dessine et écrit ce qu'il veut. Pas de
+  validation, pas d'hypothèses vérifiées, pas d'observations automatiques : le jeu ne lit ni ne juge le
+  carnet. Un seul outil factuel : **coller une copie d'un de ses tracés** (son dessin tel quel, sans
+  interprétation).
+- **R5. Un sort lancé est irréversible.** Pas de rembobinage. On peut en revanche **recommencer une scène
+  depuis le début** (feuille vierge, budget d'encre rendu), pour ne jamais rester bloqué.
+- **R6. Les cours enseignent.** Comme à Poudlard : les cours montrent des sorts nommés **et** disent ce
+  que font les glyphes enseignés. Un **terrain d'entraînement** permet de tester librement, sans
+  conséquence. Le monde cache des glyphes que personne n'enseigne (répartition actuelle : 7 enseignés,
+  7 trouvés).
+- **R7. Public adulte**, joueurs occasionnels à réguliers. **Appareil principal : téléphone.**
+  **Univers : *Les Arpenteurs*.**
