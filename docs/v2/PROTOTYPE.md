@@ -1,36 +1,39 @@
 # Refonte v2 — Technique, prototype & production
 
-Siège **Technique, prototype & production**. Construit sur `docs/v2/BRIEF.md` et aligné, après relecture
-croisée, sur les arbitrages de `docs/v2/CONSEIL.md` (A1–A16, plan § 4), qui font autorité. Objet : dire
-ce qu’on garde du code 0.6, où et comment on construit le prototype, avec quelle architecture, comment
-on le teste, en combien de temps, et sur quels chiffres on décide qu’il remplace la 0.6.
+Siège **Technique, prototype & production**. Construit sur `docs/v2/BRIEF.md`, **dont la « Révision du
+porteur » (R1–R7) fait autorité**, et sur `docs/v2/CONSEIL.md` (§ 0 et arbitrages encore valides). Objet :
+dire ce qu’on garde du code 0.6, où et comment on construit le prototype, avec quelle architecture,
+comment on le teste, en combien de temps, et sur quels chiffres on décide qu’il remplace la 0.6.
+Ce qui a changé avec la révision est résumé en § 14.
 
-## 0. Ce que les autres sièges ont fixé (et que ce document applique)
-
-La première version de ce document reposait sur des hypothèses (H1–H9). Elles sont remplacées par les
-choix réels ; les écarts sont listés en § 13.
+## 0. Ce qui est fixé (et que ce document applique)
 
 | Sujet | Choix retenu | Source |
 |---|---|---|
-| Grille | **9×9** logique (a–i / 1–9), case centrale e5 ; loupe d’écriture sur téléphone ; **repli 7×7** si la case fait < 5,5 mm **sans** loupe sur le téléphone de référence, ou si la loupe sert à > 50 % des contours tracés au doigt en P0 | CONSEIL A1, A1 bis, MAGIE § 1.2 |
-| Case dans la zone | **≥ 50 % d’aire**, enroulement non nul, échantillonnage 16 × 16 entier par case ; cases 35–65 % signalées « limites » | A2, MAGIE § 1.3, INTERACTION § 3.2 |
-| Éléments d’un sceau | **contour** (≤ 4, + double contour de renfort), **glyphe** (≤ 4 par contour), **flèche** (≤ 2 par contour : canal, vecteur ou relais), **axe** (Miroir hors contour, 1 max) | A7, A10, MAGIE § 1 |
-| Vocabulaire | **14 glyphes** : 6 matières (Feu, Eau, Vent, Pierre, Lumière, Sève) + 8 opérateurs (Inversion, Élan, Tourbillon, Tenue, Guet, Bord, Garde, Miroir) ; 1–2 traits ; 23 effets matériels | MAGIE § 2.2 |
-| Reconnaissance | **$Q** + filtres structurels + recherche de rotation ; **candidats = tous les glyphes**, alternatives d’ambiguïté limitées aux glyphes vus ; gabarits personnels (≤ 3 par classe) ; contour et flèche **mesurés**, jamais classés | A13, INTERACTION § 2–3 |
-| Paramètres d’un glyphe | position (centroïde), **palier de taille** relatif au contour (petit < 35 %, moyen, grand > 70 %), orientation (8 directions) si orienté, **chiralité** pour Tourbillon (une classe, deux gabarits) | A4, A11 |
-| Encre | contour et flèche : **longueur du trait nettoyé** (Douglas–Peucker) ; glyphe à force (matières, Élan) : **L₁ × palier** (×0,5 / ×1 / ×1,5), opérateur : **L₁ fixe** ; plancher de taille ; tracé net (q ≥ 0,85) −20 % ; arrondi au supérieur par lancer | A3, A3 bis, MAGIE § 4.1–4.2 |
-| Qualité | q ∈ [0, 1] par élément ; ne change **jamais** classe, cases, direction ; tremblé (< 0,35) −1 force ; net −20 % encre | MAGIE § 4.5, INTERACTION § 5 |
-| Mode timbre (ex-tampon) | **q = 0,6 fixe, encre ×1,0** ; aucun contenu n’exige q > 0,6 | A5 |
-| Lecture avant lancement | cases **toujours** ; effet d’un glyphe jamais observé : **« ? »** ; **aucun nom de matière avant validation de sa page** (forme ou étiquette du joueur), couleur d’effet seulement après une observation (A24) ; conséquences en chaîne seulement pour les **règles validées au carnet** ; épreuves à lecture voilée facultatives | A6 (exception au brief, Q3), A24 |
-| Monde | terrain + entités multi-cases ; 4-voisinage (propagation), 8 directions (flèches) ; tour en 8 phases ; propagation jusqu’à stabilité (≤ 16 pas) ; Tenue, Guet, créatures déterministes | MAGIE § 5 |
-| Vivant | jamais ciblé ; il **réagit au terrain** (s’écarte) | A9 |
-| Énigmes | **10 énigmes 9×9** (MAGIE § 7), une notion chacune, ≥ 2 solutions, budget ≥ 1,5 × par ; É1–É4 à un contour | MAGIE § 7 |
-| Carnet | validation **par page** de 3–4 glyphes (jamais hypothèse par hypothèse), nouvelle observation exigée après échec ; cartes de sens + leurres ; épreuves de prédiction pour les règles | A26, PEDAGOGIE § 4 |
-| Étayage | N0 copier → N4 créer, par glyphe et par construction ; filigrane à 5 niveaux ; l’aide recule sur **reconnaissance + réussite, jamais sur la qualité** | A25, PEDAGOGIE § 2.3 |
-| Rythme des glyphes | Pierre trouvée avant É4 (Inversion y devient facultative), Garde après É6, Miroir après É8 ; les énigmes ne changent pas | A27 |
-| Entrées | souris, doigt, stylet **et clavier** (mode de premier rang) ; deux doigts = vue ; annulation **par trait**, appui long = effacer l’élément entier (A21) ; rature ; lancer par maintien 500 ms hors grille | INTERACTION § 6, § 8.1 |
-| Public | **adultes, joueurs occasionnels à réguliers** (décision du porteur, Q2) ; éducatif = plaisir de comprendre, sans référence scolaire ; **sessions courtes** (10–20 min) qui se ferment sur une découverte, **reprise facile** après une pause, profondeur pour les réguliers | A12, A30, § 2 bis |
-| Univers (si Q1 = *Arpenteurs*) | scène = feuille vue du dessus, papier/aquarelle/sépia ; lecture = « minute » au crayon, lancement = « mise au net » à l’encre ; tranche verticale **Val-Croisé, feuille 12** | UNIVERS § 5.10, CONSEIL § 5 |
+| Aperçu de l’effet | **Aucun, jamais.** Avant le lancement, rien ne dit ce que fera le sort : ni effet, ni nom, ni couleur, ni « ? », ni conséquence | **R1** |
+| Le *où* | pas de surbrillance de cases : à la levée du doigt, **le contour se cale sur les lignes de la grille** (il épouse exactement les cases incluses) ; la flèche **se redresse** sur l’une des 8 directions, longueur en cases entières | **R2**, A19 |
+| Le *quoi lu* | le glyphe reconnu **se nettoie** (forme propre, à sa place, sa taille, son orientation), **sans nom, couleur ni effet** : confirme ce que le jeu a lu, jamais ce que ça fait | **R3** |
+| Carnet | **bloc-notes libre** : dessin au doigt, texte, et un seul outil factuel, **coller une copie d’un de ses tracés** (le dessin tel quel). Le jeu ne lit ni ne juge le carnet. Stockage local | **R4** |
+| Lancement | **irréversible** (pas de rembobinage) ; **recommencer la scène** depuis le début (feuille vierge, budget rendu) est toujours possible. Avant lancement, annulation gratuite | **R5**, A21 |
+| Apprentissage | **les cours enseignent** : sorts nommés **et** ce que font les glyphes enseignés ; **terrain d’entraînement** sans conséquence ; **7 glyphes enseignés, 7 trouvés** ; l’interface ne nomme jamais un glyphe trouvé | **R6**, A24 résiduel, A33 |
+| Public, appareil, univers | **adultes** occasionnels à réguliers ; **téléphone d’abord, en portrait** ; *Les Arpenteurs* (scène = feuille vue du dessus, papier, sépia ; tranche verticale **Val-Croisé, feuille 12**) | **R7**, A12, A30 |
+| Grille | **9×9** (a–i / 1–9), case centrale e5 ; loupe d’écriture ; **repli 7×7** si la case fait < 5,5 mm sans loupe sur le téléphone de référence, ou si la loupe sert à > 50 % des contours au doigt en P0 | A1, A1 bis |
+| Case dans la zone | **≥ 50 % d’aire**, enroulement non nul, échantillonnage 16 × 16 entier ; le calage (R2) **montre** le résultat, il n’y a plus de « cases limites » affichées | A2 modifié |
+| Éléments d’un sceau | **contour** (≤ 4, + double contour de renfort), **glyphe** (≤ 4 par contour), **flèche** (≤ 2 par contour : canal, vecteur ou relais), **axe** (Miroir hors contour, vaut pour tout le sceau) | A7, A10, A22 |
+| Vocabulaire | **14 glyphes** : 6 matières (Feu, Eau, Vent, Pierre, Lumière, Sève) + 8 opérateurs (Inversion, Élan, Tourbillon, Tenue, Guet, Bord, Garde, Miroir) | MAGIE § 2.2 |
+| Reconnaissance | **$Q** + filtres structurels + rotations ; **candidats = les 14 glyphes** ; contour et flèche **mesurés**, jamais classés ; chiralité du Tourbillon = paramètre | A11, A13, INTERACTION § 2–3 |
+| Encre | contour et flèche : longueur du trait nettoyé (DP, tolérance unique A31) ; glyphe à force : **L₁ × palier** (×0,5 / ×1 / ×1,5) ; opérateur : **L₁ fixe** ; net (q ≥ 0,85) −20 % ; arrondi au supérieur par lancer ; **chaque lancer coûte pour de bon** (R5) | A3, A3 bis, A31 |
+| Qualité | q ∈ [0, 1] par élément ; ne change jamais classe, cases, direction ; tremblé (< 0,35) −1 force ; net −20 % encre | MAGIE § 4.5 |
+| Mode timbre | q = 0,6 fixe, encre ×1,0, aucun autre plafond | A5 |
+| Monde | terrain + entités multi-cases ; 4-voisinage (propagation), 8 directions (flèches) ; tour en 8 phases ; Tenue, Guet, créatures déterministes ; le vivant n’est jamais ciblé, il réagit au terrain | MAGIE § 5, A9 |
+| Énigmes | **10 énigmes 9×9** (MAGIE § 7), ≥ 2 solutions ; **budgets et pars à revoir sans rembobinage** (R5, A32 modifié) ; rythme des glyphes A27 | MAGIE § 7, A27 |
+| Entrées | doigt d’abord, puis souris, stylet, **clavier** ; deux doigts = vue ; annulation par trait, appui long = effacer l’élément ; rature ; lancer par maintien 500 ms hors grille | INTERACTION § 6, A21 |
+| Rythme | sessions courtes (10–20 min) qui se ferment sur une découverte, reprise facile | CONSEIL § 2 bis |
+
+**Abandonné par la révision** (ne figure plus nulle part dans ce document) : lecture avant lancement
+(niveaux L1/L2/L3, « ? », conséquences, épreuves à lecture voilée), types `Visible<T>` et `Designation`,
+carnet à pages validées (cartes de sens, observations automatiques, garde anti-force-brute), rembobinage
+gratuit, cases limites affichées.
 
 ## 1. Inventaire mesuré de l’existant (jalon 0.6)
 
@@ -80,15 +83,15 @@ Effort en jours-développeur (j) pour la part v2, inclus dans les jalons § 6.
 
 | Module (lignes) | Verdict | Justification | Effort |
 |---|---|---|---|
-| `core/rng.ts` (29) | **G** | mulberry32 + FNV-1a, purs. Graines du tremblé des tracés synthétiques de test, de l’augmentation de corpus, de l’ordonnanceur. | 0 |
+| `core/rng.ts` (29) | **G** | mulberry32 + FNV-1a, purs. Graines du tremblé des tracés synthétiques de test, de l’augmentation de corpus, du mélange de l’atlas de formes. | 0 |
 | `core/trace.ts` (82) | **A** | `resample()` généralisé au multitrait (rééchantillonnage à 32 points au prorata des longueurs, INTERACTION § 2.2). La borne `MAX_INK_RATIO` devient le critère « économie » de la qualité et du rejet de gribouillis (INTERACTION § 5.3). `scoreTrace` disparaît au profit des 6 composantes de qualité. | 1 j |
 | `ui/tracer.ts` (100) | **A** | Squelette de capture (pointer capture, canvas ×2) repris ; à ajouter : coalesced events, One Euro, prédiction 40 ms, multi-pointeurs, quantification. | 2 j |
-| `core/spell.ts` (528) | **X** | Grammaire du cercle à emplacements : sans objet (MAGIE § 8 la transforme intégralement). On garde l’idée de la **lecture explicative**. | — |
+| `core/spell.ts` (528) | **X** | Grammaire du cercle à emplacements : sans objet (MAGIE § 8 la transforme intégralement). On garde l’idée d’une **explication après coup** (revoir le dernier lancer), jamais avant. | — |
 | `core/world.ts` (310) | **R** | MAGIE garde le format `ReactionRule` (« première règle qui correspond », règles d’énigme avant règles globales, découvertes nommées) avec trois ajouts : `layer`, `propage`, `bloque`. Le moteur est réécrit **par case et par entité**, avec les 8 phases du tour. | 8 j |
 | `core/solver.ts` (163) | **R** | Même architecture (coût uniforme borné, élagage des lancers sans effet, clé d’état), sur `SortLu` et une **bibliothèque de zones** (MAGIE § 9.3). | 5 j |
 | `core/generator.ts` (140) | **X au prototype**, **A** après go | Défis à contrainte et énigmes inversées (MAGIE § 9.2) : après le go. | 0 |
 | `core/share.ts` (138) | **A** après go | Format `PRÉFIXE-base64url-somme` gardé ; la charge utile sera un `SortLu` (compact, ~150 caractères) et non un dessin. Prototype : seul export de dessin pour rapport de bug. | 0,5 j |
-| `core/save.ts` (49) | **A** | `localStorage` tolérant, version + `migrate()`, export base64. Clé `krazyspell-v2/…`. Stocke aussi carnet, niveaux N0–N4, gabarits personnels. | 0,5 j |
+| `core/save.ts` (49) | **A** | `localStorage` tolérant, version + `migrate()`, export base64. Clé `krazyspell-v2/…`. Stocke aussi la partie (lancers persistés à chaque lancer, R5) et les gabarits personnels ; le carnet libre (R4) va dans IndexedDB, à part. | 0,5 j |
 | `core/game.ts` (935) | **X** | Seul le motif « un point de mutation + `emit` » est repris (~100 lignes). | — |
 | `core/types.ts` (633) | **X** | Nouveau contrat § 3.10. | — |
 | `core/duel.ts`, `pact.ts`, `newgameplus.ts` (356) | **X** | Duels reportés en « joute de calques » (MAGIE D11), hors prototype. | — |
@@ -134,7 +137,9 @@ index.html            → 0.6 (inchangée)
 v2.html               → prototype
 src/v2/core/          → moteur pur (aucun import DOM, aucun import hors src/v2)
 src/v2/content/       → glyphes (gabarits générés), règles, énigmes, patrons, textes de scène
-src/v2/ui/            → capture, rendu, écrans, carnet
+src/v2/ui/            → capture, rendu, écrans (portrait d’abord)
+src/v2/notebook/      → carnet libre (R4), jamais importé par core
+src/v2/course/, training/ → cours scriptés et terrain d’entraînement (R6)
 src/v2/main.ts
 scripts/v2-templates.mjs → SVG de référence → polylignes JSON (au build, Node)
 tests/v2/unit/        → Vitest
@@ -173,560 +178,564 @@ d’origine en tête). `tests/v2/unit/isolation.test.ts` lit les sources et éch
   `docs/v2/RETOUR.md` ; la 0.6 reprend sa feuille de route 0.7.
 - Pas de migration de sauvegarde 0.6 → v2 : modèles incompatibles.
 
+
 ## 3. Architecture cible du prototype
 
 ### 3.1 Chaîne de traitement
 
 ```
- pointer events / clavier / timbre (DOM)
+ pointer events / clavier / timbre (DOM, téléphone en portrait d’abord)
    │  capture.ts : coalesced events, pointerType, 2e doigt → vue, rejet de paume, stabilisateur,
-   │               quantification ; le timbre et le clavier produisent directement des éléments
+   │               quantification ; timbre et clavier produisent directement des éléments
    ▼
  Stroke (entiers 1/64 c, temps en ms entiers) + CaptureContext   ── pur à partir d’ici ──
-   │  smooth.ts : One Euro (arithmétique seule) ; DP pour l’encre
+   │  smooth.ts : One Euro (arithmétique seule) ; Douglas–Peucker pour l’encre
    │  classify.ts : rature ? → contour ? → flèche ? → sinon groupe de glyphe (INTERACTION § 3.1)
    ▼
  éléments candidats
-   │  recognize.ts : filtre structurel → $Q × rotations tabulées → classe, alternatives, palier,
-   │                 orientation, chiralité, pivot ; quality.ts : 6 composantes (séparé)
+   │  recognize.ts : filtre structurel → $Q × rotations tabulées → classe, palier, orientation,
+   │                 chiralité, pivot ; quality.ts : 6 composantes (séparé)
    ▼
  Element[] (contours, glyphes, flèches, axe)
-   │  rasterize.ts : contours → cases (50 %, 16×16) ; reflets par l’axe ; canaux des flèches
-   │  compose.ts   : appartenance des glyphes, double contour, ensembles (union/∩/différence),
-   │                 relais, force, encre
+   │  rasterize.ts : contour → cases (≥ 50 %, 16×16) ; reflets par l’axe
+   │  snap.ts      : cases → **contour calé** (bord de l’ensemble de cases, sur les lignes de grille, R2) ;
+   │                 flèche → **redressée** (8 directions, L entier) ; axe → ligne de grille
+   │  sheet.ts     : **SheetView** = ce que la feuille montre avant lancement (formes calées et nettoyées,
+   │                 encre, avertissements de lecture du dessin) — ne contient aucun effet (R1)
+   │  compose.ts   : appartenance des glyphes, double contour, ensembles, relais, force, encre → SortLu
    ▼
- SortLu (contrat de MAGIE § 1.8 : discret, indépendant du dessin)
-   │  simulate.ts : tour en 8 phases sur une copie → changements + observations
-   │  read.ts     : masque selon le savoir du joueur (A6) → Lecture L1 / L2 / L3
+ « Lancer » (maintien 500 ms, irréversible) → simulate.ts : tour en 8 phases sur l’état réel
+   → animation pas à pas ; la scène garde l’état ; « Recommencer » restaure l’état initial (R5)
    ▼
- « Lancer » (maintien 500 ms) → simulate.ts sur l’état réel → notebook.ts (carnet), scaffold.ts (N0–N4)
-   ▼
- render/*.ts (Canvas 2D) + surcouche DOM accessible (role="grid", aria-live)
+ render/*.ts (Canvas 2D) + surcouche DOM accessible (role="grid")
+ notebook/ (bloc-notes libre, R4) · course/ (cours scriptés, R6) · training/ (terrain, R6)
 ```
 
 Tout ce qui est sous la ligne « pur » est une fonction `(entrée, contenu injecté, contexte) → sortie`,
-testable en Node. **Le `SortLu` est le pivot** : le solveur, le timbre, le clavier, les tests dorés et le
-partage le manipulent sans dessin ; seule la reconnaissance va du dessin au `SortLu`.
+testable en Node. Deux pivots :
 
-### 3.2 Capture
+- **`SheetView`** est la seule donnée que l’interface reçoit avant le lancement. Son type **ne contient
+  aucun champ de matière, d’effet, de couleur d’effet ni de force chiffrée** : R1 est garanti par
+  construction, puis vérifié par test (§ 5.1, § 5.4). La différence entre deux sceaux qui ne diffèrent
+  que par un glyphe se réduit, dans `SheetView`, au **tracé propre** de ce glyphe.
+- **`SortLu`** (contrat de MAGIE § 1.8) reste le pivot du moteur : solveur, timbre, clavier, tests dorés et
+  partage le manipulent sans dessin. Il ne quitte jamais le moteur vers le DOM avant le lancement ; la
+  télémétrie l’enregistre.
 
-- `touch-action: none` sur la grille seule ; deux doigts = vue (si le second arrive < 150 ms et < 10 px
-  de mouvement, le trait commencé est annulé) ; tap deux doigts = annuler ; rejet de paume après stylet.
-- Quantification à la capture en **entiers de 1/64 c** (`Q`) **après** stabilisateur et lissage
-  d’entrée : le `Stroke` stocké est la vérité rejouable.
-- Le **contexte de capture** est enregistré avec le dessin, car plusieurs règles en dépendent :
-  `pointerType` par trait (tolérances INTERACTION § 6.1, ε de Douglas–Peucker 0,1 / 0,15 c), **mm par
-  case** au moment du tracé (plancher physique 8 mm doigt / 6 mm souris), réglage « reconnaissance
-  tolérante » (seuil 0,45 au lieu de 0,55), empreinte des gabarits personnels. Ainsi, « même dessin →
-  même sort » reste vrai **à contexte égal**, et un rapport de bug se rejoue exactement.
-- **Loupe d’écriture** (téléphone) : zoom ×1,5–2 à la fermeture d’un contour ; ne change que la vue,
-  pas les coordonnées de grille.
-- Annulation **par trait** (A21, INTERACTION § 6.4) : le geste d’annulation (bouton, Ctrl+Z, tap deux
-  doigts) retire le **dernier trait** ; un **appui long** sur un élément l’efface **entier** (contour,
-  glyphe multitrait, flèche). Encre intégralement rendue ; gomme par trait ; rature. Après chaque
-  annulation, le classement du § 3.3 est recalculé sur les traits restants (un glyphe à 2 traits privé
-  de sa barre redevient un groupe « en attente »).
+### 3.2 Capture (téléphone en portrait d’abord, R7)
+
+- Mise en page de référence : **390×844 CSS, portrait**. Grille pleine largeur en haut (≈ 40 px par case,
+  ≈ 6,3 mm), barre d’outils au-dessous (crayon, timbre, gomme, annuler, carnet, recommencer), bouton
+  Lancer hors grille à ≥ 12 mm des outils, jauge d’encre en trait. Paysage et bureau sont des
+  adaptations, testées en second.
+- `touch-action: none` sur la grille seule ; deux doigts = vue (si le second arrive < 150 ms et < 10 px,
+  le trait commencé est annulé) ; tap deux doigts = annuler ; rejet de paume après stylet.
+- Quantification à la capture en **entiers de 1/64 c** (`Q`) **après** stabilisateur et lissage : le
+  `Stroke` stocké est la vérité rejouable.
+- **Contexte de capture** enregistré avec le dessin (`pointerType` par trait, mm par case pour le plancher
+  physique, réglage « reconnaissance tolérante », empreinte des gabarits personnels) : « même dessin →
+  même sort » reste vrai à contexte égal, et un rapport de bug se rejoue exactement.
+- **Loupe d’écriture** : zoom ×1,5–2 à la fermeture d’un contour ; ne change que la vue.
+- Annulation **par trait** (A21) : bouton, Ctrl+Z, tap deux doigts retirent le dernier trait ; **appui long**
+  sur un élément l’efface entier. Après chaque annulation, le classement est recalculé sur les traits
+  restants. Encre intégralement rendue **tant que le sort n’est pas lancé**.
+- **Pas d’aperçu des cases pendant le trait** (l’aperçu d’INTERACTION § 3.2 était une surbrillance, R2) :
+  le seul retour pendant le geste est le trait lui-même et la jauge d’encre.
 
 ### 3.3 Classement des traits (segmentation)
 
-Règles d’INTERACTION § 3 appliquées telles quelles, avec les ajouts du conseil :
+Règles d’INTERACTION § 3, avec les ajouts du conseil :
 
 1. **Rature** : gribouillis serré (≥ 3 allers-retours) sur un élément → suppression + bandeau Annuler.
-2. **Contour** : fermé (écart ≤ max(0,35 c ; 8 % du périmètre), tolérance par mode), boîte ≥ 1,5 c ;
-   **2 à 4 traits** dont les extrémités se rejoignent sont fusionnés. Aperçu des cases pendant le trait
-   dès que la pointe revient à < 0,6 c du départ.
-3. **Double contour** (MAGIE § 1.4) : deux contours emboîtés à écart ≤ 0,75 c sur ≥ 80 % du périmètre,
-   sans glyphe dans la bande → un seul contour **renforcé** (+1 force).
-4. **Flèche** : ouverte, longueur ≥ 1 c, longueur/corde ≤ 1,25, **pointe** ; direction **par la pointe**
-   (jamais par le sens du tracé) ; **L en cases entières** (1–8, MAGIE § 1.5) ; queue dans un contour ;
-   pointe dans un autre contour → **relais**.
-5. Sinon, **groupe de glyphe** (proximité 30 %, délai 1,5 s, ≤ 3 traits, repli par partitions).
-6. **Axe** (A10) : un groupe reconnu *Miroir* **hors de tout contour** devient l’élément `axe`
-   (orientation H/V/D1/D2, position en demi-cases) ; dans un contour, c’est un glyphe ordinaire
-   (avertissement : Miroir n’agit que dehors). Un seul axe par sceau.
-7. Appartenance : un glyphe appartient au **plus petit contour qui contient son centroïde** ; hors
-   contour et non-Miroir → `glyphe-flottant`, affiché, non lu.
+2. **Contour** : fermé (écart ≤ max(0,35 c ; 8 % du périmètre)), boîte ≥ 1,5 c ; 2 à 4 traits joints
+   fusionnés. À la levée du doigt : rastérisation puis **calage** (§ 3.5).
+3. **Double contour** (MAGIE § 1.4) : deux contours emboîtés à écart ≤ 0,75 c sur ≥ 80 % du périmètre →
+   un contour **renforcé**, calé une fois et dessiné en **double trait**.
+4. **Flèche** : ouverte, longueur ≥ 1 c, longueur/corde ≤ 1,25, **pointe** ; direction par la pointe ;
+   **redressée** à la levée du doigt (§ 3.5) ; queue dans un contour ; pointe dans un autre → relais.
+5. Sinon, **groupe de glyphe** (proximité 30 %, délai 1,5 s, ≤ 3 traits, repli par partitions) ; à
+   l’acceptation, **nettoyage** (§ 3.4).
+6. **Axe** : Miroir hors de tout contour → élément `axe`, **calé sur une ligne de grille** (H, V, ou
+   diagonale par un point du réseau) et prolongé en pointillé sur toute la feuille ; il vaut pour tout le
+   sceau (A22).
+7. Appartenance : un glyphe appartient au plus petit contour (**calé**) qui contient son centroïde ; hors
+   contour et non-Miroir → affiché, non lu.
 
-**Phasage (A7)** : P2 livre un seul contour par sceau (énigmes É1–É4) ; P3 ajoute multi-contours (≤ 4),
-imbrication, double contour, relais et axe. Le modèle de données est multi-contours **dès P2** (tableau de
-longueur 1) pour ne pas refondre les types.
+**Phasage (A7)** : P2 livre un contour par sceau (É1–É4) ; P3 ajoute multi-contours, double contour,
+relais et axe. Le modèle de données est multi-contours dès P2.
 
-### 3.4 Reconnaissance des glyphes
+**Ce que la feuille dit du dessin** (avertissements autorisés par R1, car ils portent sur la *lecture du
+tracé*, jamais sur l’effet) : trait non lu, contour ouvert, contour qui ne prend aucune case, glyphe hors
+de toute zone, flèche sans pointe, trop de contours, l’encre ne prend pas sur une case non inscriptible.
+Les refus mécaniques qui dépendent du monde (`trop-lourd`, `pas-entierement`, `pierre-occupee`) ne sont
+**pas** annoncés avant le lancer : ils se constatent après.
+
+### 3.4 Reconnaissance et nettoyage des glyphes (R3)
 
 **$Q** (Vatavu, Anthony, Wobbrock 2018), écrit à la main, selon INTERACTION § 2 :
 
-- Normalisation : 32 points, centroïde à l’origine, échelle uniforme ; position, taille et orientation
-  sont **mesurées** puis rendues comme paramètres.
-- **Filtre structurel** avant appariement (nombre de traits ±1, ouvert/fermé, angles vifs ±1,
-  croisements ±1, longueur/diagonale) : rejette tôt et fournit les mots de l’explication.
-- **Rotation** : 24 angles (pas de 15°) puis affinage sur une **grille fixe de pas 2,5°** autour du
-  meilleur. Écart assumé avec INTERACTION (section dorée) : les cos/sin viennent d’une **table de
-  constantes littérales** générée une fois, ce qui rend la décision indépendante des `Math.sin/cos` du
-  moteur JS (§ 4).
-- **Candidats : les 14 glyphes** (A13). Les **alternatives** montrées en cas d’ambiguïté (s₁ − s₂ < 0,12)
-  sont filtrées sur les glyphes **vus** par le joueur ; si l’alternative n’a jamais été vue, le tracé est
-  lu comme s₁ sans proposition (pas de fuite de vocabulaire).
-- **Chiralité** (A11) : Tourbillon a deux gabarits (spirale S et Z) d’**une même classe** ; le gabarit
-  gagnant donne le paramètre `sens`. Contrôle P1 : erreur de chiralité > 3 % → repli sur une flèche
-  courbe (décision du conseil, coût : un gabarit et une règle de lecture).
-- **Palier de taille** : plus grand côté du glyphe / plus petit côté de la boîte du contour hôte →
-  petit / moyen / grand ; hystérésis de 3 points sur les seuils 35 % / 70 % pour qu’un tracé à la limite
-  ne clignote pas.
-- **Gabarits personnels** : ≤ 3 par classe, avec le garde-fou de distance d’INTERACTION § 3.7, sauvegardés
-  et versionnés (empreinte dans le contexte de capture).
-- Coût annoncé par INTERACTION : 3–10 ms par décision sur mobile 2020 ; une décision par levée de doigt.
+- Normalisation à 32 points, centroïde, échelle uniforme ; position, taille et orientation mesurées et
+  rendues comme paramètres.
+- **Filtre structurel** avant appariement (traits ±1, ouvert/fermé, angles vifs ±1, croisements ±1,
+  longueur/diagonale).
+- **Rotation** : 24 angles puis affinage sur une grille fixe de pas 2,5°, cos/sin tirés d’une **table de
+  constantes** (A18).
+- **Candidats : les 14 glyphes** (A13). En cas d’ambiguïté, les deux formes propres sont proposées au
+  toucher, **parmi les glyphes déjà vus** par le joueur (dans un cours, sur un patron ou dans ses propres
+  tracés) ; jamais de nom.
+- **Chiralité** (A11) : deux gabarits d’une même classe pour Tourbillon ; point de contrôle P1 (> 3 %
+  d’erreur → flèche courbe).
+- **Palier de taille** : plus grand côté du glyphe / plus petit côté de la boîte du contour calé →
+  petit / moyen / grand, avec hystérésis.
+- **Gabarits personnels** : ≤ 3 par classe, garde-fou de distance (INTERACTION § 3.7).
+- **Nettoyage** : après 350 ms sans trait voisin, morphose de 250 ms du tracé brut vers le **gabarit propre
+  posé à la position, à la taille et à l’orientation mesurées** ; le tracé brut reste en filigrane léger
+  (la qualité reste visible). Le gabarit est dessiné à l’**encre neutre de la feuille** : même couleur pour
+  les 14 glyphes, aucune étiquette. `prefers-reduced-motion` : remplacement instantané.
+- Glyphe non lu : tracé brut en tirets, rien d’autre. Sépare l’erreur de tracé (« le jeu n’a pas lu ma
+  forme ») de l’erreur de compréhension (« ma forme était lue, l’effet n’est pas celui que j’attendais »).
 
-La **qualité** (6 composantes, moyenne géométrique pondérée, INTERACTION § 5.2) est calculée à part,
-contre le gabarit **de référence**. Elle n’entre jamais dans `recognize`.
+La **qualité** (6 composantes, INTERACTION § 5.2) est calculée à part, contre le gabarit de référence ;
+elle n’entre jamais dans `recognize`. Ses paliers (tremblé / net) jouent sur force et encre ; ils
+n’apparaissent **pas** sous forme d’effet avant le lancer (la force n’est pas affichée en chiffre ; la
+taille du glyphe nettoyé la montre).
 
-### 3.5 Rastérisation (A2, exacte et rapide)
+### 3.5 Rastérisation et calage (A2, R2)
 
-Spécification de MAGIE § 1.3 : 16 × 16 échantillons par case, en coordonnées entières 1/64 c décalées de
-2 (aucun échantillon sur un sommet possible), enroulement non nul, dedans si ≥ 128/256.
+**Rastérisation** (MAGIE § 1.3) : 16 × 16 échantillons par case en entiers 1/64 c décalés de 2,
+enroulement non nul, dedans si ≥ 128/256. Mise en œuvre par **balayage par lignes d’échantillons** (144
+lignes × ~60 segments ≈ 9 000 opérations, < 0,2 ms), avec l’implémentation point par point comme oracle
+de test. Cache par contour.
 
-Mise en œuvre proposée, **résultat identique** à la spécification mais ~100× moins coûteuse que le test
-point-par-point (≈ 1,2 M opérations) : **balayage par lignes d’échantillons**. Pour chacune des 9 × 16 =
-144 lignes d’échantillons, on calcule une fois les croisements avec les segments du polygone (entiers,
-avec leur signe d’enroulement), on les trie, puis on compte les échantillons intérieurs par case en
-parcourant les intervalles. Coût ≈ 144 × ~60 segments ≈ 9 000 opérations : **< 0,2 ms**, assez pour
-l’**aperçu des cases pendant le trait** à chaque frame. Les deux implémentations coexistent en test
-(la naïve sert d’oracle sur les fixtures dorées et sur 10 000 polygones aléatoires).
+**Calage du contour** (`snap.ts`, nouveau) : l’ensemble de cases S d’un contour est transformé en son
+**bord sur les lignes de grille** :
+1. pour chaque case de S et chacun de ses 4 côtés, le côté est une arête du bord si la case voisine n’est
+   pas dans S (ou hors grille) ;
+2. les arêtes sont chaînées en boucles fermées orientées (règle fixe aux sommets où deux boucles se
+   touchent par un coin : on tourne toujours à gauche), en coordonnées entières de case ;
+3. résultat : 1 boucle pour une zone simple, plusieurs pour une zone à trou ou en morceaux ; vide si S est
+   vide (le trait reste affiché « ne prend aucune case »).
 
-- Résultat par contour : `coverage[81]` en 1/256, d’où `cells` (≥ 128) et `borderline` (90–166, soit
-  35–65 %).
-- Cache par contour : un trait ajouté ne rastérise que l’élément touché.
-- Reflet par l’axe : transformation exacte en demi-cases (entiers), puis même rastérisation ; test : le
-  reflet sur un axe du réseau donne exactement les cases reflétées.
-- Cases non inscriptibles : un trait qui y passe est marqué, la zone peut les englober (MAGIE § 1.3).
-- Canaux : demi-droite discrète depuis la première case hors du contour source, 8 directions, arrêt sur
-  la première case bloquante (incluse) ou au bord.
-- Arithmétique : coordonnées ≤ 9 × 64 = 576 ; produits ≤ 2²⁰ : exacts.
+Propriétés testées : chaque boucle est fermée et suit la grille ; rastériser le contour calé redonne
+**exactement** S (idempotence) ; le calage d’un reflet est le reflet du calage. Rendu : le trait du joueur
+se **rétracte** en 200 ms sur le contour calé (même interpolation que la morphose des glyphes) ; son tracé
+brut reste en filigrane à 15 % (réglable), pour qu’on comprenne d’où vient le calage.
 
-### 3.6 Encre (A3)
+**Chevauchements** : deux contours calés qui partagent des arêtes sont dessinés côte à côte (décalage
+de ±1,5 px vers l’intérieur de chacun), même encre ; leur intersection se lit sur le dessin, sans teinte.
 
-| Élément | Formule (gouttes, flottants exacts sur des entiers jusqu’à l’arrondi) |
+**Flèche redressée** : de la case de queue, segment dans la direction quantifiée sur L cases entières
+(A19), pointe dessinée ; le tracé brut en filigrane. **Axe calé** : ligne de grille en pointillé.
+
+**Canaux, reflets, cases non inscriptibles** : calculés comme avant (§ 3.6, MAGIE § 1.5–1.6) mais **non
+montrés** avant le lancer s’ils relèvent de l’effet (le canal est une conséquence de la flèche) ; la copie
+par l’axe, elle, est géométrique : elle est dessinée en filigrane calé, car c’est du *où* (R2).
+
+### 3.6 Encre
+
+| Élément | Formule (gouttes) |
 |---|---|
-| Contour | périmètre du polygone après Douglas–Peucker (ε selon `pointerType`), en c |
+| Contour | longueur du trait nettoyé (Douglas–Peucker, tolérance unique A31) — **ou périmètre calé, voir D8** |
 | Flèche | L (ou L√2) + 1,3 c, sur la flèche redressée |
-| Glyphe à force (matières, Élan) | **L₁(classe) × facteur du palier** : petit ×0,5, moyen ×1, grand ×1,5 ; sous le plancher (0,5 c et plancher physique), non lu |
-| Glyphe opérateur (sans force) | **L₁(classe)**, quelle que soit la taille |
+| Glyphe à force (matières, Élan) | **L₁(classe) × palier** : petit ×0,5, moyen ×1, grand ×1,5 ; sous le plancher (0,5 c et plancher physique), non lu |
+| Glyphe opérateur | **L₁(classe)** |
 | Copie par Miroir | 0 |
 | Net (q ≥ 0,85) | −20 % sur l’élément ; jamais pour le timbre ni le clavier (q = 0,6) |
-| Total | somme, **arrondie au supérieur** par lancer |
+| Total | somme, **arrondie au supérieur** par lancer ; **débitée définitivement au lancer** (R5) |
 
-Formule de MAGIE § 4.1–4.2, confirmée par CONSEIL A3 bis : le coût d’un glyphe ne dépend que de sa
-classe et de son palier, jamais du contour hôte ni de la taille exacte tracée. La loi d’échelle est portée
-par le **périmètre du contour** ; le risque d’une force élevée bon marché sur une grande zone (MAGIE R11)
-est tenu par le collatéral, la médaille « juste » et les budgets recalculés par le solveur. Les coûts de
-référence de MAGIE § 4.2 (ex. Feu 1,75 / 3,5 / 5,25 ; Garde 2,0) sont des **fixtures** du test d’encre.
-Côté code : `GlyphDef.porteForce` choisit entre les deux lignes ; le facteur est une constante, donc
-aucune dépendance au contour à recalculer quand le contour change.
-`√2` et les longueurs DP utilisent `Math.sqrt` (correctement arrondi en IEEE 754).
+Formule de MAGIE § 4.1–4.2 (A3 bis) ; ses coûts de référence sont des fixtures. Le calage ouvre une
+question nouvelle (D8) : faire payer un trait que le joueur ne voit plus qu’en filigrane, ou le
+**périmètre calé** (nombre d’arêtes de grille, entier, identique sur tout appareil, et égal à ce qu’on
+voit). Le second est plus simple et plus honnête techniquement, mais change l’économie de MAGIE (le
+cercle n’est plus le plus économe : un bloc 3×3 coûte 12 quel que soit le tracé) ; c’est à Magie et au
+porteur de trancher.
 
-### 3.7 Lecture avant lancement (A6)
+### 3.7 Avant et après le lancement (R1, R5)
 
-`read(sortLu, preview, knowledge) → Lecture`, pure. `preview` = résultat de `simulate()` sur une copie ;
-`knowledge` = glyphes observés, **pages validées**, étiquettes données par le joueur, règles validées
-au carnet, niveau d’étayage, épreuve voilée en cours.
+**Avant** : la feuille montre `SheetView` et rien d’autre — contours calés, glyphes nettoyés, flèches
+redressées, axe et copie calée, jauge d’encre (ce que ça **coûte**, pas ce que ça **fait**), avertissements
+de lecture du dessin (§ 3.3). Aucune teinte de case, aucun fantôme d’entité, aucune conséquence.
 
-| Niveau | Contenu | Masquage |
-|---|---|---|
-| **L1 le sort** | cases par zone (teinte par matière), mélanges (fusion / annulation / brouillé), cases gardées, **cases limites avec %**, canaux, fantômes des entités déplacées/tournées, pivot et sens, axe et copie, force **décomposée**, encre **décomposée**, avertissements | jamais masqué, sauf : **nom** de la matière (forme du glyphe ou étiquette du joueur tant que sa page n’est pas validée, A24) ; **couleur d’effet** et effet d’un glyphe jamais observé : « ? » |
-| **L2 les contacts** | entités et terrains touchés, refus mécaniques (`trop-lourd`, `pas-entierement`, `pierre-occupee`) | jamais |
-| **L3 les conséquences** | résultat des règles **validées au carnet** ; « ? » sur la case pour une règle non validée | selon étayage ; absent en épreuve voilée |
+**Lancer** : maintien 500 ms hors grille (INTERACTION § 6.5) ; si la feuille porte un avertissement, anneau
+de 1 s. Le lancer est **irréversible** : l’encre est débitée, l’état de la scène change, le dessin passe
+« à l’encre » (style *mise au net* d’UNIVERS) puis s’efface de la feuille.
 
-Contraintes techniques :
-- Le masquage se fait **dans `read`**, pas dans le rendu : la donnée masquée **n’atteint jamais le
-  DOM** (sinon un lecteur d’écran ou l’inspecteur la révèle) ni la télémétrie au-delà de l’indicateur.
-- Après le lancer, `simulate` renvoie la **chaîne d’explication** par case (« d4 : Feu 2 sur herbe →
-  brûle [feu-brule] → pas 3 : propagé depuis d3 ») : l’erreur reste toujours explicable (décision 3).
-- Recalcul à chaque levée de doigt ; budget § 3.9.
-- Rendu au **crayon** (minute) avant lancement, à l’**encre** au lancement (UNIVERS) : même donnée, deux
-  styles.
+**Après** : la simulation est **animée phase par phase** (≈ 0,2 s par pas de propagation), sur la scène
+elle-même : ce qui brûle brûle, ce qui glisse glisse. Le joueur peut **revoir le dernier lancer** (rejouer
+l’animation, sans rien modifier). Aucun texte ne nomme une matière d’un glyphe **trouvé** ; un glyphe
+**enseigné** peut être nommé par les textes de cours (R6, A29 assoupli). Les refus mécaniques se voient
+(la caisse ne bouge pas) ; un pictogramme neutre peut marquer l’objet concerné (« n’a pas bougé »),
+sans dire pourquoi.
+
+**Recommencer** (R5) : bouton toujours visible ; confirmation simple ; restaure la scène **à l’identique de
+son état initial** (terrain, entités, créatures, budget, tour 0), vide la feuille. Le nombre de
+recommencements est compté (télémétrie), jamais pénalisé.
+
+Le jeu ne signale pas qu’une scène est devenue insoluble (ce serait un aperçu, esprit de R1) ; le solveur
+le mesure **hors ligne** sur la télémétrie (critère C9, § 7).
 
 ### 3.8 Simulation
 
-Ordre de résolution de MAGIE § 5.3, codé tel quel, une fonction par phase :
-0 lecture → 1 gardes → 2 canaux (réflexions de Lumière) → 3 matières (mélange par case, **première règle
-qui correspond**, synchrone sur l’état d’avant la phase) → 4 mouvements (Tourbillons puis Élans, ordre :
-plus avancée d’abord, égalités ligne puis colonne) → 5 propagation (pas synchrones, ≤ 16) → 6 tour du
-monde (Tenue, créatures `trajet`/`vers`/`fuit` avec égalités N > E > S > O, Guet, règles de scène,
-propagation, décompte) → 7 objectifs.
-
-- État immuable ; étiquettes triées ; aucune itération sur l’ordre d’insertion d’un `Set` ou d’un objet ;
-  aucun `Math.random`, aucune `Date`.
-- Règles au format `ReactionRule` étendu (`layer`, `propage`, `bloque`) ; ~40 règles au total, ~15 pour
-  P2 (É1–É4).
-- Chaque règle appliquée produit une `Observation` (carnet) et un maillon d’explication.
-- Vivant (A9) : jamais ciblé ; règles `vivant` = s’écarter d’une case ; la Pierre ne se pose pas dessus.
-- Le prochain pas de chaque créature est calculé et **affiché** (flèche fantôme).
+Ordre de résolution de MAGIE § 5.3, une fonction par phase : 0 lecture → 1 gardes → 2 canaux →
+3 matières (mélange par case, première règle qui correspond, synchrone) → 4 mouvements (Tourbillons puis
+Élans) → 5 propagation (≤ 16 pas) → 6 tour du monde (Tenue, créatures, Guet, règles de scène) →
+7 objectifs. État immuable, étiquettes triées, aucun aléa, aucune `Date`. Règles au format `ReactionRule`
+étendu (`layer`, `propage`, `bloque`), ~40 au total, ~15 pour P2. Chaque phase produit des **pas
+d’animation** (liste ordonnée de changements) que le rendu joue. Le vivant n’est jamais ciblé (A9).
 
 ### 3.9 Rendu et performances
 
-**Canvas 2D** sur trois calques (fond de feuille et terrain en cache ; encre, fantômes, cases limites ;
-trait en cours), `devicePixelRatio` géré. **DOM** pour tout le reste : barre d’outils, feuille de lecture,
-carnet, et la grille accessible `role="grid"` (81 cellules) qui sert aussi au **mode clavier**
-(INTERACTION § 8.1). SVG écarté pour le trait (coût linéaire d’un `path` qui grossit) ; il reste possible
-pour les vignettes du carnet. Style feuille/aquarelle d’UNIVERS : tuiles pré-rendues + vignettes au
-lancement, pas de rendu procédural coûteux.
+**Canvas 2D** sur trois calques (feuille et terrain en cache ; encre calée/nettoyée et animations ; trait
+en cours), `devicePixelRatio` géré. **DOM** pour la barre d’outils, le carnet (texte), les cours, et la
+grille accessible `role="grid"` qui sert au mode clavier. Style d’UNIVERS : tuiles pré-rendues, vignettes
+de lancement.
 
-Appareils de référence (CONSEIL Q5) : Android milieu de gamme 2022 (Chrome), iPad 9e gén. (Safari),
-ordinateur + souris ; plus un **téléphone d’entrée de gamme 2020** pour la borne basse d’INTERACTION.
+Appareils de référence (CONSEIL Q5, R7) : **téléphone Android milieu de gamme 2022 (Chrome) et iPhone
+récent (Safari) en portrait** — appareils principaux — ; iPad et ordinateur + souris en second ; un
+téléphone d’entrée de gamme 2020 pour la borne basse.
 
-| Étape | Quand | Budget (milieu de gamme) | Borne basse (entrée 2020) |
+| Étape | Quand | Budget (milieu de gamme) | Borne basse |
 |---|---|---|---|
-| Segment courant + aperçu des cases d’un contour | `pointermove`, regroupé par rAF | < 2 ms | < 4 ms |
-| Classement + $Q + qualité + rastérisation + composition + simulation à blanc + lecture | levée de doigt | **< 16 ms p95** | **< 30 ms p95** (cible INTERACTION) |
-| Morphose « le glyphe se nettoie » (250 ms) | après 350 ms d’inactivité | frame ≤ 16,7 ms | — |
+| Segment courant + jauge d’encre | `pointermove`, regroupé par rAF | < 1 ms | < 2 ms |
+| Classement + $Q + qualité + rastérisation + calage + `SheetView` | levée de doigt | **< 12 ms p95** | **< 30 ms p95** |
+| Morphoses (glyphe 250 ms, contour 200 ms) | après la levée | frame ≤ 16,7 ms | ≤ 25 ms |
+| Simulation complète d’un lancer | au lancer | < 5 ms (l’animation dure, le calcul non) | < 10 ms |
 | Frame pendant le tracé | — | p95 ≤ 16,7 ms, p99 ≤ 25 ms | p95 ≤ 25 ms |
 
-Le poste le plus lourd est $Q avec rotations (3–10 ms) ; la simulation à blanc est bornée par la
-propagation (≤ 16 pas × 81 cases) et les tours de Tenue (≤ 3), soit < 1 ms. Si le budget est dépassé sur
-l’entrée de gamme, $Q passe dans un `Worker` (fonction pure, sérialisable) — prévu, pas fait par défaut.
+La suppression de la simulation à blanc à chaque levée de doigt (R1) **allège** la boucle interactive.
 
-### 3.10 Contrat de types (esquisse, révisée)
-
-`SortLu` reprend le contrat de MAGIE § 1.8 (noms français conservés : c’est le vocabulaire partagé avec
-Magie et les tests dorés), complété des paramètres arbitrés.
+### 3.10 Contrat de types (esquisse, révisée R1–R7)
 
 ```ts
 // ── Unités ──────────────────────────────────────────────
-/** Entier en 1/64 de case ; (0,0) = coin haut-gauche de a1. */
-export type Q = number;
+export type Q = number;                              // entier, 1/64 de case ; (0,0) = coin haut-gauche de a1
 export const Q_PER_CELL = 64;
 export const GRID = 9;                               // A1 ; 7 en repli
-export type CellIndex = number;                      // 0..80, ligne * 9 + colonne
+export type CellIndex = number;                      // 0..80
+export type GridPoint = [number, number];            // sommet du réseau, en cases entières
 export type GlyphId = 'feu' | 'eau' | 'vent' | 'pierre' | 'lumiere' | 'seve'
   | 'inversion' | 'elan' | 'tourbillon' | 'tenue' | 'guet' | 'bord' | 'garde' | 'miroir';
-export type Matiere = string;                        // 6 + 6 inversées + 11 fusions
+export type Matiere = string;
 export type Dir8 = 'N' | 'NE' | 'E' | 'SE' | 'S' | 'SO' | 'O' | 'NO';
-export type Palier = 1 | 2 | 3;                      // petit, moyen, grand (A4)
+export type Palier = 1 | 2 | 3;
+export type Sens = 'horaire' | 'antihoraire';
 export type Origine = 'trace' | 'timbre' | 'clavier';
 
 // ── Entrée ──────────────────────────────────────────────
-export interface InputPoint { x: Q; y: Q; t: number }            // t : ms entiers
+export interface InputPoint { x: Q; y: Q; t: number }
 export interface Stroke { id: number; device: 'mouse' | 'touch' | 'pen'; points: readonly InputPoint[] }
-export interface CaptureContext {
-  mmPerCell: number;                                 // arrondi au 1/10 mm ; plancher physique
-  tolerant: boolean;                                 // seuil 0,45 au lieu de 0,55
-  personalTemplatesHash: string;
-}
-/** Éléments posés sans tracé (timbre, clavier) : déjà paramétrés, q = 0,6. */
-export type PlacedElement =
-  | { kind: 'contour'; polygon: readonly [Q, Q][]; origine: Exclude<Origine, 'trace'> }
+export interface CaptureContext { mmPerCell: number; tolerant: boolean; personalTemplatesHash: string }
+export type PlacedElement =                          // timbre et clavier, q = 0,6
+  | { kind: 'contour'; cells: CellIndex[]; origine: Exclude<Origine, 'trace'> }    // déjà calé
   | { kind: 'glyphe'; glyph: GlyphId; at: [Q, Q]; palier: Palier; dir?: Dir8; sens?: Sens; origine: Exclude<Origine, 'trace'> }
   | { kind: 'fleche'; tail: CellIndex; dir: Dir8; L: number; origine: Exclude<Origine, 'trace'> };
 export interface Drawing { strokes: readonly Stroke[]; placed: readonly PlacedElement[]; ctx: CaptureContext }
 
-// ── Reconnaissance (dessin → éléments) ─────────────────
-export type Sens = 'horaire' | 'antihoraire';        // chiralité du Tourbillon (A11)
+// ── Éléments lus (moteur seulement) ────────────────────
 export interface Quality { forme: number; proportions: number; fermeture: number; angles: number;
-  regularite: number; economie: number; q: number }  // 0..1 ; arrondis à 1e-3
+  regularite: number; economie: number; q: number }
 export type RecoStatus = 'accepte' | 'ambigu' | 'attente' | 'non-lu';
 export interface Contour { kind: 'contour'; id: string; strokeIds: number[]; polygon: readonly [Q, Q][];
-  coverage: Uint16Array /* 81, en 1/256 */; cells: CellIndex[]; borderline: CellIndex[];
+  coverage: Uint16Array; cells: CellIndex[]; snapped: GridPoint[][] /* boucles calées */;
   renfort: boolean; quality: Quality; origine: Origine }
-export interface Glyphe { kind: 'glyphe'; strokeIds: number[]; status: RecoStatus;
-  glyph?: GlyphId; alternatives: { glyph: GlyphId; s: number }[];   // filtrées sur les glyphes vus
-  centroid: [Q, Q]; host?: string /* id du contour */; palier?: Palier;
-  dir?: Dir8; sens?: Sens; pivot2?: [number, number] /* demi-cases */; quality: Quality; origine: Origine }
+export interface Glyphe { kind: 'glyphe'; strokeIds: number[]; status: RecoStatus; glyph?: GlyphId;
+  alternatives: GlyphId[]; centroid: [Q, Q]; size: Q; angle: number; host?: string; palier?: Palier;
+  dir?: Dir8; sens?: Sens; pivot2?: [number, number]; quality: Quality; origine: Origine }
 export interface Fleche { kind: 'fleche'; strokeIds: number[]; source?: string; tail: CellIndex;
   dir: Dir8; L: number; quality: Quality; origine: Origine }
 export interface Axe { kind: 'axe'; orientation: 'H' | 'V' | 'D1' | 'D2'; offset2: number; quality: Quality; origine: Origine }
 export type Element = Contour | Glyphe | Fleche | Axe;
 
-// ── Sort lu (contrat MAGIE § 1.8, + ajouts) ────────────
-export interface ZoneLue {
-  id: string; cases: CellIndex[]; limites: CellIndex[];
-  matieres: { id: Matiere; force: 1 | 2 | 3 | 4 }[];
-  inversion: boolean; tenue: boolean; guet: boolean; bord: boolean; garde: boolean;
-  elan?: { force: 1 | 2 | 3 | 4 };
-  tourbillon?: { sens: Sens; pivot2: [number, number] };
-  renfort: boolean; dormante: boolean; reflet: boolean;
+// ── Ce que voit le joueur avant le lancer (R1, R2, R3) ─
+/** Aucun champ de matière, d’effet, de couleur d’effet ou de force : R1 par construction. */
+export interface SheetView {
+  contours: { id: string; loops: GridPoint[][]; double: boolean; raw: readonly [Q, Q][] }[];
+  glyphes: { strokeIds: number[]; shape: 'propre' | 'brut' | 'tirets';
+    template?: TemplateRef;                          // gabarit propre + transformation, pas d’identité lisible
+    choices?: TemplateRef[] }[];                     // ambiguïté : formes à toucher
+  fleches: { from: [number, number]; to: [number, number] }[];       // en demi-cases, redressées
+  axe?: { from: GridPoint; to: GridPoint; copie: GridPoint[][] };
+  encre: { used: number; budget: number };
+  avertissements: { code: 'non-lu' | 'ouvert' | 'zone-vide' | 'hors-zone' | 'sans-pointe' | 'trop-de-contours' | 'non-inscriptible'; at?: [Q, Q] }[];
 }
-export interface FlecheLue { source: string; dir: Dir8; L: number; type: 'canal' | 'vecteur' | 'relais'; cible?: string; cases: CellIndex[] }
-export interface Avertissement { code: string; params?: Record<string, string | number>; cases?: CellIndex[] }
-export interface SortLu {
-  zones: ZoneLue[];                                  // ≤ 4 tracées + reflets
-  fleches: FlecheLue[];
-  axe?: { orientation: 'H' | 'V' | 'D1' | 'D2'; offset2: number };
-  encre: number;                                     // gouttes, entier
-  encreDetail: { element: string; gouttes: number; net: boolean }[];
-  avertissements: Avertissement[];
-}
+/** Référence opaque à un gabarit : un index dans un atlas de formes mélangé à chaque session, pour que le
+ *  DOM et la mémoire de l’interface ne portent pas l’identifiant du glyphe (inspection, lecteur d’écran). */
+export interface TemplateRef { atlasIndex: number; at: [Q, Q]; scale: Q; angle: number; mirrored: boolean }
 
-// ── Monde ──────────────────────────────────────────────
+// ── Sort lu (contrat MAGIE § 1.8 ; reste dans le moteur et la télémétrie) ─
+export interface ZoneLue { id: string; cases: CellIndex[]; matieres: { id: Matiere; force: 1 | 2 | 3 | 4 }[];
+  inversion: boolean; tenue: boolean; guet: boolean; bord: boolean; garde: boolean;
+  elan?: { force: 1 | 2 | 3 | 4 }; tourbillon?: { sens: Sens; pivot2: [number, number] };
+  renfort: boolean; dormante: boolean; reflet: boolean }
+export interface FlecheLue { source: string; dir: Dir8; L: number; type: 'canal' | 'vecteur' | 'relais'; cible?: string; cases: CellIndex[] }
+export interface SortLu { zones: ZoneLue[]; fleches: FlecheLue[]; axe?: { orientation: 'H' | 'V' | 'D1' | 'D2'; offset2: number };
+  encre: number; encreDetail: { element: string; gouttes: number; net: boolean }[] }
+
+// ── Monde et scène (R5) ────────────────────────────────
 export interface Terrain { type: string; tags: readonly string[]; inscriptible: boolean; bloquant: boolean }
 export interface Entite { id: string; archetype: string; cases: CellIndex[]; tags: readonly string[];
   poids: 0 | 1 | 2 | 3 | 4; orientation?: Dir8;
   comportement?: { kind: 'trajet'; cases: CellIndex[] } | { kind: 'vers'; cible: string } | { kind: 'fuit'; matiere: Matiere } }
-export interface Scene { terrain: readonly Terrain[] /* 81 */; entites: readonly Entite[];
-  tenues: readonly { zone: ZoneLue; restant: number }[]; guets: readonly ZoneLue[]; tour: number }
+export interface SceneState { terrain: readonly Terrain[]; entites: readonly Entite[];
+  tenues: readonly { zone: ZoneLue; restant: number }[]; guets: readonly ZoneLue[]; tour: number; encre: number }
 export interface Regle { id: string; layer: 'case' | 'entite'; element: Matiere | Matiere[] | '*';
   requires?: string[]; forbids?: string[]; minPower?: number; add?: string[]; remove?: string[];
-  propage?: { voisinage: 4 | 8; vers: string[] }; bloque?: boolean; discovery?: string }
-export interface Changement { cible: CellIndex | string; add: string[]; remove: string[]; regle: string; phase: number; pas?: number }
-export interface Observation { id: string; source: 'lancer' | 'demonstration' | 'inscription' | 'bac-a-sable';
-  glyphes: GlyphId[]; regle: string; avant: string[]; apres: string[]; cible: CellIndex | string; contexte: string }
+  propage?: { voisinage: 4 | 8; vers: string[] }; bloque?: boolean }
+export interface PasAnimation { phase: number; pas: number; cible: CellIndex | string; add: string[]; remove: string[]; move?: CellIndex[] }
+export interface Lancer { drawing: Drawing; sort: SortLu; pas: PasAnimation[] }
+/** Une tentative = depuis l’état initial ou depuis le dernier « Recommencer ». */
+export interface Tentative { n: number; lancers: Lancer[]; etat: SceneState }
+export interface Partie { scene: string; initial: SceneState; tentatives: Tentative[] }   // jamais de retour arrière
 
-// ── Lecture (A6) ───────────────────────────────────────
-export type Visible<T> = { shown: true; value: T } | { shown: false };   // « ? »
-/** Comment la lecture désigne une matière ou un glyphe (A24) : jamais le nom du jeu avant validation de la page. */
-export type Designation =
-  | { kind: 'forme'; glyph: GlyphId }                // vignette de la forme, sans nom ni couleur
-  | { kind: 'etiquette'; text: string }              // nom donné par le joueur dans son carnet
-  | { kind: 'nom'; matiere: Matiere };               // seulement si la page du glyphe est validée
-export interface EffetLu {
-  zone: string;
-  designation: Designation;
-  couleur: Visible<Matiere>;                         // teinte d’effet : après ≥ 1 observation
-  effet: Visible<string>;                            // « ? » pour un glyphe jamais observé
-}
-export interface Lecture {
-  sort: SortLu;                                      // géométrie L1 (cases, force, encre), jamais masquée
-  effets: EffetLu[];                                 // désignation et effet filtrés par le savoir (A6, A24)
-  contacts: { cible: string; matieres: Matiere[]; refus?: string }[];             // L2
-  consequences: { cible: CellIndex | string; changement: Visible<Changement> }[];  // L3
-  voilee: boolean;                                   // épreuve de prédiction
-}
-
-// ── Énigme ─────────────────────────────────────────────
+// ── Énigme, terrain d’entraînement, cours ──────────────
 export interface Objectif { cible: string | CellIndex[]; has?: string[]; lacks?: string[]; chemin?: { de: string; vers: string; absent: boolean } }
-export interface Enigme {
-  id: string; notion: string; scene: Scene; regles?: Regle[];
-  objectifs: Objectif[]; budget: number; par: number; glyphesGarantis: GlyphId[];
+export interface Enigme { id: string; scene: SceneState; regles?: Regle[]; objectifs: Objectif[];
+  budget: number; par: number; glyphesGarantis: GlyphId[];
   patrons?: { patron: string; support: 'borne' | 'minute' | 'enseigne' | 'geste' | 'poussiere' }[];
-  /** ≥ 2 approches documentées, de signatures distinctes (MAGIE § 9.3). */
-  solutions: readonly [SortLu[], SortLu[], ...SortLu[][]];
-  naive?: SortLu[];                                  // doit échouer (piège instructif)
-}
+  solutions: readonly [SortLu[], SortLu[], ...SortLu[][]];   // ≥ 2 signatures, sans rembobinage
+  naive?: SortLu[] }
+export interface Terrain_ { id: string; scene: SceneState; encre: 'illimitee' }   // terrain d’entraînement (R6)
+export type EtapeCours =
+  | { kind: 'replique'; perso: string; texteId: string }
+  | { kind: 'demonstration'; perso: string; drawing: Drawing; nomSort?: string }  // rejouée trait par trait
+  | { kind: 'explication'; texteId: string; glyphesEnseignes: GlyphId[] }         // R6 : dit ce que fait le glyphe
+  | { kind: 'pratique'; scene: SceneState; objectif: Objectif[]; patron?: { drawing: Drawing; niveau: 'complet' | 'partiel' | 'aucun' } };
+export interface Cours { id: string; etapes: EtapeCours[]; enseigne: GlyphId[] }
+
+// ── Carnet (R4) : jamais lu par le moteur ──────────────
+export type ItemCarnet =
+  | { kind: 'encre'; strokes: Stroke[] }                         // dessin au doigt, sans reconnaissance
+  | { kind: 'texte'; at: [number, number]; texte: string }
+  | { kind: 'copie'; at: [number, number]; scale: number; source: { scene: string; tentative: number; lancer: number } | 'feuille';
+      strokes: Stroke[] };                                       // le dessin tel quel, sans interprétation
+export interface PageCarnet { id: string; items: ItemCarnet[]; modifiee: number }
+export interface Carnet { version: 1; pages: PageCarnet[] }
 
 // ── Contenu injecté ────────────────────────────────────
 export interface GlyphDef { id: GlyphId; famille: 'matiere' | 'operateur'; L1: number;
-  rotation: 'aucune' | 'orientee'; templates: readonly (readonly [number, number][])[][] /* 1 ou 2 (chiralité) */;
-  porteForce: boolean }
+  rotation: 'aucune' | 'orientee'; templates: readonly (readonly [number, number][])[][]; porteForce: boolean;
+  enseigne: boolean }                                // 7 enseignés, 7 trouvés (R6, A33)
 export interface Contenu { glyphes: readonly GlyphDef[]; regles: readonly Regle[]; fusions: Record<string, Matiere> }
 ```
 
-Deux choix de typage utiles : `solutions` est un tuple d’au moins deux éléments (l’exigence ≥ 2 se voit
-à la saisie) ; `Visible<T>` et `Designation` forcent chaque écran à traiter le cas « ? » et le cas
-« pas encore nommé » au lieu de les oublier. Corollaire : `SortLu` (qui contient les identifiants de
-matière) **ne sort jamais du moteur vers le DOM** ; l’interface ne reçoit que la `Lecture` filtrée (la
-télémétrie, elle, enregistre le `SortLu`, hors de portée du joueur).
+Choix de typage : `SheetView` n’a **aucun chemin de type** vers `Matiere`, `GlyphId` ou `SortLu` (vérifié
+par un test de type `expectTypeOf`), et les gabarits y sont des **références opaques** ; `solutions` reste
+un tuple d’au moins deux éléments ; `Partie` n’a pas d’opération de retour arrière, seulement
+`recommencer() → nouvelle Tentative` depuis `initial`. `ItemCarnet.copie` copie des `Stroke` bruts, jamais
+un `SortLu` ni un nom.
 
-### 3.11 Patrons, étayage, carnet, timbre, clavier
+### 3.11 Cours, terrain d’entraînement, patrons, carnet, timbre, clavier
 
-- **Patron** : `{ id, strokes (repère 0–1), alt (texte de forme, UNIVERS) }`, **aucune donnée d’effet**
-  (vérifié par type). Le joueur fixe position et taille ; le patron est rendu au niveau de filigrane
-  demandé par `scaffold.ts` : complet, flottant, premier trait + points clés, amorce après 6 s, rien.
-- **`scaffold.ts`** : niveaux N0–N4 par glyphe et par construction, transitions de PEDAGOGIE § 2.3
-  (succès, ré-étayage local, retour après 14 jours), ordonnanceur d’espacement minimal. Entrées des
-  transitions : **reconnaissance du glyphe et réussite de la situation** (contexte nouveau, peu de cycles
-  lire-modifier) ; la qualité de tracé **n’est pas un paramètre** de `scaffold.ts` (A25, vérifié par sa
-  signature de type). Pur, testé par tables de transitions.
-- **`notebook.ts`** (A26) : l’unité de validation est la **page** (3–4 glyphes), jamais l’hypothèse
-  isolée. Observations automatiques ; cartes de sens (débloquées par un effet observé, toujours plus de
-  cartes que de glyphes) ; chaque attribution est `vide → supposée → étayée` ; quand **tous** les glyphes
-  d’une page sont étayés, la page est vérifiée automatiquement : tout juste → page `confirmée` (et ses
-  matières deviennent nommables, A24) ; une erreur au moins → « Pas encore », sans dire laquelle ni
-  combien ; **garde anti-force-brute** : la page ne se revérifie qu’après **une nouvelle observation
-  impliquant un de ses glyphes** (changer les cartes ne suffit pas) ; épreuves de prédiction à 3 vignettes pour les règles (lecture voilée). Aucun
-  texte libre interprété.
-- **Timbre** : produit des `PlacedElement` (rectangle / ellipse / polygone aimantés aux cases, glyphes à
-  3 paliers et 8 rotations, flèches aimantées) ; **q = 0,6 fixe**, encre ×1,0, jamais « net » ; aucun autre
-  plafond ni ajustement de qualité (A5). Il saute la
-  reconnaissance mais **passe par `rasterize` → `compose` → `simulate` → `read`** : même chemin pour tout
-  ce qui compte.
-- **Clavier** : même mécanisme que le timbre (curseur de case, `C` contour, `G` glyphe, `F` flèche) ; il
-  sert aussi de moyen **déterministe** pour les tests e2e.
+- **Cours** (R6, `course/`) : suite d’étapes en données. Une **démonstration** rejoue un `Drawing` trait par
+  trait **dans le même pipeline** (calage, nettoyage, lancer, animation) : on voit un personnage tracer,
+  puis l’effet. Les **explications** nomment le sort et disent ce que font les glyphes **enseignés**. Les
+  **pratiques** donnent un objectif sur une petite scène, avec un patron complet, partiel ou absent
+  (l’estompage est **écrit dans le cours**, pas calculé : pas d’ordonnanceur au prototype). Sept glyphes
+  enseignés ; les sept autres n’apparaissent que dans le monde (patrons) et ne sont jamais nommés.
+- **Terrain d’entraînement** (R6, `training/`) : une scène ouverte depuis la carte à tout moment, encre
+  **illimitée**, objets variés (bûches, eau, herbe, caisse, graine, statue…), glyphes connus du joueur (en
+  pratique : tout ce qu’il sait tracer). Lancers réels (même moteur), **Recommencer** instantané, **aucune
+  conséquence** sur la progression ni sur les énigmes (vérifié par test). C’est le lieu de l’expérience
+  libre : aucune aide, aucun aperçu.
+- **Patrons** : formes trouvées dans le monde (bornes, minutes, enseignes, gestes), sans donnée d’effet
+  (vérifié par type). Le joueur peut **poser un patron en filigrane** sur la feuille, à la position et à la
+  taille qu’il choisit (le patron donne la forme, pas l’emplacement).
+- **Carnet** (R4, `notebook/`) : **bloc-notes libre**, pages qui défilent. Outils : crayon (dessin au doigt,
+  même capture que la feuille, **sans reconnaissance ni calage**), gomme, texte (clavier virtuel : la page
+  suit `visualViewport` pour ne pas être masquée), **coller une copie d’un tracé** (choisi dans la feuille
+  en cours ou dans les lancers de la partie : les traits bruts, posés où le joueur veut, redimensionnables),
+  annuler. Le moteur **n’importe jamais** `notebook/` (test d’isolation) ; la télémétrie ne compte que des
+  événements (page ouverte, nombre de traits, collage), **jamais le contenu**.
+  Stockage : **IndexedDB** (quota bien supérieur à `localStorage`, écriture asynchrone), repli
+  `localStorage` ; traits quantifiés et compressés (delta + varint : ~10 ko pour une page dense) ;
+  **export/import** du carnet en fichier (partage du téléphone), demande `navigator.storage.persist()`.
+  Risque Safari (§ 9, R13) : sans installation sur l’écran d’accueil, iOS peut effacer les données d’un
+  site non visité depuis 7 jours — d’où l’export et la proposition d’installation (PWA).
+- **Reprise** (§ 2 bis du CONSEIL) : à l’ouverture, retour à la dernière scène et, sur demande, au carnet
+  ouvert à la dernière page modifiée ; la scène en cours garde son état (les lancers sont irréversibles,
+  donc persistés à chaque lancer).
+- **Timbre** : produit des `PlacedElement` (contours **directement calés** : rectangle, losange, polygone
+  par sommets de cases ; glyphes à 3 paliers et 8 rotations ; flèches) ; q = 0,6, encre ×1,0. Même chemin
+  `SheetView` → lancer.
+- **Clavier** : même mécanisme que le timbre (curseur de case, `C`, `G`, `F`) ; moyen déterministe des
+  tests e2e.
 
 ## 4. Déterminisme
 
-1. **Entrée quantifiée** (entiers `Q`, temps entiers) + **contexte de capture** enregistré : rejouer un
-   `Drawing` donne bit pour bit le même `SortLu` sur tout moteur JS.
-2. **Arithmétique de décision** : entiers, ou `+ − × ÷ √` sur des flottants. **Interdits** dans
-   `src/v2/core` hors liste blanche (affichage) : `Math.sin/cos/tan/atan2/hypot/exp/log/pow` — leur
-   précision n’est pas garantie identique entre moteurs. Rotations de $Q par table de constantes ;
-   proportions de la qualité (`exp(−|ln r|/0,35)` chez INTERACTION) remplacées par une approximation
-   rationnelle fixée ou une table — la qualité ne décide de rien d’irréversible, mais ses paliers (0,35 /
-   0,85) changent la force et l’encre, donc elle doit être reproductible. Un test parcourt le code et
-   échoue sur ces appels.
-3. **Décisions à seuil** : scores arrondis à 10⁻⁶ avant comparaison, départage par ordre de l’`id` ;
-   hystérésis sur les paliers de taille et les directions.
-4. **Simulation** : ordres explicites (MAGIE § 5.3), étiquettes triées, pas d’aléa ; le seul aléa
-   (tremblé synthétique, augmentation de corpus) passe par `mulberry32` à graine explicite.
-5. **Tests dorés** : fixtures de contours de MAGIE annexe A, sorts complets, énigmes ; instantanés de
-   `SortLu` et de `Lecture`. Exécutés en CI (Chromium/Node) et, à P5, **dans Firefox et Safari** via
-   `v2.html#/autotest` (la suite dorée tourne dans la page et affiche un verdict).
+1. **Entrée quantifiée** + **contexte de capture** : rejouer un `Drawing` donne bit pour bit le même
+   `SortLu` et la même `SheetView` sur tout moteur JS.
+2. **Arithmétique de décision** : entiers, ou `+ − × ÷ √`. Interdits dans `src/v2/core` hors liste blanche :
+   `Math.sin/cos/tan/atan2/hypot/exp/log/pow` (A18) ; tables précalculées. Test d’analyse statique.
+3. **Décisions à seuil** : scores arrondis à 10⁻⁶, départage par `id`, hystérésis.
+4. **Calage** : purement entier (cases → arêtes → boucles), règle de virage fixe aux sommets ambigus.
+5. **Simulation** : ordres explicites, étiquettes triées, aucun aléa ; seuls aléas (tracés synthétiques
+   de test, mélange de l’atlas de `TemplateRef`) par `mulberry32` à graine explicite.
+6. **Recommencer** : l’état initial est une donnée immuable ; `recommencer()` renvoie un objet égal en
+   profondeur à `initial` (test).
+7. **Tests dorés** : contours de MAGIE annexe A, calages, sorts complets, énigmes ; instantanés de
+   `SortLu`, `SheetView` et des `PasAnimation`. CI Chromium/Node ; à P5, **Safari iOS et Chrome Android**
+   via `v2.html#/autotest`.
 
 ## 5. Stratégie de test
 
 ### 5.1 Unitaires du moteur (Vitest, Node)
 
-Par module pur : `smooth`, `classify`, `recognize`, `quality`, `rasterize`, `compose`, `simulate`,
-`read`, `notebook`, `scaffold`, `placed` (timbre/clavier), `save`. Exemples :
-- **Rastérisation** : les 6 cas dorés de MAGIE § 1.3 (cercle Ø 1,5 → {e5} ; Ø 2,1 → croix de 5 ; Ø 2,9 →
-  3×3 ; losange 2,25 → 13 cases ; carré 1,42 → refusé ; bande hauteur 1,5 → c4…g4) ; équivalence balayage
-  / point-par-point sur 10 000 polygones aléatoires (graine fixe) ; reflet exact.
-- **Composition** : intersection Feu ∩ Eau → Vapeur en e5 seulement (É5) ; différence par Garde ;
-  annulation des contraires ; force = max, jamais somme ; double contour +1 une fois.
-- **Encre** : coûts de référence de MAGIE § 4.2 et des 10 sorts canoniques de § 3.6, à ±0,5 goutte avant
-  arrondi.
-- **Lecture** : un glyphe jamais observé → `effet.shown === false` ; page non validée →
-  `designation.kind !== 'nom'` ; aucune observation → `couleur.shown === false` ; règle non validée →
-  conséquence masquée ; épreuve voilée → `consequences` vide.
-- **Carnet** : page avec une erreur → « Pas encore » sans détail ; revérification refusée sans nouvelle
-  observation d’un glyphe de la page ; confirmée → irréversible.
-- **Étayage** : à reconnaissance et réussite égales, deux qualités différentes donnent la même transition.
-- **Simulation** : une table par phase ; propagation bornée à 16 pas ; créatures (égalités N > E > S > O).
+Par module pur : `smooth`, `classify`, `recognize`, `quality`, `rasterize`, `snap`, `sheet`, `compose`,
+`simulate`, `partie` (lancers, recommencer), `placed`, `course`, `save`.
+- **Rastérisation** : 6 cas dorés de MAGIE § 1.3 ; équivalence balayage / point par point sur 10 000
+  polygones aléatoires.
+- **Calage** : boucles fermées sur la grille ; **idempotence** (rastériser le calage redonne exactement les
+  cases) ; trous et morceaux ; contact par un coin ; reflet du calage = calage du reflet ; flèche redressée
+  (8 directions, L entier) ; axe sur ligne de grille.
+- **R1 par construction** : `expectTypeOf<SheetView>()` ne contient aucun `Matiere`/`GlyphId`/`SortLu` ;
+  propriété : deux dessins identiques sauf la classe d’un glyphe donnent des `SheetView` qui ne diffèrent
+  **que** par `TemplateRef.atlasIndex` de ce glyphe ; deux sceaux de forces différentes (palier) ne
+  diffèrent que par la taille du gabarit et l’encre.
+- **Composition, encre** : intersection, différence, annulation, force = max, double contour ; coûts de
+  référence de MAGIE § 4.2.
+- **Irréversibilité** : aucune API ne retire un lancer d’une tentative ; l’encre débitée ne revient que par
+  `recommencer()` ; `recommencer()` = état initial exact.
+- **Terrain d’entraînement** : 100 lancers aléatoires (graine fixe) ne modifient ni la sauvegarde de
+  progression ni aucune énigme.
+- **Simulation** : une table par phase ; propagation ≤ 16 pas ; créatures (égalités N > E > S > O).
+- **Carnet** : aller-retour sauvegarde/chargement bit pour bit ; une copie collée = les `Stroke` source
+  exactement ; isolation (`src/v2/core` n’importe pas `notebook/`) ; quota plein → export proposé, aucune
+  perte silencieuse.
 
 ### 5.2 Corpus de tracés et reconnaissance
 
-Protocole d’INTERACTION § 12.2, borné par CONSEIL Q6 pour le prototype :
-- Outil `v2.html#/calibration` (même pipeline d’entrée), export JSON, identifiant aléatoire, tranche
-  d’âge, main dominante, appareil, habitude de jeu (occasionnel / régulier). **Adultes volontaires
-  uniquement**, consentement écrit, tracés anonymes (CONSEIL Q6) ; aucune collecte auprès de mineurs.
-  Prototype : ≥ 12 adultes ; corpus complet (24 participants, ≥ 4 gauchers, ≥ 3 avec trouble moteur
-  ou dyspraxie déclaré, moitié occasionnels) **avant une bêta**.
-- Par participant : 14 glyphes × 5 (dont 2 sous rotation imposée et 1 petit), 10 contours, 10 flèches,
+Protocole d’INTERACTION § 12.2, borné par CONSEIL Q6 :
+- Outil `v2.html#/calibration`, export JSON, identifiant aléatoire, tranche d’âge, main dominante,
+  appareil, habitude de jeu. **Adultes volontaires uniquement**, consentement écrit, tracés anonymes.
+  Prototype : ≥ 12 adultes, **majoritairement au doigt sur téléphone** (R7) ; corpus complet (24, ≥ 4
+  gauchers, ≥ 3 avec trouble moteur, moitié occasionnels) avant une bêta.
+- Par participant : 14 glyphes × 5 (dont 2 sous rotation imposée, 1 petit), 10 contours, 10 flèches,
   10 gribouillis ; avec patron et de mémoire.
-- **Stockage** : corpus brut **hors dépôt** (INTERACTION, RGPD) ; dans le dépôt, seulement un
-  **sous-ensemble anonymisé d’adultes consentants** (~300 tracés, < 500 ko) pour la non-régression CI.
-- Séparation : gabarits de référence tirés de 2–3 personnes, jamais évaluées ; validation croisée en
-  laissant un participant de côté.
-- **Tests** :
-  - `recognition.test.ts` : top-1 par glyphe et par appareil, **matrice de confusion 14×14** écrite dans
-    `tests/v2/reports/confusion.md` ; échec si une paire ≥ 3 % (C11) ou si le top-1 baisse de > 1 point
-    par rapport à la référence enregistrée.
-  - **Tests de propriété** : permuter l’ordre et le sens des traits donne **exactement** la même classe ;
-    rotation 0–360° → même classe, orientation rendue cohérente ; échelle ×0,5–×2 → même classe.
-  - Chiralité : spirale S/Z, erreur < 3 % (point de contrôle A11).
-  - Gribouillis (générateur de `trace.test.ts` + corpus) : < 2 % acceptés comme glyphes.
-  - Flèches : erreur de direction < 1 % ; contours : erreur de case < 2 % hors cases limites.
+- Stockage : corpus brut hors dépôt ; ~300 tracés anonymisés en CI.
+- Tests : top-1 par glyphe et appareil, **matrice de confusion 14×14**, échec si une paire ≥ 3 % ou si le
+  top-1 baisse de > 1 point ; tests de propriété (ordre, sens, rotation, échelle) ; chiralité < 3 % ;
+  gribouillis < 2 % ; flèches < 1 % d’erreur de direction ; **contours : erreur de case après calage
+  < 2 %** (case calée ≠ case visée par la consigne).
 
-### 5.3 Non-régression des énigmes par solveur
+### 5.3 Non-régression des énigmes par solveur (sans rembobinage)
 
-- **Solveur** sur `SortLu` : bibliothèque de zones (cercles centrés sur case ou coin, 13 rayons ;
-  rectangles et bandes alignés ; losanges), contenus utiles (matières, forces, opérateurs garantis),
-  flèches, ≤ 4 zones, ≤ 3 lancers. Élagage : zones qui ne touchent ni entité ni case d’objectif ni case
-  déclenchant une règle ; dominance (même `SortLu` effectif → le moins cher) ; MAGIE estime quelques
-  dizaines de milliers d’états, < 1 s par énigme. Le **par** est calculé à q = 0,6.
-- **Signature** d’une solution (MAGIE § 8) : matières, opérateurs, structure (canal / chevauchement /
-  reflet / relais). Deux solutions sont **distinctes** si leurs signatures diffèrent ; un décalage d’une
-  case ne compte pas.
-- **Tests par énigme** (`puzzles.test.ts`) :
-  1. chaque solution documentée résout l’énigme dans le budget ;
-  2. le solveur trouve lui-même **≥ 2 signatures distinctes** dans le budget ;
-  3. la solution **naïve** documentée échoue, de la façon annoncée (avertissement ou objectif manqué) ;
-  4. budget ≥ max(1,5 × par ; solution documentée la plus chère + 2) (MAGIE § 4.7) ;
-  5. **aller-retour par le dessin** : chaque solution est synthétisée en tracé (gabarits + tremblé
-     déterministe, puis à partir de tracés réels du sous-corpus), relue par la chaîne complète → même
-     `SortLu` → énigme résolue ;
-  6. **faisable en timbre et au clavier** (PEDAGOGIE) : la même solution posée en `PlacedElement`
-     (q = 0,6, sans rabais « net ») tient dans le budget ;
-  7. aucune solution n’exige q > 0,6 (A5).
+- Solveur sur `SortLu` : bibliothèque de zones, contenus utiles, flèches, ≤ 4 zones, ≤ 3 lancers ;
+  élagage et dominance. Le budget est **cumulatif sur la tentative** : chaque lancer coûte pour de bon
+  (R5) ; le par est calculé à q = 0,6.
+- Tests par énigme (`puzzles.test.ts`) :
+  1. chaque solution documentée (suite de lancers depuis l’état initial) résout l’énigme dans le budget ;
+  2. le solveur trouve **≥ 2 signatures distinctes** dans le budget ;
+  3. la solution naïve échoue comme annoncé ;
+  4. budget ≥ max(1,5 × par ; solution documentée la plus chère + 2) — **à recalculer sans rembobinage**
+     (A32 modifié) ;
+  5. aller-retour par le dessin (tracé synthétique puis tracés réels → même `SortLu` → résolue) ;
+  6. faisable en timbre et au clavier ;
+  7. aucune solution n’exige q > 0,6 ;
+  8. **marge d’erreur** : après le lancer « erreur typique » documenté (le piège), il reste soit une
+     solution dans le budget restant, soit l’énigme est marquée « recommencer attendu » (donnée utile à
+     Magie pour régler les budgets, et à C9).
 
 ### 5.4 Bout en bout (Playwright, `tests/e2e/v2-smoke.mjs`)
 
-Même harnais que la 0.6.
-- **Souris** : `page.mouse` avec `steps` ; contour, glyphe rejoué depuis un tracé du sous-corpus, flèche ;
-  lecture vérifiée dans la région `aria-live` ; lancer par **maintien 500 ms** ; état vérifié par
-  `window.__v2.scene()` (accès de test).
-- **Doigt** : contexte `hasTouch: true, isMobile: true`, 390×844 ; `page.touchscreen` ne sait que taper,
-  donc tracé par **CDP** (`Input.dispatchTouchEvent` start / move × n / end) qui produit de vrais
-  `PointerEvent` `pointerType: 'touch'`. Vérifier : loupe à la fermeture du contour, aucun défilement,
-  deux doigts → vue sans trait, tap deux doigts → annuler.
-- **Clavier** : une énigme complète au clavier (rapide et parfaitement déterministe).
-- Rature, gribouillis rejeté, glyphe flottant signalé, multi-contours (É5), timbre, carnet (une
-  observation apparaît ; une page se vérifie), « ? » affiché pour un glyphe jamais observé, **aucun nom de matière dans le DOM** avant validation
-  de la page (recherche des 23 noms dans `document.body.innerText` et les attributs `aria-*`), rechargement.
-- Durée cible < 45 s ; ajouté à `deploy.yml`.
+Viewport **principal : 390×844, `hasTouch`, `isMobile`** (R7) ; secondaire : bureau 1360×900 souris.
+- **Doigt** : tracé par CDP (`Input.dispatchTouchEvent`) → vrais `PointerEvent` tactiles ; contour → le
+  trait se **cale** (vérifié sur `window.__v2.sheet()`), glyphe → **nettoyé**, flèche → redressée ; loupe ;
+  deux doigts → vue sans trait ; tap deux doigts → annuler ; appui long → effacer l’élément.
+- **R1 dans le DOM** : avant le lancer, `document.body.innerText`, les attributs `aria-*`, `title`, les
+  classes CSS et le stockage de l’interface ne contiennent **aucun** des 23 noms de matières, aucun
+  identifiant de glyphe, aucune classe de couleur d’effet ; et deux sceaux Feu / Eau dans le même contour
+  produisent des DOM **identiques** hors du canvas.
+- Lancer par maintien → animation → état vérifié ; tentative d’annuler après le lancer → sans effet ;
+  **Recommencer** → scène et budget initiaux.
+- Carnet : dessiner, écrire (clavier virtuel simulé), coller la copie du dernier tracé, recharger → tout est
+  là ; export/import du fichier.
+- Terrain d’entraînement : lancer, recommencer, revenir à une énigme inchangée.
+- Clavier : une énigme complète. Bureau : un contour et un glyphe à la souris.
+- Durée cible < 45 s ; dans `deploy.yml`.
 
 ### 5.5 Mesures de performance
 
-Écran caché `#/perf` (p50/p95/p99 des frames et du traitement à la levée) utilisé sur les appareils de
-référence à chaque jalon ; en CI, un test Playwright rejoue 20 dessins et alerte au-delà de 16 ms p95
-(indicatif, la machine CI n’est pas un téléphone).
+Écran caché `#/perf` (p50/p95/p99 des frames, du traitement à la levée, usage de la loupe) sur les
+téléphones de référence à chaque jalon ; alerte CI indicative au-delà de 12 ms p95.
 
 ## 6. Plan de production par jalons
 
-Aligné sur CONSEIL § 4. Estimations pour **un développeur** à temps plein, assisté ; ±30 %. Chaque jalon
-finit par une démonstration sur `v2.html` en CI verte.
+Estimations pour **un développeur** à temps plein, assisté ; ±30 %. Chaque jalon finit par une
+démonstration sur `v2.html`, au téléphone en portrait, en CI verte.
 
 | Jalon | Contenu | Critère de sortie | Estimation |
 |---|---|---|---|
-| **P0 — Tracé + grille** | `v2.html`, entrée Vite, `src/v2` (copies), test d’isolation, étiquette `v0.6.0` ; capture souris/doigt/stylet (coalesced, One Euro, quantification, deux doigts = vue, rejet de paume) ; grille **9×9** avec **loupe** ; rendu Canvas 3 calques ; contour → aperçu des cases (rastérisation 50 % par balayage) ; jauge d’encre ; annulation par trait et effacement d’élément par appui long (A21) ; `#/perf` ; statistique d’usage de la loupe ; e2e souris + doigt (CDP) | **Mesure du mm par case sur les 3 appareils → décide A1 bis** : repli **7×7** si la case fait **< 5,5 mm sans loupe** sur le téléphone de référence, **ou** si la loupe sert à **> 50 % des contours tracés au doigt** (session de 3 testeurs internes, compteur de `#/perf`) ; sinon 9×9 ; p95 frame ≤ 16,7 ms pendant le tracé ; 6 cas dorés de rastérisation verts | **5 j** |
-| **P1 — Reconnaissance** | Gabarits générés au build ; `#/calibration` ; collecte (en parallèle, 1–2 semaines calendaires, à lancer **avant P0**) ; classement (rature / contour / flèche / groupe / axe) ; $Q + filtres + rotations tabulées ; palier, orientation, chiralité ; qualité 6 composantes ; ambiguïté et « ce n’est pas ça » ; gabarits personnels ; morphose ; matrice de confusion ; tests de propriété | **Top-1 au premier coup ≥ 90 % souris, ≥ 85 % doigt** (CONSEIL) ; toute paire < 3 % ; chiralité < 3 % d’erreur ; décision < 30 ms p95 sur entrée de gamme. **Arrêt si < 80 % au doigt** après deux itérations : retour au porteur (redessin des paires avec Magie, plancher de taille, gabarits personnels obligatoires) avant P2 | **8 j** + collecte |
-| **P2 — Lecture + simulation** | Composition **à un contour** (glyphes, palier → force, flèches canal/vecteur, encre A3) ; `SortLu` ; simulation 8 phases (sans Tenue/Guet/créatures) ; ~15 règles d’É1–É4 ; lecture L1/L2/L3 avec « ? » (A6) et explications ; minute → mise au net ; feuille de lecture repliable ; lancer par maintien | Tests dorés de MAGIE annexe A et des 10 sorts canoniques à un contour verts ; É1–É4 jouables de bout en bout et prouvées par le solveur (≥ 2 signatures) ; levée de doigt < 16 ms p95 sur milieu de gamme | **8 j** |
-| **P3 — 10 énigmes** | **Multi-contours** (≤ 4, union / intersection / différence, double contour, relais), **axe** Miroir et reflets, Tourbillon (pivot, sens), Élan multi-cases, Tenue, Guet, créatures, propagation 4/8 ; catalogue ~40 règles ; solveur complet ; synthétiseur de tracé ; saisie des **10 énigmes de MAGIE § 7**, avec les patrons placés selon A27 (Pierre avant É4, Garde après É6, Miroir après É8) ; écran d’énigme, rembobinage gratuit, médailles | `puzzles.test.ts` vert pour 10/10 (tests 1–7 de § 5.3) ; 3 personnes de l’équipe finissent les 10 énigmes sans aide | **10 j** |
-| **P4 — Patrons, carnet, timbre** | Patrons et filigranes à 5 niveaux ; `scaffold.ts` (N0–N4, ordonnanceur) ; carnet **par pages** (A26 : cartes, leurres, garde anti-force-brute, épreuves voilées) ; lecture sans nom avant validation (A24) ; **reprise** : le carnet s’ouvre au retour sur la dernière page active, l’énigme en cours et la dernière observation (« où j’en étais »), et chaque séance propose un point d’arrêt naturel après une découverte (§ 2 bis) ; **mode timbre** (A5) et **clavier** ; **première heure de PEDAGOGIE § 8** (É1 → É5 + épreuve ouverte) comme tranche verticale (Val-Croisé, feuille 12, si Q1 = *Arpenteurs*) ; son ; télémétrie opt-in (§ 7.2) ; ~150 chaînes FR via `t()` | La première heure se joue **en tracé comme en timbre** (CONSEIL) sans intervention ; e2e couvre timbre, clavier, carnet ; aucune télémétrie écrite sans consentement (test) | **10 j** |
-| **P5 — Test utilisateur** | Préparation (consentements, questionnaires, appareils, script d’animation), **10 adultes minimum, cible 12–16** (A30), moitié occasionnels, moitié réguliers ; **deux séances par joueur** : une courte (15–20 min) puis une reprise **3 à 7 jours plus tard** (30–40 min) ; + test d’usage d’INTERACTION § 12.3, analyse, rapport | `docs/v2/TEST-P5.md` : chaque critère § 7.1 mesuré, décision proposée | **5 j** + 3 semaines calendaires |
+| **P0 — Tracé + grille** | `v2.html`, entrée Vite, `src/v2` (copies), test d’isolation, étiquette `v0.6.0` ; **mise en page portrait** ; capture doigt/souris/stylet (One Euro, quantification, deux doigts = vue, rejet de paume) ; grille 9×9 avec loupe ; Canvas 3 calques ; contour → rastérisation 50 % → **calage** ; jauge d’encre ; annulation par trait, appui long ; `#/perf` ; e2e portrait tactile (CDP) | Décide **A1 bis** : repli 7×7 si case < 5,5 mm sans loupe sur le téléphone de référence, ou loupe sur > 50 % des contours au doigt (3 testeurs internes) ; p95 frame ≤ 16,7 ms ; cas dorés de rastérisation et de calage verts | **5 j** |
+| **P1 — Reconnaissance** | Gabarits au build ; `#/calibration` ; collecte (à lancer **avant P0**) ; classement ; $Q + filtres + rotations tabulées ; palier, orientation, chiralité ; qualité ; ambiguïté ; gabarits personnels ; **nettoyage** (morphose) ; flèche redressée ; matrice de confusion | **Top-1 ≥ 90 % souris, ≥ 85 % doigt** ; paires < 3 % ; chiralité < 3 % ; < 30 ms p95 sur entrée de gamme. **Arrêt si < 80 % au doigt** après deux itérations | **8 j** + collecte |
+| **P2 — Lancer + simulation** | Composition à un contour, `SortLu`, encre, `SheetView` (R1 par construction) ; simulation 8 phases (sans Tenue/Guet/créatures) ; **lancer irréversible**, animation pas à pas, revoir le dernier lancer ; **Recommencer** ; ~15 règles d’É1–É4 ; persistance de la partie à chaque lancer | Tests R1 (type + propriété + DOM) verts ; É1–É4 jouables et prouvées (≥ 2 signatures, budgets sans rembobinage) ; levée de doigt < 12 ms p95 | **6 j** |
+| **P3 — 10 énigmes** | Multi-contours (calage par contour, chevauchements dessinés), double contour, relais, axe calé et copie ; Tourbillon, Élan multi-cases, Tenue, Guet, créatures, propagation ; ~40 règles ; solveur complet ; synthétiseur de tracé ; **10 énigmes de MAGIE § 7** avec budgets recalculés sans rembobinage et patrons placés selon A27 | `puzzles.test.ts` 10/10 (tests 1–8 de § 5.3) ; 3 personnes de l’équipe finissent les 10 énigmes au téléphone sans aide | **9 j** |
+| **P4 — Cours, terrain, carnet, timbre** | **Cours scriptés** (démonstrations rejouées, explications des 7 glyphes enseignés, pratiques avec patron complet/partiel/absent) ; **terrain d’entraînement** ; **carnet libre** (crayon, texte, coller une copie, IndexedDB, export, `persist()`) ; patrons du monde posables en filigrane ; **timbre** et **clavier** ; reprise ; manifeste PWA (installation) ; tranche verticale Val-Croisé ; son ; télémétrie opt-in ; ~120 chaînes FR | La tranche verticale se joue **au téléphone**, en tracé comme en timbre, sans intervention ; e2e couvre cours, terrain, carnet, timbre, clavier ; aucune télémétrie sans consentement ; aucun contenu du carnet dans la télémétrie (test) | **8 j** |
+| **P5 — Test utilisateur** | Recrutement (10 adultes minimum, 12–16 visés, moitié occasionnels, moitié réguliers), **deux séances par joueur** (S1 courte 15–20 min ; S2 de reprise 3 à 7 jours plus tard, 30–40 min), sur **leur propre téléphone** si possible ; analyse ; rapport | `docs/v2/TEST-P5.md` : chaque critère § 7.1 mesuré, décision proposée | **5 j** + 3 semaines calendaires |
 
-**Total : ≈ 46 jours-développeur**, soit **≈ 11–12 semaines calendaires** pour un développeur seul, ou
-**≈ 7 semaines** à deux (P1 et le moteur de P2 en parallèle après P0, puis contenu P3 et carnet P4 en
-parallèle). C’est plus que la première version de ce document (~10 / ~6 semaines) : +11 j dus aux multi-contours et à l’axe (A7, A10), au
-monde de MAGIE § 5 (entités multi-cases, Tenue, Guet, créatures, propagation), au pipeline $Q complet
-(rotation, filtres, partitions, gabarits personnels, chiralité) et au carnet par pages avec épreuves
-(PEDAGOGIE § 4). CONSEIL Q5 a été corrigé en conséquence. Si le calendrier est fixe, l’allègement le moins coûteux est de **reporter É9–É10**
-(Tenue, Guet, créatures : −3 j) et les **gabarits personnels** (−1 j).
+**Total : ≈ 41 jours-développeur**, soit **≈ 10 semaines calendaires** seul, **≈ 6 semaines** à deux (P1 et
+le moteur de P2 en parallèle après P0, puis P3 et P4 en parallèle). Baisse de 5 j par rapport à la
+version précédente (46 j) : −2 j sur la lecture avant lancement (plus de simulation à blanc, de masquage,
+de niveaux L1–L3), −3 j sur le carnet validé (pages, cartes, garde, épreuves voilées), −1,5 j sur
+l’ordonnanceur et l’étayage calculé, −0,5 j sans aperçu des cases pendant le trait ; +1 j pour le calage,
++1 j pour le carnet libre (texte, collage, IndexedDB, export), +1 j pour les cours scriptés et le terrain
+d’entraînement, partiellement compensés par la réutilisation du pipeline (démonstrations, carnet, terrain).
 
-Chemin critique : **P1** (tout suppose une reconnaissance fiable) puis **P3** (le monde). La collecte du
-corpus et le recrutement des testeurs démarrent **maintenant** (CONSEIL § 4).
+Chemin critique : **P1**, puis **P3**. Collecte du corpus et recrutement des testeurs : **maintenant**.
 
-Hors prototype : générateur, défis du jour, partage, éditeur, bac à sable complet (une version réduite
-suffit à la première heure), anglais, duels, récit au-delà de la tranche verticale, sauvegarde
-inter-appareils.
+Hors prototype : générateur, défis du jour, partage, éditeur, médailles, anglais, duels, récit au-delà de
+la tranche verticale, synchronisation entre appareils.
 
 ## 7. Critères go/no-go et protocole
 
 ### 7.1 Critères
 
-Mesurés à P5 sur **10 adultes au minimum, 12–16 visés** (A30), **moitié joueurs occasionnels, moitié
-réguliers** (recrutement : questionnaire de 3 questions sur la fréquence de jeu ; « occasionnel » = moins
-d’une heure par semaine ou seulement sur téléphone). Chaque joueur fait **deux séances** : S1 courte
-(15–20 min, É1–É2 environ), puis S2 de reprise 3 à 7 jours plus tard (30–40 min, jusqu’à É5 et
-l’épreuve ouverte), sans rappel entre les deux. Les seuils « x/10 » s’appliquent en proportion. B =
-bloquant. Avec 10–16 personnes, les chiffres sont des **indicateurs** : on les lit avec les
-observations qualitatives, et **séparément pour occasionnels et réguliers** (un go exige que les
-critères B tiennent dans les deux groupes, pas seulement en moyenne).
+Mesurés à P5 sur **10 adultes au minimum, 12–16 visés** (A30), **moitié occasionnels, moitié réguliers**
+(questionnaire de recrutement ; « occasionnel » = moins d’une heure de jeu par semaine ou seulement sur
+téléphone), **au téléphone en portrait**. Deux séances : S1 courte (15–20 min), S2 de reprise 3 à 7 jours
+plus tard (30–40 min), sans rappel entre les deux. Seuils « x/10 » en proportion. B = bloquant. Un go exige
+que les critères B tiennent **dans les deux groupes**. Les chiffres sont des **indicateurs**, lus avec les
+observations.
+
+La révision R1–R4 retire les mesures qui reposaient sur la lecture avant lancement et le carnet validé ;
+elles sont remplacées par des **mesures de comportement** (ce que le joueur fait) et une vérité terrain
+hors jeu.
 
 | # | Critère | Mesure | Seuil go | Source |
 |---|---|---|---|---|
-| C1 B | Reconnaissance en situation | % de glyphes dont la 1re lecture n’est ni annulée ni corrigée dans les 5 s (télémétrie), recoupé sur 3 sessions filmées (écran) | ≥ 90 % souris, ≥ 85 % doigt | CONSEIL P1 |
-| C2 | Corrections manuelles | « ce n’est pas ça » + annulations dues à une mauvaise lecture | < 1 pour 10 sorts | INTERACTION § 12.1 |
-| C3 | Lancers accidentels | lancers rembobinés dans les 3 s et signalés « pas voulu » par l’animateur | 0 | INTERACTION § 12.3 |
-| C4 B | Création | part des joueurs qui résolvent ≥ 1 situation avec une **signature non répertoriée** (médaille *Inventif*, MAGIE § 9.1) ou une combinaison jamais montrée (PEDAGOGIE N4) | ≥ 50 % | brief pt 5 |
-| C5 B | Compréhension (vérité terrain) | questions hors jeu en fin de séance (PEDAGOGIE § 8.3) : sens du **Vent** (et d’Élan, Pierre) donné juste sans l’avoir lu nulle part | ≥ 7/10 pour le Vent | PEDAGOGIE § 8.3 |
-| C5 bis B | Prédiction | 6 items de PEDAGOGIE § 6.5 (versions A/B équivalentes, grille papier 9×9) en début et en fin | ≥ 70 % en fin et ≥ +20 points | PEDAGOGIE § 6.5 |
-| C6 | Géométrie | contour économe choisi spontanément dans la dernière situation | ≥ 6/10 | PEDAGOGIE |
-| C7 | Démarche | au moins une page du carnet confirmée sans souffleur ; épreuves de prédiction justes ≥ 60 % | ≥ 8/10 joueurs | PEDAGOGIE § 4 |
-| C8 B | Plaisir | échelle de 1 à 5 « J’ai aimé » + « Je relancerais le jeu de moi-même » (oui/non), après S1 et après S2 | médiane ≥ 4 ; ≥ 7/10 « relancerais » après S2 | — |
-| C13 B | **Reprise** | début de S2, sans aide : temps jusqu’au premier lancer **utile** (qui fait avancer l’énigme en cours) ; et 2 questions « où en étais-tu, que cherchais-tu ? » répondues à l’aide du carnet | médiane ≤ 2 min ; ≥ 7/10 retrouvent leur fil (réponse juste) ; aucune page confirmée « oubliée » (réutilisée correctement dans S2) chez ≥ 7/10 | CONSEIL § 2 bis |
-| C14 | **Session courte** | S1 arrêtée à 15–20 min : la séance se termine sur une **découverte** (page du carnet confirmée, glyphe nouveau relevé ou énigme résolue dans les 3 dernières minutes), et le joueur sait dire ce qu’il veut essayer ensuite | ≥ 8/10 fins de S1 sur une découverte ; ≥ 7/10 nomment une intention pour la suite | CONSEIL § 2 bis |
-| C9 | Fluidité | temps médian du 1er point au lancer pour contour + 2 glyphes + flèche, dernières 10 min | ≤ 20 s, et en baisse ≥ 30 % sur la séance | — |
-| C10 | Timbre | les joueurs qui l’utilisent atteignent l’épreuve de clôture autant que les autres ; aucun ne dit « pas besoin de comprendre avec le timbre » | qualitatif | brief pt 11 |
-| C11 B | Technique | frame p95 ≤ 16,7 ms pendant le tracé (milieu de gamme) ; 0 erreur console ; 10/10 énigmes prouvées ; suite dorée identique sur Chromium, Firefox, Safari | tout vert | — |
-| C12 | Préférence (facultatif) | joueurs ayant aussi joué 15 min à la 0.6 (ordre contrebalancé) | ≥ 2/3 pour la v2 | — |
+| C1 B | Reconnaissance en situation | % de glyphes dont la forme nettoyée n’est ni annulée ni effacée dans les 5 s | ≥ 85 % au doigt (≥ 90 % souris si mesurée) | CONSEIL P1 |
+| C2 | Lisibilité du calage | contours redessinés ou effacés dans les 5 s après leur calage (le joueur ne voulait pas ces cases) | < 1 pour 5 contours | R2 |
+| C3 B | Lancers accidentels | lancers signalés « pas voulu » (observation, pensée à voix haute) | 0 | R5, INTERACTION § 12.3 |
+| C4 B | Glyphes trouvés compris (comportement) | parmi les joueurs qui ont relevé un glyphe **trouvé** (non enseigné), part qui l’utilisent ensuite **à bon escient** dans une situation nouvelle (lancer où ce glyphe contribue à un objectif atteint) | ≥ 60 % | R6 |
+| C5 B | Création | joueurs qui résolvent ≥ 1 énigme avec une **signature non répertoriée** ou une combinaison jamais montrée en cours | ≥ 50 % | brief pt 5 |
+| C6 B | Compréhension (vérité terrain hors jeu) | fin de S2 : « que fait ce signe ? » pour 3 glyphes **trouvés**, réponse libre jugée par l’animateur ; et le test de prédiction de PEDAGOGIE § 6.5 (6 items, versions A/B, début de S1 / fin de S2 ; l’item 1 « cases limites » remplacé par un item sur le contour calé) | ≥ 7/10 donnent le sens juste d’au moins 2 glyphes trouvés ; prédiction ≥ 70 % en fin et ≥ +20 points | PEDAGOGIE |
+| C7 | Expérimentation | joueurs qui vont **spontanément** au terrain d’entraînement avant un lancer d’énigme | ≥ 7/10 | R6 |
+| C8 | Carnet libre | joueurs qui écrivent ou dessinent dans le carnet sans y être invités ; joueurs qui collent au moins une copie de tracé | ≥ 5/10 ; ≥ 3/10 (indicatif : R4 ne fait pas du carnet une obligation) | R4 |
+| C9 | Frustration (irréversibilité) | recommencements par énigme (médiane) ; temps passé dans un état **insoluble** avant de recommencer (calculé hors ligne par le solveur sur la télémétrie) | médiane ≤ 2 ; médiane ≤ 2 min | R5 |
+| C10 B | Plaisir | 1 à 5 « J’ai aimé » + « Je relancerais le jeu de moi-même », après S1 et S2 | médiane ≥ 4 ; ≥ 7/10 « relancerais » après S2 | — |
+| C11 B | Reprise | début de S2 : temps jusqu’au premier lancer utile ; « où en étais-tu, que cherchais-tu ? » répondu (avec ou sans le carnet) | médiane ≤ 2 min ; ≥ 7/10 retrouvent leur fil | CONSEIL § 2 bis |
+| C12 | Session courte | S1 arrêtée à 15–20 min se termine sur une **découverte** (glyphe relevé, énigme résolue, cours achevé dans les 3 dernières minutes) et le joueur nomme une intention pour la suite | ≥ 8/10 ; ≥ 7/10 | CONSEIL § 2 bis |
+| C13 | Fluidité | temps médian du 1er point au lancer (contour + 2 glyphes + flèche), fin de S2 | ≤ 20 s, en baisse ≥ 30 % sur les séances | — |
+| C14 | Timbre | joueurs qui l’utilisent atteignent la fin de la tranche autant que les autres | qualitatif | R11 du brief |
+| C15 B | Technique | frame p95 ≤ 16,7 ms au tracé (téléphone milieu de gamme) ; 0 erreur console ; 10/10 énigmes prouvées ; suite dorée identique Chrome Android / Safari iOS ; **aucune perte de partie ni de carnet** entre S1 et S2 | tout vert | R4, R5, R7 |
 
-**Règle** : **go** si tous les B passent (dans les deux groupes de joueurs) et au moins 4 des 8 autres ; **itérer** (P4′, ≤ 2 semaines,
-retest à 5 joueurs) si un seul B manque de peu (≤ 10 points relatifs, ou 1 joueur sur 10) ; **no-go** si
-C1 < 80 % au doigt, ou C8 médiane < 3, ou deux B échouent.
+**Règle** : **go** si tous les B passent (dans les deux groupes) et au moins 5 des 8 autres ; **itérer** (P4′,
+≤ 2 semaines, retest à 5 joueurs) si un seul B manque de peu ; **no-go** si C1 < 80 % au doigt, ou C10
+médiane < 3, ou deux B échouent.
 
 ### 7.2 Protocole de mesure
 
-- **Télémétrie locale, anonyme, opt-in** (CONSEIL Q7) : désactivée par défaut ; activée en séance par
-  l’animateur avec le consentement écrit du joueur adulte. Événements : levée de doigt (durée, longueur,
-  appareil), reconnaissance (classe, s₁, marge, statut), annulation / correction (délai), cycles
-  « lire → modifier » avant lancer (PEDAGOGIE § 6.2), lancer (`SortLu`, signature, encre), énigme
-  résolue (signature répertoriée ou non), carnet (page vérifiée, ratée, observations entre deux),
-  niveau N0–N4. **Aucun tracé brut** (option séparée pour le corpus), aucun identifiant, **aucun réseau** :
-  export manuel en fichier JSON.
-- **Questionnaires** de fin de S1 et de S2 (≤ 6 questions chacun, échelles de 1 à 5) + questions hors jeu de
-  PEDAGOGIE + les 2 questions de reprise en début de S2 (C13). La télémétrie horodate la fin de S1 pour
-  mesurer C14 (dernière découverte avant l’arrêt).
-- **Observation** : un animateur, pensée à voix haute, grille d’observation (blocages,
-  aides demandées, découverte du geste deux doigts, compréhension de « non lu » et des cases limites).
-- **Analyse** : `scripts/v2-analyse.mjs` agrège les exports en tableau des critères ; versionné.
+- **Télémétrie locale, anonyme, opt-in** (Q7), activée avec le consentement écrit du joueur. Événements :
+  levée de doigt (durée, longueur, appareil), reconnaissance (classe, s₁, marge, statut), calage puis
+  redessin/effacement (délai), annulations avant lancer, lancer (`SortLu`, signature, encre),
+  recommencer, énigme résolue (signature répertoriée ou non), cours (étape), terrain (entrée, lancers),
+  carnet (**compteurs seulement** : ouverture, traits, textes, collages ; jamais le contenu), glyphe
+  trouvé relevé, début/fin de séance. Aucun identifiant, aucun réseau : export manuel en fichier.
+- **Analyse hors ligne** : `scripts/v2-analyse.mjs` agrège les exports ; le solveur rejoue chaque tentative
+  pour mesurer le temps passé en état insoluble (C9) et l’usage « à bon escient » d’un glyphe trouvé (C4 :
+  le glyphe contribue-t-il à une règle qui touche un objectif ?).
+- **Questionnaires** de fin de S1 et S2 (≤ 6 questions, 1 à 5), questions hors jeu, questions de reprise.
+- **Observation** : un animateur, pensée à voix haute, grille (blocages, lancers non voulus, surprise
+  après lancer, « je ne voulais pas cette case », usage spontané du terrain et du carnet).
 
 ## 8. Gestion de projet
 
@@ -735,163 +744,143 @@ C1 < 80 % au doigt, ou C8 médiane < 3, ou deux B échouent.
 | Document | Action | Quand |
 |---|---|---|
 | `docs/v2/ARCHITECTURE.md` | Créer à partir de § 3, tenu à jour | P0 |
-| `docs/v2/MAGIE.md`, `INTERACTION.md`, `PEDAGOGIE.md` | Restent les spécifications ; tout écart d’implémentation y est reporté (ou dans `CONSEIL.md` s’il touche un arbitrage) | continu |
-| `docs/ARCHITECTURE.md` | Encart « la v2 vit dans `src/v2` » ; corriger « moteur pur » (il importe `i18n`) | P0 |
-| `docs/QA.md` | Corriger : l’e2e **tourne** en CI ; section v2 | P0 / P3 |
-| `README.md` | Mentionner `v2.html` (prototype) | P0 |
+| `docs/v2/MAGIE.md`, `INTERACTION.md`, `PEDAGOGIE.md`, `UNIVERS.md` | Spécifications ; **à réaligner sur R1–R7** (§ 13.2) ; tout écart d’implémentation y est reporté | continu |
+| `docs/ARCHITECTURE.md` | Encart « la v2 vit dans `src/v2` » ; corriger « moteur pur » | P0 |
+| `docs/QA.md` | Corriger : l’e2e tourne en CI ; section v2 | P0 / P3 |
+| `README.md` | Mentionner `v2.html` (prototype, téléphone) | P0 |
 | `docs/ROADMAP.md` | Piste « v2 P0–P5 » ; geler la 0.7 | P0 |
-| `docs/GAME_DESIGN.md`, `LORE.md`, `PEDAGOGY.md`, `COUNCIL.md` | **Obsolètes pour la v2** ; bandeau « 0.6 — archivé » ; déplacés dans `docs/v06/` **au go** | Go |
-| `docs/i18n/catalogue.json` | Spécifique 0.6 ; catalogue v2 séparé | P4 |
+| `docs/GAME_DESIGN.md`, `LORE.md`, `PEDAGOGY.md`, `COUNCIL.md` | Obsolètes pour la v2 ; bandeau « 0.6 — archivé » ; `docs/v06/` au go | Go |
 | `docs/v2/TEST-P5.md`, `RETOUR.md` | Rapport de test / retour en cas de no-go | P5 |
 
 ### 8.2 i18n dès le départ ?
 
-**Structure oui, traduction non.** Aucun texte dans `src/v2/core` (codes d’avertissement et d’explication),
-toutes les chaînes d’interface via `t('…')`, langue résolue à la lecture. Les glyphes n’ont **pas de nom
-affiché** (le joueur les nomme, INTERACTION § 3.5) : peu de chaînes. Le vocabulaire public (« tracé »,
-« tracé-type », « mode timbre », A16) n’est fixé qu’après Q1 ; le code garde les termes du brief.
-Traduction anglaise après le go.
+**Structure oui, traduction non.** Aucun texte dans `src/v2/core` ; chaînes d’interface via `t('…')`. Les
+textes des cours (R6) sont du contenu, rangés par identifiant (`texteId`). Les glyphes trouvés n’ont jamais
+de nom affiché. Traduction anglaise après le go.
 
 ### 8.3 Discipline
 
 - Une PR par sous-étape ; CI verte (typecheck, unitaires 0.6 + v2, build, e2e 0.6 + v2).
 - Chaque bug trouvé en test devient un test.
-- Chaque énigme entre avec ses ≥ 2 solutions, sa solution naïve et passe le solveur avant revue.
-- Bundle v2 **≤ 150 kB gzip** à P5 (gabarits et tuiles compris), alerte en CI au-delà.
+- Chaque énigme entre avec ses ≥ 2 solutions, sa solution naïve, son « erreur typique » (§ 5.3-8).
+- Bundle v2 ≤ 150 kB gzip à P5, alerte en CI au-delà.
+- Toute nouvelle donnée affichée avant le lancer passe par `SheetView` (revue : un champ d’effet = refus).
 
 ## 9. Risques techniques
 
 | # | Risque | Prob. | Impact | Parade |
 |---|---|---|---|---|
-| R1 | Reconnaissance au doigt < 85 % (petits glyphes, joueurs occasionnels peu précis au doigt, paires Feu/Eau, Sève/Élan) | Moyenne | Fort | Formes conçues sous C1–C11 ; matrice de confusion avant de figer ; loupe ; plancher physique ; gabarits personnels ; arrêt P1 |
-| R2 | Grille 9×9 trop petite au téléphone même avec loupe | Moyenne | Fort | Mesure P0 selon A1 bis (< 5,5 mm sans loupe, ou loupe sur > 50 % des contours au doigt) ; repli **7×7** — les énigmes 9×9 à périphérie murée (MAGIE § 1.2) se replient sans refonte si leur zone utile tient en 7×7 : **à vérifier énigme par énigme dès P3** |
-| R3 | Segmentation multi-contours (contours imbriqués, double contour vs deux zones, glyphe près d’un bord) | Moyenne | Fort | Phasage A7 ; classement affiché en couleur à chaque trait ; fixtures de cas limites ; repli MAGIE R10 (un contour + flèches) |
-| R4 | Ampleur du moteur de monde (8 phases, entités, créatures, Tenue/Guet) | Moyenne | Moyen | Phase par phase, É1–É4 d’abord ; É9–É10 reportables (§ 6) |
-| R5 | Dépendance de la lecture au contexte (plancher physique en mm, ε selon l’appareil, gabarits personnels) : un même dessin peut se lire différemment sur deux appareils | Certaine | Moyen | Contexte de capture enregistré avec le dessin ; le partage et le solveur travaillent sur `SortLu`, jamais sur le dessin |
-| R6 | Fuite de la lecture masquée (A6, A24) par le DOM, l’accessibilité ou la télémétrie | Moyenne | Moyen | Masquage dans `read` (type `Visible<T>`) ; test e2e qui cherche les noms de matières dans le DOM |
-| R7 | Non-déterminisme inter-navigateurs | Faible | Fort | Entiers, tables, fonctions transcendantes interdites, suite dorée sur 3 moteurs |
-| R8 | Explosion combinatoire du solveur avec ≤ 4 zones | Moyenne | Moyen | Bibliothèque de zones, dominance, ≤ 3 lancers ; à défaut, preuve par solutions documentées + aller-retour |
-| R9 | Échantillon de 10–16 joueurs trop petit, d’autant qu’il se scinde en deux groupes | Forte | Moyen | Seuils larges, lecture qualitative par groupe, retest court ; recrutement lancé tôt pour viser 16 |
-| R12 | Abandon entre S1 et S2 (reprise à 3–7 jours) | Moyenne | Moyen | Rendez-vous de S2 fixé dès le recrutement ; recruter 20 % de plus ; un abandon est lui-même un signal pour C13 |
-| R10 | Données personnelles des testeurs (tracés, télémétrie) | Faible | Moyen | Adultes volontaires, consentement écrit, opt-in, pas d’identité, pas de serveur, corpus brut hors dépôt (Q6) |
-| R11 | Dérive de périmètre | Moyenne | Moyen | Liste « hors prototype » ; toute addition passe par le porteur |
+| R1 | Reconnaissance au doigt < 85 % (téléphone, glyphes petits, paires Feu/Eau, Sève/Élan) | Moyenne | Fort | C1–C11 d’INTERACTION ; matrice de confusion ; loupe ; plancher physique ; gabarits personnels ; arrêt P1 |
+| R2 | Grille 9×9 trop petite au téléphone | Moyenne | Fort | Mesure P0 selon A1 bis ; repli 7×7 ; énigmes à vérifier en 7×7 dès P3 |
+| R3 | Segmentation multi-contours ; chevauchements de contours calés peu lisibles | Moyenne | Fort | Phasage A7 ; décalage des bords partagés ; fixtures de cas limites ; repli MAGIE R10 |
+| R4 | Ampleur du moteur de monde | Moyenne | Moyen | Phase par phase ; É9–É10 reportables (−3 j) |
+| R5 | Lecture dépendante du contexte (plancher physique, gabarits personnels) | Certaine | Faible | Contexte enregistré ; solveur et partage sur `SortLu` |
+| R6 | **Fuite d’effet avant lancer** (R1) par le DOM, l’accessibilité, une classe CSS, un son, une vibration différente selon le glyphe | Moyenne | Fort | `SheetView` sans champ d’effet ; `TemplateRef` opaque ; sons et haptique **identiques** pour tous les glyphes avant le lancer ; test e2e de DOM identiques |
+| R7 | Non-déterminisme inter-navigateurs | Faible | Fort | Entiers, tables, suite dorée sur téléphones |
+| R8 | Solveur avec ≤ 4 zones et budget cumulatif | Moyenne | Moyen | Bibliothèque de zones, dominance, ≤ 3 lancers |
+| R9 | Échantillon de 10–16 joueurs en deux groupes | Forte | Moyen | Seuils larges, lecture qualitative par groupe, recrutement tôt |
+| R10 | Données personnelles des testeurs | Faible | Moyen | Adultes, consentement, opt-in, pas de serveur, carnet jamais collecté |
+| R11 | Dérive de périmètre | Moyenne | Moyen | Liste « hors prototype » |
+| R12 | Abandon entre S1 et S2 | Moyenne | Moyen | Rendez-vous fixé au recrutement ; +20 % de recrues |
+| R13 | **Effacement des données sur iOS Safari** (stockage d’un site non visité depuis 7 jours, hors écran d’accueil) : partie et carnet perdus entre deux séances | Moyenne | Fort (R4, reprise) | Installation PWA proposée ; `persist()` ; export du carnet et de la partie ; S2 à ≤ 7 jours ; test réel en P4 |
+| R14 | **Frustration de l’irréversibilité** (R5) sans aperçu (R1) : beaucoup de recommencements | Moyenne | Fort | Terrain d’entraînement accessible partout ; recommencer instantané ; budgets réglés avec « erreur typique » (§ 5.3) ; C9 mesuré |
+| R15 | Clavier virtuel du téléphone qui masque la page du carnet | Forte | Faible | `visualViewport` ; texte saisi dans une barre au-dessus du clavier |
 
-## 10. Dépendances (restant ouvertes après le conseil)
+## 10. Dépendances
 
 **Envers Magie**
-- Chemins SVG de référence des 14 glyphes (repère 0–100), deux gabarits de Tourbillon, politique de
-  rotation par classe.
-- Catalogue des ~40 règles en données (format § 3.10) et les 10 énigmes saisies avec solutions et
-  solution naïve en notation `SortLu`.
-- Vérifier quelles énigmes survivent au repli 7×7.
+- **Budgets et pars sans rembobinage** pour les 10 énigmes (R5, A32 modifié), avec l’« erreur typique » de
+  chacune.
+- **Encre du contour calé** : trait nettoyé (A3) ou périmètre calé (D8).
+- Ce qui reste visible avant le lancer de la flèche-canal et de la copie par l’axe (proposition § 3.5 :
+  la copie calée oui, le canal non).
+- Chemins SVG des 14 glyphes, deux gabarits du Tourbillon ; catalogue des ~40 règles ; vérification 7×7.
 
 **Envers Pédagogie**
-- (Réglé : première heure réalignée sur 9×9, encre de MAGIE, 14 glyphes, É1 → É5 ; items de
-  prédiction fournis en § 6.5.)
-- Seuils d’estompage (reconnaissance + réussite, A25) à calibrer en P5 ; nombre de testeurs (§ 13.2).
+- Contenu des **cours** (R6) : quels 7 glyphes sont enseignés (A33), sorts nommés, textes d’explication,
+  pratiques et niveau de patron de chaque étape ; contenu du terrain d’entraînement.
+- Remplacer l’item 1 du test de prédiction (§ 6.5, « cases limites ») ; items « que fait ce signe ? »
+  pour les glyphes trouvés.
+- Revoir A25 (ce qui fait reculer l’aide) dans le cadre des cours.
 
 **Envers Univers**
-- Tuiles de la feuille Val-Croisé, styles « minute » et « mise au net », textes alternatifs des patrons.
-- Vocabulaire public (A16) après Q1.
+- Rendu du **calage** (trait d’arpenteur qui se pose sur le carroyage), de la **mise au net** au lancement,
+  du bouton **Recommencer** (nouvelle minute ?) et du carnet de terrain (papier, crayon) ; personnages
+  des démonstrations ; tuiles de Val-Croisé.
 
 **Envers Interaction**
-- (Réglé par CONSEIL A18 : rotations tabulées au pas de 2,5° et table pour la composante « proportions »,
-  au lieu de la section dorée et de `exp`/`ln`.)
-- Valeurs initiales des seuils par mode (déjà données) : calibrées en P1 ; la catégorie « axe » dans le
-  classement (A10).
+- Retirer l’aperçu des cases pendant le trait et les cases limites (§ 3.2) ; spécifier les animations de
+  calage et de redressement ; réglage du filigrane du tracé brut.
+- **Sons et haptique identiques pour tous les glyphes** avant le lancer (R1) — leur proposition de note
+  sonore par glyphe devient une fuite.
+- Interface du carnet au téléphone (crayon, texte, collage, pages) et du terrain ; mise en page portrait
+  de référence.
 
 ## 11. Risques (synthèse)
 
-Les trois risques qui peuvent tuer le prototype restent liés à la **taille physique d’un glyphe à
-l’écran** — R1 (reconnaissance au doigt), R2 (grille au téléphone) — et, nouveau, à **l’ampleur du
-système** (R3 multi-contours, R4 monde). Les deux premiers se mesurent en P0–P1, avant d’écrire le
-moteur ; les deux autres sont phasés (un contour d’abord, É9–É10 en dernier).
+Trois risques peuvent tuer le prototype : la **reconnaissance au doigt** (R1) et la **taille de grille au
+téléphone** (R2), mesurées en P0–P1 avant d’écrire le moteur ; et, nouveau avec la révision, la
+**frustration** d’un sort irréversible sans aperçu (R14), mesurée par C9 et compensée par le terrain
+d’entraînement et le recommencement. Le risque de **perte de données sur iOS** (R13) touche directement
+le carnet et la reprise : il se traite en P4, pas au test.
 
 ## 12. Décisions à trancher par le porteur du projet
 
-Les arbitrages de CONSEIL.md ont fermé D2 (rendu), D3 (reconnaisseur), D8 (encre) et D9 (grille) de la
-première version. Restent :
-
 | # | Décision | Options | Recommandation |
 |---|---|---|---|
-| D1 | Emplacement du prototype | `src/v2` + `v2.html` sur `main` ; branche ; dépôt séparé | **`src/v2` sur `main`** (accord du conseil, à entériner) |
-| D2 | Moyens et calendrier (CONSEIL Q5, corrigé à ≈ 46 j) | 1 développeur ≈ 11–12 semaines ; 2 développeurs ≈ 7 semaines ; calendrier fixe à 10 semaines en reportant É9–É10 et les gabarits personnels | Selon disponibilité ; si 1 développeur et 10 semaines imposées : **reporter É9–É10** |
-| D3 | Télémétrie (CONSEIL Q7) | aucune ; locale opt-in avec export ; serveur | **Locale opt-in, export manuel** |
+| D1 | Emplacement du prototype | `src/v2` + `v2.html` sur `main` ; branche ; dépôt | **`src/v2` sur `main`** |
+| D2 | Moyens et calendrier | 1 développeur ≈ 10 semaines ; 2 ≈ 6 semaines ; calendrier serré en reportant É9–É10 | Selon disponibilité |
+| D3 | Télémétrie (Q7) | aucune ; locale opt-in + export ; serveur | **Locale opt-in, export manuel**, carnet jamais collecté |
 | D4 | Sort de la 0.6 (Q8) | archive figée ; suppression ; maintenance | **Archive figée `legacy/0.6/`** |
-| D5 | Appareils de référence | — | Android milieu de gamme 2022, iPad 9e gén., ordinateur + souris, **plus un téléphone d’entrée de gamme 2020** pour la borne basse ; à acquérir avant P0 |
-| D6 | Stockage du corpus (Q6) | dans le dépôt ; hors dépôt | **Hors dépôt** ; seul un sous-ensemble anonymisé d’adultes consentants entre en CI |
-| D7 | i18n | complète dès P0 ; structure seule ; rien | **Structure seule** jusqu’au go |
+| D5 | Appareils de référence | — | **Android milieu de gamme 2022 et iPhone récent en portrait** (principaux), iPad et ordinateur (secondaires), téléphone d’entrée de gamme 2020 (borne basse) |
+| D6 | Stockage du corpus (Q6) | dans le dépôt ; hors dépôt | **Hors dépôt**, sous-ensemble anonymisé en CI |
+| D7 | i18n | complète ; structure ; rien | **Structure seule** |
+| D8 | **Encre du contour calé** (nouveau, R2) | (a) longueur du trait nettoyé (A3, invisible après calage) ; (b) **périmètre calé** en arêtes de grille | **À trancher avec Magie.** Techniquement (b) : entier, identique sur tout appareil, égal à ce qu’on voit ; mais il change l’économie (fin de l’avantage du cercle) |
+| D9 | **Application installable (PWA)** (nouveau, R4, R7) | site seul ; site + manifeste et service worker | **PWA** : protège le carnet et la partie de l’effacement iOS, plein écran au téléphone ; coût ≈ 0,5 j (inclus en P4) |
+| D10 | **Revoir le dernier lancer** (nouveau, R5) | non ; rejouer l’animation sans rien modifier | **Oui** : c’est ce qui rend l’erreur explicable après coup sans aperçu avant |
 
 ## 13. Relecture croisée
 
-### 13.1 Ce que j’ai changé dans ce document
+### 13.1 Historique des alignements
 
-- **Hypothèses H1–H9 supprimées**, remplacées par les choix réels (§ 0).
-- **Rastérisation** : centre de case → **≥ 50 % d’aire** par échantillonnage 16×16 entier (A2) ; ajout du
-  balayage par lignes, équivalent et ~100× plus rapide, qui rend possible l’aperçu des cases pendant le
-  trait demandé par INTERACTION.
-- **Encre** : longueur réelle partout → modèle A3 / A3 bis (trait nettoyé pour contour et flèche ;
-  glyphes à force L₁ × 0,5 / 1 / 1,5 selon le palier, opérateurs L₁ fixe ; −20 % « net » ; arrondi au
-  supérieur) ; timbre q = 0,6, ×1,0 (A5). Ma variante « ratio du palier × côté du contour » a été écartée
-  par A3 bis et retirée.
-- **Segmentation** : un contour → **jusqu’à 4**, double contour, relais, **axe** comme 4e type d’élément
-  (A7, A10), phasés P2 → P3 ; annulation **par trait** et effacement d’un élément entier par appui long (A21), au lieu
-  de l’annulation par élément ; rature ; clavier ; critère de repli 7×7 de P0 aligné sur A1 bis ; aucun
-  « tremblé » de timbre (timbre = q 0,6 fixe), le tremblé ne sert qu’aux tracés synthétiques des tests.
-- **Reconnaissance** : $P/$Q « au choix » → **$Q + filtres + rotations** (INTERACTION) ; candidats
-  restreints aux glyphes connus → **tous les glyphes**, alternatives limitées aux vus (A13) ; chiralité
-  du Tourbillon comme paramètre avec point de contrôle P1 (A11) ; paliers de taille (A4) ; gabarits
-  personnels.
-- **Lecture** : effet toujours complet → **cases toujours, effet « ? » pour un glyphe non observé,
-  conséquences pour les seules règles validées, épreuves voilées** (A6), masquage dans le moteur.
-- **Simulation** : règles par case génériques → **8 phases de MAGIE § 5.3** avec entités, créatures,
-  Tenue, Guet, propagation.
-- **Types** : `Drawing` avec contexte de capture et éléments posés ; `Contour`/`Glyphe`/`Fleche`/`Axe` ;
-  palier, orientation, chiralité, pivot ; `SortLu` de MAGIE ; `Lecture` avec `Visible<T>` ; `Enigme` avec
-  solution naïve.
-- **Tests** : fixtures dorées de MAGIE annexe A ; tests de propriété d’INTERACTION ; solveur sur
-  signatures ; faisabilité en timbre et clavier ; corpus hors dépôt.
-- **Jalons et estimation** : 35 → **46 jours** (11–12 semaines seul, ~7 à deux) ; P0 mesure la grille,
-  P2 à un contour, P3 multi-contours et monde complet, P4 première heure de PEDAGOGIE.
-- **Public adulte (Q2, A12, A30, § 2 bis)** : testeurs et corpus adultes seulement, moitié occasionnels,
-  moitié réguliers, 10 minimum et 12–16 visés ; P5 en deux séances (courte, puis reprise à 3–7 jours) ;
-  critères ajoutés C13 (reprise) et C14 (session courte close sur une découverte) ; plus aucune mention
-  d’enfants ni de consentement parental.
-- **Go/no-go** : seuils exprimés sur 10 joueurs (CONSEIL § 4) ; critères pédagogiques de PEDAGOGIE § 8.3 (Vent,
-  contour économe) et test de prédiction § 6.5 (C5 bis) intégrés ; « non canonique » défini par la
-  signature de MAGIE.
-- **Savoir et lecture** (A24–A26) : `Designation` (pas de nom de matière avant validation de la page,
-  couleur après observation), `SortLu` jamais transmis au DOM ; carnet validé par page avec nouvelle
-  observation exigée ; étayage piloté par reconnaissance + réussite, jamais par la qualité ; timbre à
-  q = 0,6 sans autre plafond ; rythme des glyphes A27 dans la saisie des énigmes.
+- Version 1 : hypothèses H1–H9.
+- Version 2 (conseil A1–A33) : grille 9×9, rastérisation 50 %, encre A3/A3 bis, multi-contours et axe,
+  $Q, chiralité, monde de MAGIE § 5, public adulte, 46 jours.
+- Version 3 (révision du porteur R1–R7) : voir § 14.
 
 ### 13.2 Contradictions entre documents
 
-Réglées par CONSEIL.md (ne demandent plus rien) :
+Réglées par CONSEIL.md : encre des glyphes (A3 bis), estimation (Q5), seuils de reconnaissance (A17),
+fonctions transcendantes (A18), longueur de flèche (A19), carroyage d’UNIVERS, première heure de
+PEDAGOGIE, nombre de testeurs (A30). Rendues **caduques** par la révision : lecture avant lancement (A6,
+A24), carnet validé (A26), cases limites (A2 modifié), tolérance de simplification selon l’appareil si D8
+retient le périmètre calé (A31).
 
-1. ~~Encre des glyphes~~ — **réglé (A3 bis)** : formule de MAGIE § 4.1–4.2 (L₁ × palier pour les glyphes
-   à force, L₁ fixe pour les opérateurs), appliquée en § 3.6 ; risque MAGIE R11 assumé.
-2. ~~Estimation~~ — **réglé (Q5 corrigée)** : ≈ 46 jours, 11–12 semaines seul, ~7 à deux.
-3. ~~Seuils de reconnaissance~~ — **réglé (A17)** : seuils du conseil = critère de sortie de P1 ;
-   ≥ 95 % d’INTERACTION = cible sur corpus.
-4. ~~Fonctions transcendantes~~ — **réglé (A18)** : tables précalculées pour toute grandeur qui change
-   une lecture (§ 4).
-5. ~~Longueur de flèche~~ — **réglé (A19)** : cases entières partout, timbre compris.
-6. ~~Carroyage d’UNIVERS en A–H / 1–8~~ — **réglé côté Univers** (vérifié : UNIVERS.md utilise a–i / 1–9
-   et le repli a–g / 1–7).
-7. ~~Première heure de PEDAGOGIE~~ — **réglé** (vérifié : PEDAGOGIE § 8 est en 9×9, encre de MAGIE en
-   jauge, sans réserve globale, avec les 14 glyphes réels, et suit É1 → É5) ; rythme des glyphes fixé par
-   **A27**, appliqué à la saisie des énigmes (P3).
-8. ~~Validation du carnet par hypothèse, plafond de qualité du timbre, nom de matière dans la lecture,
-   estompage par la qualité~~ — **réglé (A26, A5, A24, A25)** et appliqué en § 3.7, § 3.10, § 3.11.
-9. ~~Nombre de testeurs à P5~~ — **réglé (A30)** : 10 adultes minimum, 12–16 visés, moitié occasionnels,
-   moitié réguliers.
+Restent ouvertes (à la date de cette version, les documents des autres sièges ne sont pas encore réalignés
+sur R1–R7) :
 
-Restent ouvertes :
+1. **INTERACTION** § 3.2 (aperçu des cases pendant le trait, cases limites), § 7 (feuille de lecture), § 7.3
+   (note sonore par glyphe) contredisent R1–R2.
+2. **MAGIE** § 6 (lecture L1–L3) contredit R1 ; § 4.7 et les budgets supposent le rembobinage gratuit (R5).
+3. **PEDAGOGIE** § 4 (carnet validé par pages), § 2.3 (étayage calculé, ordonnanceur) et § 6.5 item 1
+   (cases limites) contredisent R2, R4, R6.
+4. **Encre du contour** : A3 (trait nettoyé) contre ce que montre le calage (D8).
+5. **Données de `src/data`** : UNIVERS juge réutilisable la structure de `story.ts`, `characters.ts`,
+   `endings.ts` ; les cours scriptés (R6) pourraient s’en inspirer ; ce document les laisse hors prototype.
 
-10. **Plancher de taille et ε de Douglas–Peucker dépendent de l’appareil** (INTERACTION § 6.1, MAGIE
-    § 4.1), alors que MAGIE promet qu’un sort ne coûte pas différemment au doigt et à la souris : l’écart
-    est faible (ε 0,10 vs 0,15 c, contours seulement depuis A3 bis) mais réel ; il est enregistré dans le
-    contexte de capture (R5).
-11. **Données de `src/data`** : UNIVERS juge réutilisable la structure de `story.ts`, `characters.ts`,
-    `endings.ts` ; ce document les laisse hors prototype (pas de contradiction de fond, un report).
+## 14. Révision R1–R7
+
+Ce que la révision du porteur a changé dans ce document :
+
+| Point | Avant | Maintenant |
+|---|---|---|
+| **R1** aucun aperçu | `read()` avec niveaux L1/L2/L3, `Visible<T>`, `Designation`, simulation à blanc à chaque levée de doigt, épreuves voilées | **Supprimés.** Nouveau module `sheet.ts` : `SheetView` ne porte que formes, encre et avertissements de lecture du dessin ; R1 garanti par le type, une propriété et un test e2e de DOM identiques ; `TemplateRef` opaque ; sons et haptique identiques avant lancer |
+| **R2** calage | cases teintées, cases limites, aperçu pendant le trait | **`snap.ts`** : bord de l’ensemble de cases sur les lignes de grille (entier, idempotent), flèche redressée, axe sur ligne de grille ; plus d’aperçu ni de cases limites ; question nouvelle sur l’encre du contour (D8) |
+| **R3** nettoyage | morphose déjà prévue | Confirmée, **sans nom ni couleur** (encre neutre unique) ; alternatives d’ambiguïté parmi les formes vues |
+| **R4** carnet libre | `notebook.ts` à pages validées, cartes, observations automatiques | **`notebook/`** bloc-notes : crayon, texte, coller une copie de tracé ; jamais lu par le moteur ; IndexedDB + export + `persist()` ; PWA (D9) contre l’effacement iOS (R13) |
+| **R5** irréversible | rembobinage gratuit, médailles sur la solution finale | **Lancer irréversible**, `Partie`/`Tentative` sans retour arrière, **Recommencer** = état initial exact ; budget cumulatif dans le solveur ; « erreur typique » par énigme ; revoir le dernier lancer (D10) ; médailles hors prototype |
+| **R6** cours qui enseignent | étayage N0–N4 calculé, ordonnanceur | **Cours scriptés** (démonstrations rejouées dans le pipeline, explications des 7 glyphes enseignés, pratiques avec patron écrit) ; **terrain d’entraînement** sans conséquence ; glyphes trouvés jamais nommés |
+| **R7** téléphone, adultes, *Arpenteurs* | appareils mixtes, mise en page adaptative | **Portrait 390×844 de référence**, e2e principal tactile, perfs mesurées sur téléphones, test P5 sur les téléphones des joueurs |
+| Tests | tests de masquage de la lecture, carnet par pages | Tests R1 (type, propriété, DOM), calage, irréversibilité, terrain sans effet, carnet (aller-retour, collage exact, isolation) |
+| Go/no-go | C5 bis prédiction avec lecture, C7 page confirmée | **Mesures de comportement** : glyphe trouvé utilisé à bon escient (C4), lisibilité du calage (C2), terrain spontané (C7), carnet spontané (C8), frustration mesurée par le solveur hors ligne (C9) ; vérité terrain hors jeu (C6) |
+| Estimation | 46 j (11–12 semaines seul) | **41 j (≈ 10 semaines seul, ≈ 6 à deux)** |
