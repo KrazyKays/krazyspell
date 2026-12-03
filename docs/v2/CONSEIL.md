@@ -40,6 +40,15 @@ Arbitrages rendus caducs ou modifiés :
 | A32 (budgets d'É8) et tout « rembobinage gratuit » | **modifié** (R5) : chaque lancer coûte pour de bon ; budgets et pars à revoir |
 | Q3 (exception sur la lecture) | **sans objet** (R1) |
 
+Nouveaux arbitrages après la révision :
+
+| # | Point | Arbitrage | Raison |
+|---|---|---|---|
+| A34 | **Encre du contour** | **Le périmètre du contour calé, en côtés de case** (Interaction et Pédagogie d'accord) | On paie ce qu'on voit. Aire et périmètre deviennent exacts, et la loi « côté ×2 → aire ×4 » aussi. La leçon d'isopérimétrie change de forme sans disparaître : sur une grille, c'est le carré qui couvre le plus pour un périmètre donné, et un contour en escalier coûte autant que sa boîte |
+| A35 | **Recommencer une feuille** | **Gratuit** : budget d'encre rendu, scène remise à son état initial | Recommencer n'est pas une punition, c'est la seule façon de ne jamais rester bloqué (R5) |
+| A36 | **Glyphe trouvé dans l'énigme qui le fait découvrir** | **Jamais exigé** : chaque énigme garde au moins une solution sans lui (proposition DP5 de Pédagogie) | Sans aperçu ni validation, l'exiger serait un pari |
+| A37 | **Lancement** | Maintien de 800 ms, bouton inactif pendant le tracé ; « Recommencer la scène » mis en avant quand l'encre est épuisée | Un sort irréversible doit être lancé volontairement |
+
 ## 1. Ce sur quoi les cinq sièges s'accordent
 
 - **Le sceau, c'est la carte.** On dessine sur la grille de la scène ; la scène *est* la carte (vue du
