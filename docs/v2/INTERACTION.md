@@ -698,7 +698,7 @@ Ce qu’on peut raisonnablement promettre pour un jeu dont le cœur est le dessi
 | Malvoyance | **bon** | zoom ×3 ; épaisseurs ×1,5 ; thème contraste élevé ; description textuelle du dessin lu (§ 8.2) ; sons par type ; repères de grille |
 | Lecteur d’écran, cécité | **partiel, assumé** | jouable au clavier en mode timbre avec description vocale du dessin ; les **formes** des glyphes restent un savoir visuel (description verbale possible, voir ci‑dessous) |
 | Daltonisme | **complet** | § 7.2 |
-| Dyslexie, fatigue de lecture | **bon** | aucun texte nécessaire pour tracer ni lancer ; synthèse vocale du navigateur en option ; police et interlignage réglables ; aucun texte obligatoire pour tracer |
+| Dyslexie, fatigue de lecture | **bon** | aucun texte nécessaire pour tracer ni lancer ; synthèse vocale du navigateur en option ; police et interlignage réglables |
 | Joueurs occasionnels, retour après pause | **complet** | sessions courtes et reprise visuelle (§ 6.6) ; aucune action chronométrée ; tout réglage retrouvé tel quel |
 | Troubles de l’attention | **bon** | pas d’animation d’interface non sollicitée ; `prefers-reduced-motion` respecté ; écran de tracé sans panneau annexe |
 
