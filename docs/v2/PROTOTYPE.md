@@ -22,12 +22,12 @@ Ce qui a changé avec la révision est résumé en § 14.
 | Éléments d’un sceau | **contour** (≤ 4, + double contour de renfort), **glyphe** (≤ 4 par contour), **flèche** (≤ 2 par contour : canal, vecteur ou relais), **axe** (Miroir hors contour, vaut pour tout le sceau) | A7, A10, A22 |
 | Vocabulaire | **14 glyphes** : 6 matières (Feu, Eau, Vent, Pierre, Lumière, Sève) + 8 opérateurs (Inversion, Élan, Tourbillon, Tenue, Guet, Bord, Garde, Miroir) | MAGIE § 2.2 |
 | Reconnaissance | **$Q** + filtres structurels + rotations ; **candidats = les 14 glyphes** ; contour et flèche **mesurés**, jamais classés ; chiralité du Tourbillon = paramètre | A11, A13, INTERACTION § 2–3 |
-| Encre | contour et flèche : longueur du trait nettoyé (DP, tolérance unique A31) ; glyphe à force : **L₁ × palier** (×0,5 / ×1 / ×1,5) ; opérateur : **L₁ fixe** ; net (q ≥ 0,85) −20 % ; arrondi au supérieur par lancer ; **chaque lancer coûte pour de bon** (R5) | A3, A3 bis, A31 |
+| Encre | contour : **périmètre du contour calé, en côtés de case** (entier, « on paie ce qu’on voit ») ; flèche : longueur de la flèche redressée + 1,3 ; glyphe à force : **L₁ × palier** (×0,5 / ×1 / ×1,5) ; opérateur : **L₁ fixe** ; net (q ≥ 0,85) −20 % sur les glyphes seulement ; arrondi au supérieur par lancer ; **chaque lancer coûte pour de bon** (R5) | A34, A3 bis, MAGIE § 4.1–4.2 |
 | Qualité | q ∈ [0, 1] par élément ; ne change jamais classe, cases, direction ; tremblé (< 0,35) −1 force ; net −20 % encre | MAGIE § 4.5 |
 | Mode timbre | q = 0,6 fixe, encre ×1,0, aucun autre plafond | A5 |
 | Monde | terrain + entités multi-cases ; 4-voisinage (propagation), 8 directions (flèches) ; tour en 8 phases ; Tenue, Guet, créatures déterministes ; le vivant n’est jamais ciblé, il réagit au terrain | MAGIE § 5, A9 |
-| Énigmes | **10 énigmes 9×9** (MAGIE § 7), ≥ 2 solutions ; **budgets et pars à revoir sans rembobinage** (R5, A32 modifié) ; rythme des glyphes A27 | MAGIE § 7, A27 |
-| Entrées | doigt d’abord, puis souris, stylet, **clavier** ; deux doigts = vue ; annulation par trait, appui long = effacer l’élément ; rature ; lancer par maintien 500 ms hors grille | INTERACTION § 6, A21 |
+| Énigmes | **10 énigmes 9×9** (MAGIE § 7), ≥ 2 solutions ; budget = max(1,5 × par ; solution la plus chère + 2 ; piège + réparation), **pars et budgets fixés dans MAGIE § 7** ; un glyphe trouvé n’est jamais exigé par l’énigme qui le fait découvrir ; impasses listées et signalées ; rythme des glyphes A27 | A39, A36, MAGIE § 4.7, 7, A27 |
+| Entrées | doigt d’abord, puis souris, stylet, **clavier** ; deux doigts = vue ; annulation par trait, appui long = effacer l’élément ; rature ; lancer par maintien **800 ms** hors grille, bouton inactif pendant le tracé | INTERACTION § 6, A21, A37 |
 | Rythme | sessions courtes (10–20 min) qui se ferment sur une découverte, reprise facile | CONSEIL § 2 bis |
 
 **Abandonné par la révision** (ne figure plus nulle part dans ce document) : lecture avant lancement
@@ -204,7 +204,7 @@ d’origine en tête). `tests/v2/unit/isolation.test.ts` lit les sources et éch
    │                 encre, avertissements de lecture du dessin) — ne contient aucun effet (R1)
    │  compose.ts   : appartenance des glyphes, double contour, ensembles, relais, force, encre → SortLu
    ▼
- « Lancer » (maintien 500 ms, irréversible) → simulate.ts : tour en 8 phases sur l’état réel
+ « Lancer » (maintien 800 ms, irréversible) → simulate.ts : tour en 8 phases sur l’état réel
    → animation pas à pas ; la scène garde l’état ; « Recommencer » restaure l’état initial (R5)
    ▼
  render/*.ts (Canvas 2D) + surcouche DOM accessible (role="grid")
@@ -249,15 +249,15 @@ Règles d’INTERACTION § 3, avec les ajouts du conseil :
 1. **Rature** : gribouillis serré (≥ 3 allers-retours) sur un élément → suppression + bandeau Annuler.
 2. **Contour** : fermé (écart ≤ max(0,35 c ; 8 % du périmètre)), boîte ≥ 1,5 c ; 2 à 4 traits joints
    fusionnés. À la levée du doigt : rastérisation puis **calage** (§ 3.5).
-3. **Double contour** (MAGIE § 1.4) : deux contours emboîtés à écart ≤ 0,75 c sur ≥ 80 % du périmètre →
-   un contour **renforcé**, calé une fois et dessiné en **double trait**.
+3. **Double contour** (MAGIE § 1.4, redéfini en cases) : deux contours calés Z ⊆ Z′ dont l’écart est une
+   bande d’au plus une case (ou mêmes cases) → un contour **renforcé**, dessiné en **double trait**.
 4. **Flèche** : ouverte, longueur ≥ 1 c, longueur/corde ≤ 1,25, **pointe** ; direction par la pointe ;
    **redressée** à la levée du doigt (§ 3.5) ; queue dans un contour ; pointe dans un autre → relais.
 5. Sinon, **groupe de glyphe** (proximité 30 %, délai 1,5 s, ≤ 3 traits, repli par partitions) ; à
    l’acceptation, **nettoyage** (§ 3.4).
-6. **Axe** : Miroir hors de tout contour → élément `axe`, **calé sur une ligne de grille** (H, V, ou
-   diagonale par un point du réseau) et prolongé en pointillé sur toute la feuille ; il vaut pour tout le
-   sceau (A22).
+6. **Axe** : Miroir tracé **hors de tout contour** → élément `axe`, **calé sur une ligne de grille** (H, V,
+   ou diagonale par un point du réseau) et prolongé en tireté sur toute la feuille ; il vaut pour tout le
+   sceau. Un Miroir posé **dans** un contour n’est **pas lu** (reste brut) (A38).
 7. Appartenance : un glyphe appartient au plus petit contour (**calé**) qui contient son centroïde ; hors
    contour et non-Miroir → affiché, non lu.
 
@@ -318,7 +318,7 @@ de test. Cache par contour.
 
 Propriétés testées : chaque boucle est fermée et suit la grille ; rastériser le contour calé redonne
 **exactement** S (idempotence) ; le calage d’un reflet est le reflet du calage. Rendu : le trait du joueur
-se **rétracte** en 200 ms sur le contour calé (même interpolation que la morphose des glyphes) ; son tracé
+se **rétracte** en 220 ms sur le contour calé (même interpolation que la morphose des glyphes) ; son tracé
 brut reste en filigrane à 15 % (réglable), pour qu’on comprenne d’où vient le calage.
 
 **Chevauchements** : deux contours calés qui partagent des arêtes sont dessinés côte à côte (décalage
@@ -327,37 +327,35 @@ de ±1,5 px vers l’intérieur de chacun), même encre ; leur intersection se l
 **Flèche redressée** : de la case de queue, segment dans la direction quantifiée sur L cases entières
 (A19), pointe dessinée ; le tracé brut en filigrane. **Axe calé** : ligne de grille en pointillé.
 
-**Canaux, reflets, cases non inscriptibles** : calculés comme avant (§ 3.6, MAGIE § 1.5–1.6) mais **non
-montrés** avant le lancer s’ils relèvent de l’effet (le canal est une conséquence de la flèche) ; la copie
-par l’axe, elle, est géométrique : elle est dessinée en filigrane calé, car c’est du *où* (R2).
+**Canaux, reflets** : calculés dans le moteur (MAGIE § 1.5–1.6) mais **jamais montrés** avant le lancer :
+ni canal, ni copie reflétée par l’axe (ce serait montrer l’effet, R1 ; INTERACTION § 3.4 b). Les **cases
+non inscriptibles** se voient par le calage (encoche ou trou ; le trait posé dessus reste brut et pâle).
 
 ### 3.6 Encre
 
 | Élément | Formule (gouttes) |
 |---|---|
-| Contour | longueur du trait nettoyé (Douglas–Peucker, tolérance unique A31) — **ou périmètre calé, voir D8** |
+| Contour | **périmètre calé** : nombre de côtés de case du bord (trous et morceaux compris) (A34) ; 1 case = 4, 3×3 = 12, losange de 13 = 20 |
 | Flèche | L (ou L√2) + 1,3 c, sur la flèche redressée |
 | Glyphe à force (matières, Élan) | **L₁(classe) × palier** : petit ×0,5, moyen ×1, grand ×1,5 ; sous le plancher (0,5 c et plancher physique), non lu |
 | Glyphe opérateur | **L₁(classe)** |
 | Copie par Miroir | 0 |
-| Net (q ≥ 0,85) | −20 % sur l’élément ; jamais pour le timbre ni le clavier (q = 0,6) |
+| Net (q ≥ 0,85) | −20 % sur le **glyphe** seulement ; jamais pour le timbre ni le clavier (q = 0,6) |
 | Total | somme, **arrondie au supérieur** par lancer ; **débitée définitivement au lancer** (R5) |
 
-Formule de MAGIE § 4.1–4.2 (A3 bis) ; ses coûts de référence sont des fixtures. Le calage ouvre une
-question nouvelle (D8) : faire payer un trait que le joueur ne voit plus qu’en filigrane, ou le
-**périmètre calé** (nombre d’arêtes de grille, entier, identique sur tout appareil, et égal à ce qu’on
-voit). Le second est plus simple et plus honnête techniquement, mais change l’économie de MAGIE (le
-cercle n’est plus le plus économe : un bloc 3×3 coûte 12 quel que soit le tracé) ; c’est à Magie et au
-porteur de trancher.
+Formules de MAGIE § 4.1–4.2 (A34, A3 bis) ; ses coûts de référence (§ 4.2) sont des fixtures. Le
+périmètre calé est **entier et indépendant de l’appareil** : l’encre du contour ne dépend plus ni du
+lissage ni de la tolérance de Douglas–Peucker (qui ne sert plus qu’à la longueur affichée du trait brut et
+au classement). Il se calcule dans `snap.ts` (nombre d’arêtes des boucles), sans coût supplémentaire.
 
 ### 3.7 Avant et après le lancement (R1, R5)
 
 **Avant** : la feuille montre `SheetView` et rien d’autre — contours calés, glyphes nettoyés, flèches
-redressées, axe et copie calée, jauge d’encre (ce que ça **coûte**, pas ce que ça **fait**), avertissements
+redressées, axe calé (sans copie reflétée), jauge d’encre (ce que ça **coûte**, pas ce que ça **fait**), avertissements
 de lecture du dessin (§ 3.3). Aucune teinte de case, aucun fantôme d’entité, aucune conséquence.
 
-**Lancer** : maintien 500 ms hors grille (INTERACTION § 6.5) ; si la feuille porte un avertissement, anneau
-de 1 s. Le lancer est **irréversible** : l’encre est débitée, l’état de la scène change, le dessin passe
+**Lancer** : maintien 800 ms hors grille (A37, INTERACTION § 6.5), bouton inactif pendant le tracé et
+400 ms après ; les éléments restés bruts pulsent pendant le maintien. Le lancer est **irréversible** : l’encre est débitée, l’état de la scène change, le dessin passe
 « à l’encre » (style *mise au net* d’UNIVERS) puis s’efface de la feuille.
 
 **Après** : la simulation est **animée phase par phase** (≈ 0,2 s par pas de propagation), sur la scène
@@ -371,8 +369,11 @@ sans dire pourquoi.
 son état initial** (terrain, entités, créatures, budget, tour 0), vide la feuille. Le nombre de
 recommencements est compté (télémétrie), jamais pénalisé.
 
-Le jeu ne signale pas qu’une scène est devenue insoluble (ce serait un aperçu, esprit de R1) ; le solveur
-le mesure **hors ligne** sur la télémétrie (critère C9, § 7).
+**Pas d’impasse cachée** (MAGIE § 4.7) : après chaque lancer et chaque « Attendre », le solveur cherche,
+dans un **Web Worker** borné à 1 s, une suite de lancers qui atteint l’objectif avec l’encre restante. S’il
+**prouve** qu’il n’y en a pas, ou si un objectif est définitivement perdu, la scène le dit (« cette feuille
+ne peut plus aboutir ») et met Recommencer en avant, sans jamais dire pourquoi en termes d’effet ; s’il ne
+conclut pas dans le temps, il ne dit rien. Même solveur que les tests (§ 5.3), sur l’état réel.
 
 ### 3.8 Simulation
 
@@ -398,8 +399,9 @@ téléphone d’entrée de gamme 2020 pour la borne basse.
 |---|---|---|---|
 | Segment courant + jauge d’encre | `pointermove`, regroupé par rAF | < 1 ms | < 2 ms |
 | Classement + $Q + qualité + rastérisation + calage + `SheetView` | levée de doigt | **< 12 ms p95** | **< 30 ms p95** |
-| Morphoses (glyphe 250 ms, contour 200 ms) | après la levée | frame ≤ 16,7 ms | ≤ 25 ms |
+| Morphoses (glyphe 250 ms, contour 220 ms) | après la levée | frame ≤ 16,7 ms | ≤ 25 ms |
 | Simulation complète d’un lancer | au lancer | < 5 ms (l’animation dure, le calcul non) | < 10 ms |
+| Détection d’impasse (solveur, Web Worker) | après lancer / « Attendre » | ≤ 1 s, sinon silence | ≤ 1 s |
 | Frame pendant le tracé | — | p95 ≤ 16,7 ms, p99 ≤ 25 ms | p95 ≤ 25 ms |
 
 La suppression de la simulation à blanc à chaque levée de doigt (R1) **allège** la boucle interactive.
@@ -454,7 +456,7 @@ export interface SheetView {
     template?: TemplateRef;                          // gabarit propre + transformation, pas d’identité lisible
     choices?: TemplateRef[] }[];                     // ambiguïté : formes à toucher
   fleches: { from: [number, number]; to: [number, number] }[];       // en demi-cases, redressées
-  axe?: { from: GridPoint; to: GridPoint; copie: GridPoint[][] };
+  axe?: { from: GridPoint; to: GridPoint };          // sans copie reflétée (R1, A38)
   encre: { used: number; budget: number };
   avertissements: { code: 'non-lu' | 'ouvert' | 'zone-vide' | 'hors-zone' | 'sans-pointe' | 'trop-de-contours' | 'non-inscriptible'; at?: [Q, Q] }[];
 }
@@ -626,14 +628,14 @@ Protocole d’INTERACTION § 12.2, borné par CONSEIL Q6 :
   1. chaque solution documentée (suite de lancers depuis l’état initial) résout l’énigme dans le budget ;
   2. le solveur trouve **≥ 2 signatures distinctes** dans le budget ;
   3. la solution naïve échoue comme annoncé ;
-  4. budget ≥ max(1,5 × par ; solution documentée la plus chère + 2) — **à recalculer sans rembobinage**
-     (A32 modifié) ;
+  4. budget = valeur de MAGIE § 7, et budget ≥ max(1,5 × par ; solution documentée la plus chère + 2 ;
+     piège principal + réparation la moins chère) (A39) ;
   5. aller-retour par le dessin (tracé synthétique puis tracés réels → même `SortLu` → résolue) ;
   6. faisable en timbre et au clavier ;
   7. aucune solution n’exige q > 0,6 ;
-  8. **marge d’erreur** : après le lancer « erreur typique » documenté (le piège), il reste soit une
-     solution dans le budget restant, soit l’énigme est marquée « recommencer attendu » (donnée utile à
-     Magie pour régler les budgets, et à C9).
+  8. **pièges et impasses** : après le piège documenté, la réparation annoncée tient dans le budget
+     restant ; chaque impasse listée par MAGIE § 7 est détectée par le solveur embarqué en < 1 s ;
+  9. **glyphe trouvé non exigé** (A36) : l’énigme qui fait découvrir un glyphe garde ≥ 1 solution sans lui.
 
 ### 5.4 Bout en bout (Playwright, `tests/e2e/v2-smoke.mjs`)
 
@@ -667,18 +669,19 @@ démonstration sur `v2.html`, au téléphone en portrait, en CI verte.
 |---|---|---|---|
 | **P0 — Tracé + grille** | `v2.html`, entrée Vite, `src/v2` (copies), test d’isolation, étiquette `v0.6.0` ; **mise en page portrait** ; capture doigt/souris/stylet (One Euro, quantification, deux doigts = vue, rejet de paume) ; grille 9×9 avec loupe ; Canvas 3 calques ; contour → rastérisation 50 % → **calage** ; jauge d’encre ; annulation par trait, appui long ; `#/perf` ; e2e portrait tactile (CDP) | Décide **A1 bis** : repli 7×7 si case < 5,5 mm sans loupe sur le téléphone de référence, ou loupe sur > 50 % des contours au doigt (3 testeurs internes) ; p95 frame ≤ 16,7 ms ; cas dorés de rastérisation et de calage verts | **5 j** |
 | **P1 — Reconnaissance** | Gabarits au build ; `#/calibration` ; collecte (à lancer **avant P0**) ; classement ; $Q + filtres + rotations tabulées ; palier, orientation, chiralité ; qualité ; ambiguïté ; gabarits personnels ; **nettoyage** (morphose) ; flèche redressée ; matrice de confusion | **Top-1 ≥ 90 % souris, ≥ 85 % doigt** ; paires < 3 % ; chiralité < 3 % ; < 30 ms p95 sur entrée de gamme. **Arrêt si < 80 % au doigt** après deux itérations | **8 j** + collecte |
-| **P2 — Lancer + simulation** | Composition à un contour, `SortLu`, encre, `SheetView` (R1 par construction) ; simulation 8 phases (sans Tenue/Guet/créatures) ; **lancer irréversible**, animation pas à pas, revoir le dernier lancer ; **Recommencer** ; ~15 règles d’É1–É4 ; persistance de la partie à chaque lancer | Tests R1 (type + propriété + DOM) verts ; É1–É4 jouables et prouvées (≥ 2 signatures, budgets sans rembobinage) ; levée de doigt < 12 ms p95 | **6 j** |
-| **P3 — 10 énigmes** | Multi-contours (calage par contour, chevauchements dessinés), double contour, relais, axe calé et copie ; Tourbillon, Élan multi-cases, Tenue, Guet, créatures, propagation ; ~40 règles ; solveur complet ; synthétiseur de tracé ; **10 énigmes de MAGIE § 7** avec budgets recalculés sans rembobinage et patrons placés selon A27 | `puzzles.test.ts` 10/10 (tests 1–8 de § 5.3) ; 3 personnes de l’équipe finissent les 10 énigmes au téléphone sans aide | **9 j** |
+| **P2 — Lancer + simulation** | Composition à un contour, `SortLu`, encre, `SheetView` (R1 par construction) ; simulation 8 phases (sans Tenue/Guet/créatures) ; **lancer irréversible**, animation pas à pas, revoir le dernier lancer ; **Recommencer** ; ~15 règles d’É1–É4 ; persistance de la partie à chaque lancer | Tests R1 (type + propriété + DOM) verts ; É1–É4 jouables et prouvées (≥ 2 signatures, budgets de MAGIE § 7) ; levée de doigt < 12 ms p95 | **6 j** |
+| **P3 — 10 énigmes** | Multi-contours (calage par contour, chevauchements dessinés), double contour, relais, axe calé et copie ; Tourbillon, Élan multi-cases, Tenue, Guet, créatures, propagation ; ~40 règles ; solveur complet ; synthétiseur de tracé ; **10 énigmes de MAGIE § 7** avec les pars et budgets de MAGIE § 7 (A39), détection d’impasse embarquée, et patrons placés selon A27 | `puzzles.test.ts` 10/10 (tests 1–9 de § 5.3) ; 3 personnes de l’équipe finissent les 10 énigmes au téléphone sans aide | **10 j** |
 | **P4 — Cours, terrain, carnet, timbre** | **Cours scriptés** (démonstrations rejouées, explications des 7 glyphes enseignés, pratiques avec patron complet/partiel/absent) ; **terrain d’entraînement** ; **carnet libre** (crayon, texte, coller une copie, IndexedDB, export, `persist()`) ; patrons du monde posables en filigrane ; **timbre** et **clavier** ; reprise ; manifeste PWA (installation) ; tranche verticale Val-Croisé ; son ; télémétrie opt-in ; ~120 chaînes FR | La tranche verticale se joue **au téléphone**, en tracé comme en timbre, sans intervention ; e2e couvre cours, terrain, carnet, timbre, clavier ; aucune télémétrie sans consentement ; aucun contenu du carnet dans la télémétrie (test) | **8 j** |
 | **P5 — Test utilisateur** | Recrutement (10 adultes minimum, 12–16 visés, moitié occasionnels, moitié réguliers), **deux séances par joueur** (S1 courte 15–20 min ; S2 de reprise 3 à 7 jours plus tard, 30–40 min), sur **leur propre téléphone** si possible ; analyse ; rapport | `docs/v2/TEST-P5.md` : chaque critère § 7.1 mesuré, décision proposée | **5 j** + 3 semaines calendaires |
 
-**Total : ≈ 41 jours-développeur**, soit **≈ 10 semaines calendaires** seul, **≈ 6 semaines** à deux (P1 et
-le moteur de P2 en parallèle après P0, puis P3 et P4 en parallèle). Baisse de 5 j par rapport à la
+**Total : ≈ 42 jours-développeur**, soit **≈ 10 semaines calendaires** seul, **≈ 6 semaines** à deux (P1 et
+le moteur de P2 en parallèle après P0, puis P3 et P4 en parallèle). Baisse de 4 j par rapport à la
 version précédente (46 j) : −2 j sur la lecture avant lancement (plus de simulation à blanc, de masquage,
 de niveaux L1–L3), −3 j sur le carnet validé (pages, cartes, garde, épreuves voilées), −1,5 j sur
 l’ordonnanceur et l’étayage calculé, −0,5 j sans aperçu des cases pendant le trait ; +1 j pour le calage,
 +1 j pour le carnet libre (texte, collage, IndexedDB, export), +1 j pour les cours scriptés et le terrain
-d’entraînement, partiellement compensés par la réutilisation du pipeline (démonstrations, carnet, terrain).
+d’entraînement, partiellement compensés par la réutilisation du pipeline (démonstrations, carnet, terrain) ;
++1 j en P3 pour la détection d’impasse embarquée (solveur en Web Worker, MAGIE § 4.7).
 
 Chemin critique : **P1**, puis **P3**. Collecte du corpus et recrutement des testeurs : **maintenant**.
 
@@ -707,10 +710,10 @@ hors jeu.
 | C3 B | Lancers accidentels | lancers signalés « pas voulu » (observation, pensée à voix haute) | 0 | R5, INTERACTION § 12.3 |
 | C4 B | Glyphes trouvés compris (comportement) | parmi les joueurs qui ont relevé un glyphe **trouvé** (non enseigné), part qui l’utilisent ensuite **à bon escient** dans une situation nouvelle (lancer où ce glyphe contribue à un objectif atteint) | ≥ 60 % | R6 |
 | C5 B | Création | joueurs qui résolvent ≥ 1 énigme avec une **signature non répertoriée** ou une combinaison jamais montrée en cours | ≥ 50 % | brief pt 5 |
-| C6 B | Compréhension (vérité terrain hors jeu) | fin de S2 : « que fait ce signe ? » pour 3 glyphes **trouvés**, réponse libre jugée par l’animateur ; et le test de prédiction de PEDAGOGIE § 6.5 (6 items, versions A/B, début de S1 / fin de S2 ; l’item 1 « cases limites » remplacé par un item sur le contour calé) | ≥ 7/10 donnent le sens juste d’au moins 2 glyphes trouvés ; prédiction ≥ 70 % en fin et ≥ +20 points | PEDAGOGIE |
+| C6 B | Compréhension (vérité terrain hors jeu) | fin de S2 : « que fait ce signe ? » pour 3 glyphes **trouvés**, réponse libre jugée par l’animateur ; et le test de prédiction de PEDAGOGIE § 6.5 (6 items reformulés en « dessine ce qui aura changé », versions A/B, début de S1 / fin de S2) | ≥ 7/10 donnent le sens juste d’au moins 2 glyphes trouvés ; prédiction ≥ 70 % en fin et ≥ +20 points | PEDAGOGIE |
 | C7 | Expérimentation | joueurs qui vont **spontanément** au terrain d’entraînement avant un lancer d’énigme | ≥ 7/10 | R6 |
 | C8 | Carnet libre | joueurs qui écrivent ou dessinent dans le carnet sans y être invités ; joueurs qui collent au moins une copie de tracé | ≥ 5/10 ; ≥ 3/10 (indicatif : R4 ne fait pas du carnet une obligation) | R4 |
-| C9 | Frustration (irréversibilité) | recommencements par énigme (médiane) ; temps passé dans un état **insoluble** avant de recommencer (calculé hors ligne par le solveur sur la télémétrie) | médiane ≤ 2 ; médiane ≤ 2 min | R5 |
+| C9 | Frustration (irréversibilité) | recommencements par énigme (médiane) ; temps passé dans un état **insoluble** avant de recommencer (calculé hors ligne par le solveur ; le jeu ne signale que les impasses prouvées en < 1 s) | médiane ≤ 2 ; médiane ≤ 2 min | R5 |
 | C10 B | Plaisir | 1 à 5 « J’ai aimé » + « Je relancerais le jeu de moi-même », après S1 et S2 | médiane ≥ 4 ; ≥ 7/10 « relancerais » après S2 | — |
 | C11 B | Reprise | début de S2 : temps jusqu’au premier lancer utile ; « où en étais-tu, que cherchais-tu ? » répondu (avec ou sans le carnet) | médiane ≤ 2 min ; ≥ 7/10 retrouvent leur fil | CONSEIL § 2 bis |
 | C12 | Session courte | S1 arrêtée à 15–20 min se termine sur une **découverte** (glyphe relevé, énigme résolue, cours achevé dans les 3 dernières minutes) et le joueur nomme une intention pour la suite | ≥ 8/10 ; ≥ 7/10 | CONSEIL § 2 bis |
@@ -762,7 +765,7 @@ de nom affiché. Traduction anglaise après le go.
 
 - Une PR par sous-étape ; CI verte (typecheck, unitaires 0.6 + v2, build, e2e 0.6 + v2).
 - Chaque bug trouvé en test devient un test.
-- Chaque énigme entre avec ses ≥ 2 solutions, sa solution naïve, son « erreur typique » (§ 5.3-8).
+- Chaque énigme entre avec ses ≥ 2 solutions, sa solution naïve, son piège, sa réparation et ses impasses (§ 5.3-8).
 - Bundle v2 ≤ 150 kB gzip à P5, alerte en CI au-delà.
 - Toute nouvelle donnée affichée avant le lancer passe par `SheetView` (revue : un champ d’effet = refus).
 
@@ -783,25 +786,21 @@ de nom affiché. Traduction anglaise après le go.
 | R11 | Dérive de périmètre | Moyenne | Moyen | Liste « hors prototype » |
 | R12 | Abandon entre S1 et S2 | Moyenne | Moyen | Rendez-vous fixé au recrutement ; +20 % de recrues |
 | R13 | **Effacement des données sur iOS Safari** (stockage d’un site non visité depuis 7 jours, hors écran d’accueil) : partie et carnet perdus entre deux séances | Moyenne | Fort (R4, reprise) | Installation PWA proposée ; `persist()` ; export du carnet et de la partie ; S2 à ≤ 7 jours ; test réel en P4 |
-| R14 | **Frustration de l’irréversibilité** (R5) sans aperçu (R1) : beaucoup de recommencements | Moyenne | Fort | Terrain d’entraînement accessible partout ; recommencer instantané ; budgets réglés avec « erreur typique » (§ 5.3) ; C9 mesuré |
+| R14 | **Frustration de l’irréversibilité** (R5) sans aperçu (R1) : beaucoup de recommencements | Moyenne | Fort | Terrain d’entraînement accessible partout ; recommencer instantané ; budgets avec piège + réparation (A39) ; impasses signalées ; C9 mesuré |
 | R15 | Clavier virtuel du téléphone qui masque la page du carnet | Forte | Faible | `visualViewport` ; texte saisi dans une barre au-dessus du clavier |
 
 ## 10. Dépendances
 
 **Envers Magie**
-- **Budgets et pars sans rembobinage** pour les 10 énigmes (R5, A32 modifié), avec l’« erreur typique » de
-  chacune.
-- **Encre du contour calé** : trait nettoyé (A3) ou périmètre calé (D8).
-- Ce qui reste visible avant le lancer de la flèche-canal et de la copie par l’axe (proposition § 3.5 :
-  la copie calée oui, le canal non).
+- Pars, budgets, pièges et impasses des 10 énigmes : **fournis** (MAGIE § 7, A39) ; ils deviennent des
+  fixtures. Tout changement de règle les recalcule par le solveur.
 - Chemins SVG des 14 glyphes, deux gabarits du Tourbillon ; catalogue des ~40 règles ; vérification 7×7.
 
 **Envers Pédagogie**
 - Contenu des **cours** (R6) : quels 7 glyphes sont enseignés (A33), sorts nommés, textes d’explication,
   pratiques et niveau de patron de chaque étape ; contenu du terrain d’entraînement.
-- Remplacer l’item 1 du test de prédiction (§ 6.5, « cases limites ») ; items « que fait ce signe ? »
-  pour les glyphes trouvés.
-- Revoir A25 (ce qui fait reculer l’aide) dans le cadre des cours.
+- Items « que fait ce signe ? » pour les glyphes trouvés (C6) ; aide graduée portée par les personnages
+  et déclenchée par les recommencements (PEDAGOGIE § 5) : le prototype compte les recommencements.
 
 **Envers Univers**
 - Rendu du **calage** (trait d’arpenteur qui se pose sur le carroyage), de la **mise au net** au lancement,
@@ -809,12 +808,9 @@ de nom affiché. Traduction anglaise après le go.
   des démonstrations ; tuiles de Val-Croisé.
 
 **Envers Interaction**
-- Retirer l’aperçu des cases pendant le trait et les cases limites (§ 3.2) ; spécifier les animations de
-  calage et de redressement ; réglage du filigrane du tracé brut.
-- **Sons et haptique identiques pour tous les glyphes** avant le lancer (R1) — leur proposition de note
-  sonore par glyphe devient une fuite.
-- Interface du carnet au téléphone (crayon, texte, collage, pages) et du terrain ; mise en page portrait
-  de référence.
+- Fournie (révision R1–R7) : calage 220 ms, flèche redressée, axe calé sans copie, lancer 800 ms,
+  carnet libre (plume, texte, gomme, lasso, coller un tracé, calque), maquettes en portrait. Reste :
+  valeurs du filigrane du tracé brut et de la loupe, mesurées en P0.
 
 ## 11. Risques (synthèse)
 
@@ -835,7 +831,7 @@ le carnet et la reprise : il se traite en P4, pas au test.
 | D5 | Appareils de référence | — | **Android milieu de gamme 2022 et iPhone récent en portrait** (principaux), iPad et ordinateur (secondaires), téléphone d’entrée de gamme 2020 (borne basse) |
 | D6 | Stockage du corpus (Q6) | dans le dépôt ; hors dépôt | **Hors dépôt**, sous-ensemble anonymisé en CI |
 | D7 | i18n | complète ; structure ; rien | **Structure seule** |
-| D8 | **Encre du contour calé** (nouveau, R2) | (a) longueur du trait nettoyé (A3, invisible après calage) ; (b) **périmètre calé** en arêtes de grille | **À trancher avec Magie.** Techniquement (b) : entier, identique sur tout appareil, égal à ce qu’on voit ; mais il change l’économie (fin de l’avantage du cercle) |
+| D8 | ~~Encre du contour calé~~ | — | **Tranchée par A34** : périmètre calé en côtés de case (§ 3.6) |
 | D9 | **Application installable (PWA)** (nouveau, R4, R7) | site seul ; site + manifeste et service worker | **PWA** : protège le carnet et la partie de l’effacement iOS, plein écran au téléphone ; coût ≈ 0,5 j (inclus en P4) |
 | D10 | **Revoir le dernier lancer** (nouveau, R5) | non ; rejouer l’animation sans rien modifier | **Oui** : c’est ce qui rend l’erreur explicable après coup sans aperçu avant |
 
@@ -853,19 +849,20 @@ le carnet et la reprise : il se traite en P4, pas au test.
 Réglées par CONSEIL.md : encre des glyphes (A3 bis), estimation (Q5), seuils de reconnaissance (A17),
 fonctions transcendantes (A18), longueur de flèche (A19), carroyage d’UNIVERS, première heure de
 PEDAGOGIE, nombre de testeurs (A30). Rendues **caduques** par la révision : lecture avant lancement (A6,
-A24), carnet validé (A26), cases limites (A2 modifié), tolérance de simplification selon l’appareil si D8
-retient le périmètre calé (A31).
+A24), carnet validé (A26), cases limites (A2 modifié), rembobinage (A32 → A39). Tranchées depuis : encre du
+contour = périmètre calé (A34), recommencer gratuit (A35), glyphe trouvé non exigé (A36), lancer 800 ms
+(A37), axe hors contour seulement (A38), formule de budget et budgets dans MAGIE § 7 (A39).
 
-Restent ouvertes (à la date de cette version, les documents des autres sièges ne sont pas encore réalignés
-sur R1–R7) :
+Restent ouvertes (après réalignement de MAGIE, INTERACTION et PEDAGOGIE sur R1–R7) :
 
-1. **INTERACTION** § 3.2 (aperçu des cases pendant le trait, cases limites), § 7 (feuille de lecture), § 7.3
-   (note sonore par glyphe) contredisent R1–R2.
-2. **MAGIE** § 6 (lecture L1–L3) contredit R1 ; § 4.7 et les budgets supposent le rembobinage gratuit (R5).
-3. **PEDAGOGIE** § 4 (carnet validé par pages), § 2.3 (étayage calculé, ordonnanceur) et § 6.5 item 1
-   (cases limites) contredisent R2, R4, R6.
-4. **Encre du contour** : A3 (trait nettoyé) contre ce que montre le calage (D8).
-5. **Données de `src/data`** : UNIVERS juge réutilisable la structure de `story.ts`, `characters.ts`,
+1. **Sens du Tourbillon nettoyé** : PEDAGOGIE demande une flèche de sens sur la forme propre ; MAGIE et
+   INTERACTION disent que la spirale montre son sens. Coût nul côté technique (un gabarit par chiralité
+   existe déjà) ; à trancher par Interaction.
+2. **Terrain d’entraînement** : MAGIE § 9.2 (bancs des cours + banc libre, encre comptée mais illimitée),
+   INTERACTION (encre illimitée), PEDAGOGIE § 4.4 (table à sable) et UNIVERS § 5.12 (« Jo y prépare chaque
+   feuille » : copie de la scène de l’énigme en cours ?) ; ce document prévoit une scène ouverte et la
+   copie de scène hors prototype tant qu’elle n’est pas arbitrée (+0,5 j si retenue).
+3. **Données de `src/data`** : UNIVERS juge réutilisable la structure de `story.ts`, `characters.ts`,
    `endings.ts` ; les cours scriptés (R6) pourraient s’en inspirer ; ce document les laisse hors prototype.
 
 ## 14. Révision R1–R7
@@ -875,7 +872,7 @@ Ce que la révision du porteur a changé dans ce document :
 | Point | Avant | Maintenant |
 |---|---|---|
 | **R1** aucun aperçu | `read()` avec niveaux L1/L2/L3, `Visible<T>`, `Designation`, simulation à blanc à chaque levée de doigt, épreuves voilées | **Supprimés.** Nouveau module `sheet.ts` : `SheetView` ne porte que formes, encre et avertissements de lecture du dessin ; R1 garanti par le type, une propriété et un test e2e de DOM identiques ; `TemplateRef` opaque ; sons et haptique identiques avant lancer |
-| **R2** calage | cases teintées, cases limites, aperçu pendant le trait | **`snap.ts`** : bord de l’ensemble de cases sur les lignes de grille (entier, idempotent), flèche redressée, axe sur ligne de grille ; plus d’aperçu ni de cases limites ; question nouvelle sur l’encre du contour (D8) |
+| **R2** calage | cases teintées, cases limites, aperçu pendant le trait | **`snap.ts`** : bord de l’ensemble de cases sur les lignes de grille (entier, idempotent), flèche redressée, axe sur ligne de grille ; plus d’aperçu ni de cases limites ; encre du contour = périmètre calé (A34) ; axe hors contour seulement (A38) |
 | **R3** nettoyage | morphose déjà prévue | Confirmée, **sans nom ni couleur** (encre neutre unique) ; alternatives d’ambiguïté parmi les formes vues |
 | **R4** carnet libre | `notebook.ts` à pages validées, cartes, observations automatiques | **`notebook/`** bloc-notes : crayon, texte, coller une copie de tracé ; jamais lu par le moteur ; IndexedDB + export + `persist()` ; PWA (D9) contre l’effacement iOS (R13) |
 | **R5** irréversible | rembobinage gratuit, médailles sur la solution finale | **Lancer irréversible**, `Partie`/`Tentative` sans retour arrière, **Recommencer** = état initial exact ; budget cumulatif dans le solveur ; « erreur typique » par énigme ; revoir le dernier lancer (D10) ; médailles hors prototype |
@@ -883,4 +880,5 @@ Ce que la révision du porteur a changé dans ce document :
 | **R7** téléphone, adultes, *Arpenteurs* | appareils mixtes, mise en page adaptative | **Portrait 390×844 de référence**, e2e principal tactile, perfs mesurées sur téléphones, test P5 sur les téléphones des joueurs |
 | Tests | tests de masquage de la lecture, carnet par pages | Tests R1 (type, propriété, DOM), calage, irréversibilité, terrain sans effet, carnet (aller-retour, collage exact, isolation) |
 | Go/no-go | C5 bis prédiction avec lecture, C7 page confirmée | **Mesures de comportement** : glyphe trouvé utilisé à bon escient (C4), lisibilité du calage (C2), terrain spontané (C7), carnet spontané (C8), frustration mesurée par le solveur hors ligne (C9) ; vérité terrain hors jeu (C6) |
-| Estimation | 46 j (11–12 semaines seul) | **41 j (≈ 10 semaines seul, ≈ 6 à deux)** |
+| Énigmes | budgets à recalculer | pars et budgets de MAGIE § 7 (A39) en fixtures ; impasses détectées en jeu (< 1 s) ; glyphe trouvé non exigé (A36) |
+| Estimation | 46 j (11–12 semaines seul) | **42 j (≈ 10 semaines seul, ≈ 6 à deux)** |

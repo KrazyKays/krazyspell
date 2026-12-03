@@ -146,14 +146,21 @@ tant que le porteur ne dit pas autre chose.
 |---|---|---|
 | Q1 | **Univers** | **Tranché : *Les Arpenteurs*** (avec les greffes Craie et Épure d'UNIVERS.md) ; vocabulaire « tracé », « tracé-type », « mode timbre » adopté dans le texte du jeu (A16) |
 | Q2 | **Public** | **Tranché** : adultes, joueurs occasionnels à réguliers |
-| Q3 | **Exception au brief sur la lecture avant lancement** (A6 : effet « ? » pour un glyphe jamais observé, épreuves voilées facultatives) | Oui |
-| Q4 | **Encre des glyphes** (A3 : longueur canonique × palier, et non longueur réelle) | Oui |
-| Q5 | **Moyens** : environ 46 jours-développeur après arbitrages, soit 1 développeur ~11–12 semaines ou 2 développeurs ~7 semaines, plus une semaine de test utilisateur (P5 en deux séances par joueur, avec reprise) ; appareils de référence (Android milieu de gamme, iPad, ordinateur + souris) | Selon disponibilité ; acquérir les appareils avant P0 |
-| Q6 | **Données de tracés** (calibration de la reconnaissance, RGPD) | **Simplifié par Q2** : corpus d'adultes volontaires, consentement écrit, tracés anonymes ; plus de collecte auprès de mineurs |
+| Q3 | Lecture avant lancement | **Sans objet** : aucun aperçu (R1) |
+| Q4 | **Encre** | **Tranché par le conseil** : glyphes à longueur canonique × palier (A3), contour au périmètre calé (A34) |
+| Q5 | **Moyens** : environ 42 jours-développeur, soit 1 développeur ~10 semaines ou 2 développeurs ~6 semaines, plus le test utilisateur en deux séances ; appareils de référence : téléphone Android de milieu de gamme, puis iPhone | Selon disponibilité ; acquérir le téléphone de référence avant P0 |
+| Q6 | **Données de tracés** (calibration de la reconnaissance) | Adultes volontaires, consentement écrit, tracés anonymes |
 | Q7 | **Télémétrie** du test utilisateur | Locale, opt-in, export manuel ; aucune donnée envoyée à un serveur |
 | Q8 | **Sort de la 0.6** si le prototype est retenu | Archive jouable figée (`legacy/0.6/`), code retiré de `main` |
-| Q9 | **Titre du jeu** | À décider maintenant que Q1 est tranché (pistes d'UNIVERS.md : *Les Arpenteurs*, *La Minute*, *Le Canevas*) |
+| Q9 | **Titre du jeu** | Pistes d'UNIVERS.md : *Les Arpenteurs*, *La Minute*, *Le Canevas* |
 | Q10 | **Appareil principal** | **Tranché : téléphone** (§ 2 ter) |
+| Q11 | **Terrain d'entraînement : peut-on y recopier la scène en cours ?** | **Non** : on y pose des accessoires génériques à la main (PEDAGOGIE DP1). Recopier la scène serait un aperçu déguisé, contraire à R1 |
+| Q12 | **Recueil de ce qui a été dit en veillée** (sorts enseignés et ce qu'en dit le maître) | Veillées **rejouables** ; un recueil consultable seulement si les tests montrent que les joueurs occasionnels oublient les glyphes *enseignés* (PEDAGOGIE DP2) |
+| Q13 | **Aide des compagnons** quand on recommence souvent une scène (sans jamais dire le sens d'un glyphe trouvé) | Oui, réglable (PEDAGOGIE DP3) |
+
+Arbitrage de dernière minute : **A40** — pas de flèche de sens sur le Tourbillon nettoyé (demandée par
+Pédagogie) : la spirale nettoyée montre déjà son sens par sa forme, et une flèche annoncerait l'effet,
+contraire à R1 et R3.
 
 ## 4. Plan proposé
 
