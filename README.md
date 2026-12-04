@@ -15,6 +15,11 @@ tu déduis.
 3. **Laboratoire** : un bac à sable libre pour tester ses hypothèses.
 4. **Grimoire** : on associe chaque mot au sens supposé. Une page ne se scelle que si
    toutes ses cases sont justes — sans dire lesquelles clochent.
+5. **Créer ses sorts** : un sort réussi peut recevoir un nom inventé, qui s'emploie ensuite
+   comme un mot (seul ou combiné). Chaque sort nommé a un lien de partage qui l'ouvre dans
+   le laboratoire d'un autre joueur.
+6. **Examen** : trois épreuves sans démonstration, qui exigent des mots jamais enseignés
+   (à déduire par le verlan) et scellent certains mots pour forcer d'autres solutions.
 
 ## La langue
 

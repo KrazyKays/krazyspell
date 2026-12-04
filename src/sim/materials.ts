@@ -18,6 +18,8 @@ export const M = {
   CHARBON: 14,
   MAISON: 15,
   SOURCE: 16,
+  LUMIERE: 17,
+  OMBRE: 18,
 } as const;
 
 export type Mat = (typeof M)[keyof typeof M];
@@ -50,6 +52,8 @@ export const MAT_INFO: Record<Mat, MatInfo> = {
   [M.CHARBON]: { name: 'charbon', color: [44, 40, 44], grain: 10, solid: true, flammable: false },
   [M.MAISON]: { name: 'maison', color: [176, 110, 80], grain: 8, solid: true, flammable: false },
   [M.SOURCE]: { name: 'source', color: [90, 170, 240], grain: 20, solid: true, flammable: false },
+  [M.LUMIERE]: { name: 'lumière', color: [255, 248, 200], grain: 14, solid: false, flammable: false },
+  [M.OMBRE]: { name: 'ombre', color: [8, 6, 14], grain: 6, solid: false, flammable: false },
 };
 
 /** Matières que la magie ne touche jamais (décor de niveau). */

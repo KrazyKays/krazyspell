@@ -34,6 +34,8 @@ export const ESSENCE_MAT: Record<EssenceId, Mat> = {
   nuage: M.NUAGE,
   vie: M.PLANTE,
   cendre: M.CENDRE,
+  lumiere: M.LUMIERE,
+  ombre: M.OMBRE,
 };
 
 const RADIUS = [3, 5, 7];
@@ -82,6 +84,8 @@ function auxFor(world: World, m: Mat): number {
     case M.FEU: return world.fireLife();
     case M.NUAGE: return 90 + Math.floor(world.random() * 90);
     case M.GLACE: return 10;
+    case M.LUMIERE: return 500 + Math.floor(world.random() * 200);
+    case M.OMBRE: return 300 + Math.floor(world.random() * 150);
     default: return 0;
   }
 }

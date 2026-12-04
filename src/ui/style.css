@@ -134,3 +134,23 @@ canvas.sandbox.interactive { cursor: crosshair; }
   .banner { position: static; margin-top: 8px; }
   .status { font-size: 0.85rem; }
 }
+
+/* Jalon 2 : sorts nommés, partage, mots scellés */
+.tile.custom { border-color: var(--violet); color: var(--violet); }
+.tile.sealed { opacity: 0.45; text-decoration: line-through; }
+.w.sealed { background: transparent; border: 1px dashed var(--bad); color: var(--bad); text-decoration: line-through; }
+.sealed-note { margin: 0 0 8px; color: var(--muted); }
+.journal .linklike { margin-top: 4px; color: var(--violet); }
+.name-form { margin-top: 6px; }
+.name-form .row { margin: 4px 0; flex-wrap: nowrap; }
+.name-input { flex: 1; min-width: 0; font: inherit; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel-2); color: var(--text); }
+.j-note.bad { color: var(--bad); font-style: normal; }
+.j-note.named { color: var(--violet); font-style: normal; }
+.shared { margin: 0 0 12px; padding: 10px 14px; border-radius: 10px; background: var(--panel); border: 1px solid var(--violet); display: grid; gap: 6px; justify-items: start; }
+.my-spells { display: grid; gap: 10px; }
+.spell-card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+.spell-card .wc-head { flex-wrap: wrap; justify-content: flex-start; }
+.spell-card strong { color: var(--violet); }
+.spell-card .row { margin: 8px 0 6px; }
+.share-field { width: 100%; font: 0.8rem ui-monospace, monospace; padding: 5px 8px; border-radius: 7px; border: 1px solid var(--line); background: var(--panel-2); color: var(--muted); }
+a.secondary-link { background: var(--panel-2); color: var(--text); border: 1px solid var(--line); font-weight: 500; }

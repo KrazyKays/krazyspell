@@ -56,6 +56,8 @@ export interface Exercise {
   solution: SolutionStep[];
   /** Ticks maximum pour que la solution de référence réussisse (tests). */
   solveWithin: number;
+  /** Mots scellés : un sort qui les contient s'éteint. */
+  forbidden?: string[];
 }
 
 export interface Course {
@@ -67,7 +69,7 @@ export interface Course {
   /** Mots entendus pendant la démonstration. */
   teaches: string[];
   exercises: Exercise[];
-  reward?: { word: string; text: string };
+  reward?: { word: string; text: string; icon: string };
 }
 
 // --- Outils de construction --------------------------------------------------
@@ -287,6 +289,7 @@ const course2: Course = {
   reward: {
     word: 'vani',
     text: "En rangeant la salle, tu trouves un parchemin déchiré. On n'y lit qu'un mot, « vani », griffonné à côté du dessin d'une petite pousse.",
+    icon: '🌱',
   },
 };
 
@@ -381,7 +384,117 @@ const course3: Course = {
 };
 
 
-export const COURSES: Course[] = [course1, course2, course3];
+// --- Examen : sans démonstration ---------------------------------------------
+// Chaque épreuve demande un mot qui n'a jamais été enseigné : il faut l'avoir
+// déduit (verlan) ou trouvé en expérimentant.
+
+const WELL_POOL: Zone = { x0: 30, y0: 48, x1: 37, y1: 50 };
+const CROWN = { cx: 46, cy: 44 };
+const RAIN_GARDEN: Zone = { x0: 36, y0: 28, x1: 56, y1: 48 };
+
+const exam: Course = {
+  id: 'exam',
+  title: 'Examen',
+  subtitle: 'Fin de première année',
+  intro:
+    "Plus de démonstration. Tout ce qu'il te faut, tu l'as déjà entendu… ou tu peux le deviner. Certaines épreuves scellent des mots : à toi de faire sans.",
+  teaches: [],
+  demo: {
+    scene: {
+      caster: standing(20),
+      build(w) {
+        ground(w);
+        w.fillRect(60, 40, 62, 47, M.SOCLE);
+        w.set(61, 39, M.TORCHE_ALLUMEE);
+      },
+    },
+    steps: [],
+  },
+  exercises: [
+    {
+      id: 'exam1',
+      title: 'Le puits',
+      brief: "Le bassin est à sec. Fais remonter l'eau du puits jusqu'au bassin, sans en créer ni en lancer.",
+      hint: 'Projeter, c’est envoyer loin de soi. Et l’inverse ?',
+      forbidden: ['dori', 'tavé'],
+      scene: {
+        caster: standing(28),
+        build(w) {
+          ground(w);
+          dig(w, WELL_POOL.x0, WELL_POOL.y0, WELL_POOL.x1, WELL_POOL.y1);
+          dig(w, 40, GROUND, 42, 58);
+          w.fillRect(40, 51, 42, 58, M.EAU);
+        },
+      },
+      par: 10,
+      zones: [
+        { zone: WELL_POOL, label: 'bassin' },
+        { zone: { x0: 40, y0: GROUND, x1: 42, y1: 58 }, label: 'puits' },
+      ],
+      check: (w) => (w.count(M.EAU, WELL_POOL) >= 12 ? 'win' : null),
+      solution: [{ words: 'véta sélu pila pila pila', target: [41, 55] }],
+      solveWithin: 900,
+    },
+    {
+      id: 'exam2',
+      title: 'La couronne',
+      brief: 'Fais pousser une couronne de verdure autour de la statue — sans rien toucher à l’intérieur.',
+      hint: 'Une boule, c’est plein. Il te faudrait… le contraire.',
+      scene: {
+        caster: standing(32),
+        build(w) {
+          ground(w);
+          w.fillRect(45, 43, 47, 47, M.SOCLE);
+          w.set(46, 42, M.SOCLE);
+        },
+      },
+      par: 6,
+      check(w) {
+        let ring = 0;
+        for (let y = CROWN.cy - 7; y <= CROWN.cy + 7; y++)
+          for (let x = CROWN.cx - 7; x <= CROWN.cx + 7; x++) {
+            if (w.get(x, y) === M.AIR || w.get(x, y) === M.SOCLE) continue;
+            const d = Math.hypot(x - CROWN.cx, y - CROWN.cy);
+            if (d < 2.6) return 'fail';
+            if (d <= 5.6 && w.get(x, y) === M.PLANTE) ring++;
+          }
+        return ring >= 14 ? 'win' : null;
+      },
+      failText: "L'intérieur de la couronne doit rester libre autour de la statue.",
+      solution: [{ words: 'dori vani lapi', target: [CROWN.cx, CROWN.cy] }],
+      solveWithin: 30,
+    },
+    {
+      id: 'exam3',
+      title: 'La pluie',
+      brief: 'Les jeunes pousses, là-bas, ont soif. Fais-les grandir — mais le mot de l’eau est scellé.',
+      hint: 'Ce qui tombe du ciel n’est pas toujours de l’eau… au départ.',
+      forbidden: ['sélu', 'lusé'],
+      scene: {
+        caster: standing(20),
+        build(w) {
+          ground(w);
+          dig(w, 38, GROUND, 54, GROUND);
+          w.fillRect(38, GROUND, 54, GROUND, M.PLANTE);
+          w.set(37, GROUND - 1, M.SOCLE);
+          w.set(55, GROUND - 1, M.SOCLE);
+        },
+      },
+      par: 10,
+      zones: [{ zone: RAIN_GARDEN, label: 'pousses' }],
+      check: (w) => (w.count(M.PLANTE, RAIN_GARDEN) >= 30 ? 'win' : null),
+      solution: [{ words: 'tavé mika pila pila', target: [46, 34] }],
+      solveWithin: 3000,
+    },
+  ],
+  reward: {
+    word: 'lumi',
+    text: "Le jury te remet ton diplôme de première année. Au dos, quelqu'un a écrit à la main : « lumi — pour la deuxième année ». Le mot semble briller faiblement.",
+    icon: '🎓',
+  },
+};
+
+export const COURSES: Course[] = [course1, course2, course3, exam];
 
 export const LAB: Scene = {
   caster: standing(50),

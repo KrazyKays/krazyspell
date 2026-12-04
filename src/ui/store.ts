@@ -16,12 +16,14 @@ export interface Progress {
   done: Record<string, { star: boolean; syllables: number }>;
   demosSeen: string[];
   rewards: string[];
+  /** Sorts inventés : nom (normalisé) → incantation complète. */
+  spells: Record<string, string>;
 }
 
 const KEY = 'krazyspell.v1';
 
 function empty(): Progress {
-  return { known: {}, order: [], notes: {}, grimoire: {}, validated: [], done: {}, demosSeen: [], rewards: [] };
+  return { known: {}, order: [], notes: {}, grimoire: {}, validated: [], done: {}, demosSeen: [], rewards: [], spells: {} };
 }
 
 function load(): Progress {
@@ -57,6 +59,12 @@ export function learn(text: string, source: WordSource): boolean {
   progress.order.push(w.text);
   save();
   return true;
+}
+
+/** Lien qui ouvre le laboratoire avec un sort partagé. */
+export function shareLink(name: string, incantation: string): string {
+  const q = new URLSearchParams({ n: name, s: incantation });
+  return `${location.origin}${location.pathname}#/labo?${q.toString()}`;
 }
 
 export function knownWords(): string[] {

@@ -6,6 +6,8 @@ import { h, toast } from './dom';
 import { SandboxView } from './sandbox';
 import { spellPanel } from './spellPanel';
 import { learn, progress, save } from './store';
+import { checkSpellName } from '../lang/spell';
+import { normalize } from '../lang/lexicon';
 
 export function courseDone(c: Course): boolean {
   return c.exercises.every((e) => progress.done[e.id]);
@@ -95,8 +97,10 @@ export function courseScreen(course: Course): HTMLElement {
     }
     caption.replaceChildren(
       h('span', { class: 'prof', text: 'Professeur : ' }),
-      '« À toi, maintenant. »',
-      h('div', { class: 'learned' }, 'Mots entendus : ', ...course.teaches.map((w) => h('span', { class: 'w', text: w }))),
+      course.demo.steps.length ? '« À toi, maintenant. »' : `« ${course.intro} »`,
+      ...(course.teaches.length
+        ? [h('div', { class: 'learned' }, 'Mots entendus : ', ...course.teaches.map((w) => h('span', { class: 'w', text: w })))]
+        : []),
     );
     if (fresh.length) toast(`${fresh.length} mots ajoutés à ton grimoire`, 'gold');
     renderExercises();
@@ -146,12 +150,15 @@ export function exerciseScreen(course: Course, ex: Exercise, index: number): HTM
   const view = new SandboxView(run, { actor: 'eleve', interactive: true, zones: ex.zones });
   const status = h('div', { class: 'status' });
   const banner = h('div', { class: 'banner hidden' });
-  const panel = spellPanel((text) => {
-    if (run.verdict !== null) return null;
-    const rec = run.cast(text, view.target);
-    view.flash(rec.result);
-    return rec;
-  });
+  const panel = spellPanel(
+    (text) => {
+      if (run.verdict !== null) return null;
+      const rec = run.cast(text, view.target, progress.spells);
+      view.flash(rec.result);
+      return rec;
+    },
+    { sealed: ex.forbidden },
+  );
 
   let shown = false;
   const restart = () => {
@@ -196,7 +203,7 @@ export function exerciseScreen(course: Course, ex: Exercise, index: number): HTM
       learn(course.reward.word, 'parchemin');
       save();
       panel.refreshTiles();
-      showParchment(course.reward.text);
+      showParchment(course.reward.text, course.reward.icon);
     }
   };
   const onFail = () => {
@@ -208,6 +215,9 @@ export function exerciseScreen(course: Course, ex: Exercise, index: number): HTM
     );
   };
 
+  const sealedNote = ex.forbidden?.length
+    ? h('p', { class: 'sealed-note' }, 'Mots scellés : ', ...ex.forbidden.map((w) => h('span', { class: 'w sealed', text: w })))
+    : null;
   const hint = ex.hint
     ? h('details', { class: 'hint' }, h('summary', { text: 'Un indice ?' }), h('p', { text: ex.hint }))
     : null;
@@ -219,6 +229,7 @@ export function exerciseScreen(course: Course, ex: Exercise, index: number): HTM
     h('a', { class: 'back', href: `#/cours/${course.id}`, text: `← ${course.title} — ${course.subtitle}` }),
     h('h2', { text: ex.title }),
     h('p', { class: 'brief', text: ex.brief }),
+    sealedNote,
     hint,
     h('div', { class: 'stage' }, view.el, status, banner),
     h('div', { class: 'row' }, h('button', { class: 'secondary', text: '↻ Recommencer', onclick: restart }), h('span', { class: 'muted small', text: `Élégance : ${ex.par} syllabes au plus` })),
@@ -226,25 +237,26 @@ export function exerciseScreen(course: Course, ex: Exercise, index: number): HTM
   );
 }
 
-function showParchment(text: string): void {
+function showParchment(text: string, icon: string): void {
   const dlg = h(
     'div',
     { class: 'modal' },
-    h('div', { class: 'parchment' }, h('h3', { text: 'Un parchemin' }), h('p', { text: text }), h('div', { class: 'sprout', text: '🌱' }), h('button', { text: 'Le ranger dans le grimoire', onclick: () => dlg.remove() })),
+    h('div', { class: 'parchment' }, h('h3', { text: 'Un parchemin' }), h('p', { text: text }), h('div', { class: 'sprout', text: icon }), h('button', { text: 'Le ranger dans le grimoire', onclick: () => dlg.remove() })),
   );
   document.body.append(dlg);
 }
 
 // --- Laboratoire -----------------------------------------------------------------
 
-export function labScreen(): HTMLElement {
+export function labScreen(shared?: { name: string; incantation: string }): HTMLElement {
   let run = new Run(LAB, undefined, Date.now() & 0xffff);
   const view = new SandboxView(run, { actor: 'eleve', interactive: true });
   const panel = spellPanel((text) => {
-    const rec = run.cast(text, view.target);
+    const rec = run.cast(text, view.target, progress.spells);
     view.flash(rec.result);
     return rec;
   });
+  const sharedBox = shared ? sharedSpellBox(shared, panel) : null;
   const reset = () => {
     run = new Run(LAB, undefined, Date.now() & 0xffff);
     view.setRun(run);
@@ -254,9 +266,41 @@ export function labScreen(): HTMLElement {
     'div',
     { class: 'lab' },
     h('h2', { text: 'Laboratoire' }),
-    h('p', { class: 'lede', text: 'Un bac à sable pour tester tes hypothèses. Rien à réussir ici : essaie, observe, note.' }),
+    h('p', { class: 'lede', text: 'Un bac à sable pour tester tes hypothèses. Rien à réussir ici : essaie, observe, note. Quand un sort te plaît, donne-lui un nom.' }),
+    sharedBox,
     view.el,
     h('div', { class: 'row' }, h('button', { class: 'secondary', text: '↻ Remettre en ordre', onclick: reset })),
     panel.el,
   );
+}
+
+/** Encart d'un sort reçu par lien : on peut l'essayer et l'adopter. */
+function sharedSpellBox(shared: { name: string; incantation: string }, panel: { setText(t: string): void; refreshTiles(): void }): HTMLElement {
+  const name = normalize(shared.name);
+  panel.setText(shared.incantation);
+  const already = progress.spells[name] === shared.incantation;
+  const error = already ? null : checkSpellName(name, progress.spells);
+  const box = h(
+    'div',
+    { class: 'shared' },
+    h('div', {}, 'Sort partagé : ', h('strong', { text: `✦ ${name}` }), ' = ', h('span', { class: 'w', text: shared.incantation })),
+    h('div', { class: 'muted small', text: 'Il est prêt à être lancé ci-dessous : vise, puis Entrée.' }),
+  );
+  if (already) box.append(h('div', { class: 'muted small', text: 'Il est déjà dans ton grimoire.' }));
+  else if (error) box.append(h('div', { class: 'muted small', text: `Impossible de l’adopter sous ce nom : ${error}` }));
+  else
+    box.append(
+      h('button', {
+        class: 'secondary',
+        text: 'L’ajouter à mes sorts',
+        onclick: (e: MouseEvent) => {
+          progress.spells[name] = shared.incantation;
+          save();
+          panel.refreshTiles();
+          toast(`« ${name} » rejoint ton grimoire`, 'gold');
+          (e.currentTarget as HTMLElement).remove();
+        },
+      }),
+    );
+  return box;
 }

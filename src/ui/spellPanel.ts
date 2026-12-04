@@ -1,19 +1,27 @@
 // Composition et lancement des sorts : saisie libre au clavier ou tuiles de mots.
+// Un sort réussi peut recevoir un nom : le nom devient alors un mot du joueur.
 
-import { lookup } from '../lang/lexicon';
-import { describeMishap } from '../lang/spell';
+import { lookup, normalize } from '../lang/lexicon';
+import { canonicalText, checkSpellName, describeMishap, nameable } from '../lang/spell';
 import type { CastRecord } from '../game/run';
 import { h, toast } from './dom';
-import { knownWords, learn, progress } from './store';
+import { knownWords, learn, progress, save } from './store';
 import { meaningLabel } from './grimoire';
 
 export interface SpellPanel {
   el: HTMLElement;
   refreshTiles(): void;
   setEnabled(on: boolean): void;
+  setText(text: string): void;
 }
 
-export function spellPanel(onCast: (text: string) => CastRecord | null): SpellPanel {
+export interface SpellPanelOptions {
+  /** Mots scellés (épreuve) : affichés mais barrés. */
+  sealed?: string[];
+}
+
+export function spellPanel(onCast: (text: string) => CastRecord | null, opts: SpellPanelOptions = {}): SpellPanel {
+  const sealed = opts.sealed ?? [];
   const input = h('input', {
     class: 'incantation',
     type: 'text',
@@ -27,6 +35,11 @@ export function spellPanel(onCast: (text: string) => CastRecord | null): SpellPa
   const tiles = h('div', { class: 'tiles' });
   const journal = h('ol', { class: 'journal' });
 
+  const append = (text: string) => {
+    input.value = (input.value.trim() + ' ' + text).trim() + ' ';
+    input.focus();
+  };
+
   const doCast = () => {
     const text = input.value.trim();
     const rec = onCast(text);
@@ -37,6 +50,38 @@ export function spellPanel(onCast: (text: string) => CastRecord | null): SpellPa
     if (fresh.length) refreshTiles();
     addJournal(rec, fresh);
     input.select();
+  };
+
+  const nameForm = (rec: CastRecord, li: HTMLElement, btn: HTMLButtonElement) => {
+    btn.remove();
+    const incantation = canonicalText(rec.spell);
+    const field = h('input', { class: 'name-input', type: 'text', placeholder: 'flambo, gelix…', maxlength: 12, 'aria-label': 'Nom du sort' });
+    const err = h('div', { class: 'j-note bad' });
+    const submit = () => {
+      const error = checkSpellName(field.value, progress.spells);
+      if (error) {
+        err.textContent = error;
+        return;
+      }
+      const name = normalize(field.value);
+      progress.spells[name] = incantation;
+      save();
+      form.replaceWith(h('div', { class: 'j-note named', text: `✦ Sort « ${name} » ajouté à ton grimoire.` }));
+      toast(`Tu as créé le sort « ${name} »`, 'gold');
+      refreshTiles();
+    };
+    field.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') submit();
+    });
+    const form = h(
+      'div',
+      { class: 'name-form' },
+      h('span', { class: 'muted small', text: `Nommer « ${incantation} » :` }),
+      h('div', { class: 'row' }, field, h('button', { class: 'secondary', text: 'Créer', onclick: submit })),
+      err,
+    );
+    li.append(form);
+    field.focus();
   };
 
   const addJournal = (rec: CastRecord, fresh: string[]) => {
@@ -55,6 +100,12 @@ export function spellPanel(onCast: (text: string) => CastRecord | null): SpellPa
       h('span', { class: 'syll', text: `${rec.spell.syllables} syl.` }),
       ...notes.map((n) => h('div', { class: 'j-note', text: n })),
     );
+    const named = Object.entries(progress.spells).find(([, inc]) => inc === canonicalText(rec.spell));
+    if (nameable(rec.spell) && rec.result.notes.length === 0 && !named) {
+      const btn = h('button', { class: 'linklike small', text: '✦ Donner un nom à ce sort' });
+      btn.addEventListener('click', () => nameForm(rec, li, btn));
+      li.append(btn);
+    }
     journal.prepend(li);
     while (journal.children.length > 12) journal.lastChild?.remove();
   };
@@ -65,18 +116,19 @@ export function spellPanel(onCast: (text: string) => CastRecord | null): SpellPa
     if (words.length === 0) tiles.append(h('span', { class: 'muted', text: 'Aucun mot connu pour l’instant.' }));
     for (const text of words) {
       const w = lookup(text)!;
-      const label = progress.validated.length ? meaningLabel(w) : undefined;
+      const label = meaningLabel(w);
+      const isSealed = sealed.includes(text);
       tiles.append(
         h('button', {
-          class: `tile ${progress.known[text] === 'decouvert' ? 'found' : ''}`,
+          class: `tile ${progress.known[text] === 'decouvert' ? 'found' : ''} ${isSealed ? 'sealed' : ''}`,
           text,
-          title: label ? `${text} — ${label}` : `${text} (sens à découvrir)`,
-          onclick: () => {
-            input.value = (input.value.trim() + ' ' + text).trim() + ' ';
-            input.focus();
-          },
+          title: isSealed ? `${text} — scellé pour cette épreuve` : label ? `${text} — ${label}` : `${text} (sens à découvrir)`,
+          onclick: () => append(text),
         }),
       );
+    }
+    for (const [name, inc] of Object.entries(progress.spells)) {
+      tiles.append(h('button', { class: 'tile custom', text: `✦ ${name}`, title: inc, onclick: () => append(name) }));
     }
     tiles.append(
       h('button', {
@@ -123,6 +175,9 @@ export function spellPanel(onCast: (text: string) => CastRecord | null): SpellPa
     setEnabled(on) {
       input.disabled = !on;
       castBtn.disabled = !on;
+    },
+    setText(text) {
+      input.value = text;
     },
   };
 }

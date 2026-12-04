@@ -3,7 +3,7 @@
 
 import { lookup, type Word } from '../lang/lexicon';
 import { h, toast } from './dom';
-import { knownWords, progress, save } from './store';
+import { knownWords, progress, save, shareLink } from './store';
 
 interface Slot {
   meaning: Word['meaning'];
@@ -35,6 +35,14 @@ export const PAGES: Page[] = [
       { meaning: 'nuage', icon: '☁️', label: 'nuage' },
       { meaning: 'vie', icon: '🌱', label: 'plante' },
       { meaning: 'cendre', icon: '⚱️', label: 'cendre' },
+    ],
+  },
+  {
+    id: 'essences-3',
+    title: 'Essences — III',
+    slots: [
+      { meaning: 'lumiere', icon: '☀️', label: 'lumière' },
+      { meaning: 'ombre', icon: '🌑', label: 'ombre' },
     ],
   },
   {
@@ -142,6 +150,59 @@ export function grimoireScreen(): HTMLElement {
       );
     }
     root.append(list);
+
+    root.append(
+      h('h2', { text: 'Mes sorts' }),
+      h('p', {
+        class: 'lede',
+        text: "Les sorts que tu as inventés. Leur nom s'emploie comme un mot : seul, ou avec d'autres mots (« flambo pila »). Dans les épreuves, ils comptent toutes leurs syllabes.",
+      }),
+    );
+    const spells = Object.entries(progress.spells);
+    if (spells.length === 0)
+      root.append(h('p', { class: 'muted', text: 'Aucun pour l’instant. Dans le journal, après un sort réussi, choisis « Donner un nom à ce sort ».' }));
+    const sl = h('div', { class: 'my-spells' });
+    for (const [name, inc] of spells) {
+      const link = shareLink(name, inc);
+      const linkField = h('input', { class: 'share-field', type: 'text', readonly: true, value: link, 'aria-label': 'Lien de partage' });
+      sl.append(
+        h(
+          'div',
+          { class: 'spell-card' },
+          h('div', { class: 'wc-head' }, h('strong', { text: `✦ ${name}` }), h('span', { class: 'w', text: inc })),
+          h(
+            'div',
+            { class: 'row' },
+            h('button', {
+              class: 'secondary',
+              text: 'Copier le lien',
+              onclick: async () => {
+                try {
+                  await navigator.clipboard.writeText(link);
+                  toast('Lien copié : envoie-le à un autre apprenti !', 'gold');
+                } catch {
+                  linkField.select();
+                  toast('Sélectionne et copie le lien ci-dessous.');
+                }
+              },
+            }),
+            h('a', { class: 'button secondary-link', href: link.slice(link.indexOf('#')), text: 'Essayer au labo' }),
+            h('button', {
+              class: 'linklike',
+              text: 'Oublier',
+              onclick: () => {
+                if (!confirm(`Oublier le sort « ${name} » ?`)) return;
+                delete progress.spells[name];
+                save();
+                render();
+              },
+            }),
+          ),
+          linkField,
+        ),
+      );
+    }
+    root.append(sl);
   };
 
   const checkPage = (page: Page, card: HTMLElement) => {

@@ -11,7 +11,8 @@ export type EssenceId =
   | 'feu' | 'glace'
   | 'eau' | 'sable'
   | 'pierre' | 'nuage'
-  | 'vie' | 'cendre';
+  | 'vie' | 'cendre'
+  | 'lumiere' | 'ombre';
 export type FormeId = 'boule' | 'anneau' | 'mur' | 'sol';
 export type LienId = 'vers';
 
@@ -41,6 +42,7 @@ const BASE: BaseWord[] = [
   { syllables: ['sé', 'lu'], category: 'essence', meaning: 'eau', opposite: 'sable' },
   { syllables: ['ka', 'mi'], category: 'essence', meaning: 'pierre', opposite: 'nuage' },
   { syllables: ['va', 'ni'], category: 'essence', meaning: 'vie', opposite: 'cendre' },
+  { syllables: ['lu', 'mi'], category: 'essence', meaning: 'lumiere', opposite: 'ombre' },
   { syllables: ['pi', 'la'], category: 'forme', meaning: 'boule', opposite: 'anneau' },
   { syllables: ['sté', 'la'], category: 'forme', meaning: 'mur', opposite: 'sol' },
   { syllables: ['mo'], category: 'lien', meaning: 'vers' },

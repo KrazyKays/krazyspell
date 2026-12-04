@@ -154,8 +154,8 @@ export class World {
         }
         this.setAux(x, y, life);
         const roll = r();
-        const tx = roll < 0.3 ? x - 1 : roll < 0.6 ? x + 1 : x;
-        const ty = r() < 0.25 ? y - 1 : y;
+        const tx = roll < 0.15 ? x - 1 : roll < 0.3 ? x + 1 : x;
+        const ty = r() < 0.1 ? y - 1 : y;
         if ((tx !== x || ty !== y) && this.isEmpty(tx, ty)) this.swap(x, y, tx, ty);
         return;
       }
@@ -172,8 +172,37 @@ export class World {
         }
         return;
       }
+      case M.LUMIERE: {
+        const life = this.getAux(x, y) - 1;
+        if (life <= 0) return this.set(x, y, M.AIR);
+        this.setAux(x, y, life);
+        return;
+      }
+      case M.OMBRE: {
+        // L'ombre étouffe ce qui brille ou brûle à son contact.
+        const life = this.getAux(x, y) - 1;
+        if (life <= 0) return this.set(x, y, M.AIR);
+        this.setAux(x, y, life);
+        for (const [nx, ny] of this.neighbors4(x, y)) {
+          const n = this.get(nx, ny);
+          if (n === M.FEU || n === M.LUMIERE) this.set(nx, ny, M.AIR);
+          else if (n === M.TORCHE_ALLUMEE) this.set(nx, ny, M.TORCHE);
+          else if (n === M.BRASIER && r() < 0.05) this.set(nx, ny, M.CHARBON);
+        }
+        if (r() < 0.05) {
+          const d = r() < 0.5 ? -1 : 1;
+          if (this.isEmpty(x + d, y)) this.swap(x, y, x + d, y);
+        }
+        return;
+      }
       case M.PLANTE: {
         if (r() > 0.02) return;
+        // Une plante « boit » la lumière qui la touche : elle pousse à sa place.
+        for (const [nx, ny] of this.neighbors4(x, y)) {
+          if (this.get(nx, ny) !== M.LUMIERE) continue;
+          this.set(nx, ny, M.PLANTE);
+          return;
+        }
         // Une plante qui touche l'eau la boit et pousse.
         for (const [nx, ny] of this.neighbors4(x, y)) {
           if (this.get(nx, ny) !== M.EAU) continue;

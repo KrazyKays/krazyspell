@@ -48,7 +48,7 @@ describe('exercices', () => {
 
 describe('démonstrations', () => {
   it('chaque démonstration modifie visiblement la scène', () => {
-    for (const course of COURSES) {
+    for (const course of COURSES.filter((c) => c.demo.steps.length > 0)) {
       const run = new Run(course.demo.scene);
       const before = run.world.mat.slice();
       for (const step of course.demo.steps) {
@@ -62,7 +62,41 @@ describe('démonstrations', () => {
   });
 });
 
+describe('mots scellés', () => {
+  it('un mot scellé éteint le sort', () => {
+    const ex = COURSES.find((c) => c.id === 'exam')!.exercises[0]!;
+    const run = new Run(ex.scene, ex);
+    const before = run.world.mat.slice();
+    const r = run.cast('dori sélu pila', [33, 44]);
+    expect(r.spell.mishaps).toContainEqual({ kind: 'interdit', word: 'dori' });
+    expect(run.world.mat).toEqual(before);
+  });
+  it('la pluie ne se gagne pas en lançant de l’eau', () => {
+    const ex = COURSES.find((c) => c.id === 'exam')!.exercises[2]!;
+    const run = new Run(ex.scene, ex);
+    play(run, [{ words: 'tavé sélu pila pila', target: [46, 40] }], ex.solveWithin);
+    expect(run.verdict).toBeNull();
+  });
+  it('une boule ne fait pas une couronne', () => {
+    const ex = COURSES.find((c) => c.id === 'exam')!.exercises[1]!;
+    const run = new Run(ex.scene, ex);
+    play(run, [{ words: 'dori vani pila pila', target: [46, 44] }], 30);
+    expect(run.verdict).toBe('fail');
+  });
+});
+
 describe('simulation', () => {
+  it('la lumière fait pousser les plantes, l’ombre éteint les torches', () => {
+    const ex = COURSES.find((c) => c.id === 'exam')!.exercises[2]!;
+    const run = new Run(ex.scene, ex);
+    play(run, [{ words: 'tavé lumi lasté lasté', target: [46, 46] }], ex.solveWithin);
+    expect(run.verdict).toBe('win');
+    const lab = new Run(LAB);
+    lab.cast('tavé milu pila', [90, 37]);
+    for (let t = 0; t < 200; t++) lab.step();
+    expect(lab.world.count(M.TORCHE)).toBe(1);
+  });
+
   it('le feu brûle le bois et laisse de la cendre', () => {
     const run = new Run(LAB);
     run.cast('dori vora pila', [36, 41]);

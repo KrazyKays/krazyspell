@@ -51,9 +51,42 @@ try {
   await page.getByText('Nouveau mot découvert').first().waitFor({ timeout: 5000 });
   if (shots) await page.waitForTimeout(600), await page.screenshot({ path: `${shots}/labo.png` });
 
+  // Créer un sort : le nommer depuis le journal, puis le relancer par son nom.
+  await page.getByText('Donner un nom à ce sort').first().click();
+  await page.locator('.name-input').fill('gelix');
+  await page.keyboard.press('Enter');
+  await page.getByText('Sort « gelix » ajouté').waitFor();
+  await page.locator('.incantation').fill('gelix');
+  await page.keyboard.press('Enter');
+  await page.locator('.journal li').first().getByText('ravo').waitFor();
+
   await page.goto(base + '#/grimoire');
   await page.getByText('Mes mots').waitFor();
+  await page.getByText('✦ gelix').waitFor();
   if (shots) await page.screenshot({ path: `${shots}/grimoire.png`, fullPage: true });
+
+  // Un lien partagé ouvert par un autre joueur (navigateur vierge).
+  const link = await page.locator('.share-field').first().inputValue();
+  const other = await browser.newPage({ viewport: { width: 900, height: 1000 } });
+  await other.goto(link.replace(/^https?:\/\/[^/]+\//, base));
+  await other.getByText('Sort partagé').waitFor();
+  await other.getByText('L’ajouter à mes sorts').click();
+  await other.locator('.tile.custom').getByText('gelix').waitFor();
+  if (shots) await other.screenshot({ path: `${shots}/partage.png` });
+
+  // L'examen : un mot scellé éteint le sort.
+  await page.evaluate(() => {
+    const p = JSON.parse(localStorage.getItem('krazyspell.v1'));
+    for (const id of ['c1e1', 'c1e2', 'c1e3', 'c2e1', 'c2e2', 'c2e3', 'c3e1', 'c3e2', 'c3e3']) p.done[id] = { star: false, syllables: 99 };
+    localStorage.setItem('krazyspell.v1', JSON.stringify(p));
+  });
+  await page.goto(base + '#/ex/exam1');
+  await page.reload();
+  await page.getByText('Mots scellés').waitFor();
+  await page.locator('.incantation').fill('dori sélu pila');
+  await page.keyboard.press('Enter');
+  await page.getByText('est scellé pour cette épreuve').waitFor();
+  if (shots) await page.screenshot({ path: `${shots}/examen.png` });
 } catch (e) {
   await fail(e.message);
 }

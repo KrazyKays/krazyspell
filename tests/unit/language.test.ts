@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { LEXICON, lookup } from '../../src/lang/lexicon';
-import { analyze } from '../../src/lang/spell';
+import { analyze, canonicalText, checkSpellName, nameable } from '../../src/lang/spell';
 
 describe('lexique', () => {
   it('dérive les formes verlan par inversion des syllabes', () => {
@@ -57,5 +57,32 @@ describe('analyse des sorts', () => {
     const s = analyze('ménu sélu pila');
     expect(s.fizzle).toBe(true);
     expect(s.mishaps).toContainEqual({ kind: 'sansDestination' });
+  });
+});
+
+describe('sorts nommés', () => {
+  it('développe un nom inventé en son incantation', () => {
+    const custom = { flambo: 'tavé vora pila pila' };
+    const s = analyze('flambo', custom);
+    expect(s).toMatchObject({ verb: 'projeter', essence: 'feu', magnitude: 2 });
+    expect(s.syllables).toBe(8);
+  });
+  it('compose un nom avec d’autres mots', () => {
+    const s = analyze('flambo pila', { flambo: 'tavé vora pila pila' });
+    expect(s.magnitude).toBe(3);
+  });
+  it('refuse les noms invalides', () => {
+    expect(checkSpellName('vora', {})).toMatch(/existe/);
+    expect(checkSpellName('ravo', {})).toMatch(/existe/);
+    expect(checkSpellName('a b', {})).not.toBeNull();
+    expect(checkSpellName('flambo', { flambo: 'x' })).toMatch(/déjà/);
+    expect(checkSpellName('Flambo', {})).toBeNull();
+  });
+  it('forme canonique et sorts nommables', () => {
+    const s = analyze('dori-vora pila ×2 pila');
+    expect(canonicalText(s)).toBe('dori vora pila pila');
+    expect(nameable(analyze('dori vora pila'))).toBe(true);
+    expect(nameable(analyze('vora pila'))).toBe(false);
+    expect(nameable(analyze('dori blop vora'))).toBe(false);
   });
 });

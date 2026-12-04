@@ -21,7 +21,7 @@ app.append(
   h(
     'footer',
     {},
-    h('span', { text: 'Premier jalon · v0.1.0' }),
+    h('span', { text: 'Jalon 2 · v0.2.0' }),
     h('button', {
       class: 'linklike',
       text: 'Effacer ma progression',
@@ -36,11 +36,14 @@ app.append(
 );
 
 function route(): void {
-  const parts = location.hash.replace(/^#\/?/, '').split('/');
+  const [path, query] = location.hash.replace(/^#\/?/, '').split('?');
+  const parts = (path ?? '').split('/');
+  const params = new URLSearchParams(query ?? '');
   let screen: HTMLElement;
   let tab = 'cours';
   if (parts[0] === 'labo') {
-    screen = labScreen();
+    const s = params.get('s');
+    screen = labScreen(s ? { name: params.get('n') ?? 'sort', incantation: s } : undefined);
     tab = 'labo';
   } else if (parts[0] === 'grimoire') {
     screen = grimoireScreen();

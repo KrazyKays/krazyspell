@@ -1,7 +1,7 @@
 {
   "name": "krazyspell",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Krazyspell — apprendre une langue magique en la pratiquant, puis lancer et inventer des sorts.",
   "type": "module",
   "scripts": {

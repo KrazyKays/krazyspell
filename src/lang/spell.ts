@@ -25,7 +25,8 @@ export type Mishap =
   | { kind: 'lienInutile' }
   | { kind: 'essenceEnTrop' }
   | { kind: 'formeEnTrop' }
-  | { kind: 'instable' };
+  | { kind: 'instable' }
+  | { kind: 'interdit'; word: string };
 
 export interface Spell {
   verb?: VerbId;
@@ -55,8 +56,18 @@ function estimateSyllables(raw: string): number {
   return Math.max(1, groups ? groups.length : 1);
 }
 
-export function tokenize(text: string): Token[] {
-  const raws = text.split(/[\s,;.\-–—!?]+/).filter((s) => s.length > 0);
+/** Sorts nommés par le joueur : nom normalisé → incantation complète. */
+export type CustomSpells = Record<string, string>;
+
+function splitWords(text: string): string[] {
+  return text.split(/[\s,;.\-–—!?]+/).filter((s) => s.length > 0);
+}
+
+export function tokenize(text: string, custom: CustomSpells = {}): Token[] {
+  const raws = splitWords(text).flatMap((raw) => {
+    const expansion = custom[normalize(raw)];
+    return expansion && !lookup(raw) ? splitWords(expansion) : [raw];
+  });
   const tokens: Token[] = [];
   for (const raw of raws) {
     const word = lookup(raw);
@@ -76,8 +87,8 @@ export function countSyllables(tokens: Token[]): number {
   return n;
 }
 
-export function analyze(text: string): Spell {
-  const tokens = tokenize(text);
+export function analyze(text: string, custom: CustomSpells = {}): Spell {
+  const tokens = tokenize(text, custom);
   const spell: Spell = {
     magnitude: 1,
     backfire: false,
@@ -192,5 +203,31 @@ export function describeMishap(m: Mishap): string {
     case 'essenceEnTrop': return "Une matière en trop n'a pas trouvé sa place : elle s'échappe à tes pieds.";
     case 'formeEnTrop': return "Le sort hésite entre plusieurs contours et n'en garde qu'un.";
     case 'instable': return 'Trop de répétitions : la magie déborde et explose !';
+    case 'interdit': return `« ${m.word} » est scellé pour cette épreuve : le sort s'éteint.`;
   }
+}
+
+/** Réécrit un sort sous sa forme canonique (« pila pila » au lieu de « pila ×2 »). */
+export function canonicalText(spell: Spell): string {
+  return spell.tokens
+    .filter((t) => t.word)
+    .flatMap((t) => Array<string>(t.count).fill(t.word!.text))
+    .join(' ');
+}
+
+/** Un sort peut-il recevoir un nom ? Il doit être complet et sans mot inconnu. */
+export function nameable(spell: Spell): boolean {
+  return !spell.fizzle && !spell.unstable && spell.tokens.every((t) => t.word);
+}
+
+/**
+ * Vérifie un nom de sort inventé. Renvoie un message d'erreur, ou null si le nom est valable.
+ * Un nom ne peut pas être un mot de la langue (ni son verlan).
+ */
+export function checkSpellName(name: string, existing: CustomSpells): string | null {
+  const n = normalize(name);
+  if (!/^[a-z]{2,12}$/.test(n)) return 'Un nom de sort : de 2 à 12 lettres, sans espace.';
+  if (lookup(n)) return 'Ce mot existe déjà dans la langue.';
+  if (existing[n]) return 'Tu as déjà un sort de ce nom.';
+  return null;
 }
