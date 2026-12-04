@@ -13,8 +13,8 @@ tu déduis.
    avec les mots connus. Plusieurs solutions possibles ; une étoile récompense les sorts
    les plus courts (en syllabes).
 3. **Laboratoire** : un bac à sable libre pour tester ses hypothèses.
-4. **Grimoire** : on associe chaque mot au sens supposé. Une page ne se scelle que si
-   toutes ses cases sont justes — sans dire lesquelles clochent.
+4. **Grimoire** : on note ce qu'on pense de chaque mot. Les notes s'affichent en infobulle
+   au survol du mot, partout dans le jeu (tuiles, journal, démonstrations…).
 5. **Créer ses sorts** : un sort réussi peut recevoir un nom inventé, qui s'emploie ensuite
    comme un mot (seul ou combiné). Chaque sort nommé a un lien de partage qui l'ouvre dans
    le laboratoire d'un autre joueur.

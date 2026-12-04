@@ -10,9 +10,6 @@ export interface Progress {
   /** Ordre d'apparition des mots. */
   order: string[];
   notes: Record<string, string>;
-  /** Grimoire : sens (case) → mot proposé. */
-  grimoire: Record<string, string>;
-  validated: string[];
   done: Record<string, { star: boolean; syllables: number }>;
   demosSeen: string[];
   rewards: string[];
@@ -23,7 +20,7 @@ export interface Progress {
 const KEY = 'krazyspell.v1';
 
 function empty(): Progress {
-  return { known: {}, order: [], notes: {}, grimoire: {}, validated: [], done: {}, demosSeen: [], rewards: [], spells: {} };
+  return { known: {}, order: [], notes: {}, done: {}, demosSeen: [], rewards: [], spells: {} };
 }
 
 function load(): Progress {

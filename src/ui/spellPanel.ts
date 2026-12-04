@@ -6,7 +6,6 @@ import { canonicalText, checkSpellName, describeMishap, nameable } from '../lang
 import type { CastRecord } from '../game/run';
 import { h, toast } from './dom';
 import { knownWords, learn, progress, save } from './store';
-import { meaningLabel } from './grimoire';
 
 export interface SpellPanel {
   el: HTMLElement;
@@ -90,7 +89,7 @@ export function spellPanel(onCast: (text: string) => CastRecord | null, opts: Sp
     for (const t of rec.spell.tokens) {
       const label = t.word ? t.word.text : t.raw;
       const cls = !t.word ? 'w unknown' : fresh.includes(t.word.text) ? 'w fresh' : 'w';
-      words.append(h('span', { class: cls, text: t.count > 1 ? `${label} ×${t.count}` : label }));
+      words.append(h('span', { class: cls, text: t.count > 1 ? `${label} ×${t.count}` : label, 'data-word': t.word?.text }));
     }
     const notes = [...rec.spell.mishaps.map(describeMishap), ...rec.result.notes];
     const li = h(
@@ -116,13 +115,12 @@ export function spellPanel(onCast: (text: string) => CastRecord | null, opts: Sp
     if (words.length === 0) tiles.append(h('span', { class: 'muted', text: 'Aucun mot connu pour l’instant.' }));
     for (const text of words) {
       const w = lookup(text)!;
-      const label = meaningLabel(w);
       const isSealed = sealed.includes(text);
       tiles.append(
         h('button', {
           class: `tile ${progress.known[text] === 'decouvert' ? 'found' : ''} ${isSealed ? 'sealed' : ''}`,
           text,
-          title: isSealed ? `${text} — scellé pour cette épreuve` : label ? `${text} — ${label}` : `${text} (sens à découvrir)`,
+          'data-word': w.text,
           onclick: () => append(text),
         }),
       );

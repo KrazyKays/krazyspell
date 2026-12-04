@@ -4,6 +4,7 @@ import { h } from './ui/dom';
 import { grimoireScreen } from './ui/grimoire';
 import { courseScreen, courseUnlocked, exerciseScreen, homeScreen, labScreen } from './ui/screens';
 import { resetProgress } from './ui/store';
+import { installWordTips } from './ui/wordTip';
 
 const app = document.getElementById('app')!;
 
@@ -21,7 +22,7 @@ app.append(
   h(
     'footer',
     {},
-    h('span', { text: 'Jalon 2 · v0.2.0' }),
+    h('span', { text: 'Jalon 2 · v0.2.1' }),
     h('button', {
       class: 'linklike',
       text: 'Effacer ma progression',
@@ -63,5 +64,6 @@ function route(): void {
   window.scrollTo(0, 0);
 }
 
+installWordTips();
 window.addEventListener('hashchange', route);
 route();

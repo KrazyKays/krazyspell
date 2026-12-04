@@ -8,6 +8,7 @@ import { spellPanel } from './spellPanel';
 import { learn, progress, save } from './store';
 import { checkSpellName } from '../lang/spell';
 import { normalize } from '../lang/lexicon';
+import { incantationChips, wordChip } from './wordTip';
 
 export function courseDone(c: Course): boolean {
   return c.exercises.every((e) => progress.done[e.id]);
@@ -80,7 +81,7 @@ export function courseScreen(course: Course): HTMLElement {
       phase = 'cast';
       wait = 75;
     } else if (phase === 'cast') {
-      caption.append(h('div', { class: 'demo-words', text: step.words }));
+      caption.append(h('div', { class: 'demo-words' }, incantationChips(step.words, 'dw')));
       const rec = view.run.cast(step.words, step.target);
       view.flash(rec.result);
       for (const n of rec.result.notes) caption.append(h('div', { class: 'j-note', text: n }));
@@ -99,7 +100,7 @@ export function courseScreen(course: Course): HTMLElement {
       h('span', { class: 'prof', text: 'Professeur : ' }),
       course.demo.steps.length ? '« À toi, maintenant. »' : `« ${course.intro} »`,
       ...(course.teaches.length
-        ? [h('div', { class: 'learned' }, 'Mots entendus : ', ...course.teaches.map((w) => h('span', { class: 'w', text: w })))]
+        ? [h('div', { class: 'learned' }, 'Mots entendus : ', ...course.teaches.map((w) => wordChip(w)))]
         : []),
     );
     if (fresh.length) toast(`${fresh.length} mots ajoutés à ton grimoire`, 'gold');
@@ -216,7 +217,7 @@ export function exerciseScreen(course: Course, ex: Exercise, index: number): HTM
   };
 
   const sealedNote = ex.forbidden?.length
-    ? h('p', { class: 'sealed-note' }, 'Mots scellés : ', ...ex.forbidden.map((w) => h('span', { class: 'w sealed', text: w })))
+    ? h('p', { class: 'sealed-note' }, 'Mots scellés : ', ...ex.forbidden.map((w) => wordChip(w, 'w sealed')))
     : null;
   const hint = ex.hint
     ? h('details', { class: 'hint' }, h('summary', { text: 'Un indice ?' }), h('p', { text: ex.hint }))
@@ -283,7 +284,7 @@ function sharedSpellBox(shared: { name: string; incantation: string }, panel: { 
   const box = h(
     'div',
     { class: 'shared' },
-    h('div', {}, 'Sort partagé : ', h('strong', { text: `✦ ${name}` }), ' = ', h('span', { class: 'w', text: shared.incantation })),
+    h('div', {}, 'Sort partagé : ', h('strong', { text: `✦ ${name}` }), ' = ', incantationChips(shared.incantation)),
     h('div', { class: 'muted small', text: 'Il est prêt à être lancé ci-dessous : vise, puis Entrée.' }),
   );
   if (already) box.append(h('div', { class: 'muted small', text: 'Il est déjà dans ton grimoire.' }));

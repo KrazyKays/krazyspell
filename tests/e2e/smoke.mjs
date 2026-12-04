@@ -63,6 +63,14 @@ try {
   await page.goto(base + '#/grimoire');
   await page.getByText('Mes mots').waitFor();
   await page.getByText('✦ gelix').waitFor();
+  // Une note prise dans le grimoire s'affiche au survol du mot, ailleurs dans le jeu.
+  await page.locator('.word-card', { hasText: 'vora' }).locator('textarea').fill('ça brûle ! du feu ?');
+  await page.goto(base + '#/labo');
+  await page.locator('.tile[data-word="vora"]').hover();
+  await page.locator('.word-tip', { hasText: 'ça brûle ! du feu ?' }).waitFor();
+  if (shots) await page.screenshot({ path: `${shots}/infobulle.png` });
+  await page.goto(base + '#/grimoire');
+  await page.getByText('Mes mots').waitFor();
   if (shots) await page.screenshot({ path: `${shots}/grimoire.png`, fullPage: true });
 
   // Un lien partagé ouvert par un autre joueur (navigateur vierge).
