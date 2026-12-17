@@ -114,6 +114,8 @@ export class Sandbox extends Phaser.Scene {
     this.creerBouton(3, 'Fin du\ntour', () => this.terminerTour());
 
     this.input.keyboard?.on(Phaser.Input.Keyboard.Events.ANY_KEY_DOWN, (e: KeyboardEvent) => {
+      // Une touche maintenue se répète : sans ce filtre, Espace enchaînerait plusieurs tours.
+      if (e.repeat) return;
       const index = Number(e.key) - 1;
       if (index >= 0 && index < GRIMOIRE_DEPART.length) this.choisirSort(index);
       if (e.key === ' ' || e.key === 'Enter') this.terminerTour();
