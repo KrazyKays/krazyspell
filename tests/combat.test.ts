@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   type Combat,
+  type Element,
   type Sort,
   coutSort,
   creerCombat,
@@ -96,6 +97,150 @@ describe('états et réactions', () => {
     const sort: Sort = [...IMPACT_GIVRE, { type: 'element', element: 'flamme' }];
     const resultat = lancerSort(combat, sort, { colonne: 2, rangee: 3 });
     expect(resultat.evenements).toContainEqual({ type: 'reaction', id: 1, nom: 'Choc thermique' });
+  });
+});
+
+describe('les six réactions (GDD §5)', () => {
+  // État posé sans passer par un sort : la réaction se lit seule.
+  function avecEtat(combat: Combat, id: number, element: Element): Combat {
+    return {
+      ...combat,
+      ennemis: combat.ennemis.map((e) => (e.id === id ? { ...e, etat: { element, tours: 2 } } : e)),
+    };
+  }
+  const frapper = (element: Element): Sort => [{ type: 'impact' }, { type: 'element', element }];
+  // Cible en (2, 3), voisins au-dessus (2, 2) et à droite (3, 3), un mannequin loin en (0, 6).
+  const ARENE: readonly (readonly [number, number])[] = [
+    [2, 3],
+    [2, 2],
+    [3, 3],
+    [0, 6],
+  ];
+
+  it('chaque paire d’éléments différents a sa réaction, dans les deux ordres', () => {
+    const paires: [Element, Element, string][] = [
+      ['givre', 'flamme', 'Choc thermique'],
+      ['seve', 'flamme', 'Embrasement'],
+      ['foudre', 'flamme', 'Surcharge'],
+      ['seve', 'givre', 'Ronces gelées'],
+      ['foudre', 'givre', 'Éclats'],
+      ['seve', 'foudre', 'Prolifération'],
+    ];
+    for (const [a, b, nom] of paires) {
+      for (const [avant, apres] of [
+        [a, b],
+        [b, a],
+      ] as const) {
+        const combat = avecEtat(creerCombat([[2, 3]]), 1, avant);
+        const { evenements } = lancerSort(combat, frapper(apres), { colonne: 2, rangee: 3 });
+        expect(evenements).toContainEqual({ type: 'reaction', id: 1, nom });
+      }
+    }
+  });
+
+  it('Embrasement : les voisins prennent 2 dégâts et brûlent ; les autres non', () => {
+    const combat = avecEtat(creerCombat(ARENE), 1, 'seve');
+    const { combat: apres } = lancerSort(combat, frapper('flamme'), { colonne: 2, rangee: 3 });
+    expect(apres.ennemis.find((e) => e.id === 2)).toMatchObject({
+      pv: 4,
+      etat: { element: 'flamme' },
+    });
+    expect(apres.ennemis.find((e) => e.id === 3)).toMatchObject({
+      pv: 4,
+      etat: { element: 'flamme' },
+    });
+    expect(apres.ennemis.find((e) => e.id === 4)).toMatchObject({ pv: 6 });
+    expect(apres.ennemis.find((e) => e.id === 4)?.etat).toBeUndefined();
+  });
+
+  it('Surcharge : les voisins prennent 2 dégâts et sont repoussés loin de la cible', () => {
+    const combat = avecEtat(creerCombat(ARENE), 1, 'foudre');
+    const { combat: apres } = lancerSort(combat, frapper('flamme'), { colonne: 2, rangee: 3 });
+    expect(apres.ennemis.find((e) => e.id === 2)).toMatchObject({ colonne: 2, rangee: 1, pv: 4 });
+    expect(apres.ennemis.find((e) => e.id === 3)).toMatchObject({ colonne: 4, rangee: 3, pv: 4 });
+  });
+
+  it('Surcharge contre le bord : collision en plus', () => {
+    const combat = avecEtat(
+      creerCombat([
+        [3, 3],
+        [4, 3],
+      ]),
+      1,
+      'foudre',
+    );
+    const { combat: apres } = lancerSort(combat, frapper('flamme'), { colonne: 3, rangee: 3 });
+    // 2 (explosion) + 1 (collision).
+    expect(apres.ennemis.find((e) => e.id === 2)).toMatchObject({ colonne: 4, rangee: 3, pv: 3 });
+  });
+
+  it('Éclats : les voisins prennent 2 dégâts, sans état', () => {
+    const combat = avecEtat(creerCombat(ARENE), 1, 'givre');
+    const { combat: apres } = lancerSort(combat, frapper('foudre'), { colonne: 2, rangee: 3 });
+    expect(apres.ennemis.find((e) => e.id === 2)).toMatchObject({ pv: 4 });
+    expect(apres.ennemis.find((e) => e.id === 2)?.etat).toBeUndefined();
+  });
+
+  it('Prolifération : les voisins sont couverts de Sève, sans dégâts', () => {
+    const combat = avecEtat(creerCombat(ARENE), 1, 'seve');
+    const { combat: apres } = lancerSort(combat, frapper('foudre'), { colonne: 2, rangee: 3 });
+    expect(apres.ennemis.find((e) => e.id === 2)).toMatchObject({
+      pv: 6,
+      etat: { element: 'seve' },
+    });
+  });
+
+  it('Ronces gelées : la cible ne peut plus avancer pendant 2 tours et se blesse en forçant', () => {
+    let combat = avecEtat(creerCombat([[2, 3]]), 1, 'seve');
+    combat = lancerSort(combat, frapper('givre'), { colonne: 2, rangee: 3 }).combat;
+    // 6 - 3 (givre).
+    expect(combat.ennemis[0]).toMatchObject({ pv: 3, ronces: 2 });
+    expect(combat.ennemis.map((e) => intention(combat, e))).toEqual(['retenu']);
+    combat = finDuTour(combat).combat;
+    expect(combat.ennemis[0]).toMatchObject({ rangee: 3, pv: 2, ronces: 1 });
+    combat = finDuTour(combat).combat;
+    expect(combat.ennemis[0]).toMatchObject({ rangee: 3, pv: 1 });
+    expect(combat.ennemis[0]?.ronces).toBeUndefined();
+    combat = finDuTour(combat).combat;
+    expect(combat.ennemis[0]).toMatchObject({ rangee: 4, pv: 1 });
+  });
+
+  it('Ronces gelées : bloqué par un ennemi devant, il attend sans se blesser', () => {
+    let combat = avecEtat(
+      creerCombat([
+        [2, 3],
+        [2, 4],
+      ]),
+      1,
+      'seve',
+    );
+    combat = lancerSort(combat, frapper('givre'), { colonne: 2, rangee: 3 }).combat;
+    expect(combat.ennemis.map((e) => intention(combat, e))).toEqual(['attendre', 'avancer']);
+  });
+
+  it('un voisin tué par la réaction ne bloque plus : Repousser passe dans sa case', () => {
+    const base = avecEtat(
+      creerCombat([
+        [2, 3],
+        [2, 2],
+      ]),
+      1,
+      'givre',
+    );
+    const combat: Combat = {
+      ...avecMana(base, 10),
+      ennemis: base.ennemis.map((e) => (e.id === 2 ? { ...e, pv: 2 } : e)),
+    };
+    const sort: Sort = [...frapper('foudre'), { type: 'repousser', direction: 'haut' }];
+    const { combat: apres } = lancerSort(combat, sort, { colonne: 2, rangee: 3 });
+    expect(apres.ennemis.map((e) => e.id)).toEqual([1]);
+    expect(apres.ennemis[0]).toMatchObject({ colonne: 2, rangee: 2 });
+  });
+
+  it('Ronces gelées n’empêchent pas de frapper depuis la dernière rangée', () => {
+    let combat = avecEtat(creerCombat([[2, 6]]), 1, 'seve');
+    combat = lancerSort(combat, frapper('givre'), { colonne: 2, rangee: 6 }).combat;
+    expect(combat.ennemis.map((e) => intention(combat, e))).toEqual(['frapper']);
   });
 });
 

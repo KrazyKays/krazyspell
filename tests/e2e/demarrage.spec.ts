@@ -85,8 +85,8 @@ test('l’éditeur : déplacer Impact → Flamme du sort 1 au sort 4, puis le la
   await toucher(page, 222, 310); // 1er maillon : Impact
   await toucher(page, 624, 900); // Retirer
   await toucher(page, 624, 180); // onglet Sort 4
-  await toucher(page, 125, 1103); // inventaire : Impact
-  await toucher(page, 125, 1103); // inventaire : Flamme (seul restant)
+  await toucher(page, 96, 1103); // inventaire : Impact
+  await toucher(page, 96, 1103); // inventaire : Flamme (seul restant)
   const grimoire = await page.evaluate(
     () => (window as Fenetre).jeu?.scene.getScene('Atelier').grimoire,
   );
@@ -109,6 +109,40 @@ test('l’éditeur : déplacer Impact → Flamme du sort 1 au sort 4, puis le la
   await page.screenshot({
     path: `test-results/captures/${testInfo.project.name}-sandbox-grimoire.png`,
   });
+  expect(erreurs).toEqual([]);
+});
+
+test('Sève ajoutée dans l’éditeur : l’état est posé, puis Flamme achève la cible', async ({
+  page,
+}, testInfo) => {
+  const erreurs: string[] = [];
+  page.on('pageerror', (e) => erreurs.push(e.message));
+  await page.goto('./');
+  await attendreSandbox(page);
+
+  await toucher(page, 96, 60); // Grimoire
+  await toucher(page, 272, 180); // onglet Sort 2 : Trait → Givre
+  await toucher(page, 222, 402); // Givre
+  await toucher(page, 624, 900); // Retirer
+  await toucher(page, 272, 1103); // inventaire : Sève (après Givre)
+  await page.screenshot({
+    path: `test-results/captures/${testInfo.project.name}-atelier-seve.png`,
+  });
+  await toucher(page, 610, 60); // Combattre
+  await attendreSandbox(page);
+
+  await toucher(page, 219, 1170); // sort 2 : Trait → Sève
+  await toucher(page, 360, 700); // colonne 2 : mannequin n° 3 en (2, 2)
+  expect((await lireCombat(page)).ennemis[2]).toMatchObject({ id: 3, etat: { element: 'seve' } });
+  await page.waitForTimeout(300);
+  await toucher(page, 642, 1170); // Fin du tour : il avance en (2, 3)
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `test-results/captures/${testInfo.project.name}-etat-seve.png` });
+  await toucher(page, 78, 1170); // sort 1 : Impact → Flamme
+  await toucher(page, 360, 568); // case (2, 3)
+  const combat = await lireCombat(page);
+  // Sève 3 + Flamme 3 = 6 : mannequin n° 3 détruit (la réaction elle-même est testée en unitaire).
+  expect(combat.ennemis.map((e) => e.id)).toEqual([1, 2]);
   expect(erreurs).toEqual([]);
 });
 

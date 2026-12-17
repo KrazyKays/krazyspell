@@ -3,7 +3,7 @@ import {
   COLONNES,
   COULEURS,
   GRIMOIRE_DEPART,
-  KIT_DEPART,
+  INVENTAIRE_SANDBOX,
   LARGEUR_JEU,
   MISE_EN_PAGE as M,
   MISE_EN_PAGE_ATELIER as A,
@@ -149,7 +149,7 @@ export class Atelier extends Phaser.Scene {
     }
 
     if (!sortValide(sort)) {
-      texte(A.yChaine + 10, 'Commence par une forme : Impact ou Trait');
+      texte(A.yChaine + 10, 'Commence par une forme :\nImpact ou Trait');
       return;
     }
     texte(
@@ -205,7 +205,7 @@ export class Atelier extends Phaser.Scene {
   }
 
   private dessinerInventaire(): void {
-    const libres = disponibles(KIT_DEPART, this.grimoire);
+    const libres = disponibles(INVENTAIRE_SANDBOX, this.grimoire);
     this.add
       .text(LARGEUR_JEU / 2, A.yInventaire, 'Inventaire', {
         fontFamily: M.police,
@@ -236,7 +236,8 @@ export class Atelier extends Phaser.Scene {
       if (g) g.nombre++;
       else groupes.set(nomMaillon(m), { maillon: m, nombre: 1 });
     }
-    const parLigne = 3;
+    // 4 par ligne : les 7 types de maillons du sandbox tiennent sur 2 lignes.
+    const parLigne = 4;
     const largeur = (LARGEUR_JEU - (parLigne + 1) * M.marge) / parLigne;
     [...groupes.values()].forEach(({ maillon, nombre }, k) => {
       const x = M.marge + largeur / 2 + (k % parLigne) * (largeur + M.marge);
@@ -245,7 +246,7 @@ export class Atelier extends Phaser.Scene {
         50 +
         A.hauteurInventaire / 2 +
         Math.floor(k / parLigne) * (A.hauteurInventaire + M.marge);
-      const resultat = ajouter(KIT_DEPART, this.grimoire, this.emplacement, maillon);
+      const resultat = ajouter(INVENTAIRE_SANDBOX, this.grimoire, this.emplacement, maillon);
       const possible = resultat !== this.grimoire;
       const libelle = `${nomMaillon(maillon)}${nombre > 1 ? ` ×${nombre}` : ''}`;
       const tuile = creerBouton(
