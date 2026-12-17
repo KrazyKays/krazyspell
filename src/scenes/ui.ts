@@ -1,7 +1,16 @@
 // Éléments d'interface partagés par les scènes.
 import Phaser from 'phaser';
 import { COULEURS, MISE_EN_PAGE as M } from '../config';
-import type { CaseTerrain, Decor, Direction, Element, Etat, Maillon } from '../systems/combat';
+import type {
+  CaseTerrain,
+  Decor,
+  Direction,
+  Element,
+  Ennemi,
+  Etat,
+  Maillon,
+  TypeEnnemi,
+} from '../systems/combat';
 
 const NOMS_ELEMENTS: Record<Element, string> = {
   flamme: 'Flamme',
@@ -26,7 +35,7 @@ const NOMS_ETATS: Record<Etat, string> = {
   mouille: 'Mouillé',
 };
 
-/** Ce qu'il y a sur une case, en une ligne ; vide si rien à dire. */
+/** Ce qu'il y a sur une case, une ligne par élément ; vide si rien à dire. */
 export function descriptionCase(t: CaseTerrain): string {
   return [
     t.decor && DECORS[t.decor],
@@ -35,6 +44,20 @@ export function descriptionCase(t: CaseTerrain): string {
   ]
     .filter(Boolean)
     .join('\n');
+}
+
+const ENNEMIS: Record<TypeEnnemi, string> = {
+  mannequin: 'Mannequin : avance d’une case',
+  fonceur: 'Fonceur : avance de 2 cases',
+  tireur: 'Tireur : reste au fond, tire sur le mage',
+  volant: 'Volant : survole ravins et flaques',
+  elementaire: 'Élémentaire',
+};
+
+export function descriptionEnnemi(e: Ennemi): string {
+  if (!e.element) return ENNEMIS[e.type];
+  const nom = NOMS_ELEMENTS[e.element];
+  return `Élémentaire de ${nom} : insensible à ${nom}, en laisse sur son passage`;
 }
 
 const FLECHES: Record<Direction, string> = { haut: '↑', droite: '→', bas: '↓', gauche: '←' };

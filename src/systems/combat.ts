@@ -1,10 +1,14 @@
 // Règles du combat (GDD §3-5), sans rendu : état → nouvel état + événements à animer.
-import { COLONNES, COMBAT, POSITIONS_MANNEQUINS, RANGEES } from '../config';
+import { COLONNES, COMBAT, ENNEMIS, RANGEES } from '../config';
 
 export type Element = 'flamme' | 'givre' | 'seve' | 'foudre';
 /** États posés sur les ennemis et les cases ; Mouillé vient des flaques (GDD §5). */
 export type Etat = Element | 'mouille';
 export type Decor = 'flaque' | 'ravin' | 'baril' | 'rocher' | 'herbes';
+/** Rôles d'ennemis (GDD §6) ; le mannequin d'entraînement avance d'une case. */
+export type TypeEnnemi = 'mannequin' | 'fonceur' | 'tireur' | 'volant' | 'elementaire';
+/** [colonne, rangée, type (mannequin par défaut), élément d'un élémentaire]. */
+export type Placement = readonly [number, number, TypeEnnemi?, Element?];
 export type Direction = 'haut' | 'bas' | 'gauche' | 'droite';
 
 export type Maillon =
@@ -28,6 +32,9 @@ export interface EtatPose {
 
 export interface Ennemi extends Case {
   id: number;
+  type: TypeEnnemi;
+  /** Élément d'un élémentaire : insensible à ses dégâts, il le porte et le laisse derrière lui. */
+  element?: Element;
   pv: number;
   pvMax: number;
   etat?: EtatPose;
@@ -59,7 +66,8 @@ export type Evenement =
   | { type: 'deplacement'; id: number; vers: Case }
   | { type: 'collision'; id: number }
   | { type: 'mort'; id: number }
-  | { type: 'frappe'; id: number; degats: number };
+  | { type: 'frappe'; id: number; degats: number }
+  | { type: 'insensible'; id: number };
 
 export interface Resultat {
   combat: Combat;
@@ -71,7 +79,7 @@ export interface ResultatSort extends Resultat {
   trajet: Case[];
 }
 
-export type Intention = 'avancer' | 'attendre' | 'frapper' | 'retenu';
+export type Intention = 'avancer' | 'foncer' | 'attendre' | 'frapper' | 'tirer' | 'retenu';
 
 type Reaction =
   | 'choc'
@@ -118,7 +126,7 @@ const DECORS: Record<string, Decor> = {
 
 /** Le gabarit est une ligne de texte par rangée (voir GABARIT_SANDBOX), sans décor par défaut. */
 export function creerCombat(
-  positions = POSITIONS_MANNEQUINS,
+  placements: readonly Placement[],
   gabarit: readonly string[] = [],
 ): Combat {
   return {
@@ -129,12 +137,14 @@ export function creerCombat(
       }),
     ),
     mage: { pv: COMBAT.pvMage, mana: COMBAT.manaParTour },
-    ennemis: positions.map(([colonne, rangee], i) => ({
+    ennemis: placements.map(([colonne, rangee, type = 'mannequin', element], i) => ({
       id: i + 1,
+      type,
       colonne,
       rangee,
-      pv: COMBAT.pvMannequin,
-      pvMax: COMBAT.pvMannequin,
+      pv: ENNEMIS[type].pv,
+      pvMax: ENNEMIS[type].pv,
+      ...(element && { element, etat: { element, tours: COMBAT.dureeEtat } }),
     })),
   };
 }
@@ -204,17 +214,26 @@ function pousser(combat: Combat, ennemi: Ennemi, d: Case, ev: Evenement[]): bool
     blesser(ennemi, COMBAT.degatsCollision, ev);
     return false;
   }
-  Object.assign(ennemi, vers);
-  ev.push({ type: 'deplacement', id: ennemi.id, vers });
-  entrer(combat, ennemi, ev);
+  deplacer(combat, ennemi, vers, ev);
   return true;
+}
+
+/** Un pas, de lui-même ou poussé : l'élémentaire laisse son élément sur la case quittée. */
+function deplacer(combat: Combat, ennemi: Ennemi, vers: Case, ev: Evenement[]): void {
+  const depart = lieu(ennemi);
+  Object.assign(ennemi, vers);
+  ev.push({ type: 'deplacement', id: ennemi.id, vers: lieu(vers) });
+  if (ennemi.element) poser(combat, depart, ennemi.element, COMBAT.dureeEtat, ev);
+  entrer(combat, ennemi, ev);
 }
 
 /** Ce qui arrive à un ennemi qui entre sur une case : chute, état laissé sur la case, flaque. */
 function entrer(combat: Combat, ennemi: Ennemi, ev: Evenement[]): void {
   const t = terrainEn(combat, ennemi);
   if (!t) return;
-  if (t.decor === 'ravin') {
+  // Le volant survole ravins et flaques.
+  const auSol = ennemi.type !== 'volant';
+  if (t.decor === 'ravin' && auSol) {
     ennemi.pv = 0;
     ev.push({ type: 'terrain', lieu: lieu(ennemi), nom: 'Chute' });
     return;
@@ -224,7 +243,7 @@ function entrer(combat: Combat, ennemi: Ennemi, ev: Evenement[]): void {
     delete t.etat;
     appliquer(combat, lieu(ennemi), element, ev);
   }
-  if (t.decor === 'flaque') appliquer(combat, lieu(ennemi), 'mouille', ev);
+  if (t.decor === 'flaque' && auSol) appliquer(combat, lieu(ennemi), 'mouille', ev);
 }
 
 /** Pose un état sur l'occupant de la case, ou sur la case si elle est vide (sans réaction). */
@@ -345,7 +364,8 @@ function frapper(combat: Combat, c: Case, element: Element, degats: number, ev: 
   }
   // Capturée avant les dégâts : une cible tuée par le coup réagit quand même.
   const cible = ennemiEn(combat, c);
-  if (cible) blesser(cible, degats, ev);
+  if (cible?.element === element) ev.push({ type: 'insensible', id: cible.id });
+  else if (cible) blesser(cible, degats, ev);
   if (t?.decor === 'herbes' && element === 'flamme') {
     // Tout le massif brûle et disparaît ; le feu reste au sol (la case touchée reçoit la Flamme ci-dessous).
     for (const k of massif(combat, c, 'herbes')) {
@@ -407,14 +427,33 @@ export function lancerSort(combat: Combat, sort: Sort, cible: Case): ResultatSor
   return { combat: etat, evenements: ev, trajet };
 }
 
+/** Case libre pour avancer : ni ennemi, ni obstacle, ni ravin (sauf pour un volant). */
+function peutEntrer(combat: Combat, ennemi: Ennemi, c: Case): boolean {
+  if (!dansGrille(c) || ennemiEn(combat, c) || obstacle(combat, c)) return false;
+  // Un ennemi au sol ne s'engage pas de lui-même dans un ravin.
+  return ennemi.type === 'volant' || terrainEn(combat, c)?.decor !== 'ravin';
+}
+
+/** Le tir descend la colonne jusqu'au mage ; rochers, barils et brume l'arrêtent, pas les ennemis. */
+function tirLibre(combat: Combat, tireur: Ennemi): boolean {
+  for (let rangee = tireur.rangee + 1; rangee < RANGEES; rangee++) {
+    const c = { colonne: tireur.colonne, rangee };
+    if (obstacle(combat, c) || terrainEn(combat, c)?.brume) return false;
+  }
+  return true;
+}
+
+const devant = (e: Case, pas = 1): Case => ({ colonne: e.colonne, rangee: e.rangee + pas });
+
 /** Ce que l'ennemi fera au prochain tour ennemi ; affiché au joueur et suivi à la lettre. */
 export function intention(combat: Combat, ennemi: Ennemi): Intention {
   if (ennemi.rangee === RANGEES - 1) return 'frapper';
-  const devant = { colonne: ennemi.colonne, rangee: ennemi.rangee + 1 };
-  // Un ennemi ne s'engage pas de lui-même dans un ravin.
-  if (ennemiEn(combat, devant) || obstacle(combat, devant)) return 'attendre';
-  if (terrainEn(combat, devant)?.decor === 'ravin') return 'attendre';
-  return ennemi.ronces ? 'retenu' : 'avancer';
+  if (ennemi.type === 'tireur') return tirLibre(combat, ennemi) ? 'tirer' : 'attendre';
+  if (!peutEntrer(combat, ennemi, devant(ennemi))) return 'attendre';
+  if (ennemi.ronces) return 'retenu';
+  return ennemi.type === 'fonceur' && peutEntrer(combat, ennemi, devant(ennemi, 2))
+    ? 'foncer'
+    : 'avancer';
 }
 
 /** Tour ennemi, usure des états d'un cran, recharge du mana. */
@@ -427,26 +466,30 @@ export function finDuTour(combat: Combat): Resultat {
     // Le terrain (réaction en entrant sur une case) peut tuer un ennemi avant qu'il agisse.
     if (ennemi.pv <= 0) continue;
     const choix = intention(etat, ennemi);
-    if (choix === 'frapper') {
-      etat.mage.pv = Math.max(0, etat.mage.pv - COMBAT.degatsMannequin);
-      ev.push({ type: 'frappe', id: ennemi.id, degats: COMBAT.degatsMannequin });
+    if (choix === 'frapper' || choix === 'tirer') {
+      const { degats } = ENNEMIS[ennemi.type];
+      etat.mage.pv = Math.max(0, etat.mage.pv - degats);
+      ev.push({ type: 'frappe', id: ennemi.id, degats });
     } else if (choix === 'retenu') {
       blesser(ennemi, COMBAT.degatsRonces, ev);
-    } else if (choix === 'avancer') {
-      ennemi.rangee++;
-      ev.push({
-        type: 'deplacement',
-        id: ennemi.id,
-        vers: lieu(ennemi),
-      });
-      entrer(etat, ennemi, ev);
+    } else if (choix === 'avancer' || choix === 'foncer') {
+      // Revérifié à chaque pas : la case traversée peut avoir déplacé ou tué quelqu'un.
+      for (let pas = choix === 'foncer' ? 2 : 1; pas > 0; pas--) {
+        if (ennemi.pv <= 0 || !peutEntrer(etat, ennemi, devant(ennemi))) break;
+        deplacer(etat, ennemi, devant(ennemi), ev);
+      }
     }
   }
   for (const ennemi of etat.ennemis) {
     if (ennemi.etat && --ennemi.etat.tours <= 0) delete ennemi.etat;
     if (ennemi.ronces && --ennemi.ronces <= 0) delete ennemi.ronces;
+    // L'élémentaire retrouve son état (consommé par une réaction ou usé).
+    if (!ennemi.etat && ennemi.element) {
+      poser(etat, ennemi, ennemi.element, COMBAT.dureeEtat, ev);
+    }
     // Une flaque mouille ceux qui s'y trouvent.
-    if (!ennemi.etat && ennemi.pv > 0 && terrainEn(etat, ennemi)?.decor === 'flaque') {
+    const flaque = terrainEn(etat, ennemi)?.decor === 'flaque' && ennemi.type !== 'volant';
+    if (!ennemi.etat && ennemi.pv > 0 && flaque) {
       poser(etat, ennemi, 'mouille', COMBAT.dureeEtat, ev);
     }
   }

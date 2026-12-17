@@ -1,5 +1,5 @@
 // Constantes d'équilibrage et de mise en page (AGENTS.md §6 : pas de valeur magique ailleurs).
-import type { Maillon, Sort } from './systems/combat';
+import type { Maillon, Placement, Sort, TypeEnnemi } from './systems/combat';
 
 /** Taille logique du jeu, portrait ; le canvas est mis à l'échelle (FIT). */
 export const LARGEUR_JEU = 720;
@@ -19,6 +19,11 @@ export const COULEURS = {
   texte: '#3b2a1e',
   texteClair: '#f6eedc',
   mannequin: 0x8a6a48,
+  /** Corps des ennemis : tons terreux, distincts aussi par la silhouette. */
+  fonceur: 0x7f7a3a,
+  corne: 0xe6d3a8,
+  tireur: 0x6b5a73,
+  volant: 0x4f4250,
   frappe: 0xa8322a,
   flamme: 0xf28c28,
   givre: 0x7cc6e8,
@@ -99,21 +104,33 @@ export const COMBAT = {
   toursBrume: 2,
   /** Explosion d'un baril, à chaque ennemi de la zone 3×3. */
   degatsBaril: 3,
-  pvMannequin: 6,
-  degatsMannequin: 2,
 } as const;
 
-/** Mannequins d'entraînement au début du sandbox : [colonne, rangée], rangée 0 en haut. */
-export const POSITIONS_MANNEQUINS: readonly (readonly [number, number])[] = [
-  [1, 0],
-  [3, 1],
-  [2, 2],
+/** PV et dégâts au mage (au contact, ou par tir pour le Tireur) de chaque rôle (GDD §6). */
+export const ENNEMIS: Record<TypeEnnemi, { pv: number; degats: number }> = {
+  mannequin: { pv: 6, degats: 2 },
+  fonceur: { pv: 6, degats: 2 },
+  tireur: { pv: 4, degats: 1 },
+  volant: { pv: 4, degats: 2 },
+  elementaire: { pv: 8, degats: 2 },
+};
+
+/**
+ * Ennemis d'entraînement du sandbox, rangée 0 en haut : chacun croise un décor qui le met en valeur
+ * (le Fonceur charge dans les herbes, le Tireur tire au-dessus de la flaque, que la brume peut
+ * bloquer, le Volant survole la flaque, l'Élémentaire de feu passe sous le ravin).
+ */
+export const ENNEMIS_SANDBOX: readonly Placement[] = [
+  [1, 0, 'fonceur'],
+  [3, 0, 'tireur'],
+  [4, 2, 'volant'],
+  [2, 2, 'elementaire', 'flamme'],
 ];
 
 /**
  * Gabarit du sandbox (GDD §3 : grilles faites main), une ligne par rangée, rangée 0 en haut.
  * '.' vide, '~' flaque, 'V' ravin, 'B' baril, 'R' rocher, 'H' hautes herbes.
- * Pensé avec POSITIONS_MANNEQUINS : chaque décor est sur le chemin ou à portée d'un mannequin.
+ * Pensé avec ENNEMIS_SANDBOX : chaque décor est sur le chemin ou à portée d'un ennemi.
  */
 export const GABARIT_SANDBOX: readonly string[] = [
   '.....',
