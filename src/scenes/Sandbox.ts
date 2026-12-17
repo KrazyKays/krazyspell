@@ -226,6 +226,8 @@ export class Sandbox extends Phaser.Scene {
     const avant = this.combat;
     const resultat = lancerSort(avant, sort, { colonne, rangee });
     this.combat = resultat.combat;
+    // Sauver avant l'animation : fermer le jeu pendant qu'elle joue n'annule pas l'action.
+    this.sauver();
     if (coutSort(sort) > this.combat.mage.mana) this.sortChoisi = undefined;
     const arrivee = resultat.trajet[0] ?? { colonne, rangee };
     this.jouer(resultat.evenements, avant, { sort, arrivee });
@@ -237,6 +239,7 @@ export class Sandbox extends Phaser.Scene {
     const avant = this.combat;
     const resultat = finDuTour(avant);
     this.combat = resultat.combat;
+    this.sauver();
     this.jouer(resultat.evenements, avant);
   }
 
@@ -398,7 +401,6 @@ export class Sandbox extends Phaser.Scene {
     }
     etape(0, () => {
       projectile?.destroy();
-      this.sauver();
       this.synchroniser();
       this.occupe = false;
       this.afficherIssue();

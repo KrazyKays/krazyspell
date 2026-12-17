@@ -5,6 +5,7 @@ type Stockage = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
 
 const CLE = 'krazyspell.run';
 const VERSION = 1;
+const ETAPES: readonly Run['etape'][] = ['combat', 'draft', 'atelier', 'gagne', 'perdu'];
 
 /** Le run sauvegardé, ou rien si absent, corrompu ou d'une autre version (une migration irait ici). */
 export function lireRun(stockage: Pick<Storage, 'getItem'> | undefined): Run | undefined {
@@ -13,7 +14,15 @@ export function lireRun(stockage: Pick<Storage, 'getItem'> | undefined): Run | u
       version?: unknown;
       data?: Partial<Run>;
     } | null;
-    if (save?.version === VERSION && typeof save.data?.numero === 'number') return save.data as Run;
+    const data = save?.version === VERSION ? save.data : undefined;
+    if (
+      typeof data?.numero === 'number' &&
+      typeof data.pvMage === 'number' &&
+      Array.isArray(data.inventaire) &&
+      Array.isArray(data.grimoire) &&
+      ETAPES.includes(data.etape as Run['etape'])
+    )
+      return data as Run;
   } catch {
     // JSON corrompu ou stockage inaccessible.
   }

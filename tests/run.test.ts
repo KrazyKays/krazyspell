@@ -126,6 +126,12 @@ describe('sauvegarde du run', () => {
     expect(lireRun(stockage)).toBeUndefined();
   });
 
+  it("run incomplet (grimoire manquant) : pas de run plutôt qu'un écran noir", () => {
+    const stockage = memoire();
+    stockage.setItem('krazyspell.run', '{"version":1,"data":{"numero":0}}');
+    expect(lireRun(stockage)).toBeUndefined();
+  });
+
   it('effacer supprime la sauvegarde', () => {
     const stockage = memoire();
     ecrireRun(stockage, nouveauRun(1));

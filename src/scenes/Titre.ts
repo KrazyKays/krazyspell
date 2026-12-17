@@ -25,12 +25,13 @@ export class Titre extends Phaser.Scene {
 
     const enCours = lireRun(stockage());
     const reprenable = enCours && enCours.etape !== 'gagne' && enCours.etape !== 'perdu';
-    let y = 560;
+    // Sandbox toujours au même endroit, Nouveau run en dessous quand il remplacerait un run :
+    // un tap par habitude ne doit jamais effacer la sauvegarde.
     if (reprenable) {
       const continuer = creerBouton(
         this,
         x,
-        y,
+        560,
         480,
         120,
         `Continuer le run\nCombat ${enCours.numero + 1}/${RUN.combats} · PV ${enCours.combat?.mage.pv ?? enCours.pvMage}`,
@@ -38,12 +39,11 @@ export class Titre extends Phaser.Scene {
         34,
       );
       continuer.fond.setFillStyle(COULEURS.boutonChoisi);
-      y += 170;
     }
     creerBouton(
       this,
       x,
-      y,
+      reprenable ? 900 : 560,
       480,
       120,
       reprenable ? 'Nouveau run\n(remplace le run en cours)' : 'Nouveau run',
@@ -54,7 +54,8 @@ export class Titre extends Phaser.Scene {
       },
       34,
     );
-    creerBouton(this, x, y + 170, 480, 120, 'Sandbox', () => this.scene.start('Sandbox'), 34);
+    // Données explicites : sans elles, Phaser reprendrait celles du dernier start (un run fini).
+    creerBouton(this, x, 730, 480, 120, 'Sandbox', () => this.scene.start('Sandbox', {}), 34);
 
     // Version visible sans mode debug (AGENTS.md §7) : à donner avec un retour de test.
     this.add

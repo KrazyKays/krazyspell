@@ -12,6 +12,7 @@ interface Fenetre {
         occupe: boolean;
         consigne: { text: string };
         options: { vitesse: number };
+        children: { list: { text?: string }[] };
       };
     };
   };
@@ -271,8 +272,11 @@ test('un run : combat sauvegardé et repris, victoire, draft, atelier, combat su
   await toucher(page, 78, 1170); // sort 1
   await toucher(page, 360, 184); // case (2, 0)
   await attendreScene(page, 'Sandbox');
-  await page.waitForFunction(
-    () => (window as Fenetre).jeu?.scene.getScene('Sandbox').run?.etape === 'draft',
+  // Le run est sauvé en draft dès le sort : attendre aussi la fin de l'animation (panneau affiché).
+  await page.waitForFunction(() =>
+    (window as Fenetre).jeu?.scene
+      .getScene('Sandbox')
+      .children.list.some((o) => o.text === 'Récompense'),
   );
   await toucher(page, 360, 560); // Récompense
   await attendreScene(page, 'Draft');
