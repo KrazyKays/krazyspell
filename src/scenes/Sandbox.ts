@@ -47,7 +47,8 @@ export class Sandbox extends Phaser.Scene {
   combat!: Combat;
   private grimoire: Grimoire = GRIMOIRE_DEPART;
   private sortChoisi: number | undefined;
-  private occupe = false;
+  /** Vrai pendant une animation : les appuis sont ignorés (lu aussi par les tests e2e). */
+  occupe = false;
   private vues = new Map<number, VueEnnemi>();
   private boutonsSorts: Bouton[] = [];
   private consigne!: Phaser.GameObjects.Text;
