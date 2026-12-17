@@ -93,7 +93,7 @@ Il n'a pas de console sur téléphone : le jeu doit lui donner les infos lui-mê
 Sur demande (« fais un conseil sur… »), lancer le skill `/conseil`. Personas disponibles dans `.claude/agents/` : `game-designer`, `ux-mobile`, `tech-lead`, `directeur-artistique`, `joueur-critique` (consultatifs, lecture seule). Un persona demandé qui n'existe pas est créé sur le même modèle. Comptes rendus : `docs/conseils/`.
 
 ## 10. Workflow Git
-- Branche de travail → PR vers `main` → merge = déploiement automatique.
+- Branche de travail → PR vers `main` → merge = déploiement automatique. Quand l'utilisateur tape `/livrer`, le skill `.claude/skills/livrer/` fait tout ce trajet (vérifs, PR, merge, suivi du déploiement, contrôle en ligne, rapport). Sans `/livrer` ni demande explicite, ne jamais merger.
 - Commits courts, impératifs, en français (`Ajoute le système de sorts`).
 - Décision d'architecture ou de design non triviale → une ligne datée dans `docs/DECISIONS.md`.
 - Vérifier le jeu en vrai (Playwright / capture d'écran) avant d'annoncer une feature terminée ; signaler honnêtement ce qui n'a pas été testé.
