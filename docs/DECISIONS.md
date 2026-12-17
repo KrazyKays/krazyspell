@@ -12,3 +12,6 @@ Une ligne par décision non triviale : `AAAA-MM-JJ — décision — raison`.
 - 2026-12-17 — Prototype visuel (cartoon / pixel art / vitrail) : style cartoon fantasy retenu ; les dessins faits en code sont jugés trop pauvres → images fixes générées par le propriétaire avec une IA d'image selon la bible de style du GDD, animation et effets dans le code. Prototype supprimé (historique git, commit « Ajoute un prototype jetable des trois pistes visuelles »).
 - 2026-12-17 — Maillons de sort en exemplaires (pas en vocabulaire illimité) — rend réel l'arbitrage gros sort / petits sorts et donne du poids au draft.
 - 2026-12-17 — Variantes de boss affichées, cause (régions ignorées) implicite — demande du propriétaire : découverte par l'expérience sans complexité affichée.
+- 2026-12-17 — Jalon 1 : jeu en 720×1280 logique, mise à l'échelle Phaser `FIT` (bandes couleur du fond sur les écrans plus allongés) — le plus simple pour démarrer ; passer à `EXPAND` si la place perdue gêne au jalon 2.
+- 2026-12-17 — Mode `?debug=1` en DOM (pas dans le canvas) — il reste lisible et copiable même si Phaser plante au démarrage.
+- 2026-12-17 — Tests Playwright lancés aussi en CI avant le déploiement — un écran cassé ne part pas en ligne.

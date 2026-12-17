@@ -1,0 +1,12 @@
+{
+  "name": "KrazySpell",
+  "short_name": "KrazySpell",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#e8dcc2",
+  "theme_color": "#e8dcc2",
+  "icons": [{ "src": "icone.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

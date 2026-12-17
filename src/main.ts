@@ -1,0 +1,25 @@
+// debug en premier : il doit écouter les erreurs avant la création du jeu.
+import { suivreFps } from './debug';
+import Phaser from 'phaser';
+import { COULEURS, HAUTEUR_JEU, LARGEUR_JEU } from './config';
+import { Accueil } from './scenes/Accueil';
+
+// Phaser met lui-même la boucle en pause quand la page est cachée (visibilitychange).
+const jeu = new Phaser.Game({
+  type: Phaser.AUTO,
+  backgroundColor: COULEURS.fond,
+  banner: false,
+  disableContextMenu: true,
+  scale: {
+    parent: 'jeu',
+    mode: Phaser.Scale.FIT,
+    autoCenter: Phaser.Scale.CENTER_BOTH,
+    width: LARGEUR_JEU,
+    height: HAUTEUR_JEU,
+  },
+  scene: [Accueil],
+});
+
+suivreFps(() => jeu.loop.actualFps);
+// Accès pour les tests Playwright (vérifier que la scène tourne).
+(window as unknown as { jeu: Phaser.Game }).jeu = jeu;
