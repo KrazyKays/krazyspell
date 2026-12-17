@@ -1,3 +1,4 @@
+/// <reference types="vitest/config" />
 import { execSync } from 'node:child_process';
 import { defineConfig } from 'vite';
 
@@ -26,4 +27,6 @@ export default defineConfig({
     },
     chunkSizeWarningLimit: 1600,
   },
+  // tests/e2e/ appartient à Playwright.
+  test: { include: ['tests/**/*.test.ts'] },
 });
