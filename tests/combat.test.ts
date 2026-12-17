@@ -76,7 +76,11 @@ describe('états et réactions', () => {
     let combat = avecMana(creerCombat([[2, 3]]), 10);
     combat = lancerSort(combat, IMPACT_GIVRE, { colonne: 2, rangee: 3 }).combat;
     const resultat = lancerSort(combat, IMPACT_FLAMME, { colonne: 2, rangee: 3 });
-    expect(resultat.evenements).toContainEqual({ type: 'reaction', id: 1, nom: 'Choc thermique' });
+    expect(resultat.evenements).toContainEqual({
+      type: 'reaction',
+      lieu: { colonne: 2, rangee: 3 },
+      nom: 'Choc thermique',
+    });
     // 6 - 3 (givre) - 3 (flamme) - 4 (choc) : mort.
     expect(resultat.combat.ennemis).toEqual([]);
   });
@@ -96,7 +100,11 @@ describe('états et réactions', () => {
     const combat = avecMana(creerCombat([[2, 3]]), 10);
     const sort: Sort = [...IMPACT_GIVRE, { type: 'element', element: 'flamme' }];
     const resultat = lancerSort(combat, sort, { colonne: 2, rangee: 3 });
-    expect(resultat.evenements).toContainEqual({ type: 'reaction', id: 1, nom: 'Choc thermique' });
+    expect(resultat.evenements).toContainEqual({
+      type: 'reaction',
+      lieu: { colonne: 2, rangee: 3 },
+      nom: 'Choc thermique',
+    });
   });
 });
 
@@ -133,7 +141,11 @@ describe('les six réactions (GDD §5)', () => {
       ] as const) {
         const combat = avecEtat(creerCombat([[2, 3]]), 1, avant);
         const { evenements } = lancerSort(combat, frapper(apres), { colonne: 2, rangee: 3 });
-        expect(evenements).toContainEqual({ type: 'reaction', id: 1, nom });
+        expect(evenements).toContainEqual({
+          type: 'reaction',
+          lieu: { colonne: 2, rangee: 3 },
+          nom,
+        });
       }
     }
   });

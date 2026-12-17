@@ -2,15 +2,16 @@ import Phaser from 'phaser';
 import {
   COLONNES,
   COULEURS,
+  GABARIT_SANDBOX,
   GRIMOIRE_DEPART,
   LARGEUR_JEU,
   MISE_EN_PAGE as M,
+  POSITIONS_MANNEQUINS,
   RANGEES,
   TAILLE_CASE,
 } from '../config';
 import {
   type Combat,
-  type Element,
   type Ennemi,
   type Evenement,
   type Sort,
@@ -22,7 +23,8 @@ import {
   lancerSort,
 } from '../systems/combat';
 import { type Grimoire, sortValide } from '../systems/grimoire';
-import { type Bouton, creerBouton, nomMaillon } from './ui';
+import { dessinerCase, dessinerEtat } from './terrain';
+import { type Bouton, creerBouton, descriptionCase, nomMaillon } from './ui';
 
 const GAUCHE_GRILLE = (LARGEUR_JEU - COLONNES * TAILLE_CASE) / 2;
 // 4 emplacements de sorts + « Fin du tour ».
@@ -54,6 +56,7 @@ export class Sandbox extends Phaser.Scene {
   private consigne!: Phaser.GameObjects.Text;
   private infosMage!: Phaser.GameObjects.Text;
   private cases: Phaser.GameObjects.Rectangle[] = [];
+  private terrain!: Phaser.GameObjects.Graphics;
 
   constructor() {
     super('Sandbox');
@@ -64,7 +67,7 @@ export class Sandbox extends Phaser.Scene {
   }
 
   create(): void {
-    this.combat = creerCombat();
+    this.combat = creerCombat(POSITIONS_MANNEQUINS, GABARIT_SANDBOX);
     this.sortChoisi = undefined;
     this.occupe = false;
     this.vues = new Map();
@@ -72,8 +75,15 @@ export class Sandbox extends Phaser.Scene {
     this.cases = [];
     const style = { fontFamily: M.police, color: COULEURS.texte };
 
+    // À droite du bouton Grimoire ; les descriptions du terrain tiennent sur 2-3 lignes.
+    const largeurConsigne = LARGEUR_JEU - M.largeurBoutonGrimoire - 3 * M.marge;
     this.consigne = this.add
-      .text(LARGEUR_JEU / 2, M.hautGrille / 2, '', { ...style, fontSize: 36, align: 'center' })
+      .text(LARGEUR_JEU - M.marge - largeurConsigne / 2, M.hautGrille / 2, '', {
+        ...style,
+        fontSize: 30,
+        align: 'center',
+        wordWrap: { width: largeurConsigne },
+      })
       .setOrigin(0.5);
 
     for (let rangee = 0; rangee < RANGEES; rangee++) {
@@ -90,6 +100,8 @@ export class Sandbox extends Phaser.Scene {
         this.cases.push(caseGrille);
       }
     }
+    // Au-dessus des cases, sous les ennemis (créés ensuite).
+    this.terrain = this.add.graphics();
 
     this.infosMage = this.add
       .text(LARGEUR_JEU / 2, M.yMage, '', { ...style, fontSize: 34 })
@@ -100,7 +112,8 @@ export class Sandbox extends Phaser.Scene {
     });
     this.creerBoutonBas(this.grimoire.length, 'Fin du\ntour', () => this.terminerTour());
     // Réécrire le grimoire relance le combat : il ne change qu'entre deux combats (GDD §4).
-    creerBouton(this, M.marge + 80, M.hautGrille / 2, 160, 80, 'Grimoire', () => {
+    const g = M.largeurBoutonGrimoire;
+    creerBouton(this, M.marge + g / 2, M.hautGrille / 2, g, 80, 'Grimoire', () => {
       const fini = issue(this.combat) !== 'en cours';
       if (!this.occupe || fini) this.scene.start('Atelier', { grimoire: this.grimoire });
     });
@@ -139,7 +152,13 @@ export class Sandbox extends Phaser.Scene {
 
   private toucherCase(colonne: number, rangee: number): void {
     const sort = this.sortCourant();
-    if (this.occupe || !sort) return;
+    if (this.occupe) return;
+    if (!sort) {
+      // Sans sort choisi, un appui explique le terrain (pas d'info au survol seul).
+      const t = this.combat.terrain[rangee]?.[colonne];
+      this.consigne.setText((t && descriptionCase(t)) || 'Choisis un sort');
+      return;
+    }
     const resultat = lancerSort(this.combat, sort, { colonne, rangee });
     this.combat = resultat.combat;
     if (coutSort(sort) > this.combat.mage.mana) this.sortChoisi = undefined;
@@ -163,9 +182,9 @@ export class Sandbox extends Phaser.Scene {
     for (const ev of evenements) {
       if (ev.type === 'degats') degats.set(ev.id, (degats.get(ev.id) ?? 0) + ev.montant);
       if (ev.type === 'frappe') frappes += ev.degats;
-      const vue = this.vues.get(ev.id);
-      if (ev.type === 'reaction' && vue) {
-        this.texteFlottant(vue.conteneur.x, vue.conteneur.y - 90, ev.nom, COULEURS.trait);
+      if (ev.type === 'reaction' || ev.type === 'terrain') {
+        const { x, y } = centreCase(ev.lieu.colonne, ev.lieu.rangee);
+        this.texteFlottant(x, y - 90, ev.nom, COULEURS.trait);
       }
     }
     for (const [id, total] of degats) {
@@ -214,6 +233,13 @@ export class Sandbox extends Phaser.Scene {
     else if (sort[0]?.type === 'trait') this.consigne.setText('Touche une colonne');
     else this.consigne.setText('Touche une case');
     for (const c of this.cases) c.setFillStyle(sort ? COULEURS.caseCiblable : COULEURS.case);
+    this.terrain.clear();
+    this.combat.terrain.forEach((ligne, rangee) =>
+      ligne.forEach((t, colonne) => {
+        const { x, y } = centreCase(colonne, rangee);
+        dessinerCase(this.terrain, t, x, y);
+      }),
+    );
 
     this.boutonsSorts.forEach((b, i) => {
       const s = this.grimoire[i] ?? [];
@@ -275,7 +301,9 @@ export class Sandbox extends Phaser.Scene {
       });
     }
     vue.pv.setText(String(ennemi.pv));
-    dessinerEtat(vue.etat, ennemi.etat?.element);
+    vue.etat.clear();
+    if (ennemi.etat)
+      dessinerEtat(vue.etat, ennemi.etat.element, TAILLE_CASE * 0.3, -TAILLE_CASE * 0.3, 18);
     dessinerIntention(vue.intention, intention(this.combat, ennemi));
   }
 
@@ -307,46 +335,6 @@ export class Sandbox extends Phaser.Scene {
       .setDepth(22);
     bouton.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => this.scene.restart());
   }
-}
-
-/**
- * État : couleur + forme (jamais la couleur seule) : triangle (Flamme), losange (Givre),
- * rond (Sève), éclair (Foudre).
- */
-function dessinerEtat(g: Phaser.GameObjects.Graphics, element: Element | undefined): void {
-  g.clear();
-  if (!element) return;
-  const cx = TAILLE_CASE * 0.3;
-  const cy = -TAILLE_CASE * 0.3;
-  const r = 18;
-  g.fillStyle(COULEURS[element]).lineStyle(4, COULEURS.trait);
-  if (element === 'seve') {
-    g.fillCircle(cx, cy, r * 0.85).strokeCircle(cx, cy, r * 0.85);
-    return;
-  }
-  const formes: Record<Exclude<Element, 'seve'>, [number, number][]> = {
-    flamme: [
-      [0, -1],
-      [1, 1],
-      [-1, 1],
-    ],
-    givre: [
-      [0, -1],
-      [1, 0],
-      [0, 1],
-      [-1, 0],
-    ],
-    foudre: [
-      [0.3, -1.1],
-      [-0.7, 0.15],
-      [0, 0.15],
-      [-0.3, 1.1],
-      [0.7, -0.15],
-      [0, -0.15],
-    ],
-  };
-  const points = formes[element].map(([x, y]) => new Phaser.Math.Vector2(cx + x * r, cy + y * r));
-  g.fillPoints(points, true).strokePoints(points, true);
 }
 
 /**

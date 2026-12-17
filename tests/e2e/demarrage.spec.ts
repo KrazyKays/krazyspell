@@ -5,7 +5,12 @@ interface Fenetre {
   jeu?: {
     scene: {
       isActive(cle: string): boolean;
-      getScene(cle: string): { combat: Combat; grimoire: unknown; occupe: boolean };
+      getScene(cle: string): {
+        combat: Combat;
+        grimoire: unknown;
+        occupe: boolean;
+        consigne: { text: string };
+      };
     };
   };
 }
@@ -150,6 +155,38 @@ test('Sève ajoutée dans l’éditeur : l’état est posé, puis Flamme achèv
   const combat = await lireCombat(page);
   // Sève 3 + Flamme 3 = 6 : mannequin n° 3 détruit (la réaction elle-même est testée en unitaire).
   expect(combat.ennemis.map((e) => e.id)).toEqual([1, 2]);
+  expect(erreurs).toEqual([]);
+});
+
+test('le décor : un appui le décrit, le feu fait sauter le baril et brûle les herbes', async ({
+  page,
+}, testInfo) => {
+  const erreurs: string[] = [];
+  page.on('pageerror', (e) => erreurs.push(e.message));
+  await page.goto('./');
+  await attendreSandbox(page);
+
+  await toucher(page, 104, 824); // case (0, 5) sans sort choisi : le baril
+  const consigne = await page.evaluate(
+    () => (window as Fenetre).jeu?.scene.getScene('Sandbox').consigne.text,
+  );
+  expect(consigne).toContain('Baril');
+  await toucher(page, 104, 440); // hautes herbes : la description la plus longue
+  await page.screenshot({ path: `test-results/captures/${testInfo.project.name}-description.png` });
+
+  await toucher(page, 78, 1170); // sort 1 : Impact → Flamme
+  await toucher(page, 104, 824); // le baril
+  let combat = await lireCombat(page);
+  expect(combat.terrain[5]?.[0]?.decor).toBeUndefined();
+  await attendreAnimation(page);
+  await toucher(page, 642, 1170); // Fin du tour
+  await attendreAnimation(page);
+  await toucher(page, 78, 1170); // sort 1
+  await toucher(page, 104, 440); // hautes herbes en (0, 2)
+  combat = await lireCombat(page);
+  expect(combat.terrain.flat().some((t) => t.decor === 'herbes')).toBe(false);
+  expect(combat.terrain[3]?.[1]?.etat).toMatchObject({ element: 'flamme' });
+  await page.screenshot({ path: `test-results/captures/${testInfo.project.name}-incendie.png` });
   expect(erreurs).toEqual([]);
 });
 

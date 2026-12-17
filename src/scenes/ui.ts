@@ -1,7 +1,7 @@
 // Éléments d'interface partagés par les scènes.
 import Phaser from 'phaser';
 import { COULEURS, MISE_EN_PAGE as M } from '../config';
-import type { Direction, Element, Maillon } from '../systems/combat';
+import type { CaseTerrain, Decor, Direction, Element, Etat, Maillon } from '../systems/combat';
 
 const NOMS_ELEMENTS: Record<Element, string> = {
   flamme: 'Flamme',
@@ -9,6 +9,33 @@ const NOMS_ELEMENTS: Record<Element, string> = {
   seve: 'Sève',
   foudre: 'Foudre',
 };
+
+const DECORS: Record<Decor, string> = {
+  flaque: 'Flaque : mouille qui y entre',
+  ravin: 'Ravin : un ennemi poussé dedans tombe',
+  baril: 'Baril : explose au feu (3×3)',
+  rocher: 'Rocher : bloque, choc si on y est poussé',
+  herbes: 'Herbes : brûlent en bloc, la Sève les fait pousser',
+};
+
+const NOMS_ETATS: Record<Etat, string> = {
+  flamme: 'Brûlé',
+  givre: 'Gelé',
+  seve: 'Entravé',
+  foudre: 'Chargé',
+  mouille: 'Mouillé',
+};
+
+/** Ce qu'il y a sur une case, en une ligne ; vide si rien à dire. */
+export function descriptionCase(t: CaseTerrain): string {
+  return [
+    t.decor && DECORS[t.decor],
+    t.etat && `Sol ${NOMS_ETATS[t.etat.element]}`,
+    t.brume && 'Brume : arrête les Traits',
+  ]
+    .filter(Boolean)
+    .join('\n');
+}
 
 const FLECHES: Record<Direction, string> = { haut: '↑', droite: '→', bas: '↓', gauche: '←' };
 

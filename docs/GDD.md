@@ -74,7 +74,7 @@ Un sort est une **chaîne de maillons lue de haut en bas**, qui déplace un **po
 
 ## 5. Éléments, états et réactions
 - 4 éléments jouables : **Flamme, Givre, Sève, Foudre**. *Mouillé* est un état venu du terrain (flaques).
-- Un élément laisse un **état** (Brûlé, Gelé, Entravé, Chargé) sur l'ennemi et sur sa case.
+- Un élément laisse un **état** (Brûlé, Gelé, Entravé, Chargé) sur l'ennemi touché, ou sur la case si elle est vide ; l'état d'une case passe au premier ennemi qui y entre.
 - Un autre élément frappant une cible qui porte déjà un état **déclenche une réaction**. Chaque paire a sa réaction ; le socle reste prévisible.
 - Le **terrain partage le même système d'états** que les ennemis.
 - Les réactions découvertes sont notées dans un **carnet**.
@@ -174,7 +174,7 @@ Mode libre avec le kit de départ, des ennemis d'entraînement et l'éditeur de 
 
 ## 12. Jalons
 1. **Squelette technique** : Vite + Phaser, version affichée, `?debug=1`, CI et déploiement Pages, smoke test Playwright (cf. AUDIT).
-2. **Sandbox** : grille, kit de départ, éditeur de sorts, réactions, ennemis d'entraînement. Tranches : (a) combat jouable avec un grimoire fixe ✔, (b) éditeur de sorts ✔, (c) autres éléments et réactions ✔, puis décor et états du terrain, (d) ennemis variés et animation des sorts.
+2. **Sandbox** : grille, kit de départ, éditeur de sorts, réactions, ennemis d'entraînement. Tranches : (a) combat jouable avec un grimoire fixe ✔, (b) éditeur de sorts ✔, (c) autres éléments et réactions ✔, puis décor et états du terrain ✔, (d) ennemis variés et animation des sorts.
 3. **Run complet** : front qui avance, draft, régions, méta-progression, sauvegarde.
 4. **Boss** : un premier boss à mécaniques, puis le pool et les variantes.
 
