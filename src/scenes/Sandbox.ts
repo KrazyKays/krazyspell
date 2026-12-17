@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import {
+  ANIMATION,
   COLONNES,
   COULEURS,
   GABARIT_SANDBOX,
@@ -11,7 +12,9 @@ import {
   TAILLE_CASE,
 } from '../config';
 import {
+  type Case,
   type Combat,
+  type Element,
   type Ennemi,
   type Evenement,
   type Sort,
@@ -23,6 +26,8 @@ import {
   lancerSort,
 } from '../systems/combat';
 import { type Grimoire, sortValide } from '../systems/grimoire';
+import { type Options, ecrireOptions, lireOptions, vitesseSuivante } from '../systems/options';
+import { anneau, creerEmetteurs, deplacerProjectile, eclater } from './effets';
 import { dessinerCorps, dessinerIntention } from './ennemis';
 import { dessinerCase, dessinerEtat } from './terrain';
 import { type Bouton, creerBouton, descriptionCase, descriptionEnnemi, nomMaillon } from './ui';
@@ -37,6 +42,29 @@ function centreCase(colonne: number, rangee: number): { x: number; y: number } {
     y: M.hautGrille + rangee * TAILLE_CASE + TAILLE_CASE / 2,
   };
 }
+
+/** localStorage, s'il est accessible (il peut lever une erreur, ex. iframe sandboxée). */
+function stockage(): Storage | undefined {
+  try {
+    return window.localStorage;
+  } catch {
+    return undefined;
+  }
+}
+
+/** Particules des annonces : celles de l'élément en cause, sinon des étincelles neutres. */
+const EFFETS_ANNONCES: Record<string, Element> = {
+  Explosion: 'flamme',
+  Incendie: 'flamme',
+  Embrasement: 'flamme',
+  Pousse: 'seve',
+  Prolifération: 'seve',
+  Conduction: 'foudre',
+  Surcharge: 'foudre',
+  'Gel prolongé': 'givre',
+  'Ronces gelées': 'givre',
+  Éclats: 'givre',
+};
 
 interface VueEnnemi {
   conteneur: Phaser.GameObjects.Container;
@@ -58,6 +86,8 @@ export class Sandbox extends Phaser.Scene {
   private infosMage!: Phaser.GameObjects.Text;
   private cases: Phaser.GameObjects.Rectangle[] = [];
   private terrain!: Phaser.GameObjects.Graphics;
+  private emetteurs!: ReturnType<typeof creerEmetteurs>;
+  private options: Options = lireOptions(stockage());
 
   constructor() {
     super('Sandbox');
@@ -76,12 +106,13 @@ export class Sandbox extends Phaser.Scene {
     this.cases = [];
     const style = { fontFamily: M.police, color: COULEURS.texte };
 
-    // À droite du bouton Grimoire ; les descriptions du terrain tiennent sur 2-3 lignes.
-    const largeurConsigne = LARGEUR_JEU - M.largeurBoutonGrimoire - 3 * M.marge;
+    // À droite des boutons Grimoire et vitesse ; les descriptions du terrain tiennent sur 2-3 lignes.
+    const largeurConsigne =
+      LARGEUR_JEU - M.largeurBoutonGrimoire - M.largeurBoutonVitesse - 4 * M.marge;
     this.consigne = this.add
       .text(LARGEUR_JEU - M.marge - largeurConsigne / 2, M.hautGrille / 2, '', {
         ...style,
-        fontSize: 30,
+        fontSize: 28,
         align: 'center',
         wordWrap: { width: largeurConsigne },
       })
@@ -103,6 +134,7 @@ export class Sandbox extends Phaser.Scene {
     }
     // Au-dessus des cases, sous les ennemis (créés ensuite).
     this.terrain = this.add.graphics();
+    this.emetteurs = creerEmetteurs(this);
 
     this.infosMage = this.add
       .text(LARGEUR_JEU / 2, M.yMage, '', { ...style, fontSize: 34 })
@@ -118,6 +150,22 @@ export class Sandbox extends Phaser.Scene {
       const fini = issue(this.combat) !== 'en cours';
       if (!this.occupe || fini) this.scene.start('Atelier', { grimoire: this.grimoire });
     });
+    // Vitesse des animations (GDD §11) ; elle s'applique au prochain sort ou tour.
+    const xVitesse = 2 * M.marge + g + M.largeurBoutonVitesse / 2;
+    const vitesse = creerBouton(
+      this,
+      xVitesse,
+      M.hautGrille / 2,
+      M.largeurBoutonVitesse,
+      80,
+      '',
+      () => {
+        this.options = { ...this.options, vitesse: vitesseSuivante(this.options.vitesse) };
+        ecrireOptions(stockage(), this.options);
+        vitesse.texte.setText(`×${this.options.vitesse}`);
+      },
+    );
+    vitesse.texte.setText(`×${this.options.vitesse}`);
 
     this.input.keyboard?.on(Phaser.Input.Keyboard.Events.ANY_KEY_DOWN, (e: KeyboardEvent) => {
       // Une touche maintenue se répète : sans ce filtre, Espace enchaînerait plusieurs tours.
@@ -162,56 +210,190 @@ export class Sandbox extends Phaser.Scene {
       this.consigne.setText(description || 'Choisis un sort');
       return;
     }
-    const resultat = lancerSort(this.combat, sort, { colonne, rangee });
+    const avant = this.combat;
+    const resultat = lancerSort(avant, sort, { colonne, rangee });
     this.combat = resultat.combat;
     if (coutSort(sort) > this.combat.mage.mana) this.sortChoisi = undefined;
-    this.jouer(resultat.evenements);
+    const arrivee = resultat.trajet[0] ?? { colonne, rangee };
+    this.jouer(resultat.evenements, avant, { sort, arrivee });
   }
 
   private terminerTour(): void {
     if (this.occupe || issue(this.combat) !== 'en cours') return;
     this.sortChoisi = undefined;
-    const resultat = finDuTour(this.combat);
+    const avant = this.combat;
+    const resultat = finDuTour(avant);
     this.combat = resultat.combat;
-    this.jouer(resultat.evenements);
+    this.jouer(resultat.evenements, avant);
   }
 
-  /** Anime les événements, puis remet l'affichage en phase avec l'état. */
-  private jouer(evenements: Evenement[]): void {
+  /**
+   * Joue les événements un par un (GDD §11 : le sort se suit des yeux), puis remet l'affichage en
+   * phase avec l'état. Pour un sort, le projectile part du mage vers sa première case.
+   */
+  private jouer(
+    evenements: Evenement[],
+    avant: Combat,
+    lancement?: { sort: Sort; arrivee: Case },
+  ): void {
     this.occupe = true;
-    // Un total par cible : plusieurs nombres au même endroit seraient illisibles.
-    const degats = new Map<number, number>();
-    let frappes = 0;
+    const vitesse = this.options.vitesse;
+    let t = 0;
+    /** Programme une étape à l'instant courant ; elle occupe `duree` ms à la vitesse ×1. */
+    const etape = (duree: number, action: (d: number) => void) => {
+      this.time.delayedCall(t / vitesse, () => action(duree / vitesse));
+      t += duree;
+    };
+    const pv = new Map(avant.ennemis.map((e) => [e.id, e.pv]));
+    const position = (c: Case) => centreCase(c.colonne, c.rangee);
+
+    let projectile: Phaser.GameObjects.Arc | undefined;
+    let element: Element | undefined;
+    let ici: Case | undefined;
+    if (lancement) {
+      const [forme] = lancement.sort;
+      element = lancement.sort.find((m) => m.type === 'element')?.element;
+      ici = lancement.arrivee;
+      const arrivee = position(ici);
+      const trait = forme?.type === 'trait';
+      // Le Trait part du bas de sa colonne, l'Impact est lancé en cloche depuis le mage.
+      const depart = trait
+        ? { x: arrivee.x, y: M.hautGrille + RANGEES * TAILLE_CASE + 20 }
+        : { x: LARGEUR_JEU / 2, y: M.yMage };
+      const p = this.add
+        .circle(depart.x, depart.y, 16, element ? COULEURS[element] : COULEURS.etincelle)
+        .setStrokeStyle(4, COULEURS.trait)
+        .setDepth(8);
+      projectile = p;
+      etape(ANIMATION.vol, (d) =>
+        deplacerProjectile(this, p, depart, arrivee, element ?? 'neutre', d, !trait),
+      );
+    }
+
     for (const ev of evenements) {
-      if (ev.type === 'degats') degats.set(ev.id, (degats.get(ev.id) ?? 0) + ev.montant);
-      if (ev.type === 'frappe') frappes += ev.degats;
-      if (ev.type === 'insensible') {
-        const vue = this.vues.get(ev.id);
-        if (vue)
-          this.texteFlottant(vue.conteneur.x, vue.conteneur.y - 90, 'Insensible', COULEURS.trait);
+      const vue = 'id' in ev ? this.vues.get(ev.id) : undefined;
+      switch (ev.type) {
+        case 'impact': {
+          const p = projectile;
+          if (!p) break;
+          const de = ici && position(ici);
+          const vers = position(ev.lieu);
+          if (de && (de.x !== vers.x || de.y !== vers.y)) {
+            etape(ANIMATION.trajet, (d) => {
+              p.setAlpha(1);
+              deplacerProjectile(this, p, de, vers, ev.element, d, false);
+            });
+          }
+          ici = ev.lieu;
+          // Changement d'élément en cours de sort : anneau et nom du nouvel élément.
+          if (element && element !== ev.element) {
+            const nouveau = ev.element;
+            etape(ANIMATION.changement, (d) => {
+              p.setFillStyle(COULEURS[nouveau]);
+              anneau(this, vers, nouveau, d);
+              this.texteFlottant(
+                vers.x,
+                vers.y - 60,
+                `→ ${nomMaillon({ type: 'element', element: nouveau })}`,
+                COULEURS.trait,
+              );
+            });
+          }
+          element = ev.element;
+          const touche = ev.element;
+          etape(ANIMATION.impact, (d) => {
+            p.setFillStyle(COULEURS[touche]).setAlpha(1);
+            eclater(this.emetteurs, touche, vers);
+            // Une fois l'élément libéré, il s'efface pour laisser lire les PV de la cible.
+            this.tweens.add({ targets: p, alpha: 0.25, duration: d });
+          });
+          break;
+        }
+        case 'degats':
+          etape(ANIMATION.degats, () => {
+            if (!vue) return;
+            const reste = Math.max(0, (pv.get(ev.id) ?? 0) - ev.montant);
+            pv.set(ev.id, reste);
+            vue.pv.setText(String(reste));
+            this.texteFlottant(
+              vue.conteneur.x,
+              vue.conteneur.y - 50,
+              `-${ev.montant}`,
+              COULEURS.frappe,
+            );
+          });
+          break;
+        case 'etat':
+          etape(0, () => {
+            if (!vue) return;
+            vue.etat.clear();
+            dessinerEtat(vue.etat, ev.element, TAILLE_CASE * 0.3, -TAILLE_CASE * 0.3, 18);
+          });
+          break;
+        case 'reaction':
+        case 'terrain': {
+          const lieu = position(ev.lieu);
+          const effet = EFFETS_ANNONCES[ev.nom] ?? 'neutre';
+          etape(ev.type === 'reaction' ? ANIMATION.reaction : ANIMATION.terrain, () => {
+            eclater(this.emetteurs, effet, lieu);
+            this.texteFlottant(lieu.x, lieu.y - 90, ev.nom, COULEURS.trait);
+          });
+          break;
+        }
+        case 'deplacement':
+          etape(ANIMATION.deplacement, (d) => {
+            if (!vue) return;
+            const { x, y } = position(ev.vers);
+            this.tweens.add({ targets: vue.conteneur, x, y, duration: d, ease: 'Quad.easeOut' });
+          });
+          break;
+        case 'collision':
+          etape(ANIMATION.collision, (d) => {
+            if (!vue) return;
+            this.tweens.add({
+              targets: vue.conteneur,
+              angle: 12,
+              duration: d / 4,
+              yoyo: true,
+              repeat: 1,
+            });
+          });
+          break;
+        case 'mort':
+          etape(ANIMATION.mort, () => {
+            if (vue) this.retirerVue(ev.id, vue);
+          });
+          break;
+        case 'frappe':
+          etape(ANIMATION.frappe, (d) => {
+            this.texteFlottant(LARGEUR_JEU - 90, M.yMage, `-${ev.degats} PV`, COULEURS.frappe);
+            this.cameras.main.shake(d, 0.004);
+          });
+          break;
+        case 'insensible':
+          etape(ANIMATION.insensible, () => {
+            if (vue)
+              this.texteFlottant(
+                vue.conteneur.x,
+                vue.conteneur.y - 90,
+                'Insensible',
+                COULEURS.trait,
+              );
+          });
+          break;
       }
-      if (ev.type === 'reaction' || ev.type === 'terrain') {
-        const { x, y } = centreCase(ev.lieu.colonne, ev.lieu.rangee);
-        this.texteFlottant(x, y - 90, ev.nom, COULEURS.trait);
-      }
     }
-    for (const [id, total] of degats) {
-      const vue = this.vues.get(id);
-      if (vue)
-        this.texteFlottant(vue.conteneur.x, vue.conteneur.y - 50, `-${total}`, COULEURS.frappe);
-    }
-    if (frappes > 0) {
-      this.texteFlottant(LARGEUR_JEU - 90, M.yMage, `-${frappes} PV`, COULEURS.frappe);
-      this.cameras.main.shake(M.dureeAnimation, 0.004);
-    }
-    this.synchroniser();
-    this.time.delayedCall(M.dureeAnimation, () => {
+    etape(0, () => {
+      projectile?.destroy();
+      this.synchroniser();
       this.occupe = false;
       this.afficherIssue();
     });
   }
 
-  private texteFlottant(x: number, y: number, texte: string, couleur: number): void {
+  private texteFlottant(x: number, yVoulu: number, texte: string, couleur: number): void {
+    // Sous l'en-tête : un texte de la première rangée monterait sur les boutons.
+    const y = Math.max(yVoulu, M.hautGrille + 40);
     const t = this.add
       .text(x, y, texte, {
         fontFamily: M.police,
@@ -265,18 +447,19 @@ export class Sandbox extends Phaser.Scene {
     });
 
     const vivants = new Set(ennemis.map((e) => e.id));
-    for (const [id, vue] of this.vues) {
-      if (vivants.has(id)) continue;
-      this.vues.delete(id);
-      this.tweens.add({
-        targets: vue.conteneur,
-        alpha: 0,
-        scale: 0.5,
-        duration: M.dureeAnimation,
-        onComplete: () => vue.conteneur.destroy(),
-      });
-    }
+    for (const [id, vue] of this.vues) if (!vivants.has(id)) this.retirerVue(id, vue);
     for (const ennemi of ennemis) this.dessinerEnnemi(ennemi);
+  }
+
+  private retirerVue(id: number, vue: VueEnnemi): void {
+    this.vues.delete(id);
+    this.tweens.add({
+      targets: vue.conteneur,
+      alpha: 0,
+      scale: 0.5,
+      duration: ANIMATION.mort / this.options.vitesse,
+      onComplete: () => vue.conteneur.destroy(),
+    });
   }
 
   private dessinerEnnemi(ennemi: Ennemi): void {

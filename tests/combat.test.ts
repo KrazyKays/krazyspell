@@ -353,3 +353,22 @@ describe('issue', () => {
     expect(issue(combat)).toBe('defaite');
   });
 });
+
+describe('événements d’impact (animation des sorts)', () => {
+  it('un impact par maillon d’élément, dans l’ordre, à la case du point d’effet', () => {
+    const combat = { ...creerCombat([[2, 3]]), mage: { pv: 10, mana: 10 } };
+    const sort: Sort = [
+      { type: 'impact' },
+      { type: 'element', element: 'givre' },
+      { type: 'repousser', direction: 'haut' },
+      { type: 'element', element: 'flamme' },
+    ];
+    const { evenements } = lancerSort(combat, sort, { colonne: 2, rangee: 3 });
+    expect(evenements.filter((e) => e.type === 'impact')).toEqual([
+      { type: 'impact', lieu: { colonne: 2, rangee: 3 }, element: 'givre' },
+      { type: 'impact', lieu: { colonne: 2, rangee: 2 }, element: 'flamme' },
+    ]);
+    // L'impact précède ses conséquences.
+    expect(evenements[0]).toMatchObject({ type: 'impact' });
+  });
+});
