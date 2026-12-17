@@ -5,7 +5,7 @@ interface Fenetre {
   jeu?: {
     scene: {
       isActive(cle: string): boolean;
-      getScene(cle: string): { combat: Combat; grimoire: unknown };
+      getScene(cle: string): { combat: Combat; grimoire: unknown; occupe: boolean };
     };
   };
 }
@@ -24,6 +24,13 @@ async function toucher(page: Page, x: number, y: number): Promise<void> {
   // Deux frames : Phaser applique un changement de scène (restart, start) à l'étape suivante.
   await page.evaluate(
     () => new Promise((fin) => requestAnimationFrame(() => requestAnimationFrame(fin))),
+  );
+}
+
+/** Attend la fin de l'animation en cours (durée réelle variable : la CI est plus lente). */
+async function attendreAnimation(page: Page): Promise<void> {
+  await page.waitForFunction(
+    () => (window as Fenetre).jeu?.scene.getScene('Sandbox').occupe === false,
   );
 }
 
@@ -58,7 +65,7 @@ test('un tour : lancer Impact → Flamme sur un mannequin puis finir le tour', a
   expect(combat.ennemis[0]).toMatchObject({ pv: 3, etat: { element: 'flamme' } });
   await page.screenshot({ path: `test-results/captures/${testInfo.project.name}-sort.png` });
 
-  await page.waitForTimeout(300); // fin de l'animation
+  await attendreAnimation(page);
   await toucher(page, 642, 1170); // Fin du tour
   combat = await lireCombat(page);
   expect(combat.mage.mana).toBe(4);
@@ -134,9 +141,9 @@ test('Sève ajoutée dans l’éditeur : l’état est posé, puis Flamme achèv
   await toucher(page, 219, 1170); // sort 2 : Trait → Sève
   await toucher(page, 360, 700); // colonne 2 : mannequin n° 3 en (2, 2)
   expect((await lireCombat(page)).ennemis[2]).toMatchObject({ id: 3, etat: { element: 'seve' } });
-  await page.waitForTimeout(300);
+  await attendreAnimation(page);
   await toucher(page, 642, 1170); // Fin du tour : il avance en (2, 3)
-  await page.waitForTimeout(300);
+  await attendreAnimation(page);
   await page.screenshot({ path: `test-results/captures/${testInfo.project.name}-etat-seve.png` });
   await toucher(page, 78, 1170); // sort 1 : Impact → Flamme
   await toucher(page, 360, 568); // case (2, 3)
