@@ -3,8 +3,8 @@
 Jeu web statique, développé et déployé **uniquement par des agents IA**. Ce fichier fait foi : le lire avant toute tâche, le mettre à jour quand une décision change.
 
 ## 1. Vision du jeu
-- Concept, boucle de gameplay, public, plateformes cibles → **`docs/GDD.md`** (source de vérité game design, à créer avec le premier prototype).
-- Toute nouvelle mécanique doit servir la boucle principale. En cas de doute : prototype minimal jouable, puis itération.
+- Concept, boucle de gameplay, public, plateformes cibles → **`docs/GDD.md`** (source de vérité game design), écrit avec le propriétaire via `/grilling` avant le premier code de gameplay.
+- Toute nouvelle mécanique doit servir la boucle principale. En cas de doute : `/prototype` jouable sur téléphone, puis itération.
 - Contenu 100 % original (pas de reprise de noms, personnages, assets ou niveaux de jeux existants).
 - **Mobile d'abord** : le seul testeur est le propriétaire du dépôt, surtout sur téléphone (portrait par défaut). L'ordinateur doit marcher aussi, mais l'arbitrage se fait en faveur du mobile.
 
@@ -61,7 +61,7 @@ Avant chaque commit : `lint`, `test`, `build` doivent passer.
 
 ## 6. Règles de dev pour les agents
 - **Toujours jouable** : chaque commit laisse le jeu lançable. Petits incréments verticaux (une feature complète > trois à moitié).
-- Logique de jeu dans `systems/` (pure, testée), rendu dans `scenes/`. Boucle à pas de temps fixe ou `delta`, jamais dépendante du framerate.
+- Logique de jeu dans `systems/` (pure, testée selon le skill `tdd`), rendu dans `scenes/`. Boucle à pas de temps fixe ou `delta`, jamais dépendante du framerate.
 - Équilibrage dans `config.ts` uniquement.
 - Perf : 60 FPS sur mobile milieu de gamme, JS initial < 600 Ko **gzip** hors assets (Phaser seul ≈ 410 Ko gzip), Phaser dans un chunk séparé (`manualChunks`) pour profiter du cache, assets compressés (WebP/OGG/MP3), chargement paresseux.
 - Entrées : **Pointer Events** (un seul code pour tactile + souris) + clavier en bonus. Zones tactiles ≥ 44 px, jouable au pouce, aucune info au survol seul.
@@ -71,7 +71,7 @@ Avant chaque commit : `lint`, `test`, `build` doivent passer.
 - Sauvegarde : `localStorage` versionné (`{ version, data }`) avec migration.
 - Audio : démarrer après la première interaction utilisateur (politique navigateurs).
 - Accessibilité minimale : remapping ou alternatives de touches, volume réglable, pas d'info portée par la seule couleur.
-- Pas de code mort, pas de TODO sans issue. Commentaires pour le *pourquoi*, pas le *quoi*.
+- Simplicité (plus petit changement complet, pas de code mort ni de TODO sans issue, commentaires pour le *pourquoi*) : `.claude/rules/simplicite.md`, toujours chargé.
 
 ## 7. Tests par le propriétaire (sur téléphone)
 Il n'a pas de console sur téléphone : le jeu doit lui donner les infos lui-même.
@@ -89,8 +89,20 @@ Il n'a pas de console sur téléphone : le jeu doit lui donner les infos lui-mê
 - Pousser uniquement sur la branche de travail désignée par la session ; jamais sur `main` directement (bloqué par `.claude/settings.json`).
 - Le propriétaire ne peut tester sur téléphone qu'après merge sur `main` (un seul site Pages). Donc : PR petites, mergeables vite, et le jeu reste jouable à chaque merge.
 
-## 9. Conseils de personas (sous-agents)
-Sur demande (« fais un conseil sur… »), lancer le skill `/conseil`. Personas disponibles dans `.claude/agents/` : `game-designer`, `ux-mobile`, `tech-lead`, `directeur-artistique`, `joueur-critique` (consultatifs, lecture seule). Un persona demandé qui n'existe pas est créé sur le même modèle. Comptes rendus : `docs/conseils/`.
+## 9. Skills, règles et personas
+| Outil | Quand | Déclenchement |
+|---|---|---|
+| `/grilling` | Écrire/compléter le GDD, clarifier une idée floue avec le propriétaire | demande ou auto |
+| `/conseil` | Avis de personas experts sur une décision | demande seulement |
+| `/prototype` | Trancher une question de design avant de l'intégrer | demande ou auto |
+| `tdd` | Toute logique non triviale de `src/systems/` | auto |
+| `diagnostic` | Bug signalé, rapport `?debug=1`, lenteur | auto |
+| `/livrer` | Mettre en ligne (vérifs → merge → Pages → rapport) | demande seulement |
+| `/passation` | Repartir dans une nouvelle session | demande seulement |
+| `rules/phaser.md`, `rules/simplicite.md` | Code Phaser / tout code | toujours |
+- Personas de `/conseil` dans `.claude/agents/` : `game-designer`, `ux-mobile`, `tech-lead`, `directeur-artistique`, `joueur-critique` (consultatifs, lecture seule). Un persona demandé qui n'existe pas est créé sur le même modèle. Comptes rendus : `docs/conseils/`.
+- Skills intégrés à Claude Code utiles ici : `code-review` (utilisé par `/livrer`), `simplify`, `security-review`.
+- Skill tiers : copie adaptée et figée dans le dépôt, lue en entier avant intégration, licence compatible, provenance dans `.claude/CREDITS.md`. Pas de plugin avec hooks ou scripts non lus.
 
 ## 10. Workflow Git
 - Branche de travail → PR vers `main` → merge = déploiement automatique. Quand l'utilisateur tape `/livrer`, le skill `.claude/skills/livrer/` fait tout ce trajet (vérifs, PR, merge, suivi du déploiement, contrôle en ligne, rapport). Sans `/livrer` ni demande explicite, ne jamais merger.
