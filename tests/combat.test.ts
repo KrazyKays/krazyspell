@@ -132,6 +132,29 @@ describe('Repousser', () => {
   });
 });
 
+describe('trajet du point d’effet (aperçu de l’éditeur)', () => {
+  it('le point part de la case touchée et suit la cible repoussée', () => {
+    const combat = avecMana(creerCombat([[2, 3]]), 10);
+    const sort: Sort = [
+      { type: 'impact' },
+      { type: 'repousser', direction: 'haut' },
+      { type: 'repousser', direction: 'droite' },
+    ];
+    const { trajet } = lancerSort(combat, sort, { colonne: 2, rangee: 3 });
+    expect(trajet).toEqual([
+      { colonne: 2, rangee: 3 },
+      { colonne: 2, rangee: 2 },
+      { colonne: 3, rangee: 2 },
+    ]);
+  });
+
+  it('un Trait commence au premier ennemi de la colonne', () => {
+    const combat = creerCombat([[1, 2]]);
+    const { trajet } = lancerSort(combat, TRAIT_GIVRE, { colonne: 1, rangee: 0 });
+    expect(trajet).toEqual([{ colonne: 1, rangee: 2 }]);
+  });
+});
+
 describe('tour ennemi', () => {
   it('chaque mannequin avance d’une case, ou frappe le mage depuis la dernière rangée', () => {
     const combat = creerCombat([

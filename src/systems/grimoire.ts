@@ -1,0 +1,92 @@
+// Édition du grimoire (GDD §4) : des sorts composés d'exemplaires de maillons pris dans l'inventaire.
+import type { Direction, Maillon, Sort } from './combat';
+
+export type Grimoire = readonly Sort[];
+
+const ORDRE_DIRECTIONS: readonly Direction[] = ['haut', 'droite', 'bas', 'gauche'];
+
+export function estForme(m: Maillon | undefined): boolean {
+  return m?.type === 'impact' || m?.type === 'trait';
+}
+
+/** Identité d'un exemplaire, sans son réglage : un Repousser reste le même exemplaire quelle que soit sa direction. */
+function cle(m: Maillon): string {
+  return m.type === 'element' ? `element:${m.element}` : m.type;
+}
+
+/** Exemplaires de l'inventaire qui ne sont dans aucun sort. */
+export function disponibles(inventaire: readonly Maillon[], grimoire: Grimoire): Maillon[] {
+  const pris = grimoire.flat().map(cle);
+  return inventaire.filter((m) => {
+    const i = pris.indexOf(cle(m));
+    if (i === -1) return true;
+    pris.splice(i, 1);
+    return false;
+  });
+}
+
+function remplacer(grimoire: Grimoire, emplacement: number, sort: Sort): Grimoire {
+  return grimoire.map((s, i) => (i === emplacement ? sort : s));
+}
+
+/** Ajoute un exemplaire disponible en bas de la chaîne, ou en tête si c'est une forme (une seule par sort). */
+export function ajouter(
+  inventaire: readonly Maillon[],
+  grimoire: Grimoire,
+  emplacement: number,
+  maillon: Maillon,
+): Grimoire {
+  const sort = grimoire[emplacement];
+  if (!sort || !disponibles(inventaire, grimoire).some((m) => cle(m) === cle(maillon))) {
+    return grimoire;
+  }
+  if (!estForme(maillon)) return remplacer(grimoire, emplacement, [...sort, maillon]);
+  if (sort.some(estForme)) return grimoire;
+  return remplacer(grimoire, emplacement, [maillon, ...sort]);
+}
+
+export function retirer(grimoire: Grimoire, emplacement: number, index: number): Grimoire {
+  const sort = grimoire[emplacement] ?? [];
+  return remplacer(
+    grimoire,
+    emplacement,
+    sort.filter((_, i) => i !== index),
+  );
+}
+
+/** Échange un maillon avec son voisin (sens -1 = vers le haut) ; la forme reste en tête. */
+export function deplacer(
+  grimoire: Grimoire,
+  emplacement: number,
+  index: number,
+  sens: -1 | 1,
+): Grimoire {
+  const sort = grimoire[emplacement] ?? [];
+  const a = sort[index];
+  const b = sort[index + sens];
+  if (!a || !b || estForme(a) || estForme(b)) return grimoire;
+  const copie = [...sort];
+  copie[index] = b;
+  copie[index + sens] = a;
+  return remplacer(grimoire, emplacement, copie);
+}
+
+/** Passe à la direction suivante, dans le sens des aiguilles d'une montre. */
+export function tournerDirection(grimoire: Grimoire, emplacement: number, index: number): Grimoire {
+  const sort = grimoire[emplacement] ?? [];
+  const m = sort[index];
+  if (m?.type !== 'repousser') return grimoire;
+  const suivante =
+    ORDRE_DIRECTIONS[(ORDRE_DIRECTIONS.indexOf(m.direction) + 1) % ORDRE_DIRECTIONS.length];
+  if (!suivante) return grimoire;
+  return remplacer(
+    grimoire,
+    emplacement,
+    sort.map((x, i) => (i === index ? { ...m, direction: suivante } : x)),
+  );
+}
+
+/** Un sort se lance s'il commence par une forme (l'éditeur garantit qu'il n'y en a qu'une). */
+export function sortValide(sort: Sort): boolean {
+  return estForme(sort[0]);
+}

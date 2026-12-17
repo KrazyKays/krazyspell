@@ -13,7 +13,6 @@ import {
   type Element,
   type Ennemi,
   type Evenement,
-  type Maillon,
   type Sort,
   coutSort,
   creerCombat,
@@ -22,22 +21,12 @@ import {
   issue,
   lancerSort,
 } from '../systems/combat';
+import { type Grimoire, sortValide } from '../systems/grimoire';
+import { type Bouton, creerBouton, nomMaillon } from './ui';
 
 const GAUCHE_GRILLE = (LARGEUR_JEU - COLONNES * TAILLE_CASE) / 2;
-const LARGEUR_BOUTON = (LARGEUR_JEU - 5 * M.marge) / 4;
-
-function nomMaillon(m: Maillon): string {
-  switch (m.type) {
-    case 'impact':
-      return 'Impact';
-    case 'trait':
-      return 'Trait';
-    case 'element':
-      return m.element === 'flamme' ? 'Flamme' : 'Givre';
-    case 'repousser':
-      return `Repousser (${m.direction})`;
-  }
-}
+// 4 emplacements de sorts + « Fin du tour ».
+const LARGEUR_BOUTON = (LARGEUR_JEU - 6 * M.marge) / 5;
 
 function centreCase(colonne: number, rangee: number): { x: number; y: number } {
   return {
@@ -53,14 +42,10 @@ interface VueEnnemi {
   intention: Phaser.GameObjects.Graphics;
 }
 
-interface Bouton {
-  fond: Phaser.GameObjects.Rectangle;
-  texte: Phaser.GameObjects.Text;
-}
-
-/** Sandbox (GDD §10) : combat d'entraînement contre des mannequins avec le grimoire de départ. */
+/** Sandbox (GDD §10) : combat d'entraînement contre des mannequins avec le grimoire du joueur. */
 export class Sandbox extends Phaser.Scene {
   combat!: Combat;
+  private grimoire: Grimoire = GRIMOIRE_DEPART;
   private sortChoisi: number | undefined;
   private occupe = false;
   private vues = new Map<number, VueEnnemi>();
@@ -71,6 +56,10 @@ export class Sandbox extends Phaser.Scene {
 
   constructor() {
     super('Sandbox');
+  }
+
+  init(data: { grimoire?: Grimoire }): void {
+    this.grimoire = data.grimoire ?? GRIMOIRE_DEPART;
   }
 
   create(): void {
@@ -105,52 +94,40 @@ export class Sandbox extends Phaser.Scene {
       .text(LARGEUR_JEU / 2, M.yMage, '', { ...style, fontSize: 34 })
       .setOrigin(0.5);
 
-    GRIMOIRE_DEPART.forEach((sort, i) => {
-      const bouton = this.creerBouton(i, sort.map(nomMaillon).join('\n'), () =>
-        this.choisirSort(i),
-      );
-      this.boutonsSorts.push(bouton);
+    this.grimoire.forEach((_, i) => {
+      this.boutonsSorts.push(this.creerBoutonBas(i, '', () => this.choisirSort(i)));
     });
-    this.creerBouton(3, 'Fin du\ntour', () => this.terminerTour());
+    this.creerBoutonBas(this.grimoire.length, 'Fin du\ntour', () => this.terminerTour());
+    // Réécrire le grimoire relance le combat : il ne change qu'entre deux combats (GDD §4).
+    creerBouton(this, M.marge + 80, M.hautGrille / 2, 160, 80, 'Grimoire', () => {
+      const fini = issue(this.combat) !== 'en cours';
+      if (!this.occupe || fini) this.scene.start('Atelier', { grimoire: this.grimoire });
+    });
 
     this.input.keyboard?.on(Phaser.Input.Keyboard.Events.ANY_KEY_DOWN, (e: KeyboardEvent) => {
       // Une touche maintenue se répète : sans ce filtre, Espace enchaînerait plusieurs tours.
       if (e.repeat) return;
       const index = Number(e.key) - 1;
-      if (index >= 0 && index < GRIMOIRE_DEPART.length) this.choisirSort(index);
+      if (index >= 0 && index < this.grimoire.length) this.choisirSort(index);
       if (e.key === ' ' || e.key === 'Enter') this.terminerTour();
     });
 
     this.synchroniser();
   }
 
-  private creerBouton(index: number, libelle: string, action: () => void): Bouton {
+  private creerBoutonBas(index: number, libelle: string, action: () => void): Bouton {
     const x = M.marge + LARGEUR_BOUTON / 2 + index * (LARGEUR_BOUTON + M.marge);
-    const fond = this.add
-      .rectangle(x, M.ySorts, LARGEUR_BOUTON, M.hauteurBouton, COULEURS.bouton)
-      .setStrokeStyle(4, COULEURS.trait)
-      .setInteractive();
-    const texte = this.add
-      .text(x, M.ySorts, libelle, {
-        fontFamily: M.police,
-        fontSize: 24,
-        color: COULEURS.texte,
-        align: 'center',
-        wordWrap: { width: LARGEUR_BOUTON - 12 },
-      })
-      .setOrigin(0.5);
-    fond.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, action);
-    return { fond, texte };
+    return creerBouton(this, x, M.ySorts, LARGEUR_BOUTON, M.hauteurBouton, libelle, action, 22);
   }
 
   private sortCourant(): Sort | undefined {
-    return this.sortChoisi === undefined ? undefined : GRIMOIRE_DEPART[this.sortChoisi];
+    return this.sortChoisi === undefined ? undefined : this.grimoire[this.sortChoisi];
   }
 
   private choisirSort(index: number): void {
     if (this.occupe) return;
-    const sort = GRIMOIRE_DEPART[index];
-    if (!sort) return;
+    const sort = this.grimoire[index];
+    if (!sort || !sortValide(sort)) return;
     if (coutSort(sort) > this.combat.mage.mana) {
       this.consigne.setText('Pas assez de mana');
       return;
@@ -238,8 +215,8 @@ export class Sandbox extends Phaser.Scene {
     for (const c of this.cases) c.setFillStyle(sort ? COULEURS.caseCiblable : COULEURS.case);
 
     this.boutonsSorts.forEach((b, i) => {
-      const s = GRIMOIRE_DEPART[i];
-      const abordable = s !== undefined && coutSort(s) <= mage.mana;
+      const s = this.grimoire[i] ?? [];
+      const abordable = sortValide(s) && coutSort(s) <= mage.mana;
       const couleur =
         i === this.sortChoisi
           ? COULEURS.boutonChoisi
@@ -247,7 +224,9 @@ export class Sandbox extends Phaser.Scene {
             ? COULEURS.bouton
             : COULEURS.boutonInactif;
       b.fond.setFillStyle(couleur);
-      b.texte.setText(`${s?.map(nomMaillon).join('\n')}\n${s ? coutSort(s) : 0} mana`);
+      if (s.length === 0) b.texte.setText('Vide');
+      else if (!sortValide(s)) b.texte.setText('Sans forme');
+      else b.texte.setText(`${s.map(nomMaillon).join('\n')}\n${coutSort(s)} mana`);
     });
 
     const vivants = new Set(ennemis.map((e) => e.id));

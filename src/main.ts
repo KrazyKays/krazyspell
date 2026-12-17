@@ -2,6 +2,7 @@
 import { suivreFps } from './debug';
 import Phaser from 'phaser';
 import { COULEURS, HAUTEUR_JEU, LARGEUR_JEU } from './config';
+import { Atelier } from './scenes/Atelier';
 import { Sandbox } from './scenes/Sandbox';
 
 // Phaser met lui-même la boucle en pause quand la page est cachée (visibilitychange).
@@ -17,7 +18,7 @@ const jeu = new Phaser.Game({
     width: LARGEUR_JEU,
     height: HAUTEUR_JEU,
   },
-  scene: [Sandbox],
+  scene: [Sandbox, Atelier],
 });
 
 suivreFps(() => jeu.loop.actualFps);

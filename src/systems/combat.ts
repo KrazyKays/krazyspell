@@ -44,6 +44,11 @@ export interface Resultat {
   evenements: Evenement[];
 }
 
+/** Résultat d'un sort : en plus, les cases parcourues par le point d'effet (aperçu de l'éditeur). */
+export interface ResultatSort extends Resultat {
+  trajet: Case[];
+}
+
 export type Intention = 'avancer' | 'attendre' | 'frapper';
 
 // Une seule paire tant que le kit n'a que Flamme et Givre (GDD §5).
@@ -94,7 +99,7 @@ function blesser(ennemi: Ennemi, montant: number, ev: Evenement[]): void {
 }
 
 /** Lance un sort (cible = case choisie, ou colonne de départ pour un Trait). Lève une erreur si le mana manque. */
-export function lancerSort(combat: Combat, sort: Sort, cible: Case): Resultat {
+export function lancerSort(combat: Combat, sort: Sort, cible: Case): ResultatSort {
   const cout = coutSort(sort);
   if (cout > combat.mage.mana) throw new Error('Mana insuffisant');
   const etat = structuredClone(combat);
@@ -109,6 +114,7 @@ export function lancerSort(combat: Combat, sort: Sort, cible: Case): Resultat {
     while (rangee > 0 && !ennemiEn(etat, { colonne: cible.colonne, rangee })) rangee--;
     point = { colonne: cible.colonne, rangee };
   }
+  const trajet = [point];
 
   for (const maillon of suite) {
     const cibleCourante = ennemiEn(etat, point);
@@ -135,13 +141,14 @@ export function lancerSort(combat: Combat, sort: Sort, cible: Case): Resultat {
         Object.assign(cibleCourante, vers);
         ev.push({ type: 'deplacement', id: cibleCourante.id, vers });
         point = vers;
+        trajet.push(vers);
       }
     }
   }
 
   for (const e of etat.ennemis) if (e.pv <= 0) ev.push({ type: 'mort', id: e.id });
   etat.ennemis = etat.ennemis.filter((e) => e.pv > 0);
-  return { combat: etat, evenements: ev };
+  return { combat: etat, evenements: ev, trajet };
 }
 
 /** Ce que l'ennemi fera au prochain tour ennemi ; affiché au joueur et suivi à la lettre. */
