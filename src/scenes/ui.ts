@@ -75,6 +75,20 @@ export function nomMaillon(m: Maillon): string {
   }
 }
 
+/** Ce que fait un maillon, en une ligne (draft). */
+export function descriptionMaillon(m: Maillon): string {
+  switch (m.type) {
+    case 'impact':
+      return 'Forme : frappe la case choisie';
+    case 'trait':
+      return 'Forme : part du mage, touche le premier obstacle';
+    case 'element':
+      return `Élément : dégâts et état ${NOMS_ETATS[m.element]}`;
+    case 'repousser':
+      return 'Effet : pousse la cible d’une case';
+  }
+}
+
 export interface Bouton {
   fond: Phaser.GameObjects.Rectangle;
   texte: Phaser.GameObjects.Text;

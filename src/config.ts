@@ -167,6 +167,45 @@ export const GABARIT_SANDBOX: readonly string[] = [
   '.....',
 ];
 
+/**
+ * Run linéaire (tranche 3a, GDD §2 : 8 à 10 combats ; le boss viendra au jalon 4).
+ * Chaque combat : un gabarit tiré au hasard, des ennemis achetés avec un budget qui grandit.
+ */
+export const RUN = {
+  combats: 8,
+  budgetDepart: 5,
+  budgetParCombat: 1.5,
+  maxEnnemis: 6,
+  /** Les ennemis apparaissent dans ces premières rangées, jamais sur un décor. */
+  rangeesDepart: 3,
+  /** Coût de chaque rôle dans le budget ; 0 = jamais tiré (le mannequin reste au sandbox). */
+  couts: { mannequin: 0, fonceur: 2, tireur: 2, volant: 2, elementaire: 3 } satisfies Record<
+    TypeEnnemi,
+    number
+  >,
+  choixDraft: 3,
+  /** Réserve du draft : un exemplaire de chaque maillon (améliorations et reliques : tranche 3c). */
+  recompenses: [
+    { type: 'impact' },
+    { type: 'trait' },
+    { type: 'element', element: 'flamme' },
+    { type: 'element', element: 'givre' },
+    { type: 'element', element: 'seve' },
+    { type: 'element', element: 'foudre' },
+    { type: 'repousser', direction: 'haut' },
+  ] satisfies Maillon[] as readonly Maillon[],
+  /** Gabarits faits main (GDD §3), même notation que GABARIT_SANDBOX. */
+  gabarits: [
+    GABARIT_SANDBOX,
+    // Marais : des flaques partout, un rocher au milieu.
+    ['.....', '.....', '~~.~~', '~...~', '..R..', '.~~~.', '.....'],
+    // Carrière : rochers, baril central, ravins.
+    ['.....', 'R...R', '..B..', '.V.V.', '.....', 'H...H', 'HH.HH'],
+    // Prairie : un grand massif d'herbes autour d'un baril.
+    ['.....', '.....', '.H.H.', 'HHBHH', '.H.H.', '..~..', '.....'],
+  ] as readonly (readonly string[])[],
+} as const;
+
 /** Kit de départ (GDD §4) : un exemplaire ne sert que dans un sort à la fois. */
 export const KIT_DEPART: readonly Maillon[] = [
   { type: 'impact' },
