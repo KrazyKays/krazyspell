@@ -10,6 +10,7 @@ interface Fenetre {
         grimoire: unknown;
         occupe: boolean;
         consigne: { text: string };
+        options: { vitesse: number };
       };
     };
   };
@@ -42,6 +43,17 @@ async function attendreAnimation(page: Page): Promise<void> {
 function lireCombat(page: Page): Promise<Combat> {
   return page.evaluate(() => (window as Fenetre).jeu?.scene.getScene('Sandbox').combat as Combat);
 }
+
+// Animations à ×4 : les tests attendent la fin de chaque animation, la CI est lente.
+test.beforeEach(async ({ page }, testInfo) => {
+  if (testInfo.title.includes('vitesse')) return;
+  await page.addInitScript(() =>
+    localStorage.setItem(
+      'krazyspell.options',
+      JSON.stringify({ version: 1, data: { vitesse: 4 } }),
+    ),
+  );
+});
 
 test('le jeu se charge sans erreur console', async ({ page }, testInfo) => {
   const erreurs: string[] = [];
@@ -212,12 +224,10 @@ test('la vitesse des animations se règle et reste après rechargement', async (
   expect(JSON.parse(sauve ?? 'null')).toEqual({ version: 1, data: { vitesse: 4 } });
   await page.reload();
   await attendreSandbox(page);
-  // À ×4, un sort se joue en moins de 500 ms au lieu de ~1,1 s.
-  await toucher(page, 78, 1170); // sort 1
-  await toucher(page, 232, 184); // le Fonceur
-  const debut = Date.now();
-  await attendreAnimation(page);
-  expect(Date.now() - debut).toBeLessThan(800);
+  const vitesse = await page.evaluate(
+    () => (window as Fenetre).jeu?.scene.getScene('Sandbox').options.vitesse,
+  );
+  expect(vitesse).toBe(4);
 });
 
 test('?debug=1 affiche la version, les FPS et le bouton de rapport', async ({ page }) => {

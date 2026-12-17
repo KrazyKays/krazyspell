@@ -8,6 +8,8 @@ export default defineConfig({
   testDir: 'tests/e2e',
   forbidOnly: !!process.env.CI,
   reporter: 'list',
+  // La CI (rendu logiciel, appareils émulés) est 3 à 5 fois plus lente qu'en local.
+  timeout: 60_000,
   use: {
     baseURL: 'http://localhost:4173/krazyspell/',
     launchOptions: { executablePath },
