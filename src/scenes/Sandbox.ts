@@ -6,7 +6,7 @@ import {
   GRIMOIRE_DEPART,
   LARGEUR_JEU,
   MISE_EN_PAGE as M,
-  POSITIONS_MANNEQUINS,
+  ENNEMIS_SANDBOX,
   RANGEES,
   TAILLE_CASE,
 } from '../config';
@@ -23,8 +23,9 @@ import {
   lancerSort,
 } from '../systems/combat';
 import { type Grimoire, sortValide } from '../systems/grimoire';
+import { dessinerCorps, dessinerIntention } from './ennemis';
 import { dessinerCase, dessinerEtat } from './terrain';
-import { type Bouton, creerBouton, descriptionCase, nomMaillon } from './ui';
+import { type Bouton, creerBouton, descriptionCase, descriptionEnnemi, nomMaillon } from './ui';
 
 const GAUCHE_GRILLE = (LARGEUR_JEU - COLONNES * TAILLE_CASE) / 2;
 // 4 emplacements de sorts + « Fin du tour ».
@@ -67,7 +68,7 @@ export class Sandbox extends Phaser.Scene {
   }
 
   create(): void {
-    this.combat = creerCombat(POSITIONS_MANNEQUINS, GABARIT_SANDBOX);
+    this.combat = creerCombat(ENNEMIS_SANDBOX, GABARIT_SANDBOX);
     this.sortChoisi = undefined;
     this.occupe = false;
     this.vues = new Map();
@@ -155,8 +156,10 @@ export class Sandbox extends Phaser.Scene {
     if (this.occupe) return;
     if (!sort) {
       // Sans sort choisi, un appui explique le terrain (pas d'info au survol seul).
+      const ennemi = this.combat.ennemis.find((e) => e.colonne === colonne && e.rangee === rangee);
       const t = this.combat.terrain[rangee]?.[colonne];
-      this.consigne.setText((t && descriptionCase(t)) || 'Choisis un sort');
+      const description = ennemi ? descriptionEnnemi(ennemi) : t && descriptionCase(t);
+      this.consigne.setText(description || 'Choisis un sort');
       return;
     }
     const resultat = lancerSort(this.combat, sort, { colonne, rangee });
@@ -182,6 +185,11 @@ export class Sandbox extends Phaser.Scene {
     for (const ev of evenements) {
       if (ev.type === 'degats') degats.set(ev.id, (degats.get(ev.id) ?? 0) + ev.montant);
       if (ev.type === 'frappe') frappes += ev.degats;
+      if (ev.type === 'insensible') {
+        const vue = this.vues.get(ev.id);
+        if (vue)
+          this.texteFlottant(vue.conteneur.x, vue.conteneur.y - 90, 'Insensible', COULEURS.trait);
+      }
       if (ev.type === 'reaction' || ev.type === 'terrain') {
         const { x, y } = centreCase(ev.lieu.colonne, ev.lieu.rangee);
         this.texteFlottant(x, y - 90, ev.nom, COULEURS.trait);
@@ -275,15 +283,17 @@ export class Sandbox extends Phaser.Scene {
     let vue = this.vues.get(ennemi.id);
     const { x, y } = centreCase(ennemi.colonne, ennemi.rangee);
     if (!vue) {
-      const corps = this.add
-        .circle(0, 0, TAILLE_CASE * 0.34, COULEURS.mannequin)
-        .setStrokeStyle(5, COULEURS.trait);
+      const corps = this.add.graphics();
+      dessinerCorps(corps, ennemi);
       const pv = this.add
         .text(0, 0, '', {
           fontFamily: M.police,
           fontSize: 34,
           fontStyle: 'bold',
           color: COULEURS.texteClair,
+          // Lisible sur tous les corps, y compris le cœur vif d'un élémentaire.
+          stroke: COULEURS.texte,
+          strokeThickness: 5,
         })
         .setOrigin(0.5);
       const etat = this.add.graphics();
@@ -334,37 +344,5 @@ export class Sandbox extends Phaser.Scene {
       .setOrigin(0.5)
       .setDepth(22);
     bouton.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => this.scene.restart());
-  }
-}
-
-/**
- * Intention sous l'ennemi : flèche vers le bas (avancer), étoile rouge (frapper le mage),
- * croix de ronces verte (retenu), rien (attendre).
- */
-function dessinerIntention(
-  g: Phaser.GameObjects.Graphics,
-  choix: ReturnType<typeof intention>,
-): void {
-  g.clear();
-  const y = TAILLE_CASE * 0.42;
-  if (choix === 'avancer') {
-    g.fillStyle(COULEURS.trait).fillTriangle(-14, y - 8, 14, y - 8, 0, y + 8);
-  } else if (choix === 'frapper') {
-    const branches = 8;
-    const points = Array.from({ length: branches * 2 }, (_, i) => {
-      const r = i % 2 === 0 ? 20 : 9;
-      const a = (i * Math.PI) / branches;
-      return new Phaser.Math.Vector2(r * Math.sin(a), y - r * Math.cos(a));
-    });
-    g.fillStyle(COULEURS.frappe).lineStyle(3, COULEURS.trait);
-    g.fillPoints(points, true).strokePoints(points, true);
-  } else if (choix === 'retenu') {
-    for (const [epaisseur, couleur] of [
-      [10, COULEURS.trait],
-      [5, COULEURS.seve],
-    ] as const) {
-      g.lineStyle(epaisseur, couleur);
-      g.lineBetween(-14, y - 12, 14, y + 12).lineBetween(-14, y + 12, 14, y - 12);
-    }
   }
 }

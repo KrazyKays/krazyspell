@@ -64,7 +64,7 @@ test('un tour : lancer Impact → Flamme sur un mannequin puis finir le tour', a
   await attendreSandbox(page);
 
   await toucher(page, 78, 1170); // 1er sort : Impact → Flamme
-  await toucher(page, 232, 184); // case (1, 0) : mannequin n° 1
+  await toucher(page, 232, 184); // case (1, 0) : le Fonceur (n° 1)
   let combat = await lireCombat(page);
   expect(combat.mage.mana).toBe(1);
   expect(combat.ennemis[0]).toMatchObject({ pv: 3, etat: { element: 'flamme' } });
@@ -74,7 +74,9 @@ test('un tour : lancer Impact → Flamme sur un mannequin puis finir le tour', a
   await toucher(page, 642, 1170); // Fin du tour
   combat = await lireCombat(page);
   expect(combat.mage.mana).toBe(4);
-  expect(combat.ennemis[0]).toMatchObject({ colonne: 1, rangee: 1 });
+  // Le Fonceur avance de 2 cases ; le Tireur a tiré.
+  expect(combat.ennemis[0]).toMatchObject({ colonne: 1, rangee: 2 });
+  expect(combat.mage.pv).toBe(9);
   expect(erreurs).toEqual([]);
 });
 
@@ -115,7 +117,7 @@ test('l’éditeur : déplacer Impact → Flamme du sort 1 au sort 4, puis le la
   await toucher(page, 610, 60); // Combattre
   await attendreSandbox(page);
   await toucher(page, 501, 1170); // sort 4
-  await toucher(page, 232, 184); // mannequin n° 1
+  await toucher(page, 232, 184); // le Fonceur
   const combat = await lireCombat(page);
   expect(combat.ennemis[0]).toMatchObject({ pv: 3, etat: { element: 'flamme' } });
   await page.screenshot({
@@ -144,17 +146,17 @@ test('Sève ajoutée dans l’éditeur : l’état est posé, puis Flamme achèv
   await attendreSandbox(page);
 
   await toucher(page, 219, 1170); // sort 2 : Trait → Sève
-  await toucher(page, 360, 700); // colonne 2 : mannequin n° 3 en (2, 2)
-  expect((await lireCombat(page)).ennemis[2]).toMatchObject({ id: 3, etat: { element: 'seve' } });
+  await toucher(page, 232, 700); // colonne 1 : le Fonceur en (1, 0)
+  expect((await lireCombat(page)).ennemis[0]).toMatchObject({ id: 1, etat: { element: 'seve' } });
   await attendreAnimation(page);
-  await toucher(page, 642, 1170); // Fin du tour : il avance en (2, 3)
+  await toucher(page, 642, 1170); // Fin du tour : il fonce en (1, 2)
   await attendreAnimation(page);
   await page.screenshot({ path: `test-results/captures/${testInfo.project.name}-etat-seve.png` });
   await toucher(page, 78, 1170); // sort 1 : Impact → Flamme
-  await toucher(page, 360, 568); // case (2, 3)
+  await toucher(page, 232, 440); // case (1, 2)
   const combat = await lireCombat(page);
-  // Sève 3 + Flamme 3 = 6 : mannequin n° 3 détruit (la réaction elle-même est testée en unitaire).
-  expect(combat.ennemis.map((e) => e.id)).toEqual([1, 2]);
+  // Sève 3 + Flamme 3 = 6 : le Fonceur est détruit (la réaction elle-même est testée en unitaire).
+  expect(combat.ennemis.map((e) => e.id)).not.toContain(1);
   expect(erreurs).toEqual([]);
 });
 
@@ -188,6 +190,17 @@ test('le décor : un appui le décrit, le feu fait sauter le baril et brûle les
   expect(combat.terrain[3]?.[1]?.etat).toMatchObject({ element: 'flamme' });
   await page.screenshot({ path: `test-results/captures/${testInfo.project.name}-incendie.png` });
   expect(erreurs).toEqual([]);
+});
+
+test('les ennemis : un appui décrit leur rôle', async ({ page }, testInfo) => {
+  await page.goto('./');
+  await attendreSandbox(page);
+  await toucher(page, 488, 184); // case (3, 0) : le Tireur
+  const consigne = await page.evaluate(
+    () => (window as Fenetre).jeu?.scene.getScene('Sandbox').consigne.text,
+  );
+  expect(consigne).toContain('Tireur');
+  await page.screenshot({ path: `test-results/captures/${testInfo.project.name}-ennemis.png` });
 });
 
 test('?debug=1 affiche la version, les FPS et le bouton de rapport', async ({ page }) => {
