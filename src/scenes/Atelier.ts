@@ -1,0 +1,268 @@
+import Phaser from 'phaser';
+import {
+  COLONNES,
+  COULEURS,
+  GRIMOIRE_DEPART,
+  KIT_DEPART,
+  LARGEUR_JEU,
+  MISE_EN_PAGE as M,
+  MISE_EN_PAGE_ATELIER as A,
+  RANGEES,
+} from '../config';
+import { type Case, coutSort, creerCombat, lancerSort, multiplicateur } from '../systems/combat';
+import {
+  type Grimoire,
+  ajouter,
+  deplacer,
+  disponibles,
+  retirer,
+  sortValide,
+  tournerDirection,
+} from '../systems/grimoire';
+import { creerBouton, nomMaillon } from './ui';
+
+interface Donnees {
+  grimoire?: Grimoire;
+  emplacement?: number;
+  selection?: number;
+}
+
+/** Mannequin de l'aperçu, et case visée par un Impact (un Trait part de sa colonne). */
+const CIBLE_APERCU: Case = { colonne: 2, rangee: 3 };
+
+/**
+ * Éditeur de sorts (GDD §4) : un onglet par emplacement, la chaîne à gauche, l'aperçu à droite,
+ * l'inventaire en bas. Chaque modification relance la scène avec le nouvel état : l'écran est
+ * toujours dessiné à partir des données, sans mise à jour partielle à maintenir.
+ */
+export class Atelier extends Phaser.Scene {
+  grimoire: Grimoire = GRIMOIRE_DEPART;
+  private emplacement = 0;
+  private selection: number | undefined;
+
+  constructor() {
+    super('Atelier');
+  }
+
+  init(data: Donnees): void {
+    this.grimoire = data.grimoire ?? GRIMOIRE_DEPART;
+    this.emplacement = data.emplacement ?? 0;
+    this.selection = data.selection;
+  }
+
+  create(): void {
+    const style = { fontFamily: M.police, color: COULEURS.texte };
+    this.add.text(M.marge * 2, 60, 'Grimoire', { ...style, fontSize: 48 }).setOrigin(0, 0.5);
+    const combattre = creerBouton(this, LARGEUR_JEU - 110, 60, 188, 84, 'Combattre', () =>
+      this.scene.start('Sandbox', { grimoire: this.grimoire }),
+    );
+    combattre.fond.setFillStyle(COULEURS.boutonChoisi);
+
+    this.dessinerOnglets();
+    this.dessinerChaine();
+    this.dessinerApercu();
+    this.dessinerActions();
+    this.dessinerInventaire();
+  }
+
+  private modifier(grimoire: Grimoire, selection?: number, emplacement = this.emplacement): void {
+    this.scene.restart({ grimoire, emplacement, selection } satisfies Donnees);
+  }
+
+  private dessinerOnglets(): void {
+    const n = this.grimoire.length;
+    const largeur = (LARGEUR_JEU - (n + 1) * M.marge) / n;
+    this.grimoire.forEach((sort, i) => {
+      const x = M.marge + largeur / 2 + i * (largeur + M.marge);
+      const etat = sort.length === 0 ? 'vide' : `${coutSort(sort)} mana`;
+      const onglet = creerBouton(this, x, A.yOnglets, largeur, A.hauteurOnglet, '', () =>
+        this.modifier(this.grimoire, undefined, i),
+      );
+      // Onglet ouvert : couleur, trait épais et texte en gras (pas la couleur seule).
+      const ouvert = i === this.emplacement;
+      onglet.texte.setText(`Sort ${i + 1}\n${etat}`).setFontStyle(ouvert ? 'bold' : '');
+      if (ouvert) onglet.fond.setFillStyle(COULEURS.boutonChoisi).setStrokeStyle(8, COULEURS.trait);
+    });
+  }
+
+  private sort() {
+    return this.grimoire[this.emplacement] ?? [];
+  }
+
+  private dessinerChaine(): void {
+    const sort = this.sort();
+    const x = A.xChaine + A.largeurChaine / 2;
+    if (sort.length === 0) {
+      this.add
+        .text(x, A.yChaine + 60, 'Sort vide.\nTouche un maillon\nde l’inventaire.', {
+          fontFamily: M.police,
+          fontSize: 30,
+          color: COULEURS.texte,
+          align: 'center',
+        })
+        .setOrigin(0.5, 0);
+      return;
+    }
+    sort.forEach((maillon, i) => {
+      const y = A.yChaine + A.hauteurMaillon / 2 + i * (A.hauteurMaillon + A.ecartMaillon);
+      const choisi = i === this.selection;
+      const libelle = `${choisi ? '▸ ' : ''}${nomMaillon(maillon)}`;
+      const tuile = creerBouton(
+        this,
+        x,
+        y,
+        A.largeurChaine,
+        A.hauteurMaillon,
+        libelle,
+        () => this.modifier(this.grimoire, choisi ? undefined : i),
+        28,
+      );
+      if (choisi) tuile.fond.setFillStyle(COULEURS.boutonChoisi);
+    });
+  }
+
+  /** Aperçu fantôme : le sort lancé sur un mannequin, avec le trajet de son point d'effet. */
+  private dessinerApercu(): void {
+    const sort = this.sort();
+    const c = A.caseApercu;
+    const centre = (k: Case) =>
+      new Phaser.Math.Vector2(A.xApercu + k.colonne * c + c / 2, A.yApercu + k.rangee * c + c / 2);
+    const largeurGrille = COLONNES * c;
+    const texte = (y: number, contenu: string) =>
+      this.add
+        .text(A.xApercu + largeurGrille / 2, y, contenu, {
+          fontFamily: M.police,
+          fontSize: 24,
+          color: COULEURS.texte,
+          align: 'center',
+          wordWrap: { width: LARGEUR_JEU - A.xApercu - M.marge },
+        })
+        .setOrigin(0.5);
+
+    const g = this.add.graphics();
+    g.lineStyle(2, COULEURS.trait);
+    for (let rangee = 0; rangee < RANGEES; rangee++) {
+      for (let colonne = 0; colonne < COLONNES; colonne++) {
+        g.fillStyle(COULEURS.case).fillRect(A.xApercu + colonne * c, A.yApercu + rangee * c, c, c);
+        g.strokeRect(A.xApercu + colonne * c, A.yApercu + rangee * c, c, c);
+      }
+    }
+
+    if (!sortValide(sort)) {
+      texte(A.yChaine + 10, 'Commence par une forme : Impact ou Trait');
+      return;
+    }
+    texte(
+      A.yChaine + 10,
+      `Coût ${coutSort(sort)} · Puissance ×${String(multiplicateur(sort)).replace('.', ',')}`,
+    );
+
+    const combat = creerCombat([[CIBLE_APERCU.colonne, CIBLE_APERCU.rangee]]);
+    combat.mage.mana = coutSort(sort);
+    const { trajet } = lancerSort(combat, sort, CIBLE_APERCU);
+    const depart = centre(CIBLE_APERCU);
+    g.fillStyle(COULEURS.mannequin, 0.35).fillCircle(depart.x, depart.y, c * 0.34);
+
+    const points = trajet.map(centre);
+    // Un Trait part du mage, sous la grille.
+    if (sort[0]?.type === 'trait' && points[0]) {
+      points.unshift(new Phaser.Math.Vector2(points[0].x, A.yApercu + RANGEES * c + c / 2));
+    }
+    g.lineStyle(6, COULEURS.frappe, 0.8).strokePoints(points);
+    for (const p of points) g.fillStyle(COULEURS.frappe).fillCircle(p.x, p.y, 7);
+    const fin = points[points.length - 1];
+    if (fin) g.lineStyle(4, COULEURS.trait).strokeCircle(fin.x, fin.y, c * 0.34);
+  }
+
+  private dessinerActions(): void {
+    const i = this.selection;
+    const maillon = i === undefined ? undefined : this.sort()[i];
+    if (i === undefined || !maillon) return;
+    this.add
+      .text(LARGEUR_JEU / 2, A.yActions - 80, `${nomMaillon(maillon)} :`, {
+        fontFamily: M.police,
+        fontSize: 30,
+        color: COULEURS.texte,
+      })
+      .setOrigin(0.5);
+    const e = this.emplacement;
+    const actions: [string, Grimoire, number | undefined][] = [
+      ['Monter', deplacer(this.grimoire, e, i, -1), i - 1],
+      ['Descendre', deplacer(this.grimoire, e, i, 1), i + 1],
+      ['Direction', tournerDirection(this.grimoire, e, i), i],
+      ['Retirer', retirer(this.grimoire, e, i), undefined],
+    ];
+    const largeur = (LARGEUR_JEU - (actions.length + 1) * M.marge) / actions.length;
+    actions.forEach(([libelle, resultat, selection], k) => {
+      const x = M.marge + largeur / 2 + k * (largeur + M.marge);
+      const possible = resultat !== this.grimoire;
+      const bouton = creerBouton(this, x, A.yActions, largeur, A.hauteurAction, libelle, () => {
+        if (possible) this.modifier(resultat, selection);
+      });
+      if (!possible) bouton.fond.setFillStyle(COULEURS.boutonInactif);
+      if (!possible) bouton.texte.setAlpha(0.5);
+    });
+  }
+
+  private dessinerInventaire(): void {
+    const libres = disponibles(KIT_DEPART, this.grimoire);
+    this.add
+      .text(LARGEUR_JEU / 2, A.yInventaire, 'Inventaire', {
+        fontFamily: M.police,
+        fontSize: 32,
+        color: COULEURS.texte,
+      })
+      .setOrigin(0.5);
+    if (libres.length === 0) {
+      this.add
+        .text(
+          LARGEUR_JEU / 2,
+          A.yInventaire + 80,
+          'Tout le kit est dans tes sorts.\nRetire un maillon pour le déplacer.',
+          {
+            fontFamily: M.police,
+            fontSize: 26,
+            color: COULEURS.texte,
+            align: 'center',
+          },
+        )
+        .setOrigin(0.5, 0);
+      return;
+    }
+    // Un exemplaire par type de maillon, avec le nombre restant.
+    const groupes = new Map<string, { maillon: (typeof libres)[number]; nombre: number }>();
+    for (const m of libres) {
+      const g = groupes.get(nomMaillon(m));
+      if (g) g.nombre++;
+      else groupes.set(nomMaillon(m), { maillon: m, nombre: 1 });
+    }
+    const parLigne = 3;
+    const largeur = (LARGEUR_JEU - (parLigne + 1) * M.marge) / parLigne;
+    [...groupes.values()].forEach(({ maillon, nombre }, k) => {
+      const x = M.marge + largeur / 2 + (k % parLigne) * (largeur + M.marge);
+      const y =
+        A.yInventaire +
+        50 +
+        A.hauteurInventaire / 2 +
+        Math.floor(k / parLigne) * (A.hauteurInventaire + M.marge);
+      const resultat = ajouter(KIT_DEPART, this.grimoire, this.emplacement, maillon);
+      const possible = resultat !== this.grimoire;
+      const libelle = `${nomMaillon(maillon)}${nombre > 1 ? ` ×${nombre}` : ''}`;
+      const tuile = creerBouton(
+        this,
+        x,
+        y,
+        largeur,
+        A.hauteurInventaire,
+        libelle,
+        () => {
+          if (possible) this.modifier(resultat);
+        },
+        26,
+      );
+      // Une deuxième forme est refusée : tuile grisée et estompée.
+      if (!possible) tuile.fond.setFillStyle(COULEURS.boutonInactif);
+      if (!possible) tuile.texte.setAlpha(0.5);
+    });
+  }
+}

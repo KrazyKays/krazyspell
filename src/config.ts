@@ -1,5 +1,5 @@
 // Constantes d'équilibrage et de mise en page (AGENTS.md §6 : pas de valeur magique ailleurs).
-import type { Sort } from './systems/combat';
+import type { Maillon, Sort } from './systems/combat';
 
 /** Taille logique du jeu, portrait ; le canvas est mis à l'échelle (FIT). */
 export const LARGEUR_JEU = 720;
@@ -40,6 +40,26 @@ export const MISE_EN_PAGE = {
   dureeAnimation: 250,
 } as const;
 
+/** Mise en page de l'éditeur de sorts (scène Atelier). */
+export const MISE_EN_PAGE_ATELIER = {
+  yOnglets: 180,
+  hauteurOnglet: 90,
+  /** Chaîne du sort, colonne de gauche. */
+  xChaine: 32,
+  largeurChaine: 380,
+  yChaine: 270,
+  hauteurMaillon: 80,
+  ecartMaillon: 12,
+  /** Aperçu fantôme, colonne de droite. */
+  xApercu: 448,
+  yApercu: 320,
+  caseApercu: 48,
+  yActions: 900,
+  hauteurAction: 90,
+  yInventaire: 1010,
+  hauteurInventaire: 86,
+} as const;
+
 /** Nombre max d'erreurs gardées par le mode debug (évite un rapport géant en boucle d'erreurs). */
 export const DEBUG_MAX_ERREURS = 20;
 
@@ -68,9 +88,20 @@ export const POSITIONS_MANNEQUINS: readonly (readonly [number, number])[] = [
   [2, 2],
 ];
 
-/** Grimoire de départ, composé avec le kit (GDD §4 : 2 Impact, 1 Trait, 1 Flamme, 1 Givre, 1 Repousser). */
+/** Kit de départ (GDD §4) : un exemplaire ne sert que dans un sort à la fois. */
+export const KIT_DEPART: readonly Maillon[] = [
+  { type: 'impact' },
+  { type: 'impact' },
+  { type: 'trait' },
+  { type: 'element', element: 'flamme' },
+  { type: 'element', element: 'givre' },
+  { type: 'repousser', direction: 'haut' },
+];
+
+/** Grimoire de départ, composé avec tout le kit ; 4 emplacements (GDD §4), le dernier vide. */
 export const GRIMOIRE_DEPART: readonly Sort[] = [
   [{ type: 'impact' }, { type: 'element', element: 'flamme' }],
   [{ type: 'trait' }, { type: 'element', element: 'givre' }],
   [{ type: 'impact' }, { type: 'repousser', direction: 'haut' }],
+  [],
 ];

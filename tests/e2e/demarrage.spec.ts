@@ -3,7 +3,10 @@ import type { Combat } from '../../src/systems/combat';
 
 interface Fenetre {
   jeu?: {
-    scene: { isActive(cle: string): boolean; getScene(cle: string): { combat: Combat } };
+    scene: {
+      isActive(cle: string): boolean;
+      getScene(cle: string): { combat: Combat; grimoire: unknown };
+    };
   };
 }
 
@@ -44,7 +47,7 @@ test('un tour : lancer Impact → Flamme sur un mannequin puis finir le tour', a
   await page.goto('./');
   await attendreSandbox(page);
 
-  await toucher(page, 96, 1170); // 1er sort : Impact → Flamme
+  await toucher(page, 78, 1170); // 1er sort : Impact → Flamme
   await toucher(page, 232, 184); // case (1, 0) : mannequin n° 1
   let combat = await lireCombat(page);
   expect(combat.mage.mana).toBe(1);
@@ -52,10 +55,56 @@ test('un tour : lancer Impact → Flamme sur un mannequin puis finir le tour', a
   await page.screenshot({ path: `test-results/captures/${testInfo.project.name}-sort.png` });
 
   await page.waitForTimeout(300); // fin de l'animation
-  await toucher(page, 624, 1170); // Fin du tour
+  await toucher(page, 642, 1170); // Fin du tour
   combat = await lireCombat(page);
   expect(combat.mage.mana).toBe(4);
   expect(combat.ennemis[0]).toMatchObject({ colonne: 1, rangee: 1 });
+  expect(erreurs).toEqual([]);
+});
+
+test('l’éditeur : déplacer Impact → Flamme du sort 1 au sort 4, puis le lancer', async ({
+  page,
+}, testInfo) => {
+  const erreurs: string[] = [];
+  page.on('pageerror', (e) => erreurs.push(e.message));
+  await page.goto('./');
+  await attendreSandbox(page);
+
+  await toucher(page, 96, 60); // Grimoire
+  await page.waitForFunction(() => (window as Fenetre).jeu?.scene.isActive('Atelier') === true);
+  await page.screenshot({ path: `test-results/captures/${testInfo.project.name}-atelier.png` });
+  await toucher(page, 222, 402); // 2e maillon du sort 1 : Flamme
+  await page.screenshot({
+    path: `test-results/captures/${testInfo.project.name}-atelier-choix.png`,
+  });
+  await toucher(page, 624, 900); // Retirer
+  await toucher(page, 222, 310); // 1er maillon : Impact
+  await toucher(page, 624, 900); // Retirer
+  await toucher(page, 624, 180); // onglet Sort 4
+  await toucher(page, 125, 1103); // inventaire : Impact
+  await toucher(page, 125, 1103); // inventaire : Flamme (seul restant)
+  const grimoire = await page.evaluate(
+    () => (window as Fenetre).jeu?.scene.getScene('Atelier').grimoire,
+  );
+  expect(grimoire).toEqual([
+    [],
+    [{ type: 'trait' }, { type: 'element', element: 'givre' }],
+    [{ type: 'impact' }, { type: 'repousser', direction: 'haut' }],
+    [{ type: 'impact' }, { type: 'element', element: 'flamme' }],
+  ]);
+  await page.screenshot({
+    path: `test-results/captures/${testInfo.project.name}-atelier-fin.png`,
+  });
+
+  await toucher(page, 610, 60); // Combattre
+  await attendreSandbox(page);
+  await toucher(page, 501, 1170); // sort 4
+  await toucher(page, 232, 184); // mannequin n° 1
+  const combat = await lireCombat(page);
+  expect(combat.ennemis[0]).toMatchObject({ pv: 3, etat: { element: 'flamme' } });
+  await page.screenshot({
+    path: `test-results/captures/${testInfo.project.name}-sandbox-grimoire.png`,
+  });
   expect(erreurs).toEqual([]);
 });
 
