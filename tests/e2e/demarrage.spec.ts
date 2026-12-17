@@ -85,8 +85,8 @@ test('l’éditeur : déplacer Impact → Flamme du sort 1 au sort 4, puis le la
   await toucher(page, 222, 310); // 1er maillon : Impact
   await toucher(page, 624, 900); // Retirer
   await toucher(page, 624, 180); // onglet Sort 4
-  await toucher(page, 125, 1103); // inventaire : Impact
-  await toucher(page, 125, 1103); // inventaire : Flamme (seul restant)
+  await toucher(page, 96, 1103); // inventaire : Impact
+  await toucher(page, 96, 1103); // inventaire : Flamme (seul restant)
   const grimoire = await page.evaluate(
     () => (window as Fenetre).jeu?.scene.getScene('Atelier').grimoire,
   );
@@ -124,7 +124,7 @@ test('Sève ajoutée dans l’éditeur : l’état est posé, puis Flamme achèv
   await toucher(page, 272, 180); // onglet Sort 2 : Trait → Givre
   await toucher(page, 222, 402); // Givre
   await toucher(page, 624, 900); // Retirer
-  await toucher(page, 360, 1103); // inventaire : Sève (après Givre)
+  await toucher(page, 272, 1103); // inventaire : Sève (après Givre)
   await page.screenshot({
     path: `test-results/captures/${testInfo.project.name}-atelier-seve.png`,
   });

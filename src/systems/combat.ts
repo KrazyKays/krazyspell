@@ -97,8 +97,9 @@ export function multiplicateur(sort: Sort): number {
   return 1 + COMBAT.bonusParMaillon * (sort.length - 1);
 }
 
+/** Ennemi vivant sur la case : un ennemi tué en cours de sort ne bloque plus et n'est plus touché. */
 function ennemiEn(combat: Combat, c: Case): Ennemi | undefined {
-  return combat.ennemis.find((e) => e.colonne === c.colonne && e.rangee === c.rangee);
+  return combat.ennemis.find((e) => e.pv > 0 && e.colonne === c.colonne && e.rangee === c.rangee);
 }
 
 function dansGrille(c: Case): boolean {
@@ -191,7 +192,7 @@ export function lancerSort(combat: Combat, sort: Sort, cible: Case): ResultatSor
 
   for (const maillon of suite) {
     const cibleCourante = ennemiEn(etat, point);
-    if (!cibleCourante || cibleCourante.pv <= 0) continue;
+    if (!cibleCourante) continue;
     if (maillon.type === 'element') {
       blesser(cibleCourante, Math.floor(COMBAT.degatsElement * puissance), ev);
       const avant = cibleCourante.etat?.element;
@@ -219,10 +220,8 @@ export function lancerSort(combat: Combat, sort: Sort, cible: Case): ResultatSor
 /** Ce que l'ennemi fera au prochain tour ennemi ; affiché au joueur et suivi à la lettre. */
 export function intention(combat: Combat, ennemi: Ennemi): Intention {
   if (ennemi.rangee === RANGEES - 1) return 'frapper';
-  if (ennemi.ronces) return 'retenu';
-  return ennemiEn(combat, { colonne: ennemi.colonne, rangee: ennemi.rangee + 1 })
-    ? 'attendre'
-    : 'avancer';
+  if (ennemiEn(combat, { colonne: ennemi.colonne, rangee: ennemi.rangee + 1 })) return 'attendre';
+  return ennemi.ronces ? 'retenu' : 'avancer';
 }
 
 /** Tour ennemi, usure des états d'un cran, recharge du mana. */

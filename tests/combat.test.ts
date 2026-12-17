@@ -205,6 +205,38 @@ describe('les six réactions (GDD §5)', () => {
     expect(combat.ennemis[0]).toMatchObject({ rangee: 4, pv: 1 });
   });
 
+  it('Ronces gelées : bloqué par un ennemi devant, il attend sans se blesser', () => {
+    let combat = avecEtat(
+      creerCombat([
+        [2, 3],
+        [2, 4],
+      ]),
+      1,
+      'seve',
+    );
+    combat = lancerSort(combat, frapper('givre'), { colonne: 2, rangee: 3 }).combat;
+    expect(combat.ennemis.map((e) => intention(combat, e))).toEqual(['attendre', 'avancer']);
+  });
+
+  it('un voisin tué par la réaction ne bloque plus : Repousser passe dans sa case', () => {
+    const base = avecEtat(
+      creerCombat([
+        [2, 3],
+        [2, 2],
+      ]),
+      1,
+      'givre',
+    );
+    const combat: Combat = {
+      ...avecMana(base, 10),
+      ennemis: base.ennemis.map((e) => (e.id === 2 ? { ...e, pv: 2 } : e)),
+    };
+    const sort: Sort = [...frapper('foudre'), { type: 'repousser', direction: 'haut' }];
+    const { combat: apres } = lancerSort(combat, sort, { colonne: 2, rangee: 3 });
+    expect(apres.ennemis.map((e) => e.id)).toEqual([1]);
+    expect(apres.ennemis[0]).toMatchObject({ colonne: 2, rangee: 2 });
+  });
+
   it('Ronces gelées n’empêchent pas de frapper depuis la dernière rangée', () => {
     let combat = avecEtat(creerCombat([[2, 6]]), 1, 'seve');
     combat = lancerSort(combat, frapper('givre'), { colonne: 2, rangee: 6 }).combat;
