@@ -41,7 +41,7 @@ Interdits, quoi qu'il arrive : pousser directement sur `main`, `push --force`, d
 - Récupérer `https://krazykays.github.io/krazyspell/`, puis le JS principal référencé, et y chercher le hash court du sha mergé (la version affichée dans le jeu). Pages peut mettre 1 à 2 min à servir la nouvelle version : réessayer quelques fois.
 - Si l'hôte est bloqué par le réseau de la session : le dire, et noter « non vérifié en ligne » dans le rapport.
 
-## 6. Rapport (court, en français, sans jargon)
+## 6. Rapport (court, en français, technique si utile)
 - ✅/❌ Livré, version `<hash court>`, lien : https://krazykays.github.io/krazyspell/
 - Ce qui a changé (2-3 lignes, du point de vue du joueur).
 - À tester sur téléphone : 2 à 5 points concrets (« ouvre le jeu, touche… tu dois voir… »).

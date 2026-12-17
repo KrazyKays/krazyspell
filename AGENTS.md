@@ -6,6 +6,7 @@ Jeu web statique, développé et déployé **uniquement par des agents IA**. Ce 
 - Concept, boucle de gameplay, public, plateformes cibles → **`docs/GDD.md`** (source de vérité game design), écrit avec le propriétaire via `/grilling` avant le premier code de gameplay.
 - Toute nouvelle mécanique doit servir la boucle principale. En cas de doute : `/prototype` jouable sur téléphone, puis itération.
 - Contenu 100 % original (pas de reprise de noms, personnages, assets ou niveaux de jeux existants).
+- **Le propriétaire** est développeur : vocabulaire technique bienvenu (sans remplissage). Mais il ne code pas sur ce projet : ne jamais lui demander de modifier du code, de lancer une commande ou d'aller sur GitHub ; les agents décident de l'implémentation et lui soumettent les choix de jeu et les arbitrages qui ont un vrai impact.
 - **Mobile d'abord** : le seul testeur est le propriétaire du dépôt, surtout sur téléphone (portrait par défaut). L'ordinateur doit marcher aussi, mais l'arbitrage se fait en faveur du mobile.
 
 ## 2. Stack (par défaut, à ne changer que si le GDD l'exige)
