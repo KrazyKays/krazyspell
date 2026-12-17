@@ -123,7 +123,7 @@ async function cast(sp,cx,cy){
 }
 
 function renderSpells(){
- spells.innerHTML=SP.map((s,i)=>`<button data-i="${i}" aria-pressed="${i===sel}" ${s.cout>S.mana||S.busy?'disabled':''}><b>${s.n}</b> · ${s.cout} mana<span class="chain">${s.ch.map(m=>`<i style="color:${m.e?EL[m.e]:'inherit'}">${lbl(m)}</i>`).join(' → ')}</span></button>`).join('');
+ spells.innerHTML=SP.map((s,i)=>`<button data-i="${i}" aria-pressed="${i===sel}" ${s.cout>S.mana||S.busy?'disabled':''}><b>${s.n}</b> · ${s.cout} mana<span class="chain">${s.ch.map(m=>`<i${m.e?` style="color:${EL[m.e]}"`:''}>${lbl(m)}</i>`).join(' → ')}</span></button>`).join('');
 }
 spells.onclick=e=>{const b=e.target.closest('button');if(!b||S.busy)return;sel=+b.dataset.i;renderSpells();msg.textContent=SP[sel].aide};
 cv.addEventListener('pointerdown',e=>{
