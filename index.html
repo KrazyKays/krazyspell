@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#e8dcc2" />
+    <title>KrazySpell</title>
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="icone.svg" type="image/svg+xml" />
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100dvh;
+        background: #e8dcc2;
+        overflow: hidden;
+        overscroll-behavior: none;
+        -webkit-user-select: none;
+        user-select: none;
+        -webkit-touch-callout: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      /* Marges d'encoche sur un cadre : Phaser ignore le padding de son parent. */
+      #cadre {
+        box-sizing: border-box;
+        height: 100dvh;
+        padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+          env(safe-area-inset-left);
+        touch-action: none;
+      }
+      #jeu {
+        height: 100%;
+      }
+      #debug {
+        position: fixed;
+        top: calc(env(safe-area-inset-top) + 4px);
+        left: calc(env(safe-area-inset-left) + 4px);
+        max-width: calc(100vw - 8px);
+        padding: 6px;
+        background: rgb(0 0 0 / 0.75);
+        color: #fff;
+        font: 12px/1.3 monospace;
+        user-select: text;
+        -webkit-user-select: text;
+      }
+      #debug pre {
+        margin: 0 0 6px;
+        white-space: pre-wrap;
+        word-break: break-word;
+      }
+      #debug button {
+        min-height: 44px;
+        padding: 0 12px;
+        font: inherit;
+      }
+      #debug textarea:not([hidden]) {
+        display: block;
+        width: 100%;
+        height: 120px;
+        margin-top: 6px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="cadre"><div id="jeu"></div></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

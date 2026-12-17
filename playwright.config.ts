@@ -1,0 +1,26 @@
+import { defineConfig, devices } from '@playwright/test';
+
+// Sessions cloud : seul Chromium est préinstallé, à cet emplacement (AGENTS.md §7).
+const executablePath =
+  process.env.CLAUDE_CODE_REMOTE === 'true' ? '/opt/pw-browsers/chromium' : undefined;
+
+export default defineConfig({
+  testDir: 'tests/e2e',
+  forbidOnly: !!process.env.CI,
+  reporter: 'list',
+  use: {
+    baseURL: 'http://localhost:4173/krazyspell/',
+    launchOptions: { executablePath },
+  },
+  projects: [
+    { name: 'iphone', use: { ...devices['iPhone 15'], browserName: 'chromium' } },
+    { name: 'pixel', use: { ...devices['Pixel 7'], browserName: 'chromium' } },
+    { name: 'desktop', use: { ...devices['Desktop Chrome'], browserName: 'chromium' } },
+  ],
+  // On teste ce qui sera déployé : build de prod servi sous /krazyspell/.
+  webServer: {
+    command: 'npm run build && npx vite preview --port 4173 --strictPort',
+    url: 'http://localhost:4173/krazyspell/',
+    reuseExistingServer: !process.env.CI,
+  },
+});
