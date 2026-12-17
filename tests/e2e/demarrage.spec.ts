@@ -21,6 +21,10 @@ async function toucher(page: Page, x: number, y: number): Promise<void> {
   if (!boite) throw new Error('canvas absent');
   const echelle = boite.width / 720;
   await page.mouse.click(boite.x + x * echelle, boite.y + y * echelle);
+  // Deux frames : Phaser applique un changement de scène (restart, start) à l'étape suivante.
+  await page.evaluate(
+    () => new Promise((fin) => requestAnimationFrame(() => requestAnimationFrame(fin))),
+  );
 }
 
 function lireCombat(page: Page): Promise<Combat> {
