@@ -19,10 +19,13 @@ import {
   sortValide,
   tournerDirection,
 } from '../systems/grimoire';
+import type { Run } from '../systems/run';
 import { creerBouton, nomMaillon } from './ui';
 
 interface Donnees {
   grimoire?: Grimoire;
+  /** Run en cours : son inventaire, et « Combattre » lance son combat suivant. */
+  run?: Run;
   emplacement?: number;
   selection?: number;
 }
@@ -39,12 +42,14 @@ export class Atelier extends Phaser.Scene {
   grimoire: Grimoire = GRIMOIRE_DEPART;
   private emplacement = 0;
   private selection: number | undefined;
+  private run: Run | undefined;
 
   constructor() {
     super('Atelier');
   }
 
   init(data: Donnees): void {
+    this.run = data.run;
     this.grimoire = data.grimoire ?? GRIMOIRE_DEPART;
     this.emplacement = data.emplacement ?? 0;
     this.selection = data.selection;
@@ -54,7 +59,12 @@ export class Atelier extends Phaser.Scene {
     const style = { fontFamily: M.police, color: COULEURS.texte };
     this.add.text(M.marge * 2, 60, 'Grimoire', { ...style, fontSize: 48 }).setOrigin(0, 0.5);
     const combattre = creerBouton(this, LARGEUR_JEU - 110, 60, 188, 84, 'Combattre', () =>
-      this.scene.start('Sandbox', { grimoire: this.grimoire }),
+      this.scene.start(
+        'Sandbox',
+        this.run
+          ? { run: { ...this.run, grimoire: this.grimoire.map((sort) => [...sort]) } }
+          : { grimoire: this.grimoire },
+      ),
     );
     combattre.fond.setFillStyle(COULEURS.boutonChoisi);
 
@@ -66,7 +76,7 @@ export class Atelier extends Phaser.Scene {
   }
 
   private modifier(grimoire: Grimoire, selection?: number, emplacement = this.emplacement): void {
-    this.scene.restart({ grimoire, emplacement, selection } satisfies Donnees);
+    this.scene.restart({ grimoire, emplacement, selection, run: this.run } satisfies Donnees);
   }
 
   private dessinerOnglets(): void {
@@ -83,6 +93,10 @@ export class Atelier extends Phaser.Scene {
       onglet.texte.setText(`Sort ${i + 1}\n${etat}`).setFontStyle(ouvert ? 'bold' : '');
       if (ouvert) onglet.fond.setFillStyle(COULEURS.boutonChoisi).setStrokeStyle(8, COULEURS.trait);
     });
+  }
+
+  private inventaire() {
+    return this.run?.inventaire ?? INVENTAIRE_SANDBOX;
   }
 
   private sort() {
@@ -205,7 +219,7 @@ export class Atelier extends Phaser.Scene {
   }
 
   private dessinerInventaire(): void {
-    const libres = disponibles(INVENTAIRE_SANDBOX, this.grimoire);
+    const libres = disponibles(this.inventaire(), this.grimoire);
     this.add
       .text(LARGEUR_JEU / 2, A.yInventaire, 'Inventaire', {
         fontFamily: M.police,
@@ -246,7 +260,7 @@ export class Atelier extends Phaser.Scene {
         50 +
         A.hauteurInventaire / 2 +
         Math.floor(k / parLigne) * (A.hauteurInventaire + M.marge);
-      const resultat = ajouter(INVENTAIRE_SANDBOX, this.grimoire, this.emplacement, maillon);
+      const resultat = ajouter(this.inventaire(), this.grimoire, this.emplacement, maillon);
       const possible = resultat !== this.grimoire;
       const libelle = `${nomMaillon(maillon)}${nombre > 1 ? ` ×${nombre}` : ''}`;
       const tuile = creerBouton(

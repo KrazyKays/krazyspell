@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import {
   ANIMATION,
+  RUN,
   COLONNES,
   COULEURS,
   GABARIT_SANDBOX,
@@ -27,7 +28,10 @@ import {
 } from '../systems/combat';
 import { type Grimoire, sortValide } from '../systems/grimoire';
 import { type Options, ecrireOptions, lireOptions, vitesseSuivante } from '../systems/options';
+import { type Run, demarrerCombat, finirCombat } from '../systems/run';
+import { ecrireRun, effacerRun } from '../systems/sauvegarde';
 import { anneau, creerEmetteurs, deplacerProjectile, eclater } from './effets';
+import { stockage } from './stockage';
 import { dessinerCorps, dessinerIntention } from './ennemis';
 import { dessinerCase, dessinerEtat } from './terrain';
 import { type Bouton, creerBouton, descriptionCase, descriptionEnnemi, nomMaillon } from './ui';
@@ -41,15 +45,6 @@ function centreCase(colonne: number, rangee: number): { x: number; y: number } {
     x: GAUCHE_GRILLE + colonne * TAILLE_CASE + TAILLE_CASE / 2,
     y: M.hautGrille + rangee * TAILLE_CASE + TAILLE_CASE / 2,
   };
-}
-
-/** localStorage, s'il est accessible (il peut lever une erreur, ex. iframe sandboxée). */
-function stockage(): Storage | undefined {
-  try {
-    return window.localStorage;
-  } catch {
-    return undefined;
-  }
 }
 
 /** Particules des annonces : celles de l'élément en cause, sinon des étincelles neutres. */
@@ -73,7 +68,10 @@ interface VueEnnemi {
   intention: Phaser.GameObjects.Graphics;
 }
 
-/** Sandbox (GDD §10) : combat d'entraînement contre des mannequins avec le grimoire du joueur. */
+/**
+ * Scène de combat. Sans run : le sandbox (GDD §10), combat d'entraînement rejouable.
+ * Avec un run : le combat en cours du run, sauvegardé après chaque action (reprise exacte).
+ */
 export class Sandbox extends Phaser.Scene {
   combat!: Combat;
   private grimoire: Grimoire = GRIMOIRE_DEPART;
@@ -88,17 +86,21 @@ export class Sandbox extends Phaser.Scene {
   private terrain!: Phaser.GameObjects.Graphics;
   private emetteurs!: ReturnType<typeof creerEmetteurs>;
   private options: Options = lireOptions(stockage());
+  /** Run en cours ; absent dans le sandbox. */
+  private run: Run | undefined;
 
   constructor() {
     super('Sandbox');
   }
 
-  init(data: { grimoire?: Grimoire }): void {
-    this.grimoire = data.grimoire ?? GRIMOIRE_DEPART;
+  init(data: { grimoire?: Grimoire; run?: Run }): void {
+    this.run = data.run && demarrerCombat(data.run);
+    this.grimoire = this.run?.grimoire ?? data.grimoire ?? GRIMOIRE_DEPART;
   }
 
   create(): void {
-    this.combat = creerCombat(ENNEMIS_SANDBOX, GABARIT_SANDBOX);
+    this.combat = this.run?.combat ?? creerCombat(ENNEMIS_SANDBOX, GABARIT_SANDBOX);
+    this.sauver();
     this.sortChoisi = undefined;
     this.occupe = false;
     this.vues = new Map();
@@ -146,10 +148,21 @@ export class Sandbox extends Phaser.Scene {
     this.creerBoutonBas(this.grimoire.length, 'Fin du\ntour', () => this.terminerTour());
     // Réécrire le grimoire relance le combat : il ne change qu'entre deux combats (GDD §4).
     const g = M.largeurBoutonGrimoire;
-    creerBouton(this, M.marge + g / 2, M.hautGrille / 2, g, 80, 'Grimoire', () => {
-      const fini = issue(this.combat) !== 'en cours';
-      if (!this.occupe || fini) this.scene.start('Atelier', { grimoire: this.grimoire });
-    });
+    if (this.run) {
+      // En run, le grimoire ne se réécrit qu'entre deux combats (GDD §4).
+      this.add
+        .text(M.marge + g / 2, M.hautGrille / 2, `Combat\n${this.run.numero + 1}/${RUN.combats}`, {
+          ...style,
+          fontSize: 26,
+          align: 'center',
+        })
+        .setOrigin(0.5);
+    } else {
+      creerBouton(this, M.marge + g / 2, M.hautGrille / 2, g, 80, 'Grimoire', () => {
+        const fini = issue(this.combat) !== 'en cours';
+        if (!this.occupe || fini) this.scene.start('Atelier', { grimoire: this.grimoire });
+      });
+    }
     // Vitesse des animations (GDD §11) ; elle s'applique au prochain sort ou tour.
     const xVitesse = 2 * M.marge + g + M.largeurBoutonVitesse / 2;
     const vitesse = creerBouton(
@@ -385,10 +398,19 @@ export class Sandbox extends Phaser.Scene {
     }
     etape(0, () => {
       projectile?.destroy();
+      this.sauver();
       this.synchroniser();
       this.occupe = false;
       this.afficherIssue();
     });
+  }
+
+  /** En run : sauvegarde le combat tel quel, ou la suite du run s'il est fini. */
+  private sauver(): void {
+    if (!this.run) return;
+    this.run = finirCombat({ ...this.run, combat: this.combat });
+    if (this.run.etape === 'gagne' || this.run.etape === 'perdu') effacerRun(stockage());
+    else ecrireRun(stockage(), this.run);
   }
 
   private texteFlottant(x: number, yVoulu: number, texte: string, couleur: number): void {
@@ -504,28 +526,30 @@ export class Sandbox extends Phaser.Scene {
     const fin = issue(this.combat);
     if (fin === 'en cours') return;
     this.occupe = true;
-    const titre = fin === 'victoire' ? 'Victoire !' : 'Défaite…';
+    const run = this.run;
+    let titre = fin === 'victoire' ? 'Victoire !' : 'Défaite…';
+    if (run?.etape === 'gagne') titre = 'Run gagné !';
+    if (run?.etape === 'perdu') titre = 'Run perdu…';
     const panneau = this.add
-      .rectangle(LARGEUR_JEU / 2, 560, 560, 320, COULEURS.fond)
+      .rectangle(LARGEUR_JEU / 2, 560, 560, 420, COULEURS.fond)
       .setStrokeStyle(6, COULEURS.trait)
       .setDepth(20);
     this.add
-      .text(panneau.x, 480, titre, { fontFamily: M.police, fontSize: 64, color: COULEURS.texte })
+      .text(panneau.x, 440, titre, { fontFamily: M.police, fontSize: 64, color: COULEURS.texte })
       .setOrigin(0.5)
       .setDepth(21);
-    const bouton = this.add
-      .rectangle(panneau.x, 620, 360, 110, COULEURS.boutonChoisi)
-      .setStrokeStyle(4, COULEURS.trait)
-      .setDepth(21)
-      .setInteractive();
-    this.add
-      .text(panneau.x, 620, 'Recommencer', {
-        fontFamily: M.police,
-        fontSize: 40,
-        color: COULEURS.texte,
-      })
-      .setOrigin(0.5)
-      .setDepth(22);
-    bouton.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => this.scene.restart());
+    const actions: [string, () => void][] = [];
+    if (run?.etape === 'draft')
+      actions.push(['Récompense', () => this.scene.start('Draft', { run })]);
+    if (!run) actions.push(['Recommencer', () => this.scene.restart()]);
+    actions.push(['Menu', () => this.scene.start('Titre')]);
+    actions.forEach(([libelle, action], k) => {
+      const bouton = creerBouton(this, panneau.x, 560 + k * 130, 360, 110, libelle, () => {}, 40);
+      bouton.fond.setDepth(21).off(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN);
+      bouton.texte.setDepth(22);
+      if (k === 0) bouton.fond.setFillStyle(COULEURS.boutonChoisi);
+      // Au relâchement : l'appui qui a fini le combat ne doit pas déclencher le bouton.
+      bouton.fond.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, action);
+    });
   }
 }

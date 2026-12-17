@@ -6,6 +6,7 @@ interface Fenetre {
     scene: {
       isActive(cle: string): boolean;
       getScene(cle: string): {
+        run?: { numero: number; etape: string };
         combat: Combat;
         grimoire: unknown;
         occupe: boolean;
@@ -19,6 +20,19 @@ interface Fenetre {
 async function attendreSandbox(page: Page): Promise<void> {
   await expect(page.locator('#jeu canvas')).toBeVisible();
   await page.waitForFunction(() => (window as Fenetre).jeu?.scene.isActive('Sandbox') === true);
+}
+
+async function attendreScene(page: Page, cle: string): Promise<void> {
+  await expect(page.locator('#jeu canvas')).toBeVisible();
+  await page.waitForFunction((k) => (window as Fenetre).jeu?.scene.isActive(k) === true, cle);
+}
+
+/** Ouvre le jeu (écran titre, sans run sauvegardé) puis le sandbox. */
+async function ouvrirSandbox(page: Page, charger = true): Promise<void> {
+  if (charger) await page.goto('./');
+  await attendreScene(page, 'Titre');
+  await toucher(page, 360, 730); // Sandbox (2e bouton sans run en cours)
+  await attendreSandbox(page);
 }
 
 /** Touche un point donné en coordonnées du jeu (720×1280), quelle que soit l'échelle. */
@@ -60,8 +74,7 @@ test('le jeu se charge sans erreur console', async ({ page }, testInfo) => {
   page.on('console', (m) => m.type() === 'error' && erreurs.push(m.text()));
   page.on('pageerror', (e) => erreurs.push(e.message));
 
-  await page.goto('./');
-  await attendreSandbox(page);
+  await ouvrirSandbox(page);
 
   await page.screenshot({ path: `test-results/captures/${testInfo.project.name}.png` });
   expect(erreurs).toEqual([]);
@@ -72,8 +85,7 @@ test('un tour : lancer Impact → Flamme sur un mannequin puis finir le tour', a
 }, testInfo) => {
   const erreurs: string[] = [];
   page.on('pageerror', (e) => erreurs.push(e.message));
-  await page.goto('./');
-  await attendreSandbox(page);
+  await ouvrirSandbox(page);
 
   await toucher(page, 78, 1170); // 1er sort : Impact → Flamme
   await toucher(page, 232, 184); // case (1, 0) : le Fonceur (n° 1)
@@ -97,8 +109,7 @@ test('l’éditeur : déplacer Impact → Flamme du sort 1 au sort 4, puis le la
 }, testInfo) => {
   const erreurs: string[] = [];
   page.on('pageerror', (e) => erreurs.push(e.message));
-  await page.goto('./');
-  await attendreSandbox(page);
+  await ouvrirSandbox(page);
 
   await toucher(page, 96, 60); // Grimoire
   await page.waitForFunction(() => (window as Fenetre).jeu?.scene.isActive('Atelier') === true);
@@ -143,8 +154,7 @@ test('Sève ajoutée dans l’éditeur : l’état est posé, puis Flamme achèv
 }, testInfo) => {
   const erreurs: string[] = [];
   page.on('pageerror', (e) => erreurs.push(e.message));
-  await page.goto('./');
-  await attendreSandbox(page);
+  await ouvrirSandbox(page);
 
   await toucher(page, 96, 60); // Grimoire
   await toucher(page, 272, 180); // onglet Sort 2 : Trait → Givre
@@ -177,8 +187,7 @@ test('le décor : un appui le décrit, le feu fait sauter le baril et brûle les
 }, testInfo) => {
   const erreurs: string[] = [];
   page.on('pageerror', (e) => erreurs.push(e.message));
-  await page.goto('./');
-  await attendreSandbox(page);
+  await ouvrirSandbox(page);
 
   await toucher(page, 104, 824); // case (0, 5) sans sort choisi : le baril
   const consigne = await page.evaluate(
@@ -205,8 +214,7 @@ test('le décor : un appui le décrit, le feu fait sauter le baril et brûle les
 });
 
 test('les ennemis : un appui décrit leur rôle', async ({ page }, testInfo) => {
-  await page.goto('./');
-  await attendreSandbox(page);
+  await ouvrirSandbox(page);
   await toucher(page, 488, 184); // case (3, 0) : le Tireur
   const consigne = await page.evaluate(
     () => (window as Fenetre).jeu?.scene.getScene('Sandbox').consigne.text,
@@ -216,18 +224,66 @@ test('les ennemis : un appui décrit leur rôle', async ({ page }, testInfo) => 
 });
 
 test('la vitesse des animations se règle et reste après rechargement', async ({ page }) => {
-  await page.goto('./');
-  await attendreSandbox(page);
+  await ouvrirSandbox(page);
   await toucher(page, 242, 60); // bouton ×1 → ×2
   await toucher(page, 242, 60); // ×2 → ×4
   const sauve = await page.evaluate(() => localStorage.getItem('krazyspell.options'));
   expect(JSON.parse(sauve ?? 'null')).toEqual({ version: 1, data: { vitesse: 4 } });
   await page.reload();
-  await attendreSandbox(page);
+  await ouvrirSandbox(page, false);
   const vitesse = await page.evaluate(
     () => (window as Fenetre).jeu?.scene.getScene('Sandbox').options.vitesse,
   );
   expect(vitesse).toBe(4);
+});
+
+test('un run : combat sauvegardé et repris, victoire, draft, atelier, combat suivant', async ({
+  page,
+}, testInfo) => {
+  const erreurs: string[] = [];
+  page.on('pageerror', (e) => erreurs.push(e.message));
+  await page.goto('./');
+  await attendreScene(page, 'Titre');
+  await toucher(page, 360, 560); // Nouveau run
+  await attendreSandbox(page);
+  const debut = await lireCombat(page);
+  expect(debut.ennemis.length).toBeGreaterThan(0);
+  await page.screenshot({ path: `test-results/captures/${testInfo.project.name}-run.png` });
+
+  // Fermer et rouvrir : « Continuer » reprend exactement le même combat.
+  await page.reload();
+  await attendreScene(page, 'Titre');
+  await page.screenshot({ path: `test-results/captures/${testInfo.project.name}-titre.png` });
+  await toucher(page, 360, 560); // Continuer le run
+  await attendreSandbox(page);
+  expect(await lireCombat(page)).toEqual(debut);
+
+  // Victoire préparée : un seul mannequin à 1 PV en (2, 0), achevé par Impact → Flamme.
+  await page.evaluate(() => {
+    const scene = (window as Fenetre).jeu?.scene.getScene('Sandbox');
+    if (scene) {
+      scene.combat = {
+        ...scene.combat,
+        ennemis: [{ id: 99, type: 'mannequin', colonne: 2, rangee: 0, pv: 1, pvMax: 6 }],
+      };
+    }
+  });
+  await toucher(page, 78, 1170); // sort 1
+  await toucher(page, 360, 184); // case (2, 0)
+  await attendreScene(page, 'Sandbox');
+  await page.waitForFunction(
+    () => (window as Fenetre).jeu?.scene.getScene('Sandbox').run?.etape === 'draft',
+  );
+  await toucher(page, 360, 560); // Récompense
+  await attendreScene(page, 'Draft');
+  await page.screenshot({ path: `test-results/captures/${testInfo.project.name}-draft.png` });
+  await toucher(page, 360, 460); // 1re récompense
+  await attendreScene(page, 'Atelier');
+  await toucher(page, 610, 60); // Combattre
+  await attendreSandbox(page);
+  const run = await page.evaluate(() => (window as Fenetre).jeu?.scene.getScene('Sandbox').run);
+  expect(run).toMatchObject({ numero: 1, etape: 'combat' });
+  expect(erreurs).toEqual([]);
 });
 
 test('?debug=1 affiche la version, les FPS et le bouton de rapport', async ({ page }) => {

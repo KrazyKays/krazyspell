@@ -175,7 +175,7 @@ Mode libre avec le kit de départ, des ennemis d'entraînement et l'éditeur de 
 ## 12. Jalons
 1. **Squelette technique** : Vite + Phaser, version affichée, `?debug=1`, CI et déploiement Pages, smoke test Playwright (cf. AUDIT).
 2. **Sandbox** : grille, kit de départ, éditeur de sorts, réactions, ennemis d'entraînement. Tranches : (a) combat jouable avec un grimoire fixe ✔, (b) éditeur de sorts ✔, (c) autres éléments et réactions ✔, puis décor et états du terrain ✔, (d) ennemis variés ✔, puis animation des sorts ✔.
-3. **Run complet** : front qui avance, draft, régions, méta-progression, sauvegarde.
+3. **Run complet** : front qui avance, draft, régions, méta-progression, sauvegarde. Tranches : (a) run linéaire avec draft et sauvegarde ✔, (b) front, (c) améliorations, reliques, or et régions, (d) méta-progression.
 4. **Boss** : un premier boss à mécaniques, puis le pool et les variantes.
 
 ## 13. À revoir plus tard
