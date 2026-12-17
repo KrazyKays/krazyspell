@@ -475,7 +475,8 @@ export function finDuTour(combat: Combat): Resultat {
     } else if (choix === 'avancer' || choix === 'foncer') {
       // Revérifié à chaque pas : la case traversée peut avoir déplacé ou tué quelqu'un.
       for (let pas = choix === 'foncer' ? 2 : 1; pas > 0; pas--) {
-        if (ennemi.pv <= 0 || !peutEntrer(etat, ennemi, devant(ennemi))) break;
+        // Ronces gelées prises en chemin arrêtent la charge.
+        if (ennemi.pv <= 0 || ennemi.ronces || !peutEntrer(etat, ennemi, devant(ennemi))) break;
         deplacer(etat, ennemi, devant(ennemi), ev);
       }
     }

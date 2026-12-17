@@ -61,6 +61,19 @@ describe('Fonceur', () => {
       etat: { element: 'mouille' },
     });
   });
+
+  it('pris dans Ronces gelées au premier pas, il s’arrête', () => {
+    // Il porte la Sève ; la case traversée porte le Givre.
+    const base = creerCombat([[1, 0, 'fonceur']]);
+    const combat: Combat = {
+      ...base,
+      ennemis: base.ennemis.map((e) => ({ ...e, etat: { element: 'seve', tours: 2 } })),
+      terrain: base.terrain.map((ligne, r) =>
+        ligne.map((t, c) => (r === 1 && c === 1 ? { etat: { element: 'givre', tours: 2 } } : t)),
+      ),
+    };
+    expect(finDuTour(combat).combat.ennemis[0]).toMatchObject({ rangee: 1 });
+  });
 });
 
 describe('Tireur', () => {
