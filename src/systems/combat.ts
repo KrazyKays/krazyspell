@@ -1,7 +1,7 @@
 // Règles du combat (GDD §3-5), sans rendu : état → nouvel état + événements à animer.
 import { COLONNES, COMBAT, POSITIONS_MANNEQUINS, RANGEES } from '../config';
 
-export type Element = 'flamme' | 'givre';
+export type Element = 'flamme' | 'givre' | 'seve' | 'foudre';
 export type Direction = 'haut' | 'bas' | 'gauche' | 'droite';
 
 export type Maillon =
@@ -23,6 +23,8 @@ export interface Ennemi extends Case {
   pv: number;
   pvMax: number;
   etat?: { element: Element; tours: number };
+  /** Tours restants immobilisé par Ronces gelées. */
+  ronces?: number;
 }
 
 export interface Combat {
@@ -49,13 +51,23 @@ export interface ResultatSort extends Resultat {
   trajet: Case[];
 }
 
-export type Intention = 'avancer' | 'attendre' | 'frapper';
+export type Intention = 'avancer' | 'attendre' | 'frapper' | 'retenu';
 
-// Une seule paire tant que le kit n'a que Flamme et Givre (GDD §5).
-const REACTIONS: Record<string, string> = {
-  'flamme+givre': 'Choc thermique',
-  'givre+flamme': 'Choc thermique',
+type Reaction = 'choc' | 'embrasement' | 'surcharge' | 'ronces' | 'eclats' | 'proliferation';
+
+// Une réaction par paire d'éléments, quel que soit l'ordre (GDD §5).
+const REACTIONS: Record<string, { nom: string; effet: Reaction }> = {
+  'flamme+givre': { nom: 'Choc thermique', effet: 'choc' },
+  'flamme+seve': { nom: 'Embrasement', effet: 'embrasement' },
+  'flamme+foudre': { nom: 'Surcharge', effet: 'surcharge' },
+  'givre+seve': { nom: 'Ronces gelées', effet: 'ronces' },
+  'foudre+givre': { nom: 'Éclats', effet: 'eclats' },
+  'foudre+seve': { nom: 'Prolifération', effet: 'proliferation' },
 };
+
+function reactionEntre(a: Element, b: Element) {
+  return REACTIONS[[a, b].sort().join('+')];
+}
 
 const DECALAGES: Record<Direction, Case> = {
   haut: { colonne: 0, rangee: -1 },
@@ -93,6 +105,67 @@ function dansGrille(c: Case): boolean {
   return c.colonne >= 0 && c.colonne < COLONNES && c.rangee >= 0 && c.rangee < RANGEES;
 }
 
+function voisins(combat: Combat, c: Case): Ennemi[] {
+  return Object.values(DECALAGES).flatMap((d) => {
+    const e = ennemiEn(combat, { colonne: c.colonne + d.colonne, rangee: c.rangee + d.rangee });
+    return e ? [e] : [];
+  });
+}
+
+/** Déplace d'une case ; contre le bord ou un autre ennemi : collision (dégâts, pas de déplacement). */
+function pousser(combat: Combat, ennemi: Ennemi, d: Case, ev: Evenement[]): boolean {
+  const vers = { colonne: ennemi.colonne + d.colonne, rangee: ennemi.rangee + d.rangee };
+  if (!dansGrille(vers) || ennemiEn(combat, vers)) {
+    ev.push({ type: 'collision', id: ennemi.id });
+    blesser(ennemi, COMBAT.degatsCollision, ev);
+    return false;
+  }
+  Object.assign(ennemi, vers);
+  ev.push({ type: 'deplacement', id: ennemi.id, vers });
+  return true;
+}
+
+function poserEtat(ennemi: Ennemi, element: Element, ev: Evenement[]): void {
+  ennemi.etat = { element, tours: COMBAT.dureeEtat };
+  ev.push({ type: 'etat', id: ennemi.id, element });
+}
+
+/** Effet d'une réaction ; il ne déclenche pas d'autre réaction (pas de chaîne). */
+function reagir(combat: Combat, cible: Ennemi, effet: Reaction, ev: Evenement[]): void {
+  const autour = voisins(combat, cible);
+  switch (effet) {
+    case 'choc':
+      blesser(cible, COMBAT.degatsReaction, ev);
+      break;
+    case 'embrasement':
+      for (const v of autour) {
+        blesser(v, COMBAT.degatsVoisins, ev);
+        poserEtat(v, 'flamme', ev);
+      }
+      break;
+    case 'surcharge':
+      for (const v of autour) {
+        blesser(v, COMBAT.degatsVoisins, ev);
+        pousser(
+          combat,
+          v,
+          { colonne: v.colonne - cible.colonne, rangee: v.rangee - cible.rangee },
+          ev,
+        );
+      }
+      break;
+    case 'ronces':
+      cible.ronces = COMBAT.toursRonces;
+      break;
+    case 'eclats':
+      for (const v of autour) blesser(v, COMBAT.degatsVoisins, ev);
+      break;
+    case 'proliferation':
+      for (const v of autour) poserEtat(v, 'seve', ev);
+      break;
+  }
+}
+
 function blesser(ennemi: Ennemi, montant: number, ev: Evenement[]): void {
   ennemi.pv = Math.max(0, ennemi.pv - montant);
   ev.push({ type: 'degats', id: ennemi.id, montant });
@@ -122,26 +195,18 @@ export function lancerSort(combat: Combat, sort: Sort, cible: Case): ResultatSor
     if (maillon.type === 'element') {
       blesser(cibleCourante, Math.floor(COMBAT.degatsElement * puissance), ev);
       const avant = cibleCourante.etat?.element;
-      const reaction = avant && REACTIONS[`${avant}+${maillon.element}`];
+      const reaction = avant && reactionEntre(avant, maillon.element);
       if (reaction) {
-        ev.push({ type: 'reaction', id: cibleCourante.id, nom: reaction });
-        blesser(cibleCourante, COMBAT.degatsReaction, ev);
+        ev.push({ type: 'reaction', id: cibleCourante.id, nom: reaction.nom });
         delete cibleCourante.etat;
+        reagir(etat, cibleCourante, reaction.effet, ev);
       } else {
-        cibleCourante.etat = { element: maillon.element, tours: COMBAT.dureeEtat };
-        ev.push({ type: 'etat', id: cibleCourante.id, element: maillon.element });
+        poserEtat(cibleCourante, maillon.element, ev);
       }
     } else if (maillon.type === 'repousser') {
-      const d = DECALAGES[maillon.direction];
-      const vers = { colonne: point.colonne + d.colonne, rangee: point.rangee + d.rangee };
-      if (!dansGrille(vers) || ennemiEn(etat, vers)) {
-        ev.push({ type: 'collision', id: cibleCourante.id });
-        blesser(cibleCourante, COMBAT.degatsCollision, ev);
-      } else {
-        Object.assign(cibleCourante, vers);
-        ev.push({ type: 'deplacement', id: cibleCourante.id, vers });
-        point = vers;
-        trajet.push(vers);
+      if (pousser(etat, cibleCourante, DECALAGES[maillon.direction], ev)) {
+        point = { colonne: cibleCourante.colonne, rangee: cibleCourante.rangee };
+        trajet.push(point);
       }
     }
   }
@@ -154,6 +219,7 @@ export function lancerSort(combat: Combat, sort: Sort, cible: Case): ResultatSor
 /** Ce que l'ennemi fera au prochain tour ennemi ; affiché au joueur et suivi à la lettre. */
 export function intention(combat: Combat, ennemi: Ennemi): Intention {
   if (ennemi.rangee === RANGEES - 1) return 'frapper';
+  if (ennemi.ronces) return 'retenu';
   return ennemiEn(combat, { colonne: ennemi.colonne, rangee: ennemi.rangee + 1 })
     ? 'attendre'
     : 'avancer';
@@ -170,6 +236,8 @@ export function finDuTour(combat: Combat): Resultat {
     if (choix === 'frapper') {
       etat.mage.pv = Math.max(0, etat.mage.pv - COMBAT.degatsMannequin);
       ev.push({ type: 'frappe', id: ennemi.id, degats: COMBAT.degatsMannequin });
+    } else if (choix === 'retenu') {
+      blesser(ennemi, COMBAT.degatsRonces, ev);
     } else if (choix === 'avancer') {
       ennemi.rangee++;
       ev.push({
@@ -181,7 +249,10 @@ export function finDuTour(combat: Combat): Resultat {
   }
   for (const ennemi of etat.ennemis) {
     if (ennemi.etat && --ennemi.etat.tours <= 0) delete ennemi.etat;
+    if (ennemi.ronces && --ennemi.ronces <= 0) delete ennemi.ronces;
   }
+  for (const e of etat.ennemis) if (e.pv <= 0) ev.push({ type: 'mort', id: e.id });
+  etat.ennemis = etat.ennemis.filter((e) => e.pv > 0);
   etat.mage.mana = Math.min(COMBAT.manaMax, etat.mage.mana + COMBAT.manaParTour);
   return { combat: etat, evenements: ev };
 }

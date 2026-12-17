@@ -22,6 +22,8 @@ export const COULEURS = {
   frappe: 0xa8322a,
   flamme: 0xf28c28,
   givre: 0x7cc6e8,
+  seve: 0x5cb83a,
+  foudre: 0xf2d43a,
   bouton: 0xd4c29c,
   boutonChoisi: 0xf2c46a,
   boutonInactif: 0xb8a988,
@@ -75,6 +77,11 @@ export const COMBAT = {
   degatsElement: 2,
   degatsReaction: 4,
   degatsCollision: 1,
+  /** Dégâts aux voisins d'Embrasement, Surcharge et Éclats (non multipliés). */
+  degatsVoisins: 2,
+  /** Ronces gelées : tours d'immobilisation, dégâts à chaque tour où l'ennemi force. */
+  toursRonces: 2,
+  degatsRonces: 1,
   /** Tours joueur pendant lesquels un état reste après avoir été posé. */
   dureeEtat: 2,
   pvMannequin: 6,
@@ -96,6 +103,13 @@ export const KIT_DEPART: readonly Maillon[] = [
   { type: 'element', element: 'flamme' },
   { type: 'element', element: 'givre' },
   { type: 'repousser', direction: 'haut' },
+];
+
+/** Inventaire du sandbox : le kit de départ, plus Sève et Foudre pour essayer toutes les réactions. */
+export const INVENTAIRE_SANDBOX: readonly Maillon[] = [
+  ...KIT_DEPART,
+  { type: 'element', element: 'seve' },
+  { type: 'element', element: 'foudre' },
 ];
 
 /** Grimoire de départ, composé avec tout le kit ; 4 emplacements (GDD §4), le dernier vide. */

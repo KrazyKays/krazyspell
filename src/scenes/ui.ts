@@ -1,7 +1,14 @@
 // Éléments d'interface partagés par les scènes.
 import Phaser from 'phaser';
 import { COULEURS, MISE_EN_PAGE as M } from '../config';
-import type { Direction, Maillon } from '../systems/combat';
+import type { Direction, Element, Maillon } from '../systems/combat';
+
+const NOMS_ELEMENTS: Record<Element, string> = {
+  flamme: 'Flamme',
+  givre: 'Givre',
+  seve: 'Sève',
+  foudre: 'Foudre',
+};
 
 const FLECHES: Record<Direction, string> = { haut: '↑', droite: '→', bas: '↓', gauche: '←' };
 
@@ -12,7 +19,7 @@ export function nomMaillon(m: Maillon): string {
     case 'trait':
       return 'Trait';
     case 'element':
-      return m.element === 'flamme' ? 'Flamme' : 'Givre';
+      return NOMS_ELEMENTS[m.element];
     case 'repousser':
       return `Repousser ${FLECHES[m.direction]}`;
   }

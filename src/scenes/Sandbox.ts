@@ -308,35 +308,50 @@ export class Sandbox extends Phaser.Scene {
   }
 }
 
-/** État : couleur + forme (jamais la couleur seule) : triangle pour Flamme, losange pour Givre. */
+/**
+ * État : couleur + forme (jamais la couleur seule) : triangle (Flamme), losange (Givre),
+ * rond (Sève), éclair (Foudre).
+ */
 function dessinerEtat(g: Phaser.GameObjects.Graphics, element: Element | undefined): void {
   g.clear();
   if (!element) return;
   const cx = TAILLE_CASE * 0.3;
   const cy = -TAILLE_CASE * 0.3;
   const r = 18;
-  g.fillStyle(element === 'flamme' ? COULEURS.flamme : COULEURS.givre).lineStyle(4, COULEURS.trait);
-  if (element === 'flamme') {
-    g.fillTriangle(cx, cy - r, cx - r, cy + r, cx + r, cy + r).strokeTriangle(
-      cx,
-      cy - r,
-      cx - r,
-      cy + r,
-      cx + r,
-      cy + r,
-    );
-  } else {
-    const points = [
-      new Phaser.Math.Vector2(cx, cy - r),
-      new Phaser.Math.Vector2(cx + r, cy),
-      new Phaser.Math.Vector2(cx, cy + r),
-      new Phaser.Math.Vector2(cx - r, cy),
-    ];
-    g.fillPoints(points, true).strokePoints(points, true);
+  g.fillStyle(COULEURS[element]).lineStyle(4, COULEURS.trait);
+  if (element === 'seve') {
+    g.fillCircle(cx, cy, r * 0.85).strokeCircle(cx, cy, r * 0.85);
+    return;
   }
+  const formes: Record<Exclude<Element, 'seve'>, [number, number][]> = {
+    flamme: [
+      [0, -1],
+      [1, 1],
+      [-1, 1],
+    ],
+    givre: [
+      [0, -1],
+      [1, 0],
+      [0, 1],
+      [-1, 0],
+    ],
+    foudre: [
+      [0.3, -1.1],
+      [-0.7, 0.15],
+      [0, 0.15],
+      [-0.3, 1.1],
+      [0.7, -0.15],
+      [0, -0.15],
+    ],
+  };
+  const points = formes[element].map(([x, y]) => new Phaser.Math.Vector2(cx + x * r, cy + y * r));
+  g.fillPoints(points, true).strokePoints(points, true);
 }
 
-/** Intention sous l'ennemi : flèche vers le bas (avancer), étoile rouge (frapper le mage), rien (attendre). */
+/**
+ * Intention sous l'ennemi : flèche vers le bas (avancer), étoile rouge (frapper le mage),
+ * croix de ronces verte (retenu), rien (attendre).
+ */
 function dessinerIntention(
   g: Phaser.GameObjects.Graphics,
   choix: ReturnType<typeof intention>,
@@ -354,5 +369,13 @@ function dessinerIntention(
     });
     g.fillStyle(COULEURS.frappe).lineStyle(3, COULEURS.trait);
     g.fillPoints(points, true).strokePoints(points, true);
+  } else if (choix === 'retenu') {
+    for (const [epaisseur, couleur] of [
+      [10, COULEURS.trait],
+      [5, COULEURS.seve],
+    ] as const) {
+      g.lineStyle(epaisseur, couleur);
+      g.lineBetween(-14, y - 12, 14, y + 12).lineBetween(-14, y + 12, 14, y - 12);
+    }
   }
 }
