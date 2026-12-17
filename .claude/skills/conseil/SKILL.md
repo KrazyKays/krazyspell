@@ -13,6 +13,7 @@ argument-hint: "<question> [avec <persona>, <persona>…]"
 - Persona demandé mais inexistant : créer `.claude/agents/<nom>.md` en copiant la structure d'un persona existant (même format de réponse, outils en lecture seule), puis l'utiliser. Il reste disponible pour les conseils suivants.
 
 ## 2. Consulter
+- Si le jeu tourne déjà et que la question touche à l'expérience (UX, DA, ressenti) : faire d'abord des captures Playwright (iPhone portrait + desktop) dans `test-results/conseil/` et passer leurs chemins aux membres.
 - Lancer **tous les membres en parallèle** avec l'outil Agent (`subagent_type` = nom du persona), chacun avec la même question et le même contexte, sans leur montrer les avis des autres (pour éviter qu'ils s'alignent).
 - Si les avis s'opposent sur un point décisif : un seul tour de réplique, où chaque membre concerné reçoit les arguments adverses.
 

@@ -10,9 +10,20 @@ Jeu web statique, développé et déployé **uniquement par des agents IA**. Ce 
 
 ## 2. Stack (par défaut, à ne changer que si le GDD l'exige)
 - **TypeScript strict** + **Vite** (build statique dans `dist/`).
-- Moteur : **Phaser** (dernière version stable) pour un jeu 2D ; Canvas/DOM natif si le jeu est très simple.
+- Moteur : **Phaser 4** pour un jeu 2D ; Canvas/DOM natif si le jeu est très simple. Règles d'usage : `.claude/rules/phaser.md` (lire les skills officiels de `node_modules/phaser/skills/`, ne pas coder de mémoire en Phaser 3).
 - Tests : **Vitest** (logique), **Playwright** (smoke test : le jeu se charge sans erreur console).
-- Node **LTS actuel**, gestionnaire **npm**, `package-lock.json` commité.
+- Node **LTS actuel** pour la CI (`.nvmrc`), `engines.node: ">=22.12"` (Node des sessions cloud), gestionnaire **npm**, `package-lock.json` commité.
+- Versions de départ vérifiées le 2026-12-17 (majeures à respecter, `npm view <paquet> version` pour la dernière) :
+  | Paquet | Version | Remarque |
+  |---|---|---|
+  | phaser | ^4.3 | |
+  | vite | ^8 | |
+  | typescript | ~6.0 | **pas 7** : typescript-eslint exige `<6.1` |
+  | vitest | ^5 | |
+  | @playwright/test | ^1.66 | navigateur : voir §7 |
+  | eslint / typescript-eslint / prettier | ^10 / ^8 / ^3 | config « flat » `eslint.config.js` |
+  | Node (CI) | 26 (LTS) | |
+- Monter une version majeure = une tâche à part, avec une ligne dans `docs/DECISIONS.md`.
 - Aucune dépendance sans justification ; pas de backend, pas de clé API, pas de secret dans le code (tout est public).
 
 ## 3. Structure
@@ -24,8 +35,9 @@ src/
   config.ts        # constantes d'équilibrage (valeurs magiques interdites ailleurs)
 public/assets/     # sprites, sons, polices (licence notée dans public/assets/CREDITS.md)
 tests/             # *.test.ts (Vitest) + e2e/ (Playwright)
-docs/              # GDD.md, DECISIONS.md
+docs/              # GDD.md, DECISIONS.md, conseils/
 .github/workflows/deploy.yml
+.claude/           # settings.json (permissions, hooks), rules/, skills/, agents/
 ```
 
 ## 4. Commandes
@@ -43,7 +55,7 @@ Avant chaque commit : `lint`, `test`, `build` doivent passer.
 - Workflow `.github/workflows/deploy.yml` : déclenché sur push `main` + `workflow_dispatch`.
   Jobs : `actions/checkout` → `actions/setup-node` (cache npm) → `npm ci` → lint/test/build → `actions/configure-pages` → `actions/upload-pages-artifact` (`dist/`) → `actions/deploy-pages`.
   Permissions : `contents: read`, `pages: write`, `id-token: write` ; `concurrency: pages`.
-- Utiliser les **dernières versions majeures** des actions officielles.
+- Utiliser les **dernières versions majeures** des actions officielles (au 2026-12-17 : `checkout@v7`, `setup-node@v7`, `configure-pages@v6`, `upload-pages-artifact@v5`, `deploy-pages@v5`). Vérifier avec `git ls-remote --tags https://github.com/actions/<nom>` (l'API GitHub des autres dépôts n'est pas accessible depuis les sessions cloud).
 - Vite : `base: '/krazyspell/'` (sinon assets en 404 sur Pages). Chemins d'assets toujours relatifs à `import.meta.env.BASE_URL`.
 - Réglage manuel unique (humain) : *Settings → Pages → Source : GitHub Actions*.
 
@@ -51,7 +63,7 @@ Avant chaque commit : `lint`, `test`, `build` doivent passer.
 - **Toujours jouable** : chaque commit laisse le jeu lançable. Petits incréments verticaux (une feature complète > trois à moitié).
 - Logique de jeu dans `systems/` (pure, testée), rendu dans `scenes/`. Boucle à pas de temps fixe ou `delta`, jamais dépendante du framerate.
 - Équilibrage dans `config.ts` uniquement.
-- Perf : 60 FPS sur mobile milieu de gamme, bundle initial < 1 Mo hors assets, assets compressés (WebP/OGG/MP3), chargement paresseux.
+- Perf : 60 FPS sur mobile milieu de gamme, JS initial < 600 Ko **gzip** hors assets (Phaser seul ≈ 410 Ko gzip), Phaser dans un chunk séparé (`manualChunks`) pour profiter du cache, assets compressés (WebP/OGG/MP3), chargement paresseux.
 - Entrées : **Pointer Events** (un seul code pour tactile + souris) + clavier en bonus. Zones tactiles ≥ 44 px, jouable au pouce, aucune info au survol seul.
 - Écran : `<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">`, unités `dvh`, marges `env(safe-area-inset-*)` (encoche), `touch-action: none` + `overscroll-behavior: none` sur le jeu (pas de zoom ni de pull-to-refresh), pas de sélection de texte ni de menu contextuel sur appui long.
 - `manifest.webmanifest` (`display: standalone`) pour « Ajouter à l'écran d'accueil ». **Pas de service worker** tant qu'il n'est pas demandé (risque de version périmée en cache pendant les tests).
@@ -66,18 +78,27 @@ Il n'a pas de console sur téléphone : le jeu doit lui donner les infos lui-mê
 - Version visible dans le jeu (hash court du commit injecté au build via `define` dans Vite).
 - `?debug=1` : FPS, erreurs JS (`error` / `unhandledrejection`) affichées à l'écran, bouton « Copier le rapport » (version, user agent, taille d'écran, erreurs) à coller dans le chat.
 - Playwright avec émulation d'appareils (`devices['iPhone 15']`, `devices['Pixel 7']`) et un profil desktop.
+  - Sessions cloud : **seul Chromium** est installé (`/opt/pw-browsers/chromium`), pas de WebKit, et `npx playwright install` y est inutile (téléchargement probablement bloqué par le réseau). Dans `playwright.config.ts` : `browserName: 'chromium'` sur tous les projets (y compris iPhone), et `launchOptions.executablePath: process.env.CLAUDE_CODE_REMOTE === 'true' ? '/opt/pw-browsers/chromium' : undefined`. En CI : `npx playwright install --with-deps chromium`.
+  - Lancer le serveur via `webServer` (`npm run build && npx vite preview`) pour tester ce qui sera déployé, base `/krazyspell/` comprise.
+  - Captures d'écran de vérification : `deviceScaleFactor` de l'appareil, stockées dans `test-results/` (ignoré par git).
 - Fin de chaque tâche : donner l'URL en ligne, ce qu'il faut tester (2 à 5 points concrets) et ce qui n'a pas été vérifié.
 
-## 8. Conseils de personas (sous-agents)
+## 8. Sessions cloud (claude.ai/code)
+- Conteneur neuf à chaque session : le hook `.claude/hooks/session-start.sh` lance `npm ci` s'il y a un `package-lock.json`. Ne pas le contourner par un `npm install` qui réécrirait le lockfile.
+- Réseau restreint (registres npm, GitHub ; pas de CDN arbitraire) : aucune dépendance chargée depuis un CDN au runtime, tout passe par npm et le bundle.
+- Pousser uniquement sur la branche de travail désignée par la session ; jamais sur `main` directement (bloqué par `.claude/settings.json`).
+- Le propriétaire ne peut tester sur téléphone qu'après merge sur `main` (un seul site Pages). Donc : PR petites, mergeables vite, et le jeu reste jouable à chaque merge.
+
+## 9. Conseils de personas (sous-agents)
 Sur demande (« fais un conseil sur… »), lancer le skill `/conseil`. Personas disponibles dans `.claude/agents/` : `game-designer`, `ux-mobile`, `tech-lead`, `directeur-artistique`, `joueur-critique` (consultatifs, lecture seule). Un persona demandé qui n'existe pas est créé sur le même modèle. Comptes rendus : `docs/conseils/`.
 
-## 9. Workflow Git
+## 10. Workflow Git
 - Branche de travail → PR vers `main` → merge = déploiement automatique.
 - Commits courts, impératifs, en français (`Ajoute le système de sorts`).
 - Décision d'architecture ou de design non triviale → une ligne datée dans `docs/DECISIONS.md`.
 - Vérifier le jeu en vrai (Playwright / capture d'écran) avant d'annoncer une feature terminée ; signaler honnêtement ce qui n'a pas été testé.
 
-## 10. Definition of Done
+## 11. Definition of Done
 1. Conforme au GDD (ou GDD mis à jour).
 2. Lint, tests, build verts en CI.
 3. Testé par Playwright (mobile + desktop), aucune erreur console.
