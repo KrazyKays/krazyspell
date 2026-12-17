@@ -10,7 +10,7 @@ Interroger le propriétaire sans relâche jusqu'à une compréhension partagée.
 
 Avancer par **tours**. La **frontière** = toutes les décisions dont les prérequis sont réglés, donc posables maintenant sans deviner. Poser toute la frontière en un tour : numéroter, donner sa réponse recommandée, puis attendre.
 
-Format (il lit sur téléphone : questions courtes, choix concrets, pas de jargon) :
+Format (il lit sur téléphone : questions courtes, choix concrets ; il est développeur, le vocabulaire technique est permis, mais les questions portent sur ses décisions, pas sur l'implémentation) :
 
 ```
 ❓ **Q1 - <titre>** : <question, avec les options possibles>

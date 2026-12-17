@@ -10,7 +10,7 @@ Il vérifie un **comportement** via l'interface publique d'un module de `src/sys
 
 ## Où tester : les points d'entrée
 Tester seulement aux interfaces publiques des modules de `src/systems/` (fonctions pures, état → état). Ne pas tester les scènes Phaser en unitaire : le rendu est couvert par Playwright.
-Le propriétaire n'est pas développeur : choisir soi-même les points d'entrée testés et les lister en une ligne chacun dans la PR (ce que le test attrape, ce qu'il rate).
+Le propriétaire ne code pas sur ce projet : choisir soi-même les points d'entrée testés et les lister en une ligne chacun dans la PR (ce que le test attrape, ce qu'il rate).
 
 ## Anti-patterns
 - **Couplé à l'implémentation** : mock de modules internes, test de fonctions privées. Indice : le test casse au refactor alors que le comportement n'a pas changé.
