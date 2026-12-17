@@ -68,8 +68,8 @@ Il n'a pas de console sur téléphone : le jeu doit lui donner les infos lui-mê
 - Playwright avec émulation d'appareils (`devices['iPhone 15']`, `devices['Pixel 7']`) et un profil desktop.
 - Fin de chaque tâche : donner l'URL en ligne, ce qu'il faut tester (2 à 5 points concrets) et ce qui n'a pas été vérifié.
 
-## 8. Conseils d'experts
-Sur demande (« fais un conseil avec X, Y… »), lancer le skill `/conseil` (`.claude/skills/conseil/SKILL.md`). Profils déjà documentés : `docs/conseils/MEMBRES.md`. Comptes rendus : `docs/conseils/`.
+## 8. Conseils de personas (sous-agents)
+Sur demande (« fais un conseil sur… »), lancer le skill `/conseil`. Personas disponibles dans `.claude/agents/` : `game-designer`, `ux-mobile`, `tech-lead`, `directeur-artistique`, `joueur-critique` (consultatifs, lecture seule). Un persona demandé qui n'existe pas est créé sur le même modèle. Comptes rendus : `docs/conseils/`.
 
 ## 9. Workflow Git
 - Branche de travail → PR vers `main` → merge = déploiement automatique.

@@ -1,34 +1,26 @@
 ---
 name: conseil
-description: Réunit un conseil d'experts nommés (game designers, développeurs, artistes…) pour donner leur point de vue sur une question du projet, d'après leurs positions publiques sourcées. À lancer seulement quand l'utilisateur demande un conseil ou l'avis de personnes précises.
+description: Réunit un conseil de sous-agents à personas (game designer, UX mobile, tech lead, DA, joueur…) pour éclairer une décision du projet. À lancer seulement quand l'utilisateur demande un conseil.
 disable-model-invocation: true
-argument-hint: "<question> avec <personne 1>, <personne 2>…"
+argument-hint: "<question> [avec <persona>, <persona>…]"
 ---
 
-# Conseil d'experts
-
-Objectif : obtenir des perspectives utiles et **fiables** sur une décision, sans inventer ce que ces personnes ont dit.
+# Conseil de personas
 
 ## 1. Cadrer
-- Reformuler la question en une phrase et rappeler le contexte utile (`docs/GDD.md`, état actuel du jeu, `docs/DECISIONS.md`).
-- Membres : ceux que l'utilisateur nomme. S'il n'en nomme pas, en proposer 3 à 5 aux approches complémentaires et lui laisser valider.
+- Reformuler la question en une phrase, avec le contexte utile (`docs/GDD.md`, état du jeu, `docs/DECISIONS.md`).
+- Membres : ceux que l'utilisateur nomme. Sinon, choisir 3 à 5 personas pertinents dans `.claude/agents/` (game-designer, ux-mobile, tech-lead, directeur-artistique, joueur-critique) et dire lesquels.
+- Persona demandé mais inexistant : créer `.claude/agents/<nom>.md` en copiant la structure d'un persona existant (même format de réponse, outils en lecture seule), puis l'utiliser. Il reste disponible pour les conseils suivants.
 
-## 2. Documenter chaque membre
-- Chercher d'abord dans `docs/conseils/MEMBRES.md` ; sinon faire une recherche web et ajouter le profil.
-- Sources acceptées : conférences (GDC…), livres, articles ou interviews signés, postmortems, œuvres publiées. Pas de forum anonyme, pas de citation sans source.
-- Profil = 3 à 6 principes de design ou de travail, chacun avec un lien.
-- Personne peu documentée publiquement ou privée : demander à l'utilisateur ce qu'il veut que cette personne apporte, et le noter comme « fourni par l'utilisateur ».
+## 2. Consulter
+- Lancer **tous les membres en parallèle** avec l'outil Agent (`subagent_type` = nom du persona), chacun avec la même question et le même contexte, sans leur montrer les avis des autres (pour éviter qu'ils s'alignent).
+- Si les avis s'opposent sur un point décisif : un seul tour de réplique, où chaque membre concerné reçoit les arguments adverses.
 
-## 3. Délibérer
-- Chaque membre donne son avis **en appliquant ses principes sourcés** à notre question : avis, risque principal repéré, une recommandation concrète.
-- Écrire « perspective inspirée de X », jamais « X dit » ; pas de fausse citation ni d'imitation de style.
-- Faire ressortir les désaccords : c'est là que se trouve l'intérêt d'un conseil.
-
-## 4. Synthétiser
-- Points d'accord, désaccords et arbitrages possibles, puis 1 à 3 recommandations classées par impact / effort, adaptées à un jeu web mobile testé par une seule personne.
+## 3. Synthétiser (dans le chat, court)
+- Accords, désaccords et arbitrage proposé.
+- 1 à 3 recommandations classées par impact / effort.
 - La décision revient à l'utilisateur : ne rien implémenter avant sa validation.
 
-## 5. Archiver
-- Compte rendu : `docs/conseils/AAAA-MM-JJ-<sujet>.md` (question, membres, avis, synthèse, sources).
-- Une fois la décision prise : une ligne dans `docs/DECISIONS.md` et mise à jour du GDD si besoin.
-- Réponse dans le chat : uniquement la synthèse et le lien vers le compte rendu.
+## 4. Archiver
+- `docs/conseils/AAAA-MM-JJ-<sujet>.md` : question, membres, avis bruts, synthèse.
+- Après décision : une ligne dans `docs/DECISIONS.md`, et mise à jour du GDD si besoin.
