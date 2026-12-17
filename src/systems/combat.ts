@@ -2,6 +2,9 @@
 import { COLONNES, COMBAT, POSITIONS_MANNEQUINS, RANGEES } from '../config';
 
 export type Element = 'flamme' | 'givre' | 'seve' | 'foudre';
+/** États posés sur les ennemis et les cases ; Mouillé vient des flaques (GDD §5). */
+export type Etat = Element | 'mouille';
+export type Decor = 'flaque' | 'ravin' | 'baril' | 'rocher' | 'herbes';
 export type Direction = 'haut' | 'bas' | 'gauche' | 'droite';
 
 export type Maillon =
@@ -18,24 +21,41 @@ export interface Case {
   rangee: number;
 }
 
+export interface EtatPose {
+  element: Etat;
+  tours: number;
+}
+
 export interface Ennemi extends Case {
   id: number;
   pv: number;
   pvMax: number;
-  etat?: { element: Element; tours: number };
+  etat?: EtatPose;
   /** Tours restants immobilisé par Ronces gelées. */
   ronces?: number;
+}
+
+/** Une case du terrain : son décor, l'état laissé par un élément (case vide), la brume. */
+export interface CaseTerrain {
+  decor?: Decor;
+  etat?: EtatPose;
+  /** Tours restants de brume, qui arrête les Traits. */
+  brume?: number;
 }
 
 export interface Combat {
   mage: { pv: number; mana: number };
   ennemis: Ennemi[];
+  /** Indexé [rangée][colonne]. */
+  terrain: CaseTerrain[][];
 }
 
 export type Evenement =
   | { type: 'degats'; id: number; montant: number }
-  | { type: 'etat'; id: number; element: Element }
-  | { type: 'reaction'; id: number; nom: string }
+  | { type: 'etat'; id: number; element: Etat }
+  | { type: 'reaction'; lieu: Case; nom: string }
+  /** Effet du décor : Explosion, Incendie, Pousse, Chute. */
+  | { type: 'terrain'; lieu: Case; nom: string }
   | { type: 'deplacement'; id: number; vers: Case }
   | { type: 'collision'; id: number }
   | { type: 'mort'; id: number }
@@ -53,7 +73,16 @@ export interface ResultatSort extends Resultat {
 
 export type Intention = 'avancer' | 'attendre' | 'frapper' | 'retenu';
 
-type Reaction = 'choc' | 'embrasement' | 'surcharge' | 'ronces' | 'eclats' | 'proliferation';
+type Reaction =
+  | 'choc'
+  | 'embrasement'
+  | 'surcharge'
+  | 'ronces'
+  | 'eclats'
+  | 'proliferation'
+  | 'brume'
+  | 'conduction'
+  | 'gel';
 
 // Une réaction par paire d'éléments, quel que soit l'ordre (GDD §5).
 const REACTIONS: Record<string, { nom: string; effet: Reaction }> = {
@@ -63,9 +92,12 @@ const REACTIONS: Record<string, { nom: string; effet: Reaction }> = {
   'givre+seve': { nom: 'Ronces gelées', effet: 'ronces' },
   'foudre+givre': { nom: 'Éclats', effet: 'eclats' },
   'foudre+seve': { nom: 'Prolifération', effet: 'proliferation' },
+  'flamme+mouille': { nom: 'Brume', effet: 'brume' },
+  'foudre+mouille': { nom: 'Conduction', effet: 'conduction' },
+  'givre+mouille': { nom: 'Gel prolongé', effet: 'gel' },
 };
 
-function reactionEntre(a: Element, b: Element) {
+function reactionEntre(a: Etat, b: Etat) {
   return REACTIONS[[a, b].sort().join('+')];
 }
 
@@ -76,8 +108,26 @@ const DECALAGES: Record<Direction, Case> = {
   droite: { colonne: 1, rangee: 0 },
 };
 
-export function creerCombat(positions = POSITIONS_MANNEQUINS): Combat {
+const DECORS: Record<string, Decor> = {
+  '~': 'flaque',
+  V: 'ravin',
+  B: 'baril',
+  R: 'rocher',
+  H: 'herbes',
+};
+
+/** Le gabarit est une ligne de texte par rangée (voir GABARIT_SANDBOX), sans décor par défaut. */
+export function creerCombat(
+  positions = POSITIONS_MANNEQUINS,
+  gabarit: readonly string[] = [],
+): Combat {
   return {
+    terrain: Array.from({ length: RANGEES }, (_, rangee) =>
+      Array.from({ length: COLONNES }, (_, colonne) => {
+        const decor = DECORS[gabarit[rangee]?.[colonne] ?? '.'];
+        return decor ? { decor } : {};
+      }),
+    ),
     mage: { pv: COMBAT.pvMage, mana: COMBAT.manaParTour },
     ennemis: positions.map(([colonne, rangee], i) => ({
       id: i + 1,
@@ -102,67 +152,166 @@ function ennemiEn(combat: Combat, c: Case): Ennemi | undefined {
   return combat.ennemis.find((e) => e.pv > 0 && e.colonne === c.colonne && e.rangee === c.rangee);
 }
 
+function terrainEn(combat: Combat, c: Case): CaseTerrain | undefined {
+  return combat.terrain[c.rangee]?.[c.colonne];
+}
+
 function dansGrille(c: Case): boolean {
   return c.colonne >= 0 && c.colonne < COLONNES && c.rangee >= 0 && c.rangee < RANGEES;
 }
 
+const lieu = (c: Case): Case => ({ colonne: c.colonne, rangee: c.rangee });
+const memeCase = (a: Case, b: Case) => a.colonne === b.colonne && a.rangee === b.rangee;
+
+/** Rocher et baril bloquent la marche, les poussées et les Traits. */
+function obstacle(combat: Combat, c: Case): boolean {
+  const decor = terrainEn(combat, c)?.decor;
+  return decor === 'rocher' || decor === 'baril';
+}
+
+function adjacentes(c: Case): Case[] {
+  return Object.values(DECALAGES)
+    .map((d) => ({ colonne: c.colonne + d.colonne, rangee: c.rangee + d.rangee }))
+    .filter(dansGrille);
+}
+
 function voisins(combat: Combat, c: Case): Ennemi[] {
-  return Object.values(DECALAGES).flatMap((d) => {
-    const e = ennemiEn(combat, { colonne: c.colonne + d.colonne, rangee: c.rangee + d.rangee });
+  return adjacentes(c).flatMap((a) => {
+    const e = ennemiEn(combat, a);
     return e ? [e] : [];
   });
 }
 
-/** Déplace d'une case ; contre le bord ou un autre ennemi : collision (dégâts, pas de déplacement). */
+/** Cases reliées côté à côté qui portent le décor de la case de départ (elle comprise). */
+function massif(combat: Combat, depart: Case, decor: Decor): Case[] {
+  if (terrainEn(combat, depart)?.decor !== decor) return [];
+  const cases = [lieu(depart)];
+  for (let i = 0; i < cases.length; i++) {
+    for (const a of adjacentes(cases[i] as Case)) {
+      if (terrainEn(combat, a)?.decor === decor && !cases.some((c) => memeCase(c, a))) {
+        cases.push(a);
+      }
+    }
+  }
+  return cases;
+}
+
+/** Déplace d'une case ; contre le bord, un obstacle ou un autre ennemi : collision (dégâts, pas de déplacement). */
 function pousser(combat: Combat, ennemi: Ennemi, d: Case, ev: Evenement[]): boolean {
   const vers = { colonne: ennemi.colonne + d.colonne, rangee: ennemi.rangee + d.rangee };
-  if (!dansGrille(vers) || ennemiEn(combat, vers)) {
+  if (!dansGrille(vers) || ennemiEn(combat, vers) || obstacle(combat, vers)) {
     ev.push({ type: 'collision', id: ennemi.id });
     blesser(ennemi, COMBAT.degatsCollision, ev);
     return false;
   }
   Object.assign(ennemi, vers);
   ev.push({ type: 'deplacement', id: ennemi.id, vers });
+  entrer(combat, ennemi, ev);
   return true;
 }
 
-function poserEtat(ennemi: Ennemi, element: Element, ev: Evenement[]): void {
-  ennemi.etat = { element, tours: COMBAT.dureeEtat };
-  ev.push({ type: 'etat', id: ennemi.id, element });
+/** Ce qui arrive à un ennemi qui entre sur une case : chute, état laissé sur la case, flaque. */
+function entrer(combat: Combat, ennemi: Ennemi, ev: Evenement[]): void {
+  const t = terrainEn(combat, ennemi);
+  if (!t) return;
+  if (t.decor === 'ravin') {
+    ennemi.pv = 0;
+    ev.push({ type: 'terrain', lieu: lieu(ennemi), nom: 'Chute' });
+    return;
+  }
+  if (t.etat) {
+    const { element } = t.etat;
+    delete t.etat;
+    appliquer(combat, lieu(ennemi), element, ev);
+  }
+  if (t.decor === 'flaque') appliquer(combat, lieu(ennemi), 'mouille', ev);
 }
 
-/** Effet d'une réaction ; il ne déclenche pas d'autre réaction (pas de chaîne). */
-function reagir(combat: Combat, cible: Ennemi, effet: Reaction, ev: Evenement[]): void {
-  const autour = voisins(combat, cible);
+/** Pose un état sur l'occupant de la case, ou sur la case si elle est vide (sans réaction). */
+function poser(combat: Combat, c: Case, element: Etat, tours: number, ev: Evenement[]): void {
+  const occupant = ennemiEn(combat, c);
+  if (occupant) {
+    occupant.etat = { element, tours };
+    ev.push({ type: 'etat', id: occupant.id, element });
+  } else {
+    const t = terrainEn(combat, c);
+    if (t) t.etat = { element, tours };
+  }
+}
+
+/**
+ * Applique un état à la cible (l'occupant, ou la case vide, qui est mouillée par une flaque) :
+ * réaction si elle porte déjà un autre état, sinon l'état est posé.
+ */
+function appliquer(
+  combat: Combat,
+  c: Case,
+  element: Etat,
+  ev: Evenement[],
+  cible = ennemiEn(combat, c),
+): void {
+  const t = terrainEn(combat, c);
+  const avant = cible
+    ? cible.etat?.element
+    : (t?.etat?.element ?? (t?.decor === 'flaque' ? 'mouille' : undefined));
+  const reaction = avant && reactionEntre(avant, element);
+  if (!reaction) {
+    poser(combat, c, element, COMBAT.dureeEtat, ev);
+    return;
+  }
+  ev.push({ type: 'reaction', lieu: lieu(c), nom: reaction.nom });
+  if (cible) delete cible.etat;
+  else delete t?.etat;
+  reagir(combat, c, cible, reaction.effet, ev);
+}
+
+/** Effet d'une réaction, centrée sur une case ; elle ne déclenche pas d'autre réaction (pas de chaîne). */
+function reagir(
+  combat: Combat,
+  c: Case,
+  cible: Ennemi | undefined,
+  effet: Reaction,
+  ev: Evenement[],
+): void {
+  const autour = voisins(combat, c);
   switch (effet) {
     case 'choc':
-      blesser(cible, COMBAT.degatsReaction, ev);
+      if (cible) blesser(cible, COMBAT.degatsReaction, ev);
       break;
     case 'embrasement':
       for (const v of autour) {
         blesser(v, COMBAT.degatsVoisins, ev);
-        poserEtat(v, 'flamme', ev);
+        poser(combat, v, 'flamme', COMBAT.dureeEtat, ev);
       }
       break;
     case 'surcharge':
       for (const v of autour) {
         blesser(v, COMBAT.degatsVoisins, ev);
-        pousser(
-          combat,
-          v,
-          { colonne: v.colonne - cible.colonne, rangee: v.rangee - cible.rangee },
-          ev,
-        );
+        pousser(combat, v, { colonne: v.colonne - c.colonne, rangee: v.rangee - c.rangee }, ev);
       }
       break;
     case 'ronces':
-      cible.ronces = COMBAT.toursRonces;
+      if (cible) cible.ronces = COMBAT.toursRonces;
       break;
     case 'eclats':
       for (const v of autour) blesser(v, COMBAT.degatsVoisins, ev);
       break;
     case 'proliferation':
-      for (const v of autour) poserEtat(v, 'seve', ev);
+      for (const v of autour) poser(combat, v, 'seve', COMBAT.dureeEtat, ev);
+      break;
+    case 'brume': {
+      const t = terrainEn(combat, c);
+      if (t) t.brume = COMBAT.toursBrume;
+      break;
+    }
+    case 'conduction':
+      for (const k of massif(combat, c, 'flaque')) {
+        const e = ennemiEn(combat, k);
+        if (e && e !== cible) blesser(e, COMBAT.degatsVoisins, ev);
+      }
+      break;
+    case 'gel':
+      poser(combat, c, 'givre', COMBAT.dureeGelProlonge, ev);
       break;
   }
 }
@@ -170,6 +319,54 @@ function reagir(combat: Combat, cible: Ennemi, effet: Reaction, ev: Evenement[])
 function blesser(ennemi: Ennemi, montant: number, ev: Evenement[]): void {
   ennemi.pv = Math.max(0, ennemi.pv - montant);
   ev.push({ type: 'degats', id: ennemi.id, montant });
+}
+
+/** Baril touché par le feu : explosion en 3×3, qui fait sauter les barils de la zone. */
+function exploser(combat: Combat, c: Case, ev: Evenement[]): void {
+  const t = terrainEn(combat, c);
+  if (t) delete t.decor;
+  ev.push({ type: 'terrain', lieu: lieu(c), nom: 'Explosion' });
+  for (let dc = -1; dc <= 1; dc++) {
+    for (let dr = -1; dr <= 1; dr++) {
+      const k = { colonne: c.colonne + dc, rangee: c.rangee + dr };
+      const e = ennemiEn(combat, k);
+      if (e) blesser(e, COMBAT.degatsBaril, ev);
+      if (terrainEn(combat, k)?.decor === 'baril') exploser(combat, k, ev);
+    }
+  }
+}
+
+/** Un élément atteint une case : décor d'abord (baril, herbes), puis l'occupant ou la case. */
+function frapper(combat: Combat, c: Case, element: Element, degats: number, ev: Evenement[]): void {
+  const t = terrainEn(combat, c);
+  if (t?.decor === 'baril' && element === 'flamme') {
+    exploser(combat, c, ev);
+    return;
+  }
+  // Capturée avant les dégâts : une cible tuée par le coup réagit quand même.
+  const cible = ennemiEn(combat, c);
+  if (cible) blesser(cible, degats, ev);
+  if (t?.decor === 'herbes' && element === 'flamme') {
+    // Tout le massif brûle et disparaît ; le feu reste au sol (la case touchée reçoit la Flamme ci-dessous).
+    for (const k of massif(combat, c, 'herbes')) {
+      delete terrainEn(combat, k)?.decor;
+      if (memeCase(k, c)) continue;
+      const e = ennemiEn(combat, k);
+      if (e) blesser(e, COMBAT.degatsVoisins, ev);
+      poser(combat, k, 'flamme', COMBAT.dureeEtat, ev);
+    }
+    ev.push({ type: 'terrain', lieu: lieu(c), nom: 'Incendie' });
+  } else if (t?.decor === 'herbes' && element === 'seve') {
+    // Les herbes poussent sur les cases voisines sans décor et entravent qui s'y trouve.
+    for (const k of adjacentes(c)) {
+      const voisine = terrainEn(combat, k);
+      if (!voisine || voisine.decor) continue;
+      voisine.decor = 'herbes';
+      if (ennemiEn(combat, k)) poser(combat, k, 'seve', COMBAT.dureeEtat, ev);
+    }
+    ev.push({ type: 'terrain', lieu: lieu(c), nom: 'Pousse' });
+  }
+  appliquer(combat, c, element, ev, cible);
 }
 
 /** Lance un sort (cible = case choisie, ou colonne de départ pour un Trait). Lève une erreur si le mana manque. */
@@ -184,29 +381,22 @@ export function lancerSort(combat: Combat, sort: Sort, cible: Case): ResultatSor
   let point: Case = { ...cible };
   const [forme, ...suite] = sort;
   if (forme?.type === 'trait') {
+    // Part du mage et s'arrête au premier ennemi, obstacle ou nuage de brume.
+    const arrete = (c: Case) =>
+      !!ennemiEn(etat, c) || obstacle(etat, c) || !!terrainEn(etat, c)?.brume;
     let rangee = RANGEES - 1;
-    while (rangee > 0 && !ennemiEn(etat, { colonne: cible.colonne, rangee })) rangee--;
+    while (rangee > 0 && !arrete({ colonne: cible.colonne, rangee })) rangee--;
     point = { colonne: cible.colonne, rangee };
   }
   const trajet = [point];
 
   for (const maillon of suite) {
-    const cibleCourante = ennemiEn(etat, point);
-    if (!cibleCourante) continue;
     if (maillon.type === 'element') {
-      blesser(cibleCourante, Math.floor(COMBAT.degatsElement * puissance), ev);
-      const avant = cibleCourante.etat?.element;
-      const reaction = avant && reactionEntre(avant, maillon.element);
-      if (reaction) {
-        ev.push({ type: 'reaction', id: cibleCourante.id, nom: reaction.nom });
-        delete cibleCourante.etat;
-        reagir(etat, cibleCourante, reaction.effet, ev);
-      } else {
-        poserEtat(cibleCourante, maillon.element, ev);
-      }
+      frapper(etat, point, maillon.element, Math.floor(COMBAT.degatsElement * puissance), ev);
     } else if (maillon.type === 'repousser') {
-      if (pousser(etat, cibleCourante, DECALAGES[maillon.direction], ev)) {
-        point = { colonne: cibleCourante.colonne, rangee: cibleCourante.rangee };
+      const cibleCourante = ennemiEn(etat, point);
+      if (cibleCourante && pousser(etat, cibleCourante, DECALAGES[maillon.direction], ev)) {
+        point = lieu(cibleCourante);
         trajet.push(point);
       }
     }
@@ -220,7 +410,10 @@ export function lancerSort(combat: Combat, sort: Sort, cible: Case): ResultatSor
 /** Ce que l'ennemi fera au prochain tour ennemi ; affiché au joueur et suivi à la lettre. */
 export function intention(combat: Combat, ennemi: Ennemi): Intention {
   if (ennemi.rangee === RANGEES - 1) return 'frapper';
-  if (ennemiEn(combat, { colonne: ennemi.colonne, rangee: ennemi.rangee + 1 })) return 'attendre';
+  const devant = { colonne: ennemi.colonne, rangee: ennemi.rangee + 1 };
+  // Un ennemi ne s'engage pas de lui-même dans un ravin.
+  if (ennemiEn(combat, devant) || obstacle(combat, devant)) return 'attendre';
+  if (terrainEn(combat, devant)?.decor === 'ravin') return 'attendre';
   return ennemi.ronces ? 'retenu' : 'avancer';
 }
 
@@ -231,6 +424,8 @@ export function finDuTour(combat: Combat): Resultat {
   // Du bas vers le haut : celui de devant libère la place avant que celui de derrière bouge.
   const ordre = [...etat.ennemis].sort((a, b) => b.rangee - a.rangee);
   for (const ennemi of ordre) {
+    // Le terrain (réaction en entrant sur une case) peut tuer un ennemi avant qu'il agisse.
+    if (ennemi.pv <= 0) continue;
     const choix = intention(etat, ennemi);
     if (choix === 'frapper') {
       etat.mage.pv = Math.max(0, etat.mage.pv - COMBAT.degatsMannequin);
@@ -242,13 +437,22 @@ export function finDuTour(combat: Combat): Resultat {
       ev.push({
         type: 'deplacement',
         id: ennemi.id,
-        vers: { colonne: ennemi.colonne, rangee: ennemi.rangee },
+        vers: lieu(ennemi),
       });
+      entrer(etat, ennemi, ev);
     }
   }
   for (const ennemi of etat.ennemis) {
     if (ennemi.etat && --ennemi.etat.tours <= 0) delete ennemi.etat;
     if (ennemi.ronces && --ennemi.ronces <= 0) delete ennemi.ronces;
+    // Une flaque mouille ceux qui s'y trouvent.
+    if (!ennemi.etat && ennemi.pv > 0 && terrainEn(etat, ennemi)?.decor === 'flaque') {
+      poser(etat, ennemi, 'mouille', COMBAT.dureeEtat, ev);
+    }
+  }
+  for (const t of etat.terrain.flat()) {
+    if (t.etat && --t.etat.tours <= 0) delete t.etat;
+    if (t.brume && --t.brume <= 0) delete t.brume;
   }
   for (const e of etat.ennemis) if (e.pv <= 0) ev.push({ type: 'mort', id: e.id });
   etat.ennemis = etat.ennemis.filter((e) => e.pv > 0);

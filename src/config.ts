@@ -24,6 +24,14 @@ export const COULEURS = {
   givre: 0x7cc6e8,
   seve: 0x5cb83a,
   foudre: 0xf2d43a,
+  /** Mouillé : bleu sourd, distinct du Givre (et goutte au lieu du losange). */
+  mouille: 0x3f6f96,
+  flaque: 0x8fb0bd,
+  ravin: 0x2e2119,
+  baril: 0x9a5b2e,
+  rocher: 0x8f877b,
+  herbes: 0x7d8f3c,
+  brume: 0xf6eedc,
   bouton: 0xd4c29c,
   boutonChoisi: 0xf2c46a,
   boutonInactif: 0xb8a988,
@@ -36,6 +44,7 @@ export const MISE_EN_PAGE = {
   yMage: 1050,
   ySorts: 1170,
   hauteurBouton: 150,
+  largeurBoutonGrimoire: 160,
   marge: 16,
   police: 'Georgia, "Times New Roman", serif',
   /** Durée des déplacements et effets, en ms. */
@@ -84,6 +93,12 @@ export const COMBAT = {
   degatsRonces: 1,
   /** Tours joueur pendant lesquels un état reste après avoir été posé. */
   dureeEtat: 2,
+  /** Gel prolongé (Mouillé + Givre) : durée de Gelé. */
+  dureeGelProlonge: 4,
+  /** Brume (Mouillé + Flamme) : tours pendant lesquels elle arrête les Traits. */
+  toursBrume: 2,
+  /** Explosion d'un baril, à chaque ennemi de la zone 3×3. */
+  degatsBaril: 3,
   pvMannequin: 6,
   degatsMannequin: 2,
 } as const;
@@ -93,6 +108,21 @@ export const POSITIONS_MANNEQUINS: readonly (readonly [number, number])[] = [
   [1, 0],
   [3, 1],
   [2, 2],
+];
+
+/**
+ * Gabarit du sandbox (GDD §3 : grilles faites main), une ligne par rangée, rangée 0 en haut.
+ * '.' vide, '~' flaque, 'V' ravin, 'B' baril, 'R' rocher, 'H' hautes herbes.
+ * Pensé avec POSITIONS_MANNEQUINS : chaque décor est sur le chemin ou à portée d'un mannequin.
+ */
+export const GABARIT_SANDBOX: readonly string[] = [
+  '.....',
+  '..V.R',
+  'HH...',
+  'HH.~~',
+  '...~~',
+  'B....',
+  '.....',
 ];
 
 /** Kit de départ (GDD §4) : un exemplaire ne sert que dans un sort à la fois. */
