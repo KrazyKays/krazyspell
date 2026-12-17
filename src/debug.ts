@@ -56,8 +56,10 @@ function installer(): void {
 
   bouton.addEventListener('click', () => {
     const texte = rapport();
-    navigator.clipboard
-      .writeText(texte)
+    // Appel synchrone (Safari exige le geste) ; sans contexte sécurisé, navigator.clipboard est absent.
+    const copie =
+      navigator.clipboard?.writeText(texte) ?? Promise.reject(new Error('presse-papiers absent'));
+    copie
       .then(() => {
         bouton.textContent = 'Copié !';
         setTimeout(() => (bouton.textContent = 'Copier le rapport'), 1500);
