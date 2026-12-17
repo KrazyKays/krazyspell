@@ -67,7 +67,9 @@ export type Evenement =
   | { type: 'collision'; id: number }
   | { type: 'mort'; id: number }
   | { type: 'frappe'; id: number; degats: number }
-  | { type: 'insensible'; id: number };
+  | { type: 'insensible'; id: number }
+  /** Un maillon d'élément atteint une case : début de son animation (GDD §11). */
+  | { type: 'impact'; lieu: Case; element: Element };
 
 export interface Resultat {
   combat: Combat;
@@ -357,6 +359,7 @@ function exploser(combat: Combat, c: Case, ev: Evenement[]): void {
 
 /** Un élément atteint une case : décor d'abord (baril, herbes), puis l'occupant ou la case. */
 function frapper(combat: Combat, c: Case, element: Element, degats: number, ev: Evenement[]): void {
+  ev.push({ type: 'impact', lieu: lieu(c), element });
   const t = terrainEn(combat, c);
   if (t?.decor === 'baril' && element === 'flamme') {
     exploser(combat, c, ev);

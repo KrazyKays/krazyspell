@@ -37,6 +37,8 @@ export const COULEURS = {
   rocher: 0x8f877b,
   herbes: 0x7d8f3c,
   brume: 0xf6eedc,
+  /** Particules des réactions (sans élément propre). */
+  etincelle: 0xfff4d6,
   bouton: 0xd4c29c,
   boutonChoisi: 0xf2c46a,
   boutonInactif: 0xb8a988,
@@ -50,10 +52,33 @@ export const MISE_EN_PAGE = {
   ySorts: 1170,
   hauteurBouton: 150,
   largeurBoutonGrimoire: 160,
+  largeurBoutonVitesse: 100,
   marge: 16,
   police: 'Georgia, "Times New Roman", serif',
   /** Durée des déplacements et effets, en ms. */
   dureeAnimation: 250,
+} as const;
+
+/**
+ * Durées des étapes d'animation à la vitesse ×1, en ms : un peu au ralenti (GDD §11),
+ * divisées par la vitesse choisie (×2, ×4).
+ */
+export const ANIMATION = {
+  /** Vol du sort depuis le mage jusqu'à sa première case. */
+  vol: 550,
+  /** Déplacement du point d'effet entre deux cases (après Repousser). */
+  trajet: 350,
+  impact: 350,
+  /** En plus de l'impact quand l'élément du sort change en cours de chaîne. */
+  changement: 400,
+  degats: 200,
+  reaction: 650,
+  terrain: 450,
+  deplacement: 250,
+  collision: 200,
+  mort: 250,
+  frappe: 350,
+  insensible: 350,
 } as const;
 
 /** Mise en page de l'éditeur de sorts (scène Atelier). */

@@ -203,6 +203,23 @@ test('les ennemis : un appui décrit leur rôle', async ({ page }, testInfo) => 
   await page.screenshot({ path: `test-results/captures/${testInfo.project.name}-ennemis.png` });
 });
 
+test('la vitesse des animations se règle et reste après rechargement', async ({ page }) => {
+  await page.goto('./');
+  await attendreSandbox(page);
+  await toucher(page, 242, 60); // bouton ×1 → ×2
+  await toucher(page, 242, 60); // ×2 → ×4
+  const sauve = await page.evaluate(() => localStorage.getItem('krazyspell.options'));
+  expect(JSON.parse(sauve ?? 'null')).toEqual({ version: 1, data: { vitesse: 4 } });
+  await page.reload();
+  await attendreSandbox(page);
+  // À ×4, un sort se joue en moins de 500 ms au lieu de ~1,1 s.
+  await toucher(page, 78, 1170); // sort 1
+  await toucher(page, 232, 184); // le Fonceur
+  const debut = Date.now();
+  await attendreAnimation(page);
+  expect(Date.now() - debut).toBeLessThan(800);
+});
+
 test('?debug=1 affiche la version, les FPS et le bouton de rapport', async ({ page }) => {
   await page.goto('./?debug=1');
   const panneau = page.locator('#debug');
