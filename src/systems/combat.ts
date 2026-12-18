@@ -83,7 +83,16 @@ export interface ResultatSort extends Resultat {
   trajet: Case[];
 }
 
-export type Intention = 'avancer' | 'foncer' | 'attendre' | 'frapper' | 'tirer' | 'retenu';
+export type Intention =
+  | 'avancer'
+  | 'foncer'
+  /** Pas de côté pour contourner le décor. */
+  | 'gauche'
+  | 'droite'
+  | 'attendre'
+  | 'frapper'
+  | 'tirer'
+  | 'retenu';
 
 type Reaction =
   | 'choc'
@@ -433,11 +442,63 @@ export function lancerSort(combat: Combat, sort: Sort, cible: Case): ResultatSor
   return { combat: etat, evenements: ev, trajet };
 }
 
+/** Le décor laisse passer cet ennemi : ni obstacle, ni ravin (sauf pour un volant). */
+function praticable(combat: Combat, ennemi: Ennemi, c: Case): boolean {
+  if (!dansGrille(c) || obstacle(combat, c)) return false;
+  return ennemi.type === 'volant' || terrainEn(combat, c)?.decor !== 'ravin';
+}
+
+/**
+ * Pas restants jusqu'à la dernière rangée, en descendant ou en allant de côté, autour du décor.
+ * Les autres ennemis sont ignorés : ils bougent, on les attend plutôt que de les contourner.
+ */
+function distances(combat: Combat, ennemi: Ennemi): number[][] {
+  const dist = Array.from({ length: RANGEES }, () => Array<number>(COLONNES).fill(Infinity));
+  const file: Case[] = [];
+  for (let colonne = 0; colonne < COLONNES; colonne++) {
+    const c = { colonne, rangee: RANGEES - 1 };
+    if (!praticable(combat, ennemi, c)) continue;
+    (dist[c.rangee] as number[])[colonne] = 0;
+    file.push(c);
+  }
+  for (let i = 0; i < file.length; i++) {
+    const c = file[i] as Case;
+    const d = (dist[c.rangee]?.[c.colonne] ?? 0) + 1;
+    // Cases d'où l'on rejoint c en un pas : au-dessus, à gauche, à droite.
+    for (const p of [
+      { colonne: c.colonne, rangee: c.rangee - 1 },
+      { colonne: c.colonne - 1, rangee: c.rangee },
+      { colonne: c.colonne + 1, rangee: c.rangee },
+    ]) {
+      const ligne = dist[p.rangee];
+      if (!ligne || !praticable(combat, ennemi, p) || (ligne[p.colonne] ?? 0) <= d) continue;
+      ligne[p.colonne] = d;
+      file.push(p);
+    }
+  }
+  return dist;
+}
+
+/**
+ * Prochaine case du plus court chemin vers le mage : descendre d'abord, sinon le côté le plus
+ * proche du centre (à égalité : la gauche). Rien si le décor ferme tout passage.
+ */
+function prochainPas(dist: number[][], ennemi: Ennemi): Case | undefined {
+  const ici = dist[ennemi.rangee]?.[ennemi.colonne] ?? Infinity;
+  if (ici === Infinity) return undefined;
+  const centre = (COLONNES - 1) / 2;
+  const cotes = [-1, 1].sort(
+    (a, b) => Math.abs(ennemi.colonne + a - centre) - Math.abs(ennemi.colonne + b - centre),
+  );
+  return [devant(ennemi), ...cotes.map((dc) => ({ ...ennemi, colonne: ennemi.colonne + dc }))]
+    .map(({ colonne, rangee }) => ({ colonne, rangee }))
+    .find((c) => dist[c.rangee]?.[c.colonne] === ici - 1);
+}
+
 /** Case libre pour avancer : ni ennemi, ni obstacle, ni ravin (sauf pour un volant). */
 function peutEntrer(combat: Combat, ennemi: Ennemi, c: Case): boolean {
-  if (!dansGrille(c) || ennemiEn(combat, c) || obstacle(combat, c)) return false;
   // Un ennemi au sol ne s'engage pas de lui-même dans un ravin.
-  return ennemi.type === 'volant' || terrainEn(combat, c)?.decor !== 'ravin';
+  return praticable(combat, ennemi, c) && !ennemiEn(combat, c);
 }
 
 /** Le tir descend la colonne jusqu'au mage ; rochers, barils et brume l'arrêtent, pas les ennemis. */
@@ -455,9 +516,16 @@ const devant = (e: Case, pas = 1): Case => ({ colonne: e.colonne, rangee: e.rang
 export function intention(combat: Combat, ennemi: Ennemi): Intention {
   if (ennemi.rangee === RANGEES - 1) return 'frapper';
   if (ennemi.type === 'tireur') return tirLibre(combat, ennemi) ? 'tirer' : 'attendre';
-  if (!peutEntrer(combat, ennemi, devant(ennemi))) return 'attendre';
+  const dist = distances(combat, ennemi);
+  const pas = prochainPas(dist, ennemi);
+  if (!pas || !peutEntrer(combat, ennemi, pas)) return 'attendre';
   if (ennemi.ronces) return 'retenu';
-  return ennemi.type === 'fonceur' && peutEntrer(combat, ennemi, devant(ennemi, 2))
+  if (pas.colonne !== ennemi.colonne) return pas.colonne < ennemi.colonne ? 'gauche' : 'droite';
+  // La charge ne finit jamais dans un cul-de-sac : la 2e case doit rester sur un plus court chemin.
+  const loin = devant(ennemi, 2);
+  const enChemin =
+    dist[loin.rangee]?.[loin.colonne] === (dist[ennemi.rangee]?.[ennemi.colonne] ?? 0) - 2;
+  return ennemi.type === 'fonceur' && enChemin && peutEntrer(combat, ennemi, loin)
     ? 'foncer'
     : 'avancer';
 }
@@ -486,6 +554,12 @@ export function finDuTour(combat: Combat): Resultat {
         if (ennemi.pv <= 0 || ennemi.ronces || !peutEntrer(etat, ennemi, devant(ennemi))) break;
         deplacer(etat, ennemi, devant(ennemi), ev);
       }
+    } else if (choix === 'gauche' || choix === 'droite') {
+      const cote = {
+        colonne: ennemi.colonne + (choix === 'gauche' ? -1 : 1),
+        rangee: ennemi.rangee,
+      };
+      if (peutEntrer(etat, ennemi, cote)) deplacer(etat, ennemi, cote, ev);
     }
   }
   for (const ennemi of etat.ennemis) {

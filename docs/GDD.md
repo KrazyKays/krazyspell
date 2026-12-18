@@ -24,6 +24,7 @@ Sensation recherchée : la fierté de créer « son » sort unique et la satisfa
 - Grille **5 colonnes × 7 rangées**, vue du dessus.
 - Le **mage** est hors grille, sous le bord bas, sans colonne fixe.
 - Les ennemis descendent vers lui. Un ennemi qui atteint la dernière rangée frappe le mage, où qu'il soit ; certains attaquent à distance.
+- Un ennemi bloqué par le décor (rocher, baril, ravin) **contourne** par le plus court chemin (pas de côté, jamais en arrière) ; bloqué par un autre ennemi, il attend qu'il avance ; sans aucun passage, il attend.
 - Grilles = **gabarits faits main** (placement du décor), avec variations aléatoires d'ennemis.
 
 ### Déroulé d'un tour

@@ -171,3 +171,57 @@ describe('Élémentaire', () => {
     expect(apres.terrain[3]?.[2]?.etat).toMatchObject({ element: 'givre' });
   });
 });
+
+describe('contournement', () => {
+  it('bloqué par un rocher, il fait un pas de côté vers le centre, puis reprend sa descente', () => {
+    const combat = creerCombat([[0, 2]], gabarit({ 3: 'R....' }));
+    expect(intentions(combat)).toEqual(['droite']);
+    const apres = finDuTour(combat).combat;
+    expect(apres.ennemis[0]).toMatchObject({ colonne: 1, rangee: 2 });
+    expect(intentions(apres)).toEqual(['avancer']);
+  });
+
+  it('au centre, à égalité, il part à gauche', () => {
+    expect(intentions(creerCombat([[2, 2]], gabarit({ 3: '..B..' })))).toEqual(['gauche']);
+  });
+
+  it('suit le chemin le plus court autour d’un mur de ravins ; le volant le survole', () => {
+    const murs = gabarit({ 3: 'VVV.V' });
+    expect(intentions(creerCombat([[1, 2]], murs))).toEqual(['droite']);
+    expect(intentions(creerCombat([[1, 2, 'volant']], murs))).toEqual(['avancer']);
+  });
+
+  it('aucun passage : il attend', () => {
+    expect(intentions(creerCombat([[2, 2]], gabarit({ 3: 'RRVRR' })))).toEqual(['attendre']);
+  });
+
+  it('ne contourne pas un autre ennemi : il attend qu’il avance', () => {
+    const combat = creerCombat([
+      [2, 3],
+      [2, 2],
+    ]);
+    expect(intentions(combat)).toEqual(['avancer', 'attendre']);
+  });
+
+  it('le pas de côté vers un ennemi attend ; le Fonceur bloqué ne fait qu’un pas', () => {
+    const occupe = creerCombat(
+      [
+        [0, 2],
+        [1, 2],
+      ],
+      gabarit({ 3: 'RR...' }),
+    );
+    expect(intentions(occupe)).toEqual(['attendre', 'droite']);
+    const fonceur = creerCombat([[0, 2, 'fonceur']], gabarit({ 3: 'R....' }));
+    expect(intentions(fonceur)).toEqual(['droite']);
+    expect(finDuTour(fonceur).combat.ennemis[0]).toMatchObject({ colonne: 1, rangee: 2 });
+  });
+});
+
+describe('charge et cul-de-sac', () => {
+  it('le Fonceur ne charge pas dans un cul-de-sac : il descend d’une case et reste sur le bon chemin', () => {
+    // Colonne 0 fermée en rangée 3 et sa voisine fermée en rangée 2 : (0, 2) est une impasse.
+    const combat = creerCombat([[0, 0, 'fonceur']], gabarit({ 2: '.R...', 3: 'R....' }));
+    expect(intentions(combat)).toEqual(['avancer']);
+  });
+});
