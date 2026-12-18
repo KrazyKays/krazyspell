@@ -111,7 +111,7 @@ describe('rocher et baril : obstacles', () => {
     expect(apres.ennemis[0]).toMatchObject({ rangee: 3, pv: 5 });
   });
 
-  it('un ennemi attend devant un obstacle ou un ravin', () => {
+  it('devant un obstacle ou un ravin, un ennemi contourne s’il le peut', () => {
     const combat = creerCombat(
       [
         [0, 0],
@@ -120,10 +120,11 @@ describe('rocher et baril : obstacles', () => {
       ],
       gabarit({ 1: 'RBV..' }),
     );
+    // Passage par la droite : les deux premiers attendent que la place se libère.
     expect(combat.ennemis.map((e) => intention(combat, e))).toEqual([
       'attendre',
       'attendre',
-      'attendre',
+      'droite',
     ]);
   });
 });

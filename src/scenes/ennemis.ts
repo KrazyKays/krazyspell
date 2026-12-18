@@ -66,6 +66,7 @@ export function dessinerCorps(g: Phaser.GameObjects.Graphics, ennemi: Ennemi): v
 
 /**
  * Intention sous l'ennemi : flèche vers le bas (avancer), double flèche (foncer de 2 cases),
+ * flèche sur le côté (contourner le décor),
  * étoile rouge (frapper le mage), cible rouge (tirer sur le mage), croix de ronces verte (retenu),
  * rien (attendre).
  */
@@ -74,6 +75,11 @@ export function dessinerIntention(g: Phaser.GameObjects.Graphics, choix: Intenti
   const y = TAILLE_CASE * 0.42;
   if (choix === 'avancer') {
     g.fillStyle(COULEURS.trait).fillTriangle(-14, y - 8, 14, y - 8, 0, y + 8);
+  } else if (choix === 'gauche' || choix === 'droite') {
+    // Sur le flanc de l'ennemi, pointée vers la case visée.
+    const s = choix === 'gauche' ? -1 : 1;
+    const x = s * TAILLE_CASE * 0.42;
+    g.fillStyle(COULEURS.trait).fillTriangle(x - s * 10, -16, x - s * 10, 16, x + s * 10, 0);
   } else if (choix === 'foncer') {
     // Liseré clair : la flèche du haut chevauche le contour sombre du corps.
     g.fillStyle(COULEURS.trait).lineStyle(3, COULEURS.corne);
