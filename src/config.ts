@@ -206,6 +206,16 @@ export const RUN = {
   ] as readonly (readonly string[])[],
 } as const;
 
+/** Siège de la tour (GDD §7, tranche 3b) : 4 chemins (nord, est, sud, ouest) vers les gemmes. */
+export const SIEGE = {
+  /** Étapes d'un chemin : un nouveau groupe apparaît à cette distance de la tour. */
+  etapes: 3,
+  /** Les chemins non défendus avancent d'une étape tous les N tours de combat. */
+  toursParEtape: 3,
+  /** Distances des 4 premiers groupes, mélangées : ils n'arrivent pas tous ensemble. */
+  distancesDepart: [2, 2, 3, 3],
+} as const;
+
 /** Kit de départ (GDD §4) : un exemplaire ne sert que dans un sort à la fois. */
 export const KIT_DEPART: readonly Maillon[] = [
   { type: 'impact' },

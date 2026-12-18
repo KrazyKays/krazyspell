@@ -1,11 +1,13 @@
 // Sauvegarde du run en localStorage versionné (AGENTS.md §6) : reprise exacte après fermeture.
+import { creerHasard } from './hasard';
 import type { Run } from './run';
+import { creerSiege } from './siege';
 
 type Stockage = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
 
 const CLE = 'krazyspell.run';
-const VERSION = 1;
-const ETAPES: readonly Run['etape'][] = ['combat', 'draft', 'atelier', 'gagne', 'perdu'];
+const VERSION = 2;
+const ETAPES: readonly Run['etape'][] = ['siege', 'combat', 'draft', 'atelier', 'gagne', 'perdu'];
 
 /** Le run sauvegardé, ou rien si absent, corrompu ou d'une autre version (une migration irait ici). */
 export function lireRun(stockage: Pick<Storage, 'getItem'> | undefined): Run | undefined {
@@ -14,9 +16,11 @@ export function lireRun(stockage: Pick<Storage, 'getItem'> | undefined): Run | u
       version?: unknown;
       data?: Partial<Run>;
     } | null;
-    const data = save?.version === VERSION ? save.data : undefined;
+    const data =
+      save?.version === 1 ? migrerV1(save.data) : save?.version === VERSION ? save.data : undefined;
     if (
       typeof data?.numero === 'number' &&
+      Array.isArray(data.siege?.chemins) &&
       typeof data.pvMage === 'number' &&
       Array.isArray(data.inventaire) &&
       Array.isArray(data.grimoire) &&
@@ -43,4 +47,13 @@ export function effacerRun(stockage: Stockage | undefined): void {
   } catch {
     // Rien à faire.
   }
+}
+
+/** Version 1 (run linéaire, avant le siège) : on garde la progression et on lève un siège neuf. */
+function migrerV1(data: Partial<Run> | undefined): Partial<Run> | undefined {
+  if (typeof data?.hasard !== 'number' || typeof data.numero !== 'number') return undefined;
+  const h = creerHasard(data.hasard);
+  const siege = creerSiege(h, data.numero);
+  const combat = data.combat && { ...data.combat, tour: data.combat.tour ?? 0 };
+  return { ...data, hasard: h.etat, siege, combat, ...(data.etape === 'combat' && { chemin: 0 }) };
 }

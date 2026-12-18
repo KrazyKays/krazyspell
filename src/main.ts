@@ -5,6 +5,7 @@ import { COULEURS, HAUTEUR_JEU, LARGEUR_JEU } from './config';
 import { Atelier } from './scenes/Atelier';
 import { Draft } from './scenes/Draft';
 import { Sandbox } from './scenes/Sandbox';
+import { Siege } from './scenes/Siege';
 import { Titre } from './scenes/Titre';
 
 // Phaser met lui-même la boucle en pause quand la page est cachée (visibilitychange).
@@ -21,7 +22,7 @@ const jeu = new Phaser.Game({
     height: HAUTEUR_JEU,
   },
   // La première scène de la liste démarre : l'écran titre.
-  scene: [Titre, Sandbox, Atelier, Draft],
+  scene: [Titre, Sandbox, Atelier, Draft, Siege],
 });
 
 suivreFps(() => jeu.loop.actualFps);

@@ -6,7 +6,7 @@ interface Fenetre {
     scene: {
       isActive(cle: string): boolean;
       getScene(cle: string): {
-        run?: { numero: number; etape: string };
+        run?: { numero: number; etape: string; chemin?: number };
         combat: Combat;
         grimoire: unknown;
         occupe: boolean;
@@ -238,7 +238,7 @@ test('la vitesse des animations se règle et reste après rechargement', async (
   expect(vitesse).toBe(4);
 });
 
-test('un run : combat sauvegardé et repris, victoire, draft, atelier, combat suivant', async ({
+test('un run : siège, combat sauvegardé et repris, victoire, draft, atelier, siège, combat suivant', async ({
   page,
 }, testInfo) => {
   const erreurs: string[] = [];
@@ -246,7 +246,13 @@ test('un run : combat sauvegardé et repris, victoire, draft, atelier, combat su
   await page.goto('./');
   await attendreScene(page, 'Titre');
   await toucher(page, 360, 560); // Nouveau run
+  await attendreScene(page, 'Siege');
+  await page.screenshot({ path: `test-results/captures/${testInfo.project.name}-siege.png` });
+  await toucher(page, 360, 996); // Défendre l'est
   await attendreSandbox(page);
+  expect(
+    await page.evaluate(() => (window as Fenetre).jeu?.scene.getScene('Sandbox').run?.chemin),
+  ).toBe(1);
   const debut = await lireCombat(page);
   expect(debut.ennemis.length).toBeGreaterThan(0);
   await page.screenshot({ path: `test-results/captures/${testInfo.project.name}-run.png` });
@@ -283,11 +289,34 @@ test('un run : combat sauvegardé et repris, victoire, draft, atelier, combat su
   await page.screenshot({ path: `test-results/captures/${testInfo.project.name}-draft.png` });
   await toucher(page, 360, 460); // 1re récompense
   await attendreScene(page, 'Atelier');
-  await toucher(page, 610, 60); // Combattre
+  await toucher(page, 610, 60); // Au siège
+  await attendreScene(page, 'Siege');
+  await toucher(page, 360, 900); // Défendre le nord
   await attendreSandbox(page);
   const run = await page.evaluate(() => (window as Fenetre).jeu?.scene.getScene('Sandbox').run);
-  expect(run).toMatchObject({ numero: 1, etape: 'combat' });
+  expect(run).toMatchObject({ numero: 1, etape: 'combat', chemin: 0 });
   expect(erreurs).toEqual([]);
+});
+
+test('remplacer un run arrive sur le siège, sans défendre le chemin sous le doigt', async ({
+  page,
+}) => {
+  await page.goto('./');
+  await attendreScene(page, 'Titre');
+  await toucher(page, 360, 560); // Nouveau run
+  await attendreScene(page, 'Siege');
+  await page.reload();
+  await attendreScene(page, 'Titre');
+  // « Nouveau run (remplace le run en cours) », à la hauteur du nord : le doigt se lève sur le siège.
+  const boite = await page.locator('#jeu canvas').boundingBox();
+  if (!boite) throw new Error('canvas absent');
+  const echelle = boite.width / 720;
+  await page.mouse.move(boite.x + 360 * echelle, boite.y + 900 * echelle);
+  await page.mouse.down();
+  await attendreScene(page, 'Siege');
+  await page.mouse.up();
+  await page.waitForTimeout(300);
+  expect(await page.evaluate(() => (window as Fenetre).jeu?.scene.isActive('Siege'))).toBe(true);
 });
 
 test('?debug=1 affiche la version, les FPS et le bouton de rapport', async ({ page }) => {

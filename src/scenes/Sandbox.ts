@@ -29,6 +29,7 @@ import {
 import { type Grimoire, sortValide } from '../systems/grimoire';
 import { type Options, ecrireOptions, lireOptions, vitesseSuivante } from '../systems/options';
 import { type Run, demarrerCombat, finirCombat } from '../systems/run';
+import { toursAvantAvancee } from '../systems/siege';
 import { ecrireRun, effacerRun } from '../systems/sauvegarde';
 import { anneau, creerEmetteurs, deplacerProjectile, eclater } from './effets';
 import { stockage } from './stockage';
@@ -82,6 +83,8 @@ export class Sandbox extends Phaser.Scene {
   private boutonsSorts: Bouton[] = [];
   private consigne!: Phaser.GameObjects.Text;
   private infosMage!: Phaser.GameObjects.Text;
+  /** En run : numéro de défense et tours avant que la menace avance (GDD §7). */
+  private infoRun: Phaser.GameObjects.Text | undefined;
   private cases: Phaser.GameObjects.Rectangle[] = [];
   private terrain!: Phaser.GameObjects.Graphics;
   private emetteurs!: ReturnType<typeof creerEmetteurs>;
@@ -150,12 +153,8 @@ export class Sandbox extends Phaser.Scene {
     const g = M.largeurBoutonGrimoire;
     if (this.run) {
       // En run, le grimoire ne se réécrit qu'entre deux combats (GDD §4).
-      this.add
-        .text(M.marge + g / 2, M.hautGrille / 2, `Combat\n${this.run.numero + 1}/${RUN.combats}`, {
-          ...style,
-          fontSize: 26,
-          align: 'center',
-        })
+      this.infoRun = this.add
+        .text(M.marge + g / 2, M.hautGrille / 2, '', { ...style, fontSize: 22, align: 'center' })
         .setOrigin(0.5);
     } else {
       creerBouton(this, M.marge + g / 2, M.hautGrille / 2, g, 80, 'Grimoire', () => {
@@ -441,6 +440,12 @@ export class Sandbox extends Phaser.Scene {
   private synchroniser(): void {
     const { mage, ennemis } = this.combat;
     this.infosMage.setText(`Mage   PV ${mage.pv}   Mana ${mage.mana}`);
+    if (this.run) {
+      const x = toursAvantAvancee(this.combat);
+      this.infoRun?.setText(
+        `Défense ${this.run.numero + 1}/${RUN.combats}\nMenace dans\n${x} tour${x > 1 ? 's' : ''}`,
+      );
+    }
 
     const sort = this.sortCourant();
     if (!sort) this.consigne.setText('Choisis un sort');
