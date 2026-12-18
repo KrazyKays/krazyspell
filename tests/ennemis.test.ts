@@ -225,3 +225,13 @@ describe('charge et cul-de-sac', () => {
     expect(intentions(combat)).toEqual(['avancer']);
   });
 });
+
+describe('contourner un Tireur', () => {
+  it('le Tireur ne bouge jamais : celui de derrière le contourne au lieu d’attendre', () => {
+    const combat = creerCombat([
+      [2, 1, 'tireur'],
+      [2, 0, 'fonceur'],
+    ]);
+    expect(intentions(combat)).toEqual(['tirer', 'gauche']);
+  });
+});

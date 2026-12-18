@@ -443,16 +443,19 @@ export function lancerSort(combat: Combat, sort: Sort, cible: Case): ResultatSor
 }
 
 /** Le décor laisse passer cet ennemi : ni obstacle, ni ravin (sauf pour un volant). */
-function praticable(combat: Combat, ennemi: Ennemi, c: Case): boolean {
+function passable(combat: Combat, ennemi: Ennemi, c: Case): boolean {
   if (!dansGrille(c) || obstacle(combat, c)) return false;
   return ennemi.type === 'volant' || terrainEn(combat, c)?.decor !== 'ravin';
 }
 
 /**
  * Pas restants jusqu'à la dernière rangée, en descendant ou en allant de côté, autour du décor.
- * Les autres ennemis sont ignorés : ils bougent, on les attend plutôt que de les contourner.
+ * Les autres ennemis sont ignorés (ils bougent : on les attend plutôt que de les contourner), sauf
+ * le Tireur, qui ne bouge jamais et se contourne comme un rocher.
  */
 function distances(combat: Combat, ennemi: Ennemi): number[][] {
+  const praticable = (combat: Combat, ennemi: Ennemi, c: Case) =>
+    passable(combat, ennemi, c) && ennemiEn(combat, c)?.type !== 'tireur';
   const dist = Array.from({ length: RANGEES }, () => Array<number>(COLONNES).fill(Infinity));
   const file: Case[] = [];
   for (let colonne = 0; colonne < COLONNES; colonne++) {
@@ -498,7 +501,7 @@ function prochainPas(dist: number[][], ennemi: Ennemi): Case | undefined {
 /** Case libre pour avancer : ni ennemi, ni obstacle, ni ravin (sauf pour un volant). */
 function peutEntrer(combat: Combat, ennemi: Ennemi, c: Case): boolean {
   // Un ennemi au sol ne s'engage pas de lui-même dans un ravin.
-  return praticable(combat, ennemi, c) && !ennemiEn(combat, c);
+  return passable(combat, ennemi, c) && !ennemiEn(combat, c);
 }
 
 /** Le tir descend la colonne jusqu'au mage ; rochers, barils et brume l'arrêtent, pas les ennemis. */
