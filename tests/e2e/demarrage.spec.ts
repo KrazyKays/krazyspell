@@ -298,6 +298,27 @@ test('un run : siège, combat sauvegardé et repris, victoire, draft, atelier, s
   expect(erreurs).toEqual([]);
 });
 
+test('remplacer un run arrive sur le siège, sans défendre le chemin sous le doigt', async ({
+  page,
+}) => {
+  await page.goto('./');
+  await attendreScene(page, 'Titre');
+  await toucher(page, 360, 560); // Nouveau run
+  await attendreScene(page, 'Siege');
+  await page.reload();
+  await attendreScene(page, 'Titre');
+  // « Nouveau run (remplace le run en cours) », à la hauteur du nord : le doigt se lève sur le siège.
+  const boite = await page.locator('#jeu canvas').boundingBox();
+  if (!boite) throw new Error('canvas absent');
+  const echelle = boite.width / 720;
+  await page.mouse.move(boite.x + 360 * echelle, boite.y + 900 * echelle);
+  await page.mouse.down();
+  await attendreScene(page, 'Siege');
+  await page.mouse.up();
+  await page.waitForTimeout(300);
+  expect(await page.evaluate(() => (window as Fenetre).jeu?.scene.isActive('Siege'))).toBe(true);
+});
+
 test('?debug=1 affiche la version, les FPS et le bouton de rapport', async ({ page }) => {
   await page.goto('./?debug=1');
   const panneau = page.locator('#debug');

@@ -34,6 +34,8 @@ const PAS = 55;
  */
 export class Siege extends Phaser.Scene {
   run!: Run;
+  /** Ligne sous l'appui en cours. */
+  private appui: number | undefined;
 
   constructor() {
     super('Siege');
@@ -44,6 +46,7 @@ export class Siege extends Phaser.Scene {
   }
 
   create(): void {
+    this.appui = undefined;
     ecrireRun(stockage(), this.run);
     const siege = this.run.siege;
     const style = { fontFamily: M.police, color: COULEURS.texte, align: 'center' };
@@ -143,8 +146,11 @@ export class Siege extends Phaser.Scene {
         .rectangle(LARGEUR_JEU / 2, y, LARGEUR_JEU - 2 * M.marge, hauteur, COULEURS.bouton)
         .setStrokeStyle(4, COULEURS.trait)
         .setInteractive();
-      // Au relâchement : l'appui qui a ouvert cet écran ne doit pas choisir un chemin.
+      // Appui puis relâchement sur la même ligne : le relâchement de l'appui qui a ouvert cet
+      // écran (« Nouveau run » est à la même hauteur) ne doit pas choisir un chemin.
+      fond.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => (this.appui = i));
       fond.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => {
+        if (this.appui !== i) return;
         const run = defendre(this.run, i);
         ecrireRun(stockage(), run);
         this.scene.start('Sandbox', { run });
