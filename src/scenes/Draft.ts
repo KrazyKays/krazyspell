@@ -21,7 +21,7 @@ export class Draft extends Phaser.Scene {
     const x = LARGEUR_JEU / 2;
     const style = { fontFamily: M.police, color: COULEURS.texte, align: 'center' };
     this.add
-      .text(x, 150, `Combat ${this.run.numero + 1}/${RUN.combats} gagné !`, {
+      .text(x, 150, `Défense ${this.run.numero + 1}/${RUN.combats} réussie !`, {
         ...style,
         fontSize: 52,
       })

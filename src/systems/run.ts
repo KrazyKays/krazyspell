@@ -1,25 +1,20 @@
-// Run linéaire (GDD §2, §7, tranche 3a) : une suite de combats, PV du mage persistants,
-// un maillon à choisir parmi 3 après chaque victoire. Pur : état → nouvel état.
+// Run (GDD §2, §7) : le siège choisit le combat, PV du mage persistants, un maillon à choisir
+// parmi 3 après chaque victoire. Pur : état → nouvel état.
 import { COMBAT, GRIMOIRE_DEPART, KIT_DEPART, RUN } from '../config';
-import {
-  type Combat,
-  type Element,
-  type Maillon,
-  type Placement,
-  type Sort,
-  type TypeEnnemi,
-  creerCombat,
-  issue,
-} from './combat';
+import { type Combat, type Maillon, type Placement, type Sort, creerCombat, issue } from './combat';
 import { creerHasard, tirer } from './hasard';
+import { type Siege, avanceeMenace, avancer, creerSiege } from './siege';
 
-export type EtapeRun = 'combat' | 'draft' | 'atelier' | 'gagne' | 'perdu';
+export type EtapeRun = 'siege' | 'combat' | 'draft' | 'atelier' | 'gagne' | 'perdu';
 
 export interface Run {
   /** État du hasard, sauvegardé avec le run. */
   hasard: number;
-  /** Index du combat en cours ou à venir, à partir de 0. */
+  /** Index de la défense en cours ou à venir, à partir de 0. */
   numero: number;
+  siege: Siege;
+  /** Chemin défendu par le combat en cours. */
+  chemin?: number;
   pvMage: number;
   inventaire: Maillon[];
   grimoire: Sort[];
@@ -29,20 +24,27 @@ export interface Run {
   draft?: Maillon[];
 }
 
-const ELEMENTS: readonly Element[] = ['flamme', 'givre', 'seve', 'foudre'];
-
 export function nouveauRun(graine: number): Run {
+  const h = creerHasard(graine);
+  const siege = creerSiege(h, 0);
   return {
-    hasard: graine >>> 0,
+    hasard: h.etat,
     numero: 0,
+    siege,
     pvMage: COMBAT.pvMage,
     inventaire: [...KIT_DEPART],
     grimoire: GRIMOIRE_DEPART.map((s) => [...s]),
-    etape: 'combat',
+    etape: 'siege',
   };
 }
 
-/** Génère le combat du numéro en cours (gabarit fait main + ennemis tirés selon un budget). */
+/** Le joueur choisit le chemin à défendre ; le combat est généré à l'entrée de la scène. */
+export function defendre(run: Run, chemin: number): Run {
+  if (run.etape !== 'siege' || !run.siege.chemins[chemin]) return run;
+  return { ...run, chemin, etape: 'combat' };
+}
+
+/** Génère le combat du chemin défendu : gabarit fait main, ennemis du groupe placés au hasard. */
 export function demarrerCombat(run: Run): Run {
   if (run.combat) return { ...run, etape: 'combat' };
   const h = creerHasard(run.hasard);
@@ -54,44 +56,38 @@ export function demarrerCombat(run: Run): Run {
       if (gabarit[rangee]?.[colonne] === '.') libres.push([colonne, rangee]);
     }
   }
-  let budget = Math.floor(RUN.budgetDepart + RUN.budgetParCombat * run.numero);
   const placements: Placement[] = [];
-  while (placements.length < RUN.maxEnnemis && libres.length > 0) {
-    const possibles = (Object.keys(RUN.couts) as TypeEnnemi[]).filter(
-      (t) => RUN.couts[t] > 0 && RUN.couts[t] <= budget,
-    );
-    if (possibles.length === 0) break;
-    const type = possibles[tirer(h, possibles.length)] ?? 'mannequin';
+  for (const [type, element] of run.siege.chemins[run.chemin ?? 0]?.ennemis ?? []) {
+    if (libres.length === 0) break;
     const [colonne, rangee] = libres.splice(tirer(h, libres.length), 1)[0] ?? [0, 0];
-    budget -= RUN.couts[type];
-    placements.push(
-      type === 'elementaire'
-        ? [colonne, rangee, type, ELEMENTS[tirer(h, ELEMENTS.length)]]
-        : [colonne, rangee, type],
-    );
+    placements.push(element ? [colonne, rangee, type, element] : [colonne, rangee, type]);
   }
   const combat = creerCombat(placements, gabarit);
   combat.mage.pv = run.pvMage;
   return { ...run, hasard: h.etat, combat, etape: 'combat' };
 }
 
-/** À appeler quand le combat est fini : victoire → draft (ou run gagné), défaite → run perdu. */
+/**
+ * À appeler quand le combat est fini : victoire → le siège avance selon la durée du combat, puis
+ * draft (ou run gagné) ; défaite → run perdu.
+ */
 export function finirCombat(run: Run): Run {
   const combat = run.combat;
   if (!combat) return run;
   const fin = issue(combat);
   if (fin === 'en cours') return run;
-  const base = { ...run, combat: undefined, pvMage: combat.mage.pv };
+  const base = { ...run, combat: undefined, chemin: undefined, pvMage: combat.mage.pv };
   if (fin === 'defaite') return { ...base, etape: 'perdu' };
   if (run.numero >= RUN.combats - 1) return { ...base, etape: 'gagne' };
-  // 3 récompenses distinctes tirées dans la réserve.
   const h = creerHasard(run.hasard);
+  const siege = avancer(run.siege, h, run.chemin ?? 0, avanceeMenace(combat), run.numero + 1);
+  // 3 récompenses distinctes tirées dans la réserve.
   const reserve = [...RUN.recompenses];
   const draft = Array.from(
     { length: RUN.choixDraft },
     () => reserve.splice(tirer(h, reserve.length), 1)[0],
   ).filter((m): m is Maillon => m !== undefined);
-  return { ...base, hasard: h.etat, draft, etape: 'draft' };
+  return { ...base, hasard: h.etat, siege, draft, etape: 'draft' };
 }
 
 export function choisirRecompense(run: Run, index: number): Run {

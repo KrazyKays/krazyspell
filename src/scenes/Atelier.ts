@@ -24,7 +24,7 @@ import { creerBouton, nomMaillon } from './ui';
 
 interface Donnees {
   grimoire?: Grimoire;
-  /** Run en cours : son inventaire, et « Combattre » lance son combat suivant. */
+  /** Run en cours : son inventaire, et « Au siège » y retourne avec le grimoire réécrit. */
   run?: Run;
   emplacement?: number;
   selection?: number;
@@ -58,13 +58,20 @@ export class Atelier extends Phaser.Scene {
   create(): void {
     const style = { fontFamily: M.police, color: COULEURS.texte };
     this.add.text(M.marge * 2, 60, 'Grimoire', { ...style, fontSize: 48 }).setOrigin(0, 0.5);
-    const combattre = creerBouton(this, LARGEUR_JEU - 110, 60, 188, 84, 'Combattre', () =>
-      this.scene.start(
-        'Sandbox',
+    // En run, retour au siège pour choisir le chemin à défendre.
+    const combattre = creerBouton(
+      this,
+      LARGEUR_JEU - 110,
+      60,
+      188,
+      84,
+      this.run ? 'Au siège' : 'Combattre',
+      () =>
         this.run
-          ? { run: { ...this.run, grimoire: this.grimoire.map((sort) => [...sort]) } }
-          : { grimoire: this.grimoire },
-      ),
+          ? this.scene.start('Siege', {
+              run: { ...this.run, etape: 'siege', grimoire: this.grimoire.map((s) => [...s]) },
+            })
+          : this.scene.start('Sandbox', { grimoire: this.grimoire }),
     );
     combattre.fond.setFillStyle(COULEURS.boutonChoisi);
 

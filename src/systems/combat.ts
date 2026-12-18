@@ -55,6 +55,8 @@ export interface Combat {
   ennemis: Ennemi[];
   /** Indexé [rangée][colonne]. */
   terrain: CaseTerrain[][];
+  /** Tours ennemis déjà joués : le siège avance selon la durée du combat (GDD §7). */
+  tour: number;
 }
 
 export type Evenement =
@@ -139,6 +141,7 @@ export function creerCombat(
       }),
     ),
     mage: { pv: COMBAT.pvMage, mana: COMBAT.manaParTour },
+    tour: 0,
     ennemis: placements.map(([colonne, rangee, type = 'mannequin', element], i) => ({
       id: i + 1,
       type,
@@ -463,6 +466,7 @@ export function intention(combat: Combat, ennemi: Ennemi): Intention {
 export function finDuTour(combat: Combat): Resultat {
   const etat = structuredClone(combat);
   const ev: Evenement[] = [];
+  etat.tour += 1;
   // Du bas vers le haut : celui de devant libère la place avant que celui de derrière bouge.
   const ordre = [...etat.ennemis].sort((a, b) => b.rangee - a.rangee);
   for (const ennemi of ordre) {

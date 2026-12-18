@@ -6,7 +6,7 @@ interface Fenetre {
     scene: {
       isActive(cle: string): boolean;
       getScene(cle: string): {
-        run?: { numero: number; etape: string };
+        run?: { numero: number; etape: string; chemin?: number };
         combat: Combat;
         grimoire: unknown;
         occupe: boolean;
@@ -238,7 +238,7 @@ test('la vitesse des animations se règle et reste après rechargement', async (
   expect(vitesse).toBe(4);
 });
 
-test('un run : combat sauvegardé et repris, victoire, draft, atelier, combat suivant', async ({
+test('un run : siège, combat sauvegardé et repris, victoire, draft, atelier, siège, combat suivant', async ({
   page,
 }, testInfo) => {
   const erreurs: string[] = [];
@@ -246,7 +246,13 @@ test('un run : combat sauvegardé et repris, victoire, draft, atelier, combat su
   await page.goto('./');
   await attendreScene(page, 'Titre');
   await toucher(page, 360, 560); // Nouveau run
+  await attendreScene(page, 'Siege');
+  await page.screenshot({ path: `test-results/captures/${testInfo.project.name}-siege.png` });
+  await toucher(page, 360, 996); // Défendre l'est
   await attendreSandbox(page);
+  expect(
+    await page.evaluate(() => (window as Fenetre).jeu?.scene.getScene('Sandbox').run?.chemin),
+  ).toBe(1);
   const debut = await lireCombat(page);
   expect(debut.ennemis.length).toBeGreaterThan(0);
   await page.screenshot({ path: `test-results/captures/${testInfo.project.name}-run.png` });
@@ -283,10 +289,12 @@ test('un run : combat sauvegardé et repris, victoire, draft, atelier, combat su
   await page.screenshot({ path: `test-results/captures/${testInfo.project.name}-draft.png` });
   await toucher(page, 360, 460); // 1re récompense
   await attendreScene(page, 'Atelier');
-  await toucher(page, 610, 60); // Combattre
+  await toucher(page, 610, 60); // Au siège
+  await attendreScene(page, 'Siege');
+  await toucher(page, 360, 900); // Défendre le nord
   await attendreSandbox(page);
   const run = await page.evaluate(() => (window as Fenetre).jeu?.scene.getScene('Sandbox').run);
-  expect(run).toMatchObject({ numero: 1, etape: 'combat' });
+  expect(run).toMatchObject({ numero: 1, etape: 'combat', chemin: 0 });
   expect(erreurs).toEqual([]);
 });
 

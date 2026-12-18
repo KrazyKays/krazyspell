@@ -15,7 +15,7 @@ Sensation recherchée : la fierté de créer « son » sort unique et la satisfa
 
 ## 2. Boucle de jeu
 - **Combat** (1 à 2 min) : lire les intentions ennemies, lancer ses sorts, déclencher des réactions.
-- **Entre deux combats** : draft d'une récompense, réécriture du grimoire, choix de la prochaine région sur le front.
+- **Entre deux combats** : draft d'une récompense, réécriture du grimoire, choix du chemin à défendre sur le siège (§7).
 - **Run** (15 à 25 min, environ 8 à 10 combats + boss) : sauvegarde automatique à chaque tour, on peut fermer l'appli et reprendre exactement au même endroit.
 - **Méta** : les éclats gagnés débloquent de la variété (pas de puissance), ce qui donne envie de relancer.
 
@@ -113,15 +113,20 @@ Plus tard : bouclier, invocateur. Visuels : monstres de fantasy (gobelins, slime
 | Rocher | Bloque ; un ennemi poussé contre un rocher ou un autre ennemi subit des **dégâts de collision** |
 | Hautes herbes | Prennent feu et propagent le feu ; la *Sève* les fait proliférer et entrave ceux qui s'y trouvent |
 
-## 7. Run : le front qui avance
-- La carte du run est une **petite grille de régions**. Une menace y progresse vers la tour du mage en **affichant ses intentions** (« cette région sera prise dans 2 tours »), comme les ennemis en combat.
-- Le joueur choisit où intervenir. Les régions **ignorées** nourrissent les variantes du boss final (§8).
-- Types de régions *(provisoire, à repenser dans une version avancée : trop proche des autres roguelites)* :
-  - combat ;
-  - élite (plus dur, relique en jeu) ;
-  - marchand ;
-  - sanctuaire (soin ou amélioration, au choix) ;
-  - événement (petit choix narratif, risque et récompense).
+## 7. Run : le siège de la tour
+- **Lore** : des **gemmes** poussent à flanc de rocher au pied de la tour, et le mage les protège. Tout ce qui atteint la tour en vole une pour l'apporter au boss, qui la mange : monstres, élites, et même le **marchand fourbe** (s'il repart bredouille, il revend la gemme au boss pour rentabiliser son voyage).
+- **Écran** : la tour au centre, **4 chemins** (nord, est, sud, ouest) de **3 étapes**. Au pied de la tour, à chaque point cardinal, une gemme d'élément tiré au hasard (Flamme, Givre, Sève, Foudre), visible dès le départ. Le **butin du boss** (gemmes volées, par couleur) est affiché.
+- Sur chaque chemin, un **groupe** qui avance : sa composition (silhouettes) et le nombre d'étapes avant la tour sont visibles.
+- **Un tour du siège** :
+  1. le joueur choisit un chemin à défendre ;
+  2. combat contre le groupe de ce chemin ; un compteur annonce « la menace avance dans X tours » ;
+  3. les groupes des 3 autres chemins avancent d'**une étape tous les N tours de combat** (N = 3 au départ) : un combat expédié ne coûte rien, un combat qui traîne laisse la menace approcher. L'avancée est appliquée à la fin du combat ;
+  4. un groupe qui atteint la tour **vole la gemme** exposée ; une nouvelle gemme d'élément tiré au hasard la remplace aussitôt ;
+  5. victoire : le groupe défendu est repoussé, puis draft et Atelier ; défaite : run perdu.
+- Un groupe repoussé ou qui a volé est remplacé par un nouveau groupe au bout de son chemin. Au départ, les groupes sont à des distances différentes.
+- Aucun dégât quand la menace arrive : l'enjeu est le **boss** (§8). Un run sans aucun vol est possible, avec un build rapide.
+- Après **8 défenses**, le boss.
+- Marchand, élite, événement et sanctuaire arriveront comme des groupes sur les chemins (tranche 3c), à adapter au siège.
 - **Draft** après chaque combat : 1 récompense parmi 3, entre :
   - un nouvel exemplaire de maillon ;
   - une **amélioration** de maillon (*Flamme+*, *Rebond+*…) ;
@@ -133,7 +138,7 @@ Plus tard : bouclier, invocateur. Visuels : monstres de fantasy (gobelins, slime
 - **Pool de boss**, un par run. Un boss = un combat scénarisé à mécaniques : gros ennemi (plusieurs cases, ex. 2×2) et règles propres (gardes du corps à tuer pour le rendre vulnérable, rochers à placer sur des socles…). Pensé pour **récompenser un build optimisé**, pas pour le contrer.
 - **Fiche consultable** (appui sur le boss) qui explique ses règles en 2-3 lignes ; **phases annoncées** à l'écran.
 - 2 ou 3 phases, avec un **répit entre les phases** pour réécrire son grimoire.
-- **Variantes** : chaque boss a des variantes (résistances, alliés…) qui dépendent des régions ignorées. La variante et ses particularités sont **affichées ouvertement** ; la **cause** reste implicite (le joueur peut la deviner avec l'expérience, le jeu ne la dit jamais).
+- **Variantes** : chaque boss a une variante par élément (résistances, alliés…) donnée par les **gemmes volées** pendant le siège (§7) : l'élément le plus volé l'emporte, égalité tirée au hasard parmi les ex æquo ; aucun vol = forme de base. Le nombre de vols n'a pas d'autre effet (à revoir si les vols manquent de poids). La variante et ses particularités sont **affichées ouvertement** ; la **cause** reste implicite (le joueur peut la deviner avec l'expérience, le jeu ne la dit jamais).
 - Premier jalon boss : un seul boss.
 
 ## 9. Méta-progression
@@ -175,12 +180,11 @@ Mode libre avec le kit de départ, des ennemis d'entraînement et l'éditeur de 
 ## 12. Jalons
 1. **Squelette technique** : Vite + Phaser, version affichée, `?debug=1`, CI et déploiement Pages, smoke test Playwright (cf. AUDIT).
 2. **Sandbox** : grille, kit de départ, éditeur de sorts, réactions, ennemis d'entraînement. Tranches : (a) combat jouable avec un grimoire fixe ✔, (b) éditeur de sorts ✔, (c) autres éléments et réactions ✔, puis décor et états du terrain ✔, (d) ennemis variés ✔, puis animation des sorts ✔.
-3. **Run complet** : front qui avance, draft, régions, méta-progression, sauvegarde. Tranches : (a) run linéaire avec draft et sauvegarde ✔, (b) front, (c) améliorations, reliques, or et régions, (d) méta-progression.
-4. **Boss** : un premier boss à mécaniques, puis le pool et les variantes.
+3. **Run complet** : siège, draft, méta-progression, sauvegarde. Tranches : (a) run linéaire avec draft et sauvegarde ✔, (b) siège de la tour et gemmes ✔, puis le **jalon 4** (sans boss, les gemmes volées n'ont pas d'effet), puis (c) marchand, élite, événement, améliorations, reliques et or, (d) méta-progression.
+4. **Boss** : un premier boss à mécaniques et ses variantes par gemme, puis le pool.
 
 ## 13. À revoir plus tard
-- Types de régions du front (§7), à rendre plus originaux.
-- Terrain évolutif : les régions ont une affinité élémentaire, et les réactions en combat transforment la carte.
+- Chemins élémentaires : chaque chemin prend l'élément avec lequel on l'a défendu, ce qui change sa façon d'avancer (si le siège paraît trop plat).
 - Actes supplémentaires.
 - Boss qui reprend les sorts du joueur.
 - Forme *Onde*.
