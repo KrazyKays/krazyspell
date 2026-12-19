@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { COLONNES, RANGEES, RUN, SIEGE } from '../src/config';
+import { BOSS, COLONNES, COMBAT, ENNEMIS, RANGEES, RUN, SIEGE } from '../src/config';
 import { creerHasard, tirer } from '../src/systems/hasard';
 import {
   type Run,
@@ -10,6 +10,7 @@ import {
   demarrerCombat,
   finirCombat,
   nouveauRun,
+  regurgites,
   variante,
 } from '../src/systems/run';
 import { effacerRun, ecrireRun, lireRun } from '../src/systems/sauvegarde';
@@ -124,6 +125,10 @@ describe('run', () => {
     run = demarrerCombat(affronterBoss(run));
     expect(run.combat?.ennemis.map((e) => e.type)).toEqual(['devoreuse']);
     expect(run.combat?.mage.pv).toBe(7);
+    // Phase 1 achevée d'un coup : répit quand même, elle garde 1 PV pour la phase 2.
+    run = finirCombat(gagner(run, 6));
+    expect(run).toMatchObject({ etape: 'boss', pvBoss: 1, pvMage: 6, combat: undefined });
+    run = demarrerCombat(affronterBoss(run));
     expect(finirCombat(gagner(run)).etape).toBe('gagne');
   });
 
@@ -150,6 +155,59 @@ describe('run', () => {
     expect(run.variante).toBe('foudre');
     expect(allerAuBoss({ ...run, hasard: 123 }).variante).toBe('foudre');
     expect(demarrerCombat(affronterBoss(run)).combat?.ennemis[0]?.element).toBe('foudre');
+  });
+});
+
+describe('la Dévoreuse en deux phases (GDD §8)', () => {
+  /** Combat de boss en phase 1, la Dévoreuse réglée à `pv`. */
+  function auBoss(butin: Run['siege']['butin'], pv: number): Run {
+    const base = { ...nouveauRun(4), numero: RUN.combats, etape: 'atelier' as const };
+    const run = demarrerCombat(
+      affronterBoss(allerAuBoss({ ...base, siege: { ...base.siege, butin } })),
+    );
+    if (!run.combat) throw new Error('pas de combat');
+    const [boss] = run.combat.ennemis;
+    if (!boss) throw new Error('pas de boss');
+    return { ...run, combat: { ...run.combat, ennemis: [{ ...boss, pv }] } };
+  }
+  const moitie = ENNEMIS.devoreuse.pv / 2;
+
+  it('au-dessus de la moitié de ses PV, le combat continue ; à la moitié, répit', () => {
+    expect(finirCombat(auBoss([], moitie + 1)).etape).toBe('combat');
+    const repit = finirCombat(auBoss([], moitie));
+    expect(repit).toMatchObject({ etape: 'boss', pvBoss: moitie, combat: undefined });
+  });
+
+  it('phase 2 : grille neuve, elle revient en haut avec ses PV, mana plein, Élémentaires des gemmes', () => {
+    const repit = finirCombat(auBoss(['givre', 'flamme', 'givre'], moitie - 3));
+    const combat = demarrerCombat(affronterBoss(repit)).combat;
+    expect(combat?.mage.mana).toBe(COMBAT.manaMax);
+    expect(combat?.terrain[2]?.[1]?.decor).toBe('rocher');
+    const [boss, ...autres] = combat?.ennemis ?? [];
+    expect(boss).toMatchObject({ colonne: BOSS.depart[0], rangee: BOSS.depart[1], pv: moitie - 3 });
+    expect(boss?.etat).toBeUndefined();
+    expect(autres.map((e) => [e.type, e.element, e.colonne, e.rangee])).toEqual(
+      ['givre', 'givre', 'flamme'].map((el, i) => ['elementaire', el, ...(BOSS.places[i] ?? [])]),
+    );
+    // Un second passage sous la moitié ne redonne pas de répit.
+    const phase2 = demarrerCombat(affronterBoss(repit));
+    if (!phase2.combat) throw new Error();
+    expect(finirCombat(phase2).etape).toBe('combat');
+  });
+
+  it('régurgités : une par gemme volée, les plus volées d’abord (la variante en tête), 3 au plus', () => {
+    expect(regurgites(['seve', 'givre', 'givre', 'foudre', 'givre', 'givre'], 'givre')).toEqual([
+      'givre',
+      'givre',
+      'givre',
+    ]);
+    expect(regurgites(['seve', 'flamme', 'flamme'], 'flamme')).toEqual([
+      'flamme',
+      'flamme',
+      'seve',
+    ]);
+    expect(regurgites(['seve', 'foudre'], 'foudre')).toEqual(['foudre', 'seve']);
+    expect(regurgites([], null)).toEqual([]);
   });
 });
 
