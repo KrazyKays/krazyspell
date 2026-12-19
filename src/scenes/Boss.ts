@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { COMBAT, COULEURS, ENNEMIS, LARGEUR_JEU, MISE_EN_PAGE as M } from '../config';
 import { type Run, affronterBoss, elementairesBoss } from '../systems/run';
 import { ecrireRun } from '../systems/sauvegarde';
-import { dessinerCorps } from './ennemis';
+import { creerCorps } from './ennemis';
 import { stockage } from './stockage';
 import { creerBouton, ficheDevoreuse } from './ui';
 
@@ -26,16 +26,20 @@ export class Boss extends Phaser.Scene {
     const x = LARGEUR_JEU / 2;
     const style = { fontFamily: M.police, color: COULEURS.texte, align: 'center' };
     this.add.text(x, 80, 'La Dévoreuse', { ...style, fontSize: 60 }).setOrigin(0.5);
-    const corps = this.add.graphics({ x, y: 270 });
-    dessinerCorps(corps, {
-      id: 0,
-      type: 'devoreuse',
-      colonne: 0,
-      rangee: 0,
-      pv: 1,
-      pvMax: 1,
-      ...(this.run.variante && { element: this.run.variante }),
-    });
+    creerCorps(
+      this,
+      {
+        id: 0,
+        type: 'devoreuse',
+        colonne: 0,
+        rangee: 0,
+        pv: 1,
+        pvMax: 1,
+        ...(this.run.variante && { element: this.run.variante }),
+      },
+      x,
+      270,
+    );
     const mage = `Mage : PV ${this.run.pvMage}/${COMBAT.pvMage}`;
     // Au répit, elle remonte en haut de la grille avec les PV qu'il lui reste (GDD §8).
     const situation =

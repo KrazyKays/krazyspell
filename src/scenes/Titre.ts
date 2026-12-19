@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { COULEURS, HAUTEUR_JEU, LARGEUR_JEU, MISE_EN_PAGE as M, RUN } from '../config';
 import { type Run, enRouteVersBoss, nouveauRun } from '../systems/run';
 import { ecrireRun, lireRun } from '../systems/sauvegarde';
+import { SPRITES } from './ennemis';
 import { stockage } from './stockage';
 import { creerBouton } from './ui';
 
@@ -18,6 +19,12 @@ export function reprendre(scene: Phaser.Scene, run: Run): void {
 export class Titre extends Phaser.Scene {
   constructor() {
     super('Titre');
+  }
+
+  /** Première scène lancée : charge les images pour toutes les autres (déjà en cache au retour). */
+  preload(): void {
+    this.load.setPath(`${import.meta.env.BASE_URL}assets/sprites/`);
+    for (const nom of SPRITES) this.load.image(nom, `${nom}.webp`);
   }
 
   create(): void {

@@ -176,7 +176,7 @@ Mode libre avec le kit de départ, des ennemis d'entraînement et l'éditeur de 
   - images fixes (une par entité) générées par le propriétaire avec une IA d'image, selon la bible de style ci-dessous ;
   - animation (respiration, flash de coup, teintes d'état, mort, chute) et tous les effets de sorts faits dans le code ;
   - provenance et conditions d'usage notées dans `public/assets/CREDITS.md` ;
-  - en attendant : visuels provisoires (pack CC0 ou formes simples) ; le développement n'attend pas l'art.
+  - premier lot (2026-12-19) : mage, ennemis, Élémentaires, Dévoreuse, rocher, baril et herbes en images ; le reste (flaque, ravin, brume, états, tour du siège) reste en formes simples dessinées par le code ; le développement n'attend pas l'art.
 
 ### Bible de style v1 (à affiner avec le premier lot d'images)
 - **Vue** : de dessus en 3/4 léger (on voit le dessus de la tête et un peu la face), toutes les entités sous le même angle et le même éclairage (lumière venant d'en haut à gauche).
