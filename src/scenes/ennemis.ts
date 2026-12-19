@@ -1,92 +1,56 @@
-// Dessin des ennemis et de leurs intentions (formes provisoires, en attendant les images).
+// Ennemis (images de public/assets/sprites, bible de style GDD §11) et leurs intentions.
 import Phaser from 'phaser';
 import { COULEURS, TAILLE_CASE } from '../config';
-import type { Ennemi, Intention } from '../systems/combat';
+import type { Ennemi, Intention, TypeEnnemi } from '../systems/combat';
+import { dessinerEtat } from './terrain';
 
-const R = TAILLE_CASE * 0.34;
 const v = (x: number, y: number) => new Phaser.Math.Vector2(x, y);
 
+/** Textures à charger (scène Titre), clé = nom du fichier. */
+export const SPRITES = [
+  'mage',
+  'mannequin',
+  'fonceur',
+  'tireur',
+  'volant',
+  'elementaire-flamme',
+  'elementaire-givre',
+  'elementaire-seve',
+  'elementaire-foudre',
+  'devoreuse',
+  'rocher',
+  'baril',
+  'herbes',
+] as const;
+
+const texture = (e: { type: TypeEnnemi; element?: Ennemi['element'] }) =>
+  e.type === 'elementaire' ? `elementaire-${e.element ?? 'flamme'}` : e.type;
+
+/** Cavité du ventre de la Dévoreuse, en fraction de son image (mesurée sur devoreuse.webp). */
+const VENTRE = { x: -0.09, y: 0.027, r: 0.07 };
+
 /**
- * Silhouette propre à chaque rôle (jamais la couleur seule) : rond (mannequin), cornes (Fonceur),
- * capuche carrée (Tireur), ailes (Volant), goutte au cœur de son élément (Élémentaire).
+ * Corps de l'ennemi centré en (x, y), à la taille de ses cases ; la Dévoreuse porte au ventre
+ * un cristal à la forme et à la couleur de sa variante (jamais la couleur seule).
  */
-export function dessinerCorps(g: Phaser.GameObjects.Graphics, ennemi: Ennemi): void {
-  g.clear().lineStyle(5, COULEURS.trait);
-  switch (ennemi.type) {
-    case 'mannequin':
-      g.fillStyle(COULEURS.mannequin).fillCircle(0, 0, R).strokeCircle(0, 0, R);
-      break;
-    case 'fonceur':
-      for (const s of [-1, 1]) {
-        const corne = [
-          v(s * R * 0.45, -R * 0.7),
-          v(s * R * 0.95, -R * 1.3),
-          v(s * R * 0.9, -R * 0.3),
-        ];
-        g.fillStyle(COULEURS.corne).fillPoints(corne, true).strokePoints(corne, true);
-      }
-      g.fillStyle(COULEURS.fonceur).fillCircle(0, 0, R).strokeCircle(0, 0, R);
-      break;
-    case 'tireur':
-      g.fillStyle(COULEURS.tireur).fillRoundedRect(-R, -R, 2 * R, 2 * R, 14);
-      g.strokeRoundedRect(-R, -R, 2 * R, 2 * R, 14);
-      break;
-    case 'volant':
-      for (const s of [-1, 1]) {
-        const aile = [
-          v(s * R * 0.5, -R * 0.3),
-          v(s * R * 1.45, -R * 0.75),
-          v(s * R * 1.2, R * 0.45),
-        ];
-        g.fillStyle(COULEURS.volant).fillPoints(aile, true).strokePoints(aile, true);
-      }
-      g.fillStyle(COULEURS.volant)
-        .fillCircle(0, 0, R * 0.8)
-        .strokeCircle(0, 0, R * 0.8);
-      break;
-    case 'devoreuse': {
-      // 2×2 cases : grosse bête à mâchoire, ventre de cristal (losange) qui dit sa variante.
-      const r = TAILLE_CASE * 0.9;
-      g.fillStyle(COULEURS.devoreuse).fillEllipse(0, 0, 2 * r, 1.8 * r);
-      g.strokeEllipse(0, 0, 2 * r, 1.8 * r);
-      for (let i = -2; i <= 2; i++) {
-        const dent = [
-          v(i * r * 0.28 - r * 0.12, r * 0.55),
-          v(i * r * 0.28 + r * 0.12, r * 0.55),
-          v(i * r * 0.28, r * 0.78),
-        ];
-        g.fillStyle(COULEURS.cristal)
-          .fillPoints(dent, true)
-          .lineStyle(3, COULEURS.trait)
-          .strokePoints(dent, true);
-      }
-      for (const s of [-1, 1]) {
-        g.fillStyle(COULEURS.frappe).fillCircle(s * r * 0.4, -r * 0.45, r * 0.1);
-        g.lineStyle(3, COULEURS.trait).strokeCircle(s * r * 0.4, -r * 0.45, r * 0.1);
-      }
-      const ventre = [v(0, -r * 0.3), v(r * 0.35, r * 0.05), v(0, r * 0.4), v(-r * 0.35, r * 0.05)];
-      g.fillStyle(ennemi.element ? COULEURS[ennemi.element] : COULEURS.cristal);
-      g.fillPoints(ventre, true).lineStyle(4, COULEURS.trait).strokePoints(ventre, true);
-      break;
-    }
-    case 'elementaire': {
-      const goutte = [
-        [0, -1.2],
-        [0.75, -0.2],
-        [0.95, 0.5],
-        [0.5, 0.95],
-        [-0.5, 0.95],
-        [-0.95, 0.5],
-        [-0.75, -0.2],
-      ].map(([x = 0, y = 0]) => v(x * R, y * R));
-      g.fillStyle(COULEURS.mannequin).fillPoints(goutte, true).strokePoints(goutte, true);
-      if (ennemi.element) {
-        g.fillStyle(COULEURS[ennemi.element]).fillCircle(0, R * 0.15, R * 0.55);
-        g.lineStyle(3, COULEURS.trait).strokeCircle(0, R * 0.15, R * 0.55);
-      }
-      break;
-    }
+export function creerCorps(
+  scene: Phaser.Scene,
+  ennemi: Ennemi,
+  x = 0,
+  y = 0,
+): Phaser.GameObjects.Container {
+  const boss = ennemi.type === 'devoreuse';
+  const cote = boss ? 2 * TAILLE_CASE : TAILLE_CASE * 0.9;
+  const image = scene.add.image(0, 0, texture(ennemi)).setDisplaySize(cote, cote);
+  const corps = scene.add.container(x, y, [image]);
+  if (boss) {
+    const cristal = scene.add.graphics();
+    const [cx, cy, r] = [VENTRE.x * cote, VENTRE.y * cote, VENTRE.r * cote];
+    cristal.fillStyle(COULEURS.cristal).fillCircle(cx, cy, r);
+    if (ennemi.element) dessinerEtat(cristal, ennemi.element, cx, cy, r * 0.65);
+    corps.add(cristal);
   }
+  return corps;
 }
 
 /**

@@ -41,8 +41,8 @@ import { toursAvantAvancee } from '../systems/siege';
 import { ecrireRun, effacerRun } from '../systems/sauvegarde';
 import { anneau, creerEmetteurs, deplacerProjectile, eclater } from './effets';
 import { stockage } from './stockage';
-import { dessinerCorps, dessinerIntention } from './ennemis';
-import { dessinerCase, dessinerEtat } from './terrain';
+import { creerCorps, dessinerIntention } from './ennemis';
+import { IMAGES_DECOR, dessinerCase, dessinerEtat } from './terrain';
 import {
   type Bouton,
   afficherFiche,
@@ -109,6 +109,8 @@ export class Sandbox extends Phaser.Scene {
   private infoRun: Phaser.GameObjects.Text | undefined;
   private cases: Phaser.GameObjects.Rectangle[] = [];
   private terrain!: Phaser.GameObjects.Graphics;
+  /** Image de décor de chaque case (rangée × COLONNES + colonne), cachée sans décor. */
+  private decors: Phaser.GameObjects.Image[] = [];
   private emetteurs!: ReturnType<typeof creerEmetteurs>;
   private options: Options = lireOptions(stockage());
   /** Run en cours ; absent dans le sandbox. */
@@ -131,6 +133,7 @@ export class Sandbox extends Phaser.Scene {
     this.vues = new Map();
     this.boutonsSorts = [];
     this.cases = [];
+    this.decors = [];
     const style = { fontFamily: M.police, color: COULEURS.texte };
 
     // À droite des boutons Grimoire et vitesse ; les descriptions du terrain tiennent sur 2-3 lignes.
@@ -159,13 +162,23 @@ export class Sandbox extends Phaser.Scene {
         this.cases.push(caseGrille);
       }
     }
-    // Au-dessus des cases, sous les ennemis (créés ensuite).
+    // Au-dessus des cases, sous les ennemis (créés ensuite) ; état au sol et brume sur le décor.
+    for (let k = 0; k < RANGEES * COLONNES; k++) {
+      const { x, y } = centreCase(k % COLONNES, Math.floor(k / COLONNES));
+      this.decors.push(
+        this.add
+          .image(x, y, 'rocher')
+          .setDisplaySize(TAILLE_CASE * 0.86, TAILLE_CASE * 0.86)
+          .setVisible(false),
+      );
+    }
     this.terrain = this.add.graphics();
     this.emetteurs = creerEmetteurs(this);
 
     this.infosMage = this.add
       .text(LARGEUR_JEU / 2, M.yMage, '', { ...style, fontSize: 34 })
       .setOrigin(0.5);
+    this.add.image(M.marge + 46, M.yMage - 6, 'mage').setDisplaySize(72, 72);
 
     this.grimoire.forEach((_, i) => {
       this.boutonsSorts.push(this.creerBoutonBas(i, '', () => this.choisirSort(i)));
@@ -491,6 +504,10 @@ export class Sandbox extends Phaser.Scene {
       ligne.forEach((t, colonne) => {
         const { x, y } = centreCase(colonne, rangee);
         dessinerCase(this.terrain, t, x, y);
+        const image = t.decor && IMAGES_DECOR[t.decor];
+        const decor = this.decors[rangee * COLONNES + colonne];
+        if (image) decor?.setTexture(image);
+        decor?.setVisible(Boolean(image));
       }),
     );
 
@@ -531,12 +548,13 @@ export class Sandbox extends Phaser.Scene {
     // Icône d'état en haut à droite, intention au pied : décalées pour un ennemi de 2×2.
     const bord = ((taille(ennemi) - 1) * TAILLE_CASE) / 2;
     if (!vue) {
-      const corps = this.add.graphics();
-      dessinerCorps(corps, ennemi);
+      const corps = creerCorps(this, ennemi);
+      // PV en haut à gauche, face à l'état : le visage reste visible.
+      const coin = -bord - TAILLE_CASE * 0.3;
       const pv = this.add
-        .text(0, 0, '', {
+        .text(coin, coin, '', {
           fontFamily: M.police,
-          fontSize: 34,
+          fontSize: 30,
           fontStyle: 'bold',
           color: COULEURS.texteClair,
           // Lisible sur tous les corps, y compris le cœur vif d'un élémentaire.

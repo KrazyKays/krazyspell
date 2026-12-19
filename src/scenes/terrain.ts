@@ -1,7 +1,7 @@
-// Dessin du terrain et des états (formes provisoires, en attendant les images de la bible de style).
+// Dessin du sol (flaque, ravin), des états et de la brume ; les décors posés sont des images.
 import Phaser from 'phaser';
 import { COULEURS, TAILLE_CASE } from '../config';
-import type { CaseTerrain, Etat } from '../systems/combat';
+import type { CaseTerrain, Decor, Etat } from '../systems/combat';
 
 const v = (x: number, y: number) => new Phaser.Math.Vector2(x, y);
 
@@ -56,7 +56,14 @@ export function dessinerEtat(
   g.fillPoints(points, true).strokePoints(points, true);
 }
 
-/** Décor, état au sol (coin bas gauche) et brume d'une case centrée en (x, y). */
+/** Décors dessinés par une image (public/assets/sprites), posée sous le sol dessiné ci-dessous. */
+export const IMAGES_DECOR: Partial<Record<Decor, string>> = {
+  rocher: 'rocher',
+  baril: 'baril',
+  herbes: 'herbes',
+};
+
+/** Flaque ou ravin, état au sol (coin bas gauche) et brume d'une case centrée en (x, y). */
 export function dessinerCase(
   g: Phaser.GameObjects.Graphics,
   t: CaseTerrain,
@@ -82,41 +89,6 @@ export function dessinerCase(
       g.lineStyle(4, COULEURS.case).strokePoints(bord);
       break;
     }
-    case 'baril':
-      g.fillStyle(COULEURS.baril).fillRoundedRect(x - d * 0.7, y - d * 0.9, d * 1.4, d * 1.8, 14);
-      g.strokeRoundedRect(x - d * 0.7, y - d * 0.9, d * 1.4, d * 1.8, 14);
-      g.lineBetween(x - d * 0.7, y - d * 0.4, x + d * 0.7, y - d * 0.4);
-      g.lineBetween(x - d * 0.7, y + d * 0.4, x + d * 0.7, y + d * 0.4);
-      break;
-    case 'rocher': {
-      const pierre = [
-        [-0.9, 0.6],
-        [-0.7, -0.4],
-        [-0.1, -0.85],
-        [0.6, -0.6],
-        [0.95, 0.2],
-        [0.6, 0.75],
-        [-0.3, 0.85],
-      ].map(([a = 0, b = 0]) => v(x + a * d, y + b * d));
-      g.fillStyle(COULEURS.rocher).fillPoints(pierre, true).strokePoints(pierre, true);
-      break;
-    }
-    case 'herbes':
-      // Touffes de brins : forme reconnaissable même sans la couleur.
-      for (const [bx, by] of [
-        [-0.55, -0.35],
-        [0.45, -0.5],
-        [-0.3, 0.5],
-        [0.55, 0.4],
-      ] as const) {
-        const ox = x + bx * d;
-        const oy = y + by * d + 14;
-        for (const dx of [-10, 0, 10]) {
-          g.lineStyle(7, COULEURS.trait).lineBetween(ox, oy, ox + dx, oy - 26);
-          g.lineStyle(3, COULEURS.herbes).lineBetween(ox, oy, ox + dx, oy - 26);
-        }
-      }
-      break;
   }
   if (t.etat) dessinerEtat(g, t.etat.element, x - d * 0.85, y + d * 0.85, 13);
   if (t.brume) {

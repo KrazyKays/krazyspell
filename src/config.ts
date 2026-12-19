@@ -19,11 +19,8 @@ export const COULEURS = {
   texte: '#3b2a1e',
   texteClair: '#f6eedc',
   mannequin: 0x8a6a48,
-  /** Corps des ennemis : tons terreux, distincts aussi par la silhouette. */
   fonceur: 0x7f7a3a,
   corne: 0xe6d3a8,
-  tireur: 0x6b5a73,
-  volant: 0x4f4250,
   frappe: 0xa8322a,
   flamme: 0xf28c28,
   givre: 0x7cc6e8,
@@ -33,16 +30,13 @@ export const COULEURS = {
   mouille: 0x3f6f96,
   flaque: 0x8fb0bd,
   ravin: 0x2e2119,
-  baril: 0x9a5b2e,
   rocher: 0x8f877b,
-  herbes: 0x7d8f3c,
   brume: 0xf6eedc,
   /** Particules des réactions (sans élément propre). */
   etincelle: 0xfff4d6,
   bouton: 0xd4c29c,
   boutonChoisi: 0xf2c46a,
-  /** La Dévoreuse : corps sombre et ventre de cristal (couleur de sa variante s'il y en a une). */
-  devoreuse: 0x5a3e5c,
+  /** Ventre de cristal de la Dévoreuse (la forme de sa variante y est posée). */
   cristal: 0xdff3f2,
   boutonInactif: 0xb8a988,
 } as const;

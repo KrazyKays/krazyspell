@@ -15,6 +15,8 @@ const jeu = new Phaser.Game({
   backgroundColor: COULEURS.fond,
   banner: false,
   disableContextMenu: true,
+  // Images réduites (siège, cases) sans crénelage ; textures en 256/512 px pour WebGL 1.
+  render: { mipmapFilter: 'LINEAR_MIPMAP_LINEAR' },
   scale: {
     parent: 'jeu',
     mode: Phaser.Scale.FIT,

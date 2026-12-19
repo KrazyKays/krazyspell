@@ -4,7 +4,7 @@ import type { Element, Ennemi } from '../systems/combat';
 import { type Run, defendre } from '../systems/run';
 import { ecrireRun } from '../systems/sauvegarde';
 import { ELEMENTS } from '../systems/siege';
-import { dessinerCorps } from './ennemis';
+import { creerCorps } from './ennemis';
 import { stockage } from './stockage';
 import { dessinerEtat } from './terrain';
 
@@ -166,9 +166,8 @@ export class Siege extends Phaser.Scene {
         )
         .setOrigin(0, 0.5);
       groupe.ennemis.forEach(([type, element], k) => {
-        const corps = this.add.graphics({ x: 420 + k * 48, y }).setScale(0.38);
         const ennemi: Ennemi = { id: 0, type, colonne: 0, rangee: 0, pv: 1, pvMax: 1, element };
-        dessinerCorps(corps, ennemi);
+        creerCorps(this, ennemi, 420 + k * 48, y).setScale(0.38);
       });
     });
   }
