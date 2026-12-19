@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { COULEURS, HAUTEUR_JEU, LARGEUR_JEU, MISE_EN_PAGE as M, RUN } from '../config';
-import { type Run, nouveauRun } from '../systems/run';
+import { type Run, enRouteVersBoss, nouveauRun } from '../systems/run';
 import { ecrireRun, lireRun } from '../systems/sauvegarde';
 import { stockage } from './stockage';
 import { creerBouton } from './ui';
@@ -8,6 +8,7 @@ import { creerBouton } from './ui';
 /** Reprend un run là où il a été sauvegardé. */
 export function reprendre(scene: Phaser.Scene, run: Run): void {
   if (run.etape === 'siege') scene.scene.start('Siege', { run });
+  else if (run.etape === 'boss') scene.scene.start('Boss', { run });
   else if (run.etape === 'draft') scene.scene.start('Draft', { run });
   else if (run.etape === 'atelier') scene.scene.start('Atelier', { run, grimoire: run.grimoire });
   else scene.scene.start('Sandbox', { run });
@@ -35,7 +36,7 @@ export class Titre extends Phaser.Scene {
         560,
         480,
         120,
-        `Continuer le run\nDéfense ${enCours.numero + 1}/${RUN.combats} · PV ${enCours.combat?.mage.pv ?? enCours.pvMage}`,
+        `Continuer le run\n${enRouteVersBoss(enCours) ? 'La Dévoreuse' : `Défense ${enCours.numero + 1}/${RUN.combats}`} · PV ${enCours.combat?.mage.pv ?? enCours.pvMage}`,
         () => reprendre(this, enCours),
         34,
       );

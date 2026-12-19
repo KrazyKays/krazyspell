@@ -19,8 +19,8 @@ import {
   sortValide,
   tournerDirection,
 } from '../systems/grimoire';
-import type { Run } from '../systems/run';
-import { creerBouton, nomMaillon } from './ui';
+import { type Run, allerAuBoss, enRouteVersBoss } from '../systems/run';
+import { afficherFiche, creerBouton, ficheDevoreuse, nomMaillon, resumeDevoreuse } from './ui';
 
 interface Donnees {
   grimoire?: Grimoire;
@@ -57,22 +57,40 @@ export class Atelier extends Phaser.Scene {
 
   create(): void {
     const style = { fontFamily: M.police, color: COULEURS.texte };
-    this.add.text(M.marge * 2, 60, 'Grimoire', { ...style, fontSize: 48 }).setOrigin(0, 0.5);
-    // En run, retour au siège pour choisir le chemin à défendre.
+    // En run, retour au siège pour choisir le chemin à défendre, ou devant le boss après la 8e défense.
+    const boss = this.run && enRouteVersBoss(this.run);
     const combattre = creerBouton(
       this,
       LARGEUR_JEU - 110,
       60,
       188,
       84,
-      this.run ? 'Au siège' : 'Combattre',
-      () =>
-        this.run
-          ? this.scene.start('Siege', {
-              run: { ...this.run, etape: 'siege', grimoire: this.grimoire.map((s) => [...s]) },
-            })
-          : this.scene.start('Sandbox', { grimoire: this.grimoire }),
+      boss ? 'Le boss' : this.run ? 'Au siège' : 'Combattre',
+      () => {
+        if (!this.run) return this.scene.start('Sandbox', { grimoire: this.grimoire });
+        const run = { ...this.run, grimoire: this.grimoire.map((s) => [...s]) };
+        if (boss) this.scene.start('Boss', { run: allerAuBoss(run) });
+        else this.scene.start('Siege', { run: { ...run, etape: 'siege' } });
+      },
     );
+    if (boss && this.run) {
+      // À la place du titre : rappel de la fiche pendant qu'on réécrit ses sorts (GDD §8).
+      const variante = allerAuBoss(this.run).variante;
+      const largeur = LARGEUR_JEU - 188 - 3 * M.marge;
+      const bandeau = creerBouton(
+        this,
+        M.marge + largeur / 2,
+        60,
+        largeur,
+        84,
+        resumeDevoreuse(variante),
+        () => afficherFiche(this, 'La Dévoreuse', ficheDevoreuse(variante)),
+        22,
+      );
+      bandeau.fond.setFillStyle(COULEURS.caseCiblable);
+    } else {
+      this.add.text(M.marge * 2, 60, 'Grimoire', { ...style, fontSize: 48 }).setOrigin(0, 0.5);
+    }
     combattre.fond.setFillStyle(COULEURS.boutonChoisi);
 
     this.dessinerOnglets();

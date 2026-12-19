@@ -3,11 +3,14 @@ import { COLONNES, RANGEES, RUN, SIEGE } from '../src/config';
 import { creerHasard, tirer } from '../src/systems/hasard';
 import {
   type Run,
+  affronterBoss,
+  allerAuBoss,
   choisirRecompense,
   defendre,
   demarrerCombat,
   finirCombat,
   nouveauRun,
+  variante,
 } from '../src/systems/run';
 import { effacerRun, ecrireRun, lireRun } from '../src/systems/sauvegarde';
 import { type Combat, issue } from '../src/systems/combat';
@@ -112,16 +115,41 @@ describe('run', () => {
     expect(run.combat?.mage.pv).toBe(4);
   });
 
-  it('gagner le dernier combat gagne le run ; perdre un combat perd le run', () => {
-    const dernier = demarrerCombat({ ...nouveauRun(9), numero: RUN.combats - 1 });
-    expect(finirCombat(gagner(dernier)).etape).toBe('gagne');
-    const perdu = dernier.combat && {
-      ...dernier,
-      combat: { ...dernier.combat, mage: { pv: 0, mana: 0 } },
-    };
+  it('la 8e défense mène au draft ; puis le boss, dont la victoire gagne le run', () => {
+    const derniere = demarrerCombat(defendre({ ...nouveauRun(9), numero: RUN.combats - 1 }, 0));
+    let run = choisirRecompense(finirCombat(gagner(derniere)), 0);
+    expect(run).toMatchObject({ numero: RUN.combats, etape: 'atelier' });
+    run = allerAuBoss(run);
+    expect(run.etape).toBe('boss');
+    run = demarrerCombat(affronterBoss(run));
+    expect(run.combat?.ennemis.map((e) => e.type)).toEqual(['devoreuse']);
+    expect(run.combat?.mage.pv).toBe(7);
+    expect(finirCombat(gagner(run)).etape).toBe('gagne');
+  });
+
+  it('perdre un combat perd le run', () => {
+    const run = demarrerCombat(defendre(nouveauRun(9), 0));
+    const perdu = run.combat && { ...run, combat: { ...run.combat, mage: { pv: 0, mana: 0 } } };
     if (!perdu?.combat) throw new Error();
     expect(issue(perdu.combat)).toBe('defaite');
     expect(finirCombat(perdu).etape).toBe('perdu');
+  });
+
+  it('variante du boss : élément le plus volé, ex æquo au hasard, rien volé = forme de base', () => {
+    expect(variante(['givre', 'flamme', 'givre'], creerHasard(1))).toBe('givre');
+    expect(variante([], creerHasard(1))).toBeNull();
+    const tirages = new Set(
+      Array.from({ length: 20 }, (_, g) => variante(['seve', 'foudre'], creerHasard(g))),
+    );
+    expect(tirages).toEqual(new Set(['seve', 'foudre']));
+  });
+
+  it('la variante est tirée une seule fois et le boss la porte', () => {
+    const base = { ...nouveauRun(4), numero: RUN.combats, etape: 'atelier' as const };
+    const run = allerAuBoss({ ...base, siege: { ...base.siege, butin: ['foudre'] } });
+    expect(run.variante).toBe('foudre');
+    expect(allerAuBoss({ ...run, hasard: 123 }).variante).toBe('foudre');
+    expect(demarrerCombat(affronterBoss(run)).combat?.ennemis[0]?.element).toBe('foudre');
   });
 });
 
