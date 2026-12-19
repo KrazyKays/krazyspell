@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ENNEMIS } from '../src/config';
+import { COMBAT, ENNEMIS } from '../src/config';
 import {
   type Combat,
   type Ennemi,
@@ -42,6 +42,14 @@ describe('la Dévoreuse', () => {
     // Dans une même chaîne : Flamme ouvre, Foudre blesse (4) et réagit (Surcharge, sans voisin).
     const chaine = lancerSort(combat, FLAMME_FOUDRE, { colonne: 1, rangee: 0 }).combat;
     expect(boss(chaine)?.pv).toBe(ENNEMIS.devoreuse.pv - 4);
+  });
+
+  it('un incendie sous elle ne la brûle qu’une fois, même sur plusieurs de ses cases', () => {
+    const combat = avecMana(
+      creerCombat([[1, 0, 'devoreuse']], gabarit({ 0: 'HHH..', 1: '.HH..' })),
+    );
+    const { combat: apres } = lancerSort(combat, FLAMME, { colonne: 0, rangee: 0 });
+    expect(boss(apres)?.pv).toBe(ENNEMIS.devoreuse.pv - COMBAT.degatsVoisins);
   });
 
   it('rien ne la pousse ; un ennemi poussé contre elle subit la collision', () => {

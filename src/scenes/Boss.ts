@@ -37,10 +37,15 @@ export class Boss extends Phaser.Scene {
       ...(this.run.variante && { element: this.run.variante }),
     });
     this.add
-      .text(x, 430, `Elle t'attend au pied de la tour · PV ${this.run.pvMage}/${COMBAT.pvMage}`, {
-        ...style,
-        fontSize: 26,
-      })
+      .text(
+        x,
+        430,
+        `Elle t’attend au pied de la tour · Mage : PV ${this.run.pvMage}/${COMBAT.pvMage}`,
+        {
+          ...style,
+          fontSize: 26,
+        },
+      )
       .setOrigin(0.5);
     this.add
       .text(x, 490, ficheDevoreuse(this.run.variante).join('\n\n'), {

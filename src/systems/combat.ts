@@ -440,11 +440,14 @@ function frapper(combat: Combat, c: Case, element: Element, degats: number, ev: 
   } else if (cible) blesser(cible, degats, ev);
   if (t?.decor === 'herbes' && element === 'flamme') {
     // Tout le massif brûle et disparaît ; le feu reste au sol (la case touchée reçoit la Flamme ci-dessous).
+    // Une fois par ennemi, même s'il couvre plusieurs cases du massif ; la cible a déjà reçu le coup.
+    const brules = new Set([cible]);
     for (const k of massif(combat, c, 'herbes')) {
       delete terrainEn(combat, k)?.decor;
       if (memeCase(k, c)) continue;
       const e = ennemiEn(combat, k);
-      if (e) blesser(e, COMBAT.degatsVoisins, ev);
+      if (e && !brules.has(e)) blesser(e, COMBAT.degatsVoisins, ev);
+      brules.add(e);
       poser(combat, k, 'flamme', COMBAT.dureeEtat, ev);
     }
     ev.push({ type: 'terrain', lieu: lieu(c), nom: 'Incendie' });
