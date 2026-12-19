@@ -26,6 +26,8 @@ export interface Run {
   chemin?: number;
   /** Variante du boss, tirée une fois en arrivant devant lui ; null = forme de base. */
   variante?: Element | null;
+  /** PV de la Dévoreuse gardés au répit ; présent = phase 2 (GDD §8). */
+  pvBoss?: number;
   pvMage: number;
   inventaire: Maillon[];
   grimoire: Sort[];
@@ -80,20 +82,46 @@ export function variante(butin: readonly Element[], h: Hasard): Element | null {
   return premiers[tirer(h, premiers.length)] ?? null;
 }
 
+/** Phase 2 : une gemme volée = un Élémentaire, les plus volées d'abord, la variante en tête. */
+export function regurgites(butin: readonly Element[], variante: Element | null): Element[] {
+  const compte = (e: Element) => butin.filter((b) => b === e).length;
+  const enTete = (e: Element) => Number(e === variante);
+  return [...butin]
+    .sort(
+      (a, b) =>
+        compte(b) - compte(a) || enTete(b) - enTete(a) || ELEMENTS.indexOf(a) - ELEMENTS.indexOf(b),
+    )
+    .slice(0, BOSS.regurgites);
+}
+
+/** Élémentaires de la phase 2 ; undefined tant qu'on est en phase 1. */
+export function elementairesBoss(run: Run): Element[] | undefined {
+  return run.pvBoss === undefined ? undefined : regurgites(run.siege.butin, run.variante ?? null);
+}
+
 /** Génère le combat du chemin défendu : gabarit fait main, ennemis du groupe placés au hasard. */
 export function demarrerCombat(run: Run): Run {
   if (run.combat) return { ...run, etape: 'combat' };
   if (enRouteVersBoss(run)) {
     const [colonne, rangee] = BOSS.depart;
+    const variante = run.variante ?? null;
+    const elementaires = elementairesBoss(run) ?? [];
     const combat = creerCombat(
       [
-        run.variante
-          ? [colonne, rangee, 'devoreuse', run.variante]
-          : [colonne, rangee, 'devoreuse'],
+        variante ? [colonne, rangee, 'devoreuse', variante] : [colonne, rangee, 'devoreuse'],
+        ...elementaires.map((element, i): Placement => {
+          const [c, r] = BOSS.places[i] ?? [0, 0];
+          return [c, r, 'elementaire', element];
+        }),
       ],
       BOSS.arene,
     );
     combat.mage.pv = run.pvMage;
+    const boss = combat.ennemis[0];
+    if (run.pvBoss !== undefined && boss) {
+      boss.pv = run.pvBoss;
+      combat.mage.mana = COMBAT.manaMax;
+    }
     return { ...run, combat, etape: 'combat' };
   }
   const h = creerHasard(run.hasard);
@@ -124,9 +152,15 @@ export function finirCombat(run: Run): Run {
   const combat = run.combat;
   if (!combat) return run;
   const fin = issue(combat);
-  if (fin === 'en cours') return run;
   const base = { ...run, combat: undefined, chemin: undefined, pvMage: combat.mage.pv };
   if (fin === 'defaite') return { ...base, etape: 'perdu' };
+  // Répit à la moitié de ses PV (GDD §8) ; achevée d'un coup en phase 1, elle garde 1 PV.
+  if (enRouteVersBoss(run) && run.pvBoss === undefined) {
+    const boss = combat.ennemis.find((e) => e.type === 'devoreuse');
+    if (!boss) return { ...base, pvBoss: 1, etape: 'boss' };
+    if (boss.pv <= boss.pvMax / 2) return { ...base, pvBoss: boss.pv, etape: 'boss' };
+  }
+  if (fin === 'en cours') return run;
   if (enRouteVersBoss(run)) return { ...base, etape: 'gagne' };
   const h = creerHasard(run.hasard);
   const siege = avancer(run.siege, h, run.chemin ?? 0, avanceeMenace(combat), run.numero + 1);

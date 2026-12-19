@@ -319,7 +319,7 @@ test('remplacer un run arrive sur le siège, sans défendre le chemin sous le do
   expect(await page.evaluate(() => (window as Fenetre).jeu?.scene.isActive('Siege'))).toBe(true);
 });
 
-test('après la 8e défense : présentation de la Dévoreuse, fiche, puis son combat', async ({
+test('après la 8e défense : la Dévoreuse, sa fiche, son combat, le répit et la phase 2', async ({
   page,
 }, testInfo) => {
   const erreurs: string[] = [];
@@ -362,6 +362,36 @@ test('après la 8e défense : présentation de la Dévoreuse, fiche, puis son co
   ]);
   await toucher(page, 232, 184); // la Dévoreuse, sans sort choisi : sa fiche
   await page.screenshot({ path: `test-results/captures/${testInfo.project.name}-fiche.png` });
+  await toucher(page, 360, 940); // Fermer
+
+  // Juste au-dessus de la moitié de ses PV, sous Entravé : Impact → Flamme déclenche le répit.
+  await page.evaluate(() => {
+    const jeu = (window as Fenetre).jeu as unknown as {
+      scene: { getScene(k: string): { combat: Combat } };
+    };
+    const boss = jeu.scene.getScene('Sandbox').combat.ennemis[0];
+    if (boss) Object.assign(boss, { pv: 21, etat: { element: 'seve', tours: 2 } });
+  });
+  await toucher(page, 78, 1170); // 1er sort : Impact → Flamme
+  await toucher(page, 232, 184);
+  await page.waitForFunction(() =>
+    (window as Fenetre).jeu?.scene
+      .getScene('Sandbox')
+      .children.list.some((o) => (o as { text?: string }).text === 'Répit !'),
+  );
+  await page.screenshot({ path: `test-results/captures/${testInfo.project.name}-repit.png` });
+  await toucher(page, 360, 560); // Elle recule…
+  await attendreScene(page, 'Boss');
+  await page.screenshot({ path: `test-results/captures/${testInfo.project.name}-phase2.png` });
+  await toucher(page, 360, 1170); // Affronter
+  await attendreSandbox(page);
+  const phase2 = await lireCombat(page);
+  expect(phase2.mage.mana).toBe(10); // plein
+  expect(phase2.ennemis).toMatchObject([
+    { type: 'devoreuse', colonne: 1, rangee: 0 },
+    { type: 'elementaire', element: 'givre', colonne: 0, rangee: 1 },
+  ]);
+  expect(phase2.ennemis[0]?.pv).toBeLessThanOrEqual(20);
   expect(erreurs).toEqual([]);
 });
 

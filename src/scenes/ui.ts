@@ -69,20 +69,39 @@ const PARTITIF: Record<Element, string> = {
 };
 
 /** Bandeau de rappel (Atelier) : l'essentiel de la fiche en une ligne. */
-export function resumeDevoreuse(variante: Element | null | undefined): string {
+export function resumeDevoreuse(
+  variante: Element | null | undefined,
+  regurgites?: readonly Element[],
+): string {
   const glisse = variante ? `, ${AVEC_ARTICLE[variante]} glisse sur elle` : '';
-  return `La Dévoreuse : un état avant de frapper${glisse}. Fiche ›`;
+  const phase = regurgites ? `, phase 2 (${regurgites.length} Élémentaires)` : '';
+  return `La Dévoreuse${phase} : un état avant de frapper${glisse}. Fiche ›`;
 }
 
-/** Fiche de la Dévoreuse (GDD §8) : indices en clair, une ligne par règle. */
-export function ficheDevoreuse(variante: Element | null | undefined): string[] {
+/** Phase 2 en clair (GDD §8) : ce qu'elle régurgite. */
+function ventre(regurgites: readonly Element[]): string {
+  if (regurgites.length === 0)
+    return 'Phase 2 : son ventre est vide, elle n’a aucune gemme à régurgiter.';
+  const n = regurgites.length;
+  const noms = regurgites.map((e) => NOMS_ELEMENTS[e]).join(', ');
+  return `Phase 2 : elle régurgite ${n} Élémentaire${n > 1 ? 's' : ''} (${noms}), un par gemme volée ; quand elle tombe, ${n > 1 ? 'ils tombent' : 'il tombe'} avec elle.`;
+}
+
+/**
+ * Fiche de la Dévoreuse (GDD §8) : indices en clair, une ligne par règle ; `regurgites` est donné
+ * à partir du répit et remplace le mystère du ventre.
+ */
+export function ficheDevoreuse(
+  variante: Element | null | undefined,
+  regurgites?: readonly Element[],
+): string[] {
   return [
     'Sa carapace de cristal ne cède que sous un état : pose-lui d’abord Brûlé, Gelé, Entravé, Chargé ou Mouillé, puis frappe.',
     variante
       ? `Elle a mangé ${PARTITIF[variante]} : ${AVEC_ARTICLE[variante]} glisse sur elle, et elle en laisse derrière elle.`
       : 'Elle n’a mangé aucune gemme : rien ne lui résiste.',
     `Lente mais lourde : elle descend d’une rangée tous les ${BOSS.toursParRangee} tours, écrase le décor, et rien ne la pousse.`,
-    'Elle cache autre chose dans son ventre…',
+    regurgites ? ventre(regurgites) : 'Elle cache autre chose dans son ventre…',
   ];
 }
 

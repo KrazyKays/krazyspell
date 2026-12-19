@@ -30,7 +30,13 @@ import {
 } from '../systems/combat';
 import { type Grimoire, sortValide } from '../systems/grimoire';
 import { type Options, ecrireOptions, lireOptions, vitesseSuivante } from '../systems/options';
-import { type Run, demarrerCombat, enRouteVersBoss, finirCombat } from '../systems/run';
+import {
+  type Run,
+  demarrerCombat,
+  elementairesBoss,
+  enRouteVersBoss,
+  finirCombat,
+} from '../systems/run';
 import { toursAvantAvancee } from '../systems/siege';
 import { ecrireRun, effacerRun } from '../systems/sauvegarde';
 import { anneau, creerEmetteurs, deplacerProjectile, eclater } from './effets';
@@ -234,7 +240,8 @@ export class Sandbox extends Phaser.Scene {
       // Sans sort choisi, un appui explique le terrain (pas d'info au survol seul).
       const ennemi = this.combat.ennemis.find((e) => occupe(e, { colonne, rangee }));
       if (ennemi?.type === 'devoreuse') {
-        afficherFiche(this, 'La Dévoreuse', ficheDevoreuse(ennemi.element ?? null));
+        const regurgites = this.run && elementairesBoss(this.run);
+        afficherFiche(this, 'La Dévoreuse', ficheDevoreuse(ennemi.element ?? null, regurgites));
         return;
       }
       const t = this.combat.terrain[rangee]?.[colonne];
@@ -461,7 +468,12 @@ export class Sandbox extends Phaser.Scene {
   private synchroniser(): void {
     const { mage, ennemis } = this.combat;
     this.infosMage.setText(`Mage   PV ${mage.pv}   Mana ${mage.mana}`);
-    if (this.run && enRouteVersBoss(this.run)) this.infoRun?.setText('La\nDévoreuse');
+    if (this.run && enRouteVersBoss(this.run))
+      this.infoRun?.setText(
+        this.run.pvBoss !== undefined && this.run.etape === 'combat'
+          ? 'Dévoreuse\nphase 2'
+          : 'La\nDévoreuse',
+      );
     else if (this.run) {
       const x = toursAvantAvancee(this.combat);
       this.infoRun?.setText(
@@ -555,10 +567,13 @@ export class Sandbox extends Phaser.Scene {
 
   private afficherIssue(): void {
     const fin = issue(this.combat);
-    if (fin === 'en cours') return;
-    this.occupe = true;
     const run = this.run;
+    // Répit de la Dévoreuse : le combat s'arrête à la moitié de ses PV (GDD §8).
+    const repit = run?.etape === 'boss';
+    if (fin === 'en cours' && !repit) return;
+    this.occupe = true;
     let titre = fin === 'victoire' ? 'Victoire !' : 'Défaite…';
+    if (repit) titre = 'Répit !';
     if (run?.etape === 'gagne') titre = 'Run gagné !';
     if (run?.etape === 'perdu') titre = 'Run perdu…';
     const panneau = this.add
@@ -570,6 +585,7 @@ export class Sandbox extends Phaser.Scene {
       .setOrigin(0.5)
       .setDepth(21);
     const actions: [string, () => void][] = [];
+    if (repit) actions.push(['Elle recule…', () => this.scene.start('Boss', { run })]);
     if (run?.etape === 'draft')
       actions.push(['Récompense', () => this.scene.start('Draft', { run })]);
     if (!run) actions.push(['Recommencer', () => this.scene.restart()]);

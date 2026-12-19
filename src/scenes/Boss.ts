@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
-import { COMBAT, COULEURS, LARGEUR_JEU, MISE_EN_PAGE as M } from '../config';
-import { type Run, affronterBoss } from '../systems/run';
+import { COMBAT, COULEURS, ENNEMIS, LARGEUR_JEU, MISE_EN_PAGE as M } from '../config';
+import { type Run, affronterBoss, elementairesBoss } from '../systems/run';
 import { ecrireRun } from '../systems/sauvegarde';
 import { dessinerCorps } from './ennemis';
 import { stockage } from './stockage';
@@ -36,19 +36,16 @@ export class Boss extends Phaser.Scene {
       pvMax: 1,
       ...(this.run.variante && { element: this.run.variante }),
     });
+    const mage = `Mage : PV ${this.run.pvMage}/${COMBAT.pvMage}`;
+    // Au répit, elle remonte en haut de la grille avec les PV qu'il lui reste (GDD §8).
+    const situation =
+      this.run.pvBoss === undefined
+        ? `Elle t’attend au pied de la tour · ${mage}`
+        : `Phase 2 · Elle : PV ${this.run.pvBoss}/${ENNEMIS.devoreuse.pv} · ${mage}`;
+    this.add.text(x, 430, situation, { ...style, fontSize: 26 }).setOrigin(0.5);
+    const fiche = ficheDevoreuse(this.run.variante, elementairesBoss(this.run));
     this.add
-      .text(
-        x,
-        430,
-        `Elle t’attend au pied de la tour · Mage : PV ${this.run.pvMage}/${COMBAT.pvMage}`,
-        {
-          ...style,
-          fontSize: 26,
-        },
-      )
-      .setOrigin(0.5);
-    this.add
-      .text(x, 490, ficheDevoreuse(this.run.variante).join('\n\n'), {
+      .text(x, 490, fiche.join('\n\n'), {
         ...style,
         fontSize: 28,
         wordWrap: { width: LARGEUR_JEU - 80 },

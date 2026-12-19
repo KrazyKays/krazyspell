@@ -407,6 +407,15 @@ function blesser(ennemi: Ennemi, montant: number, ev: Evenement[]): void {
   ev.push({ type: 'degats', id: ennemi.id, montant });
 }
 
+/** Retire les morts ; si la Dévoreuse tombe, ses Élémentaires régurgités tombent avec elle (GDD §8). */
+function enterrer(combat: Combat, ev: Evenement[]): void {
+  if (combat.ennemis.some((e) => e.type === 'devoreuse' && e.pv <= 0)) {
+    for (const e of combat.ennemis) e.pv = 0;
+  }
+  for (const e of combat.ennemis) if (e.pv <= 0) ev.push({ type: 'mort', id: e.id });
+  combat.ennemis = combat.ennemis.filter((e) => e.pv > 0);
+}
+
 /** Baril touché par le feu : explosion en 3×3, qui fait sauter les barils de la zone. */
 function exploser(combat: Combat, c: Case, ev: Evenement[]): void {
   const t = terrainEn(combat, c);
@@ -497,8 +506,7 @@ export function lancerSort(combat: Combat, sort: Sort, cible: Case): ResultatSor
     }
   }
 
-  for (const e of etat.ennemis) if (e.pv <= 0) ev.push({ type: 'mort', id: e.id });
-  etat.ennemis = etat.ennemis.filter((e) => e.pv > 0);
+  enterrer(etat, ev);
   return { combat: etat, evenements: ev, trajet };
 }
 
@@ -672,8 +680,7 @@ export function finDuTour(combat: Combat): Resultat {
     if (t.etat && --t.etat.tours <= 0) delete t.etat;
     if (t.brume && --t.brume <= 0) delete t.brume;
   }
-  for (const e of etat.ennemis) if (e.pv <= 0) ev.push({ type: 'mort', id: e.id });
-  etat.ennemis = etat.ennemis.filter((e) => e.pv > 0);
+  enterrer(etat, ev);
   etat.mage.mana = Math.min(COMBAT.manaMax, etat.mage.mana + COMBAT.manaParTour);
   // À la fin : l'intention affichée pendant le tour du joueur est celle qui s'exécute.
   etat.tour += 1;

@@ -153,6 +153,13 @@ export const BOSS = {
   depart: [1, 0] as const,
   /** Arène : un rocher et des herbes à écraser, une flaque qui la mouille, un baril qui explose sur elle. */
   arene: ['.....', '.....', '.R...', '..~..', '..B..', 'H...H', '.....'] as readonly string[],
+  /** Phase 2 : au plus N Élémentaires régurgités, placés dans cet ordre autour d'elle. */
+  regurgites: 3,
+  places: [
+    [0, 1],
+    [4, 1],
+    [3, 0],
+  ] as readonly (readonly [number, number])[],
 };
 
 /**

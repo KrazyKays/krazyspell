@@ -19,7 +19,7 @@ import {
   sortValide,
   tournerDirection,
 } from '../systems/grimoire';
-import { type Run, allerAuBoss, enRouteVersBoss } from '../systems/run';
+import { type Run, allerAuBoss, elementairesBoss, enRouteVersBoss } from '../systems/run';
 import { afficherFiche, creerBouton, ficheDevoreuse, nomMaillon, resumeDevoreuse } from './ui';
 
 interface Donnees {
@@ -76,6 +76,7 @@ export class Atelier extends Phaser.Scene {
     if (boss && this.run) {
       // À la place du titre : rappel de la fiche pendant qu'on réécrit ses sorts (GDD §8).
       const variante = allerAuBoss(this.run).variante;
+      const regurgites = elementairesBoss(this.run);
       const largeur = LARGEUR_JEU - 188 - 3 * M.marge;
       const bandeau = creerBouton(
         this,
@@ -83,8 +84,8 @@ export class Atelier extends Phaser.Scene {
         60,
         largeur,
         84,
-        resumeDevoreuse(variante),
-        () => afficherFiche(this, 'La Dévoreuse', ficheDevoreuse(variante)),
+        resumeDevoreuse(variante, regurgites),
+        () => afficherFiche(this, 'La Dévoreuse', ficheDevoreuse(variante, regurgites)),
         22,
       );
       bandeau.fond.setFillStyle(COULEURS.caseCiblable);

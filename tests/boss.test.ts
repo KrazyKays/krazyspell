@@ -7,6 +7,7 @@ import {
   creerCombat,
   finDuTour,
   intention,
+  issue,
   lancerSort,
 } from '../src/systems/combat';
 
@@ -50,6 +51,29 @@ describe('la Dévoreuse', () => {
     );
     const { combat: apres } = lancerSort(combat, FLAMME, { colonne: 0, rangee: 0 });
     expect(boss(apres)?.pv).toBe(ENNEMIS.devoreuse.pv - COMBAT.degatsVoisins);
+  });
+
+  it('quand elle tombe, ses Élémentaires tombent avec elle : victoire', () => {
+    const combat = avecMana(
+      creerCombat([
+        [1, 0, 'devoreuse'],
+        [4, 4, 'elementaire', 'seve'],
+      ]),
+    );
+    const blessee = {
+      ...combat,
+      ennemis: combat.ennemis.map((e) => ({
+        ...e,
+        pv: 1,
+        etat: { element: 'seve' as const, tours: 2 },
+      })),
+    };
+    const { combat: apres, evenements } = lancerSort(blessee, FLAMME_FOUDRE, {
+      colonne: 1,
+      rangee: 0,
+    });
+    expect(evenements.filter((e) => e.type === 'mort')).toHaveLength(2);
+    expect(issue(apres)).toBe('victoire');
   });
 
   it('rien ne la pousse ; un ennemi poussé contre elle subit la collision', () => {
