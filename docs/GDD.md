@@ -139,8 +139,17 @@ Plus tard : bouclier, invocateur. Visuels : monstres de fantasy (gobelins, slime
 - **Pool de boss**, un par run. Un boss = un combat scénarisé à mécaniques : gros ennemi (plusieurs cases, ex. 2×2) et règles propres (gardes du corps à tuer pour le rendre vulnérable, rochers à placer sur des socles…). Pensé pour **récompenser un build optimisé**, pas pour le contrer.
 - **Fiche consultable** (appui sur le boss) qui explique ses règles en 2-3 lignes ; **phases annoncées** à l'écran.
 - 2 ou 3 phases, avec un **répit entre les phases** pour réécrire son grimoire.
-- **Variantes** : chaque boss a une variante par élément (résistances, alliés…) donnée par les **gemmes volées** pendant le siège (§7) : l'élément le plus volé l'emporte, égalité tirée au hasard parmi les ex æquo ; aucun vol = forme de base. Le nombre de vols n'a pas d'autre effet (à revoir si les vols manquent de poids). La variante et ses particularités sont **affichées ouvertement** ; la **cause** reste implicite (le joueur peut la deviner avec l'expérience, le jeu ne la dit jamais).
-- Premier jalon boss : un seul boss.
+- **Variantes** : chaque boss a une variante par élément (résistances, alliés…) donnée par les **gemmes volées** pendant le siège (§7) : l'élément le plus volé l'emporte, égalité tirée au hasard parmi les ex æquo ; aucun vol = forme de base. Le nombre de vols compte aussi en phase 2 (Élémentaires régurgités). La variante et ses particularités sont **affichées ouvertement** ; la **cause** reste implicite (le joueur peut la deviner avec l'expérience, le jeu ne la dit jamais).
+- Premier jalon boss : un seul boss, **la Dévoreuse** (ci-dessous).
+
+### La Dévoreuse (jalon 4)
+- Après les 8 défenses du siège, au pied de la tour ; PV du mage conservés ; la battre gagne le run, perdre le perd.
+- **Avant le combat** : écran de présentation avec sa fiche (« Préparer mes sorts » → Atelier, « Affronter »). Indices **en clair** : la règle (« sa carapace de cristal ne cède que sous un état »), la variante (« elle a mangé du Givre : le givre glisse sur elle »), « elle cache autre chose dans son ventre ». Bandeau de rappel dans l'Atelier ; appui sur elle en combat = fiche. *(Redemander au propriétaire, après ses tests, si les indices sont trop flagrants.)*
+- **Corps** : 2×2 cases, part en haut au centre ; descend d'une rangée tous les 2 tours ; arrivée en bas, frappe le mage chaque tour. Ne peut pas être poussée. Écrase le décor sur son passage (un baril écrasé explose sur elle) ; trop grosse pour tomber dans un ravin. Provisoire : 40 PV, 3 dégâts.
+- **La blesser** : seulement si elle porte déjà un état (Brûlé, Gelé, Enraciné, Chargé, Mouillé). Le maillon qui pose l'état ne la blesse pas, les suivants oui ; réactions et explosions la blessent toujours.
+- **Variante** : insensible à son élément (ni dégâts, ni état, ni réaction), et laisse cet élément sur les cases qu'elle quitte.
+- **Répit à la moitié des PV** (tranche 4b) : fiche de la phase 2 en clair (« elle régurgite 2 Élémentaires : Flamme, Givre »), Atelier, puis grille remise à neuf (elle revient en haut ; PV gardés, mana plein).
+- **Phase 2** (tranche 4b) : un Élémentaire par gemme volée, de l'élément de cette gemme, 3 au plus en commençant par les plus volées ; aucun vol = pas d'Élémentaire.
 
 ## 9. Méta-progression
 - Monnaie conservée : **éclats**.
@@ -182,7 +191,7 @@ Mode libre avec le kit de départ, des ennemis d'entraînement et l'éditeur de 
 1. **Squelette technique** : Vite + Phaser, version affichée, `?debug=1`, CI et déploiement Pages, smoke test Playwright (cf. AUDIT).
 2. **Sandbox** : grille, kit de départ, éditeur de sorts, réactions, ennemis d'entraînement. Tranches : (a) combat jouable avec un grimoire fixe ✔, (b) éditeur de sorts ✔, (c) autres éléments et réactions ✔, puis décor et états du terrain ✔, (d) ennemis variés ✔, puis animation des sorts ✔.
 3. **Run complet** : siège, draft, méta-progression, sauvegarde. Tranches : (a) run linéaire avec draft et sauvegarde ✔, (b) siège de la tour et gemmes ✔, puis le **jalon 4** (sans boss, les gemmes volées n'ont pas d'effet), puis (c) marchand, élite, événement, améliorations, reliques et or, (d) méta-progression.
-4. **Boss** : un premier boss à mécaniques et ses variantes par gemme, puis le pool.
+4. **Boss** : un premier boss à mécaniques et ses variantes par gemme, puis le pool. Tranches : (a) la Dévoreuse en phase 1, variante et indices, (b) répit, phase 2 et Élémentaires régurgités.
 
 ## 13. À revoir plus tard
 - Chemins élémentaires : chaque chemin prend l'élément avec lequel on l'a défendu, ce qui change sa façon d'avancer (si le siège paraît trop plat).

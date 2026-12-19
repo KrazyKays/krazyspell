@@ -1,12 +1,13 @@
 // Règles du combat (GDD §3-5), sans rendu : état → nouvel état + événements à animer.
-import { COLONNES, COMBAT, ENNEMIS, RANGEES } from '../config';
+import { BOSS, COLONNES, COMBAT, ENNEMIS, RANGEES } from '../config';
 
 export type Element = 'flamme' | 'givre' | 'seve' | 'foudre';
 /** États posés sur les ennemis et les cases ; Mouillé vient des flaques (GDD §5). */
 export type Etat = Element | 'mouille';
 export type Decor = 'flaque' | 'ravin' | 'baril' | 'rocher' | 'herbes';
-/** Rôles d'ennemis (GDD §6) ; le mannequin d'entraînement avance d'une case. */
-export type TypeEnnemi = 'mannequin' | 'fonceur' | 'tireur' | 'volant' | 'elementaire';
+/** Rôles d'ennemis (GDD §6) ; le mannequin d'entraînement avance d'une case ; la Dévoreuse est le boss (§8). */
+export type TypeEnnemi =
+  'mannequin' | 'fonceur' | 'tireur' | 'volant' | 'elementaire' | 'devoreuse';
 /** [colonne, rangée, type (mannequin par défaut), élément d'un élémentaire]. */
 export type Placement = readonly [number, number, TypeEnnemi?, Element?];
 export type Direction = 'haut' | 'bas' | 'gauche' | 'droite';
@@ -33,7 +34,10 @@ export interface EtatPose {
 export interface Ennemi extends Case {
   id: number;
   type: TypeEnnemi;
-  /** Élément d'un élémentaire : insensible à ses dégâts, il le porte et le laisse derrière lui. */
+  /**
+   * Élément d'un élémentaire : insensible à ses dégâts, il le porte et le laisse derrière lui.
+   * Variante de la Dévoreuse : insensible, ne prend pas cet état, le laisse derrière elle.
+   */
   element?: Element;
   pv: number;
   pvMax: number;
@@ -158,7 +162,9 @@ export function creerCombat(
       rangee,
       pv: ENNEMIS[type].pv,
       pvMax: ENNEMIS[type].pv,
-      ...(element && { element, etat: { element, tours: COMBAT.dureeEtat } }),
+      ...(element && { element }),
+      // L'élémentaire porte son élément dès le départ ; la Dévoreuse, jamais (GDD §8).
+      ...(element && type !== 'devoreuse' && { etat: { element, tours: COMBAT.dureeEtat } }),
     })),
   };
 }
@@ -171,9 +177,33 @@ export function multiplicateur(sort: Sort): number {
   return 1 + COMBAT.bonusParMaillon * (sort.length - 1);
 }
 
+/** Côté du carré occupé : la Dévoreuse tient 2×2 cases, repérée par sa case en haut à gauche. */
+export function taille(e: { type: TypeEnnemi }): number {
+  return e.type === 'devoreuse' ? 2 : 1;
+}
+
+/** Cases occupées par l'ennemi. */
+function casesDe(e: Ennemi): Case[] {
+  const t = taille(e);
+  return Array.from({ length: t * t }, (_, i) => ({
+    colonne: e.colonne + (i % t),
+    rangee: e.rangee + Math.floor(i / t),
+  }));
+}
+
+export function occupe(e: Ennemi, c: Case): boolean {
+  const t = taille(e);
+  return (
+    c.colonne >= e.colonne &&
+    c.colonne < e.colonne + t &&
+    c.rangee >= e.rangee &&
+    c.rangee < e.rangee + t
+  );
+}
+
 /** Ennemi vivant sur la case : un ennemi tué en cours de sort ne bloque plus et n'est plus touché. */
 function ennemiEn(combat: Combat, c: Case): Ennemi | undefined {
-  return combat.ennemis.find((e) => e.pv > 0 && e.colonne === c.colonne && e.rangee === c.rangee);
+  return combat.ennemis.find((e) => e.pv > 0 && occupe(e, c));
 }
 
 function terrainEn(combat: Combat, c: Case): CaseTerrain | undefined {
@@ -199,11 +229,14 @@ function adjacentes(c: Case): Case[] {
     .filter(dansGrille);
 }
 
+/** Ennemis des cases voisines, chacun une fois (la Dévoreuse en couvre plusieurs), sans celui de c. */
 function voisins(combat: Combat, c: Case): Ennemi[] {
-  return adjacentes(c).flatMap((a) => {
+  const ici = ennemiEn(combat, c);
+  const autour = adjacentes(c).flatMap((a) => {
     const e = ennemiEn(combat, a);
-    return e ? [e] : [];
+    return e && e !== ici ? [e] : [];
   });
+  return [...new Set(autour)];
 }
 
 /** Cases reliées côté à côté qui portent le décor de la case de départ (elle comprise). */
@@ -222,6 +255,8 @@ function massif(combat: Combat, depart: Case, decor: Decor): Case[] {
 
 /** Déplace d'une case ; contre le bord, un obstacle ou un autre ennemi : collision (dégâts, pas de déplacement). */
 function pousser(combat: Combat, ennemi: Ennemi, d: Case, ev: Evenement[]): boolean {
+  // Trop lourde : rien ne la déplace.
+  if (ennemi.type === 'devoreuse') return false;
   const vers = { colonne: ennemi.colonne + d.colonne, rangee: ennemi.rangee + d.rangee };
   if (!dansGrille(vers) || ennemiEn(combat, vers) || obstacle(combat, vers)) {
     ev.push({ type: 'collision', id: ennemi.id });
@@ -234,15 +269,31 @@ function pousser(combat: Combat, ennemi: Ennemi, d: Case, ev: Evenement[]): bool
 
 /** Un pas, de lui-même ou poussé : l'élémentaire laisse son élément sur la case quittée. */
 function deplacer(combat: Combat, ennemi: Ennemi, vers: Case, ev: Evenement[]): void {
-  const depart = lieu(ennemi);
+  const avant = casesDe(ennemi);
   Object.assign(ennemi, vers);
   ev.push({ type: 'deplacement', id: ennemi.id, vers: lieu(vers) });
-  if (ennemi.element) poser(combat, depart, ennemi.element, COMBAT.dureeEtat, ev);
+  const element = ennemi.element;
+  if (element) {
+    for (const c of avant) if (!occupe(ennemi, c)) poser(combat, c, element, COMBAT.dureeEtat, ev);
+  }
   entrer(combat, ennemi, ev);
 }
 
 /** Ce qui arrive à un ennemi qui entre sur une case : chute, état laissé sur la case, flaque. */
 function entrer(combat: Combat, ennemi: Ennemi, ev: Evenement[]): void {
+  if (ennemi.type === 'devoreuse') {
+    // Trop grosse pour tomber ; chacune de ses cases peut lui transmettre un état.
+    for (const c of casesDe(ennemi)) {
+      const t = terrainEn(combat, c);
+      if (t?.etat) {
+        const { element } = t.etat;
+        delete t.etat;
+        appliquer(combat, c, element, ev, ennemi);
+      }
+      if (t?.decor === 'flaque') appliquer(combat, c, 'mouille', ev, ennemi);
+    }
+    return;
+  }
   const t = terrainEn(combat, ennemi);
   if (!t) return;
   // Le volant survole ravins et flaques.
@@ -263,6 +314,8 @@ function entrer(combat: Combat, ennemi: Ennemi, ev: Evenement[]): void {
 /** Pose un état sur l'occupant de la case, ou sur la case si elle est vide (sans réaction). */
 function poser(combat: Combat, c: Case, element: Etat, tours: number, ev: Evenement[]): void {
   const occupant = ennemiEn(combat, c);
+  // La Dévoreuse ne prend jamais l'état de sa variante (GDD §8).
+  if (occupant?.type === 'devoreuse' && occupant.element === element) return;
   if (occupant) {
     occupant.etat = { element, tours };
     ev.push({ type: 'etat', id: occupant.id, element });
@@ -283,6 +336,7 @@ function appliquer(
   ev: Evenement[],
   cible = ennemiEn(combat, c),
 ): void {
+  if (cible?.type === 'devoreuse' && cible.element === element) return;
   const t = terrainEn(combat, c);
   const avant = cible
     ? cible.etat?.element
@@ -337,12 +391,11 @@ function reagir(
       if (t) t.brume = COMBAT.toursBrume;
       break;
     }
-    case 'conduction':
-      for (const k of massif(combat, c, 'flaque')) {
-        const e = ennemiEn(combat, k);
-        if (e && e !== cible) blesser(e, COMBAT.degatsVoisins, ev);
-      }
+    case 'conduction': {
+      const touches = new Set(massif(combat, c, 'flaque').map((k) => ennemiEn(combat, k)));
+      for (const e of touches) if (e && e !== cible) blesser(e, COMBAT.degatsVoisins, ev);
       break;
+    }
     case 'gel':
       poser(combat, c, 'givre', COMBAT.dureeGelProlonge, ev);
       break;
@@ -359,14 +412,15 @@ function exploser(combat: Combat, c: Case, ev: Evenement[]): void {
   const t = terrainEn(combat, c);
   if (t) delete t.decor;
   ev.push({ type: 'terrain', lieu: lieu(c), nom: 'Explosion' });
+  const zone: Case[] = [];
   for (let dc = -1; dc <= 1; dc++) {
-    for (let dr = -1; dr <= 1; dr++) {
-      const k = { colonne: c.colonne + dc, rangee: c.rangee + dr };
-      const e = ennemiEn(combat, k);
-      if (e) blesser(e, COMBAT.degatsBaril, ev);
-      if (terrainEn(combat, k)?.decor === 'baril') exploser(combat, k, ev);
-    }
+    for (let dr = -1; dr <= 1; dr++) zone.push({ colonne: c.colonne + dc, rangee: c.rangee + dr });
   }
+  // Une fois par ennemi, même s'il couvre plusieurs cases de la zone.
+  for (const e of new Set(zone.map((k) => ennemiEn(combat, k)))) {
+    if (e) blesser(e, COMBAT.degatsBaril, ev);
+  }
+  for (const k of zone) if (terrainEn(combat, k)?.decor === 'baril') exploser(combat, k, ev);
 }
 
 /** Un élément atteint une case : décor d'abord (baril, herbes), puis l'occupant ou la case. */
@@ -379,15 +433,21 @@ function frapper(combat: Combat, c: Case, element: Element, degats: number, ev: 
   }
   // Capturée avant les dégâts : une cible tuée par le coup réagit quand même.
   const cible = ennemiEn(combat, c);
-  if (cible?.element === element) ev.push({ type: 'insensible', id: cible.id });
-  else if (cible) blesser(cible, degats, ev);
+  // Carapace de la Dévoreuse : il faut un état déjà posé pour la blesser (GDD §8).
+  const carapace = cible?.type === 'devoreuse' && !cible.etat;
+  if (cible && (cible.element === element || carapace)) {
+    ev.push({ type: 'insensible', id: cible.id });
+  } else if (cible) blesser(cible, degats, ev);
   if (t?.decor === 'herbes' && element === 'flamme') {
     // Tout le massif brûle et disparaît ; le feu reste au sol (la case touchée reçoit la Flamme ci-dessous).
+    // Une fois par ennemi, même s'il couvre plusieurs cases du massif ; la cible a déjà reçu le coup.
+    const brules = new Set([cible]);
     for (const k of massif(combat, c, 'herbes')) {
       delete terrainEn(combat, k)?.decor;
       if (memeCase(k, c)) continue;
       const e = ennemiEn(combat, k);
-      if (e) blesser(e, COMBAT.degatsVoisins, ev);
+      if (e && !brules.has(e)) blesser(e, COMBAT.degatsVoisins, ev);
+      brules.add(e);
       poser(combat, k, 'flamme', COMBAT.dureeEtat, ev);
     }
     ev.push({ type: 'terrain', lieu: lieu(c), nom: 'Incendie' });
@@ -517,6 +577,7 @@ const devant = (e: Case, pas = 1): Case => ({ colonne: e.colonne, rangee: e.rang
 
 /** Ce que l'ennemi fera au prochain tour ennemi ; affiché au joueur et suivi à la lettre. */
 export function intention(combat: Combat, ennemi: Ennemi): Intention {
+  if (ennemi.type === 'devoreuse') return intentionDevoreuse(combat, ennemi);
   if (ennemi.rangee === RANGEES - 1) return 'frapper';
   if (ennemi.type === 'tireur') return tirLibre(combat, ennemi) ? 'tirer' : 'attendre';
   const dist = distances(combat, ennemi);
@@ -533,11 +594,35 @@ export function intention(combat: Combat, ennemi: Ennemi): Intention {
     : 'avancer';
 }
 
+/** Lente : une rangée tous les BOSS.toursParRangee tours ; elle n'attend que pour un ennemi dessous. */
+function intentionDevoreuse(combat: Combat, ennemi: Ennemi): Intention {
+  if (ennemi.rangee + taille(ennemi) >= RANGEES) return 'frapper';
+  if ((combat.tour + 1) % BOSS.toursParRangee !== 0) return 'attendre';
+  if (ennemi.ronces) return 'retenu';
+  const dessous = [0, 1].map((dc) => ({
+    colonne: ennemi.colonne + dc,
+    rangee: ennemi.rangee + taille(ennemi),
+  }));
+  return dessous.some((c) => ennemiEn(combat, c)) ? 'attendre' : 'avancer';
+}
+
+/** La Dévoreuse écrase le décor de la rangée où elle entre ; un baril explose sur elle. */
+function ecraser(combat: Combat, ennemi: Ennemi, ev: Evenement[]): void {
+  for (let dc = 0; dc < taille(ennemi); dc++) {
+    const c = { colonne: ennemi.colonne + dc, rangee: ennemi.rangee + taille(ennemi) };
+    const t = terrainEn(combat, c);
+    if (t?.decor === 'baril') exploser(combat, c, ev);
+    else if (t?.decor === 'rocher' || t?.decor === 'herbes') {
+      delete t.decor;
+      ev.push({ type: 'terrain', lieu: c, nom: 'Écrasé' });
+    }
+  }
+}
+
 /** Tour ennemi, usure des états d'un cran, recharge du mana. */
 export function finDuTour(combat: Combat): Resultat {
   const etat = structuredClone(combat);
   const ev: Evenement[] = [];
-  etat.tour += 1;
   // Du bas vers le haut : celui de devant libère la place avant que celui de derrière bouge.
   const ordre = [...etat.ennemis].sort((a, b) => b.rangee - a.rangee);
   for (const ennemi of ordre) {
@@ -550,6 +635,9 @@ export function finDuTour(combat: Combat): Resultat {
       ev.push({ type: 'frappe', id: ennemi.id, degats });
     } else if (choix === 'retenu') {
       blesser(ennemi, COMBAT.degatsRonces, ev);
+    } else if (choix === 'avancer' && ennemi.type === 'devoreuse') {
+      ecraser(etat, ennemi, ev);
+      if (ennemi.pv > 0) deplacer(etat, ennemi, devant(ennemi), ev);
     } else if (choix === 'avancer' || choix === 'foncer') {
       // Revérifié à chaque pas : la case traversée peut avoir déplacé ou tué quelqu'un.
       for (let pas = choix === 'foncer' ? 2 : 1; pas > 0; pas--) {
@@ -573,7 +661,9 @@ export function finDuTour(combat: Combat): Resultat {
       poser(etat, ennemi, ennemi.element, COMBAT.dureeEtat, ev);
     }
     // Une flaque mouille ceux qui s'y trouvent.
-    const flaque = terrainEn(etat, ennemi)?.decor === 'flaque' && ennemi.type !== 'volant';
+    const flaque =
+      ennemi.type !== 'volant' &&
+      casesDe(ennemi).some((c) => terrainEn(etat, c)?.decor === 'flaque');
     if (!ennemi.etat && ennemi.pv > 0 && flaque) {
       poser(etat, ennemi, 'mouille', COMBAT.dureeEtat, ev);
     }
@@ -585,6 +675,8 @@ export function finDuTour(combat: Combat): Resultat {
   for (const e of etat.ennemis) if (e.pv <= 0) ev.push({ type: 'mort', id: e.id });
   etat.ennemis = etat.ennemis.filter((e) => e.pv > 0);
   etat.mage.mana = Math.min(COMBAT.manaMax, etat.mage.mana + COMBAT.manaParTour);
+  // À la fin : l'intention affichée pendant le tour du joueur est celle qui s'exécute.
+  etat.tour += 1;
   return { combat: etat, evenements: ev };
 }
 

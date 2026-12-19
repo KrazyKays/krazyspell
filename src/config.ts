@@ -41,6 +41,9 @@ export const COULEURS = {
   etincelle: 0xfff4d6,
   bouton: 0xd4c29c,
   boutonChoisi: 0xf2c46a,
+  /** La Dévoreuse : corps sombre et ventre de cristal (couleur de sa variante s'il y en a une). */
+  devoreuse: 0x5a3e5c,
+  cristal: 0xdff3f2,
   boutonInactif: 0xb8a988,
 } as const;
 
@@ -138,6 +141,18 @@ export const ENNEMIS: Record<TypeEnnemi, { pv: number; degats: number }> = {
   tireur: { pv: 4, degats: 1 },
   volant: { pv: 4, degats: 2 },
   elementaire: { pv: 8, degats: 2 },
+  /** Boss (GDD §8), provisoire. */
+  devoreuse: { pv: 40, degats: 3 },
+};
+
+/** La Dévoreuse (GDD §8, jalon 4). */
+export const BOSS = {
+  /** Elle descend d'une rangée tous les N tours ennemis. */
+  toursParRangee: 2,
+  /** Case en haut à gauche de ses 2×2 cases au départ. */
+  depart: [1, 0] as const,
+  /** Arène : un rocher et des herbes à écraser, une flaque qui la mouille, un baril qui explose sur elle. */
+  arene: ['.....', '.....', '.R...', '..~..', '..B..', 'H...H', '.....'] as readonly string[],
 };
 
 /**
@@ -179,10 +194,14 @@ export const RUN = {
   /** Les ennemis apparaissent dans ces premières rangées, jamais sur un décor. */
   rangeesDepart: 3,
   /** Coût de chaque rôle dans le budget ; 0 = jamais tiré (le mannequin reste au sandbox). */
-  couts: { mannequin: 0, fonceur: 2, tireur: 2, volant: 2, elementaire: 3 } satisfies Record<
-    TypeEnnemi,
-    number
-  >,
+  couts: {
+    mannequin: 0,
+    fonceur: 2,
+    tireur: 2,
+    volant: 2,
+    elementaire: 3,
+    devoreuse: 0,
+  } satisfies Record<TypeEnnemi, number>,
   choixDraft: 3,
   /** Réserve du draft : un exemplaire de chaque maillon (améliorations et reliques : tranche 3c). */
   recompenses: [

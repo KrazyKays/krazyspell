@@ -44,6 +44,31 @@ export function dessinerCorps(g: Phaser.GameObjects.Graphics, ennemi: Ennemi): v
         .fillCircle(0, 0, R * 0.8)
         .strokeCircle(0, 0, R * 0.8);
       break;
+    case 'devoreuse': {
+      // 2×2 cases : grosse bête à mâchoire, ventre de cristal (losange) qui dit sa variante.
+      const r = TAILLE_CASE * 0.9;
+      g.fillStyle(COULEURS.devoreuse).fillEllipse(0, 0, 2 * r, 1.8 * r);
+      g.strokeEllipse(0, 0, 2 * r, 1.8 * r);
+      for (let i = -2; i <= 2; i++) {
+        const dent = [
+          v(i * r * 0.28 - r * 0.12, r * 0.55),
+          v(i * r * 0.28 + r * 0.12, r * 0.55),
+          v(i * r * 0.28, r * 0.78),
+        ];
+        g.fillStyle(COULEURS.cristal)
+          .fillPoints(dent, true)
+          .lineStyle(3, COULEURS.trait)
+          .strokePoints(dent, true);
+      }
+      for (const s of [-1, 1]) {
+        g.fillStyle(COULEURS.frappe).fillCircle(s * r * 0.4, -r * 0.45, r * 0.1);
+        g.lineStyle(3, COULEURS.trait).strokeCircle(s * r * 0.4, -r * 0.45, r * 0.1);
+      }
+      const ventre = [v(0, -r * 0.3), v(r * 0.35, r * 0.05), v(0, r * 0.4), v(-r * 0.35, r * 0.05)];
+      g.fillStyle(ennemi.element ? COULEURS[ennemi.element] : COULEURS.cristal);
+      g.fillPoints(ventre, true).lineStyle(4, COULEURS.trait).strokePoints(ventre, true);
+      break;
+    }
     case 'elementaire': {
       const goutte = [
         [0, -1.2],

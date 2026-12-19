@@ -1,6 +1,6 @@
 // Éléments d'interface partagés par les scènes.
 import Phaser from 'phaser';
-import { COULEURS, MISE_EN_PAGE as M } from '../config';
+import { BOSS, COULEURS, MISE_EN_PAGE as M } from '../config';
 import type {
   CaseTerrain,
   Decor,
@@ -52,10 +52,42 @@ const ENNEMIS: Record<TypeEnnemi, string> = {
   tireur: 'Tireur : reste au fond, tire sur le mage',
   volant: 'Volant : survole ravins et flaques',
   elementaire: 'Élémentaire',
+  devoreuse: 'La Dévoreuse : touche-la pour sa fiche',
 };
 
+const AVEC_ARTICLE: Record<Element, string> = {
+  flamme: 'la flamme',
+  givre: 'le givre',
+  seve: 'la sève',
+  foudre: 'la foudre',
+};
+const PARTITIF: Record<Element, string> = {
+  flamme: 'de la Flamme',
+  givre: 'du Givre',
+  seve: 'de la Sève',
+  foudre: 'de la Foudre',
+};
+
+/** Bandeau de rappel (Atelier) : l'essentiel de la fiche en une ligne. */
+export function resumeDevoreuse(variante: Element | null | undefined): string {
+  const glisse = variante ? `, ${AVEC_ARTICLE[variante]} glisse sur elle` : '';
+  return `La Dévoreuse : un état avant de frapper${glisse}. Fiche ›`;
+}
+
+/** Fiche de la Dévoreuse (GDD §8) : indices en clair, une ligne par règle. */
+export function ficheDevoreuse(variante: Element | null | undefined): string[] {
+  return [
+    'Sa carapace de cristal ne cède que sous un état : pose-lui d’abord Brûlé, Gelé, Entravé, Chargé ou Mouillé, puis frappe.',
+    variante
+      ? `Elle a mangé ${PARTITIF[variante]} : ${AVEC_ARTICLE[variante]} glisse sur elle, et elle en laisse derrière elle.`
+      : 'Elle n’a mangé aucune gemme : rien ne lui résiste.',
+    `Lente mais lourde : elle descend d’une rangée tous les ${BOSS.toursParRangee} tours, écrase le décor, et rien ne la pousse.`,
+    'Elle cache autre chose dans son ventre…',
+  ];
+}
+
 export function descriptionEnnemi(e: Ennemi): string {
-  if (!e.element) return ENNEMIS[e.type];
+  if (e.type === 'devoreuse' || !e.element) return ENNEMIS[e.type];
   const nom = NOMS_ELEMENTS[e.element];
   return `Élémentaire de ${nom} : insensible à ${nom}, en laisse sur son passage`;
 }
@@ -120,4 +152,38 @@ export function creerBouton(
     .setOrigin(0.5);
   fond.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, action);
   return { fond, texte };
+}
+
+/**
+ * Panneau par-dessus la scène (fiche du boss) : titre, une ligne par règle, « Fermer ».
+ * Un appui sur le fond le ferme aussi ; il bloque les appuis vers la scène en dessous.
+ */
+export function afficherFiche(scene: Phaser.Scene, titre: string, lignes: string[]): void {
+  const { width, height } = scene.scale.gameSize;
+  const objets: Phaser.GameObjects.GameObject[] = [];
+  const fermer = () => objets.forEach((o) => o.destroy());
+  const voile = scene.add
+    .rectangle(width / 2, height / 2, width, height, COULEURS.trait, 0.5)
+    .setDepth(30)
+    .setInteractive();
+  voile.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, fermer);
+  const panneau = scene.add
+    .rectangle(width / 2, height / 2, width - 60, 760, COULEURS.fond)
+    .setStrokeStyle(6, COULEURS.trait)
+    .setDepth(31)
+    .setInteractive();
+  const texte = scene.add
+    .text(width / 2, height / 2 - 340, [titre, '', ...lignes.flatMap((l) => [l, ''])].join('\n'), {
+      fontFamily: M.police,
+      fontSize: 28,
+      color: COULEURS.texte,
+      align: 'center',
+      wordWrap: { width: width - 120 },
+    })
+    .setOrigin(0.5, 0)
+    .setDepth(32);
+  const bouton = creerBouton(scene, width / 2, height / 2 + 300, 300, 100, 'Fermer', fermer, 34);
+  bouton.fond.setDepth(32);
+  bouton.texte.setDepth(33);
+  objets.push(voile, panneau, texte, bouton.fond, bouton.texte);
 }

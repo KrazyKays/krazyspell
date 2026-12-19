@@ -7,7 +7,15 @@ type Stockage = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
 
 const CLE = 'krazyspell.run';
 const VERSION = 2;
-const ETAPES: readonly Run['etape'][] = ['siege', 'combat', 'draft', 'atelier', 'gagne', 'perdu'];
+const ETAPES: readonly Run['etape'][] = [
+  'siege',
+  'boss',
+  'combat',
+  'draft',
+  'atelier',
+  'gagne',
+  'perdu',
+];
 
 /** Le run sauvegardé, ou rien si absent, corrompu ou d'une autre version (une migration irait ici). */
 export function lireRun(stockage: Pick<Storage, 'getItem'> | undefined): Run | undefined {

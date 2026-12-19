@@ -1,11 +1,20 @@
 // Run (GDD §2, §7) : le siège choisit le combat, PV du mage persistants, un maillon à choisir
 // parmi 3 après chaque victoire. Pur : état → nouvel état.
-import { COMBAT, GRIMOIRE_DEPART, KIT_DEPART, RUN } from '../config';
-import { type Combat, type Maillon, type Placement, type Sort, creerCombat, issue } from './combat';
-import { creerHasard, tirer } from './hasard';
-import { type Siege, avanceeMenace, avancer, creerSiege } from './siege';
+import { BOSS, COMBAT, GRIMOIRE_DEPART, KIT_DEPART, RUN } from '../config';
+import {
+  type Combat,
+  type Element,
+  type Maillon,
+  type Placement,
+  type Sort,
+  creerCombat,
+  issue,
+} from './combat';
+import { type Hasard, creerHasard, tirer } from './hasard';
+import { ELEMENTS, type Siege, avanceeMenace, avancer, creerSiege } from './siege';
 
-export type EtapeRun = 'siege' | 'combat' | 'draft' | 'atelier' | 'gagne' | 'perdu';
+/** 'boss' : présentation de la Dévoreuse, avant son combat (GDD §8). */
+export type EtapeRun = 'siege' | 'boss' | 'combat' | 'draft' | 'atelier' | 'gagne' | 'perdu';
 
 export interface Run {
   /** État du hasard, sauvegardé avec le run. */
@@ -15,6 +24,8 @@ export interface Run {
   siege: Siege;
   /** Chemin défendu par le combat en cours. */
   chemin?: number;
+  /** Variante du boss, tirée une fois en arrivant devant lui ; null = forme de base. */
+  variante?: Element | null;
   pvMage: number;
   inventaire: Maillon[];
   grimoire: Sort[];
@@ -44,9 +55,47 @@ export function defendre(run: Run, chemin: number): Run {
   return { ...run, chemin, etape: 'combat' };
 }
 
+/** Après la 8e défense : le boss, dont la variante est fixée une fois pour toutes. */
+export function enRouteVersBoss(run: Run): boolean {
+  return run.numero >= RUN.combats;
+}
+
+export function allerAuBoss(run: Run): Run {
+  if (!enRouteVersBoss(run)) return run;
+  if (run.variante !== undefined) return { ...run, etape: 'boss' };
+  const h = creerHasard(run.hasard);
+  return { ...run, hasard: h.etat, variante: variante(run.siege.butin, h), etape: 'boss' };
+}
+
+export function affronterBoss(run: Run): Run {
+  return run.etape === 'boss' ? { ...run, etape: 'combat' } : run;
+}
+
+/** Élément le plus volé, tiré au hasard parmi les ex æquo ; null si rien n'a été volé (GDD §8). */
+export function variante(butin: readonly Element[], h: Hasard): Element | null {
+  const compte = (e: Element) => butin.filter((b) => b === e).length;
+  const max = Math.max(0, ...ELEMENTS.map(compte));
+  if (max === 0) return null;
+  const premiers = ELEMENTS.filter((e) => compte(e) === max);
+  return premiers[tirer(h, premiers.length)] ?? null;
+}
+
 /** Génère le combat du chemin défendu : gabarit fait main, ennemis du groupe placés au hasard. */
 export function demarrerCombat(run: Run): Run {
   if (run.combat) return { ...run, etape: 'combat' };
+  if (enRouteVersBoss(run)) {
+    const [colonne, rangee] = BOSS.depart;
+    const combat = creerCombat(
+      [
+        run.variante
+          ? [colonne, rangee, 'devoreuse', run.variante]
+          : [colonne, rangee, 'devoreuse'],
+      ],
+      BOSS.arene,
+    );
+    combat.mage.pv = run.pvMage;
+    return { ...run, combat, etape: 'combat' };
+  }
   const h = creerHasard(run.hasard);
   const gabarit = RUN.gabarits[tirer(h, RUN.gabarits.length)] ?? [];
   // Cases de départ libres : premières rangées, sans aucun décor.
@@ -78,7 +127,7 @@ export function finirCombat(run: Run): Run {
   if (fin === 'en cours') return run;
   const base = { ...run, combat: undefined, chemin: undefined, pvMage: combat.mage.pv };
   if (fin === 'defaite') return { ...base, etape: 'perdu' };
-  if (run.numero >= RUN.combats - 1) return { ...base, etape: 'gagne' };
+  if (enRouteVersBoss(run)) return { ...base, etape: 'gagne' };
   const h = creerHasard(run.hasard);
   const siege = avancer(run.siege, h, run.chemin ?? 0, avanceeMenace(combat), run.numero + 1);
   // 3 récompenses distinctes tirées dans la réserve.

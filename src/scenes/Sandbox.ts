@@ -25,17 +25,27 @@ import {
   intention,
   issue,
   lancerSort,
+  occupe,
+  taille,
 } from '../systems/combat';
 import { type Grimoire, sortValide } from '../systems/grimoire';
 import { type Options, ecrireOptions, lireOptions, vitesseSuivante } from '../systems/options';
-import { type Run, demarrerCombat, finirCombat } from '../systems/run';
+import { type Run, demarrerCombat, enRouteVersBoss, finirCombat } from '../systems/run';
 import { toursAvantAvancee } from '../systems/siege';
 import { ecrireRun, effacerRun } from '../systems/sauvegarde';
 import { anneau, creerEmetteurs, deplacerProjectile, eclater } from './effets';
 import { stockage } from './stockage';
 import { dessinerCorps, dessinerIntention } from './ennemis';
 import { dessinerCase, dessinerEtat } from './terrain';
-import { type Bouton, creerBouton, descriptionCase, descriptionEnnemi, nomMaillon } from './ui';
+import {
+  type Bouton,
+  afficherFiche,
+  creerBouton,
+  descriptionCase,
+  descriptionEnnemi,
+  ficheDevoreuse,
+  nomMaillon,
+} from './ui';
 
 const GAUCHE_GRILLE = (LARGEUR_JEU - COLONNES * TAILLE_CASE) / 2;
 // 4 emplacements de sorts + « Fin du tour ».
@@ -46,6 +56,12 @@ function centreCase(colonne: number, rangee: number): { x: number; y: number } {
     x: GAUCHE_GRILLE + colonne * TAILLE_CASE + TAILLE_CASE / 2,
     y: M.hautGrille + rangee * TAILLE_CASE + TAILLE_CASE / 2,
   };
+}
+
+/** Centre du carré occupé : la Dévoreuse (2×2) est repérée par sa case en haut à gauche. */
+function centreEnnemi(e: Pick<Ennemi, 'type'>, c: Case): { x: number; y: number } {
+  const decalage = (taille(e) - 1) / 2;
+  return centreCase(c.colonne + decalage, c.rangee + decalage);
 }
 
 /** Particules des annonces : celles de l'élément en cause, sinon des étincelles neutres. */
@@ -216,7 +232,11 @@ export class Sandbox extends Phaser.Scene {
     if (this.occupe) return;
     if (!sort) {
       // Sans sort choisi, un appui explique le terrain (pas d'info au survol seul).
-      const ennemi = this.combat.ennemis.find((e) => e.colonne === colonne && e.rangee === rangee);
+      const ennemi = this.combat.ennemis.find((e) => occupe(e, { colonne, rangee }));
+      if (ennemi?.type === 'devoreuse') {
+        afficherFiche(this, 'La Dévoreuse', ficheDevoreuse(ennemi.element ?? null));
+        return;
+      }
       const t = this.combat.terrain[rangee]?.[colonne];
       const description = ennemi ? descriptionEnnemi(ennemi) : t && descriptionCase(t);
       this.consigne.setText(description || 'Choisis un sort');
@@ -358,7 +378,8 @@ export class Sandbox extends Phaser.Scene {
         case 'deplacement':
           etape(ANIMATION.deplacement, (d) => {
             if (!vue) return;
-            const { x, y } = position(ev.vers);
+            const qui = avant.ennemis.find((e) => e.id === ev.id);
+            const { x, y } = qui ? centreEnnemi(qui, ev.vers) : position(ev.vers);
             this.tweens.add({ targets: vue.conteneur, x, y, duration: d, ease: 'Quad.easeOut' });
           });
           break;
@@ -440,7 +461,8 @@ export class Sandbox extends Phaser.Scene {
   private synchroniser(): void {
     const { mage, ennemis } = this.combat;
     this.infosMage.setText(`Mage   PV ${mage.pv}   Mana ${mage.mana}`);
-    if (this.run) {
+    if (this.run && enRouteVersBoss(this.run)) this.infoRun?.setText('La\nDévoreuse');
+    else if (this.run) {
       const x = toursAvantAvancee(this.combat);
       this.infoRun?.setText(
         `Défense ${this.run.numero + 1}/${RUN.combats}\nMenace dans\n${x} tour${x > 1 ? 's' : ''}`,
@@ -493,7 +515,9 @@ export class Sandbox extends Phaser.Scene {
 
   private dessinerEnnemi(ennemi: Ennemi): void {
     let vue = this.vues.get(ennemi.id);
-    const { x, y } = centreCase(ennemi.colonne, ennemi.rangee);
+    const { x, y } = centreEnnemi(ennemi, ennemi);
+    // Icône d'état en haut à droite, intention au pied : décalées pour un ennemi de 2×2.
+    const bord = ((taille(ennemi) - 1) * TAILLE_CASE) / 2;
     if (!vue) {
       const corps = this.add.graphics();
       dessinerCorps(corps, ennemi);
@@ -508,8 +532,8 @@ export class Sandbox extends Phaser.Scene {
           strokeThickness: 5,
         })
         .setOrigin(0.5);
-      const etat = this.add.graphics();
-      const intentionG = this.add.graphics();
+      const etat = this.add.graphics({ x: bord, y: -bord });
+      const intentionG = this.add.graphics({ y: bord });
       const conteneur = this.add.container(x, y, [corps, pv, etat, intentionG]);
       vue = { conteneur, pv, etat, intention: intentionG };
       this.vues.set(ennemi.id, vue);

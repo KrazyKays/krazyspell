@@ -319,6 +319,52 @@ test('remplacer un run arrive sur le siège, sans défendre le chemin sous le do
   expect(await page.evaluate(() => (window as Fenetre).jeu?.scene.isActive('Siege'))).toBe(true);
 });
 
+test('après la 8e défense : présentation de la Dévoreuse, fiche, puis son combat', async ({
+  page,
+}, testInfo) => {
+  const erreurs: string[] = [];
+  page.on('pageerror', (e) => erreurs.push(e.message));
+  await page.goto('./');
+  await attendreScene(page, 'Titre');
+  await toucher(page, 360, 560); // Nouveau run
+  await attendreScene(page, 'Siege');
+  // Run amené juste après la 8e défense, une gemme de Givre volée.
+  await page.evaluate(() => {
+    const jeu = (window as Fenetre).jeu as unknown as {
+      scene: {
+        getScene(k: string): {
+          run: Record<string, unknown> & { siege: object; grimoire: unknown };
+          scene: { start(k: string, d: object): void };
+        };
+      };
+    };
+    const siege = jeu.scene.getScene('Siege');
+    const run = {
+      ...siege.run,
+      numero: 8,
+      etape: 'atelier',
+      siege: { ...siege.run.siege, butin: ['givre'] },
+    };
+    siege.scene.start('Atelier', { run, grimoire: run.grimoire });
+  });
+  await attendreScene(page, 'Atelier');
+  await page.screenshot({
+    path: `test-results/captures/${testInfo.project.name}-atelier-boss.png`,
+  });
+  await toucher(page, 610, 60); // Le boss
+  await attendreScene(page, 'Boss');
+  await page.screenshot({ path: `test-results/captures/${testInfo.project.name}-boss.png` });
+  await toucher(page, 360, 1170); // Affronter
+  await attendreSandbox(page);
+  const combat = await lireCombat(page);
+  expect(combat.ennemis).toMatchObject([
+    { type: 'devoreuse', element: 'givre', colonne: 1, rangee: 0 },
+  ]);
+  await toucher(page, 232, 184); // la Dévoreuse, sans sort choisi : sa fiche
+  await page.screenshot({ path: `test-results/captures/${testInfo.project.name}-fiche.png` });
+  expect(erreurs).toEqual([]);
+});
+
 test('?debug=1 affiche la version, les FPS et le bouton de rapport', async ({ page }) => {
   await page.goto('./?debug=1');
   const panneau = page.locator('#debug');
