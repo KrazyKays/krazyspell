@@ -298,6 +298,92 @@ test('un run : siège, combat sauvegardé et repris, victoire, draft, atelier, s
   expect(erreurs).toEqual([]);
 });
 
+test('le siège : marchand, événement puis élite sur les chemins', async ({ page }, testInfo) => {
+  const erreurs: string[] = [];
+  page.on('pageerror', (e) => erreurs.push(e.message));
+  const capture = (nom: string) =>
+    page.screenshot({ path: `test-results/captures/${testInfo.project.name}-${nom}.png` });
+  const lireRun = (cle: string) =>
+    page.evaluate(
+      (k) =>
+        (window as Fenetre).jeu?.scene.getScene(k).run as unknown as {
+          numero: number;
+          or: number;
+          etape: string;
+          inventaire: unknown[];
+        },
+      cle,
+    );
+  await page.goto('./');
+  await attendreScene(page, 'Titre');
+  await toucher(page, 360, 560); // Nouveau run
+  await attendreScene(page, 'Siege');
+  // Siège préparé : marchand au nord, source à l'est, élite au sud ; un vol et une dissipation à animer.
+  await page.evaluate(() => {
+    const jeu = (window as Fenetre).jeu as unknown as {
+      scene: {
+        getScene(k: string): {
+          run: Record<string, unknown> & { siege: object };
+          scene: { restart(d: object): void };
+        };
+      };
+    };
+    const siege = jeu.scene.getScene('Siege');
+    const run = {
+      ...siege.run,
+      or: 40,
+      siege: {
+        ...siege.run.siege,
+        chemins: [
+          {
+            distance: 2,
+            ennemis: [],
+            nature: 'marchand',
+            etal: [{ type: 'trait' }, { type: 'element', element: 'seve' }, { type: 'impact' }],
+          },
+          { distance: 3, ennemis: [], nature: 'evenement', evenement: 'source' },
+          { distance: 3, ennemis: [['fonceur'], ['elementaire', 'givre']], nature: 'elite' },
+          { distance: 3, ennemis: [['tireur']] },
+        ],
+        vols: [{ chemin: 3, element: 'foudre' }],
+        dissipes: [1],
+      },
+    };
+    siege.scene.restart({ run });
+  });
+  await page.waitForTimeout(400);
+  await capture('siege-vol');
+  await page.waitForTimeout(1500);
+  await capture('siege-speciaux');
+
+  await toucher(page, 360, 900); // Marchand au nord
+  await attendreScene(page, 'Marchand');
+  await capture('marchand');
+  await toucher(page, 360, 500); // 2e maillon de l'étal : Sève
+  expect((await lireRun('Marchand')).or).toBe(10);
+  await toucher(page, 360, 1120); // Partir
+  await attendreScene(page, 'Atelier');
+  expect(await lireRun('Atelier')).toMatchObject({ numero: 1, or: 10 });
+
+  await toucher(page, 610, 60); // Au siège
+  await attendreScene(page, 'Siege');
+  await toucher(page, 360, 996); // Événement à l'est
+  await attendreScene(page, 'Evenement');
+  await capture('evenement');
+  await toucher(page, 360, 920); // +15 or
+  await attendreScene(page, 'Atelier');
+  expect(await lireRun('Atelier')).toMatchObject({ numero: 2, or: 25 });
+
+  await toucher(page, 610, 60); // Au siège
+  await attendreScene(page, 'Siege');
+  await toucher(page, 360, 1092); // Élite au sud
+  await attendreSandbox(page);
+  const combat = await lireCombat(page);
+  expect(combat.ennemis.find((e) => e.champion)).toMatchObject({ type: 'elementaire', pv: 16 });
+  await capture('elite');
+  expect(erreurs).toEqual([]);
+});
+
 test('remplacer un run arrive sur le siège, sans défendre le chemin sous le doigt', async ({
   page,
 }) => {

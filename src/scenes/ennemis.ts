@@ -43,6 +43,11 @@ export function creerCorps(
   const cote = boss ? 2 * TAILLE_CASE : TAILLE_CASE * 0.9;
   const image = scene.add.image(0, 0, texture(ennemi)).setDisplaySize(cote, cote);
   const corps = scene.add.container(x, y, [image]);
+  if (ennemi.champion) {
+    const couronne = scene.add.graphics();
+    dessinerCouronne(couronne, 0, -cote * 0.42, cote * 0.3);
+    corps.add(couronne);
+  }
   if (boss) {
     const cristal = scene.add.graphics();
     const [cx, cy, r] = [VENTRE.x * cote, VENTRE.y * cote, VENTRE.r * cote];
@@ -51,6 +56,27 @@ export function creerCorps(
     corps.add(cristal);
   }
   return corps;
+}
+
+/** Couronne du champion d'une élite (GDD §7), centrée en (x, y), de largeur `l`. */
+export function dessinerCouronne(
+  g: Phaser.GameObjects.Graphics,
+  x: number,
+  y: number,
+  l: number,
+): void {
+  const h = l * 0.6;
+  const points = [
+    [-0.5, 0.5],
+    [-0.5, -0.5],
+    [-0.25, 0],
+    [0, -0.6],
+    [0.25, 0],
+    [0.5, -0.5],
+    [0.5, 0.5],
+  ].map(([a = 0, b = 0]) => v(x + a * l, y + b * h));
+  g.fillStyle(COULEURS.boutonChoisi).lineStyle(4, COULEURS.trait);
+  g.fillPoints(points, true).strokePoints(points, true);
 }
 
 /**

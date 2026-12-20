@@ -5,6 +5,8 @@ import { COULEURS, HAUTEUR_JEU, LARGEUR_JEU } from './config';
 import { Atelier } from './scenes/Atelier';
 import { Boss } from './scenes/Boss';
 import { Draft } from './scenes/Draft';
+import { Evenement } from './scenes/Evenement';
+import { Marchand } from './scenes/Marchand';
 import { Sandbox } from './scenes/Sandbox';
 import { Siege } from './scenes/Siege';
 import { Titre } from './scenes/Titre';
@@ -25,7 +27,7 @@ const jeu = new Phaser.Game({
     height: HAUTEUR_JEU,
   },
   // La première scène de la liste démarre : l'écran titre.
-  scene: [Titre, Sandbox, Atelier, Draft, Siege, Boss],
+  scene: [Titre, Sandbox, Atelier, Draft, Siege, Boss, Marchand, Evenement],
 });
 
 suivreFps(() => jeu.loop.actualFps);

@@ -1,6 +1,6 @@
 // Éléments d'interface partagés par les scènes.
 import Phaser from 'phaser';
-import { BOSS, COULEURS, MISE_EN_PAGE as M } from '../config';
+import { BOSS, COULEURS, MISE_EN_PAGE as M, SPECIAUX } from '../config';
 import type {
   CaseTerrain,
   Decor,
@@ -11,6 +11,7 @@ import type {
   Maillon,
   TypeEnnemi,
 } from '../systems/combat';
+import type { NomEvenement } from '../systems/siege';
 
 const NOMS_ELEMENTS: Record<Element, string> = {
   flamme: 'Flamme',
@@ -106,10 +107,41 @@ export function ficheDevoreuse(
 }
 
 export function descriptionEnnemi(e: Ennemi): string {
-  if (e.type === 'devoreuse' || !e.element) return ENNEMIS[e.type];
+  const champion = e.champion
+    ? `\nChampion : PV ×${SPECIAUX.champion.pv}, +${SPECIAUX.champion.degats} dégât`
+    : '';
+  if (e.type === 'devoreuse' || !e.element) return ENNEMIS[e.type] + champion;
   const nom = NOMS_ELEMENTS[e.element];
-  return `Élémentaire de ${nom} : insensible à ${nom}, en laisse sur son passage`;
+  return `Élémentaire de ${nom} : insensible à ${nom}, en laisse sur son passage${champion}`;
 }
+
+/** Événements du siège (GDD §7) : titre, récit, résumé pour la carte, les 2 choix. */
+export const TEXTES_EVENEMENTS: Record<
+  NomEvenement,
+  { titre: string; recit: string; resume: string; choix: [string, string] }
+> = {
+  source: {
+    titre: 'Source claire',
+    recit: 'Une eau limpide jaillit entre les rochers du chemin.',
+    resume: 'des PV ou de l’or',
+    choix: [`Boire : +${SPECIAUX.source.pv} PV`, `Y pêcher des pièces : +${SPECIAUX.source.or} or`],
+  },
+  autel: {
+    titre: 'Autel fêlé',
+    recit: 'Un autel fendu murmure : un peu de ton sang contre un don.',
+    resume: 'des PV contre un maillon',
+    choix: [`Offrir ${SPECIAUX.autel.pv} PV : un maillon au choix parmi 3`, 'Passer son chemin'],
+  },
+  eboulement: {
+    titre: 'Éboulement',
+    recit: 'La falaise au-dessus du chemin menace de s’effondrer.',
+    resume: 'freiner la menace ou de l’or',
+    choix: [
+      'Le provoquer : le groupe le plus proche de la tour recule d’une étape',
+      `Fouiller les gravats : +${SPECIAUX.eboulement.or} or`,
+    ],
+  },
+};
 
 const FLECHES: Record<Direction, string> = { haut: '↑', droite: '→', bas: '↓', gauche: '←' };
 

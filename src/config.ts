@@ -18,6 +18,8 @@ export const COULEURS = {
   trait: 0x3b2a1e,
   texte: '#3b2a1e',
   texteClair: '#f6eedc',
+  /** Mise en garde (vol du marchand) : rouge de la frappe, doublé d'un texte explicite. */
+  texteAlerte: '#a8322a',
   mannequin: 0x8a6a48,
   fonceur: 0x7f7a3a,
   corne: 0xe6d3a8,
@@ -234,6 +236,27 @@ export const SIEGE = {
   toursParEtape: 3,
   /** Distances des 4 premiers groupes, mélangées : ils n'arrivent pas tous ensemble. */
   distancesDepart: [2, 2, 3, 3],
+} as const;
+
+/** Groupes spéciaux du siège et or du run (GDD §7, tranche 3c). */
+export const SPECIAUX = {
+  /** Un groupe qui réapparaît est spécial 1 fois sur N. */
+  uneChanceSur: 4,
+  /** Or d'une victoire : base + coût des ennemis du groupe (×2 pour une élite). */
+  orBase: 5,
+  prixMaillon: 30,
+  prixSoin: 20,
+  soin: 3,
+  /** Le plus fort d'une élite : PV multipliés, dégâts en plus. */
+  champion: { pv: 2, degats: 1 },
+  /** Gemmes volées par une élite qui atteint la tour ; maillons à choisir après l'avoir battue. */
+  volsElite: 2,
+  choixElite: 2,
+  /** Une visite sans combat fait avancer les autres chemins comme un combat de 3 tours. */
+  etapesVisite: 1,
+  source: { pv: 3, or: 15 },
+  autel: { pv: 2 },
+  eboulement: { or: 20 },
 } as const;
 
 /** Kit de départ (GDD §4) : un exemplaire ne sert que dans un sort à la fois. */
