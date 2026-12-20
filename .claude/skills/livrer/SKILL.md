@@ -1,13 +1,12 @@
 ---
 name: livrer
-description: Livre le travail en cours jusqu'au site en ligne (vérifications, PR, merge sur main, déploiement GitHub Pages, contrôle en ligne, rapport). À lancer seulement quand l'utilisateur tape /livrer.
-disable-model-invocation: true
+description: Livre le travail en cours jusqu'au site en ligne (vérifications, PR, merge sur main, déploiement GitHub Pages, contrôle en ligne, rapport). À lancer à la fin de chaque développement demandé par le propriétaire (livraison automatique, AGENTS.md §10), ou quand il tape /livrer.
 argument-hint: "[résumé de ce qui est livré]"
 ---
 
 # Livrer
 
-L'utilisateur lance `/livrer` : c'est sa demande explicite de merger sur `main` et de déployer. Il ne va ni sur GitHub ni dans le code : tout se fait ici, et il ne reçoit que le rapport final.
+Le propriétaire a autorisé une fois pour toutes la livraison automatique à la fin de chaque développement qu'il a demandé (AGENTS.md §10), ou il tape `/livrer` : c'est son autorisation de merger sur `main` et de déployer. Il ne va ni sur GitHub ni dans le code : tout se fait ici, et il ne reçoit que le rapport final.
 Dépôt : `KrazyKays/krazyspell`. Site : `https://krazykays.github.io/krazyspell/`. Résumé fourni : `$ARGUMENTS`.
 
 Interdits, quoi qu'il arrive : pousser directement sur `main`, `push --force`, désactiver ou sauter un test pour passer au vert, merger un autre PR que celui de cette livraison.
