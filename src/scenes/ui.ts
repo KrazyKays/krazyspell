@@ -50,7 +50,7 @@ export function descriptionCase(t: CaseTerrain): string {
 const ENNEMIS: Record<TypeEnnemi, string> = {
   mannequin: 'Mannequin : avance d’une case',
   fonceur: 'Fonceur : avance de 2 cases',
-  tireur: 'Tireur : reste au fond, tire sur le mage',
+  tireur: 'Tireur : reste au fond, tire sur le mage ; se décale si un obstacle bloque son tir',
   volant: 'Volant : survole ravins et flaques',
   elementaire: 'Élémentaire',
   devoreuse: 'La Dévoreuse : touche-la pour sa fiche',
@@ -164,7 +164,7 @@ export function descriptionMaillon(m: Maillon): string {
     case 'impact':
       return 'Forme : frappe la case choisie';
     case 'trait':
-      return 'Forme : part du mage, touche le premier obstacle';
+      return 'Forme : traverse la colonne jusqu’à un obstacle, la suite touche chaque case';
     case 'element':
       return `Élément : dégâts et état ${NOMS_ETATS[m.element]}`;
     case 'repousser':

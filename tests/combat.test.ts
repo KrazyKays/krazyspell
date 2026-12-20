@@ -28,6 +28,10 @@ describe('coût et puissance', () => {
     expect(coutSort([...IMPACT_FLAMME, { type: 'repousser', direction: 'haut' }])).toBe(3);
   });
 
+  it('le Trait, qui traverse la colonne, coûte 2', () => {
+    expect(coutSort(TRAIT_GIVRE)).toBe(3);
+  });
+
   it('Impact → Flamme inflige 2 × 1,5 = 3 dégâts', () => {
     const combat = creerCombat([[2, 3]]);
     const { combat: apres } = lancerSort(combat, IMPACT_FLAMME, { colonne: 2, rangee: 3 });
@@ -51,13 +55,39 @@ describe('coût et puissance', () => {
 });
 
 describe('formes', () => {
-  it('un Trait part du mage et touche le premier ennemi de la colonne', () => {
+  it('un Trait traverse la colonne et applique la suite à chaque ennemi', () => {
     const combat = creerCombat([
       [1, 1],
       [1, 4],
+      [2, 4],
     ]);
     const { combat: apres } = lancerSort(combat, TRAIT_GIVRE, { colonne: 1, rangee: 0 });
-    expect(apres.ennemis.map((e) => e.pv)).toEqual([6, 3]);
+    expect(apres.ennemis.map((e) => e.pv)).toEqual([3, 3, 6]);
+    expect(apres.ennemis[0]?.etat).toMatchObject({ element: 'givre' });
+  });
+
+  it('un Trait laisse son état sur les cases vides traversées', () => {
+    const combat = creerCombat([[0, 0]]);
+    const { combat: apres, trajet } = lancerSort(combat, TRAIT_GIVRE, { colonne: 1, rangee: 0 });
+    expect(trajet.map((c) => c.rangee)).toEqual([6, 5, 4, 3, 2, 1, 0]);
+    expect(apres.terrain[3]?.[1]?.etat).toMatchObject({ element: 'givre' });
+  });
+
+  it('un Trait ne touche qu’une fois un ennemi repoussé plus loin sur sa colonne', () => {
+    const combat = creerCombat([[1, 5]]);
+    const sort: Sort = [...TRAIT_GIVRE, { type: 'repousser', direction: 'haut' }];
+    const { combat: apres } = lancerSort(avecMana(combat, 10), sort, { colonne: 1, rangee: 0 });
+    // Givre ×2 (3 maillons) = 4 dégâts, une seule fois.
+    expect(apres.ennemis[0]).toMatchObject({ rangee: 4, pv: 2 });
+  });
+
+  it('la Dévoreuse arrête le Trait et n’est touchée qu’une fois', () => {
+    const combat = creerCombat([
+      [1, 0],
+      [1, 3, 'devoreuse'],
+    ]);
+    const { trajet } = lancerSort(combat, TRAIT_GIVRE, { colonne: 1, rangee: 0 });
+    expect(trajet.map((c) => c.rangee)).toEqual([6, 5, 4]);
   });
 });
 
@@ -305,10 +335,10 @@ describe('trajet du point d’effet (aperçu de l’éditeur)', () => {
     ]);
   });
 
-  it('un Trait commence au premier ennemi de la colonne', () => {
+  it('un Trait part du bas de sa colonne', () => {
     const combat = creerCombat([[1, 2]]);
     const { trajet } = lancerSort(combat, TRAIT_GIVRE, { colonne: 1, rangee: 0 });
-    expect(trajet).toEqual([{ colonne: 1, rangee: 2 }]);
+    expect(trajet[0]).toEqual({ colonne: 1, rangee: 6 });
   });
 });
 

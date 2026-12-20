@@ -44,14 +44,14 @@ Un sort est une **chaîne de maillons lue de haut en bas**, qui déplace un **po
 
 | Type | Rôle | Exemples |
 |---|---|---|
-| Forme (toujours en tête) | D'où part le point | *Impact* (case choisie), *Trait* (part du mage dans la colonne choisie, s'arrête au premier obstacle) |
+| Forme (toujours en tête) | D'où part le point | *Impact* (case choisie), *Trait* (part du mage dans la colonne choisie et la traverse jusqu'au premier obstacle, nuage de brume ou Dévoreuse ; la suite de la chaîne s'applique à chaque case traversée, chaque ennemi n'étant touché qu'une fois ; coûte 2) |
 | Élément | Inflige des dégâts de l'élément et laisse son état sur la case et l'occupant ; un nouvel élément en cours de chaîne **change l'élément du sort** à partir de ce point | Flamme, Givre, Sève, Foudre |
 | Mouvement du point | Déplace le point d'effet | *Rebond* (vers l'ennemi le plus proche pas encore touché), *Éclat* (cases adjacentes) |
 | Effet | Agit sur la cible | *Repousser*, *Attirer*, *Entraver* |
 | Modificateur | S'applique au **maillon juste au-dessus** | *Amplifier*, *Élargir*, *Retarder* |
 
 - Certains maillons ont un **paramètre**, fixé quand on les place dans le sort (ex. direction de *Repousser* : haut, bas, gauche, droite ; « haut » = vers le haut de l'écran).
-- Exemple : `Trait → Givre → Rebond → Flamme` gèle la première cible, rebondit sur la plus proche et l'enflamme ; si elle était gelée, la réaction se déclenche.
+- Exemple : `Impact → Givre → Rebond → Flamme` gèle la cible, rebondit sur la plus proche et l'enflamme ; si elle était gelée, la réaction se déclenche. *Rebond* n'applique à la nouvelle cible que les maillons qui le suivent.
 - Écartée pour l'instant : la Forme *Onde* (ligne ou colonne entière).
 
 ### Coût et puissance
@@ -99,7 +99,7 @@ Un sort est une **chaîne de maillons lue de haut en bas**, qui déplace un **po
 | Rôle | Comportement |
 |---|---|
 | Fonceur | Avance de 2 cases par tour |
-| Tireur | Reste au fond, frappe le mage à distance |
+| Tireur | Reste au fond, frappe le mage à distance ; si un obstacle ou la brume bloque son tir, il se décale d'une case par tour vers la colonne de tir la plus proche (sans tirer ce tour-là) |
 | Volant | Ignore ravins et flaques (pas de chute) |
 | Élémentaire | Insensible aux dégâts de son élément ; porte son état en permanence (une réaction le consomme, il revient au tour suivant) ; applique son élément aux cases qu'il traverse |
 
@@ -119,7 +119,7 @@ Plus tard : bouclier, invocateur. Visuels : monstres de fantasy (gobelins, slime
 - **Écran** : la tour au centre, **4 chemins** (nord, est, sud, ouest) de **3 étapes**. Au pied de la tour, à chaque point cardinal, une gemme d'élément tiré au hasard (Flamme, Givre, Sève, Foudre), visible dès le départ. Le **butin du boss** (gemmes volées, par couleur) est affiché.
 - Sur chaque chemin, un **groupe** qui avance : sa composition (silhouettes) et le nombre d'étapes avant la tour sont visibles.
 - **Un tour du siège** :
-  1. le joueur choisit un chemin à défendre ;
+  1. le joueur choisit un chemin à défendre : en touchant sa ligne, ou sur la carte (un toucher sélectionne le chemin, un second confirme) ;
   2. combat contre le groupe de ce chemin ; un compteur annonce « la menace avance dans X tours » ;
   3. les groupes des 3 autres chemins avancent d'**une étape tous les N tours de combat** (N = 3 au départ) : un combat expédié ne coûte rien, un combat qui traîne laisse la menace approcher. L'avancée est appliquée à la fin du combat ;
   4. un groupe qui atteint la tour **vole la gemme** exposée ; une nouvelle gemme d'élément tiré au hasard la remplace aussitôt ;

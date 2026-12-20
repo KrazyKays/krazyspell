@@ -172,7 +172,7 @@ export function creerCombat(
 }
 
 export function coutSort(sort: Sort): number {
-  return sort.length * COMBAT.coutMaillon;
+  return sort.reduce((t, m) => t + (m.type === 'trait' ? COMBAT.coutTrait : COMBAT.coutMaillon), 0);
 }
 
 export function multiplicateur(sort: Sort): number {
@@ -484,32 +484,52 @@ export function lancerSort(combat: Combat, sort: Sort, cible: Case): ResultatSor
   etat.mage.mana -= cout;
   const puissance = multiplicateur(sort);
 
-  let point: Case = { ...cible };
   const [forme, ...suite] = sort;
-  if (forme?.type === 'trait') {
-    // Part du mage et s'arrête au premier ennemi, obstacle ou nuage de brume.
-    const arrete = (c: Case) =>
-      !!ennemiEn(etat, c) || obstacle(etat, c) || !!terrainEn(etat, c)?.brume;
-    let rangee = RANGEES - 1;
-    while (rangee > 0 && !arrete({ colonne: cible.colonne, rangee })) rangee--;
-    point = { colonne: cible.colonne, rangee };
-  }
-  const trajet = [point];
+  const departs = forme?.type === 'trait' ? colonneDuTrait(etat, cible.colonne) : [{ ...cible }];
+  const trajet: Case[] = [];
+  // Un ennemi repoussé plus loin sur la colonne d'un Trait n'est pas touché deux fois.
+  const touches = new Set<Ennemi>();
 
-  for (const maillon of suite) {
-    if (maillon.type === 'element') {
-      frapper(etat, point, maillon.element, Math.floor(COMBAT.degatsElement * puissance), ev);
-    } else if (maillon.type === 'repousser') {
-      const cibleCourante = ennemiEn(etat, point);
-      if (cibleCourante && pousser(etat, cibleCourante, DECALAGES[maillon.direction], ev)) {
-        point = lieu(cibleCourante);
-        trajet.push(point);
+  for (const depart of departs) {
+    const occupant = ennemiEn(etat, depart);
+    if (occupant && touches.has(occupant)) continue;
+    if (occupant) touches.add(occupant);
+    let point = depart;
+    trajet.push(point);
+    for (const maillon of suite) {
+      if (maillon.type === 'element') {
+        frapper(etat, point, maillon.element, Math.floor(COMBAT.degatsElement * puissance), ev);
+      } else if (maillon.type === 'repousser') {
+        const cibleCourante = ennemiEn(etat, point);
+        if (cibleCourante && pousser(etat, cibleCourante, DECALAGES[maillon.direction], ev)) {
+          point = lieu(cibleCourante);
+          trajet.push(point);
+        }
       }
     }
   }
 
   enterrer(etat, ev);
   return { combat: etat, evenements: ev, trajet };
+}
+
+/**
+ * Cases traversées par un Trait, du mage vers le haut, fixées avant ses effets (ce que montre
+ * l'aperçu) : il s'arrête sur un obstacle, un nuage de brume ou la Dévoreuse, trop grosse.
+ */
+function colonneDuTrait(combat: Combat, colonne: number): Case[] {
+  const cases: Case[] = [];
+  for (let rangee = RANGEES - 1; rangee >= 0; rangee--) {
+    const c = { colonne, rangee };
+    cases.push(c);
+    if (
+      obstacle(combat, c) ||
+      terrainEn(combat, c)?.brume ||
+      ennemiEn(combat, c)?.type === 'devoreuse'
+    )
+      break;
+  }
+  return cases;
 }
 
 /** Le décor laisse passer cet ennemi : ni obstacle, ni ravin (sauf pour un volant). */
@@ -521,7 +541,7 @@ function passable(combat: Combat, ennemi: Ennemi, c: Case): boolean {
 /**
  * Pas restants jusqu'à la dernière rangée, en descendant ou en allant de côté, autour du décor.
  * Les autres ennemis sont ignorés (ils bougent : on les attend plutôt que de les contourner), sauf
- * le Tireur, qui ne bouge jamais et se contourne comme un rocher.
+ * le Tireur, qui reste en place tant qu'il peut tirer et se contourne comme un rocher.
  */
 function distances(combat: Combat, ennemi: Ennemi): number[][] {
   const praticable = (combat: Combat, ennemi: Ennemi, c: Case) =>
@@ -575,12 +595,36 @@ function peutEntrer(combat: Combat, ennemi: Ennemi, c: Case): boolean {
 }
 
 /** Le tir descend la colonne jusqu'au mage ; rochers, barils et brume l'arrêtent, pas les ennemis. */
-function tirLibre(combat: Combat, tireur: Ennemi): boolean {
-  for (let rangee = tireur.rangee + 1; rangee < RANGEES; rangee++) {
-    const c = { colonne: tireur.colonne, rangee };
+function tirLibre(combat: Combat, depuis: Case): boolean {
+  for (let rangee = depuis.rangee + 1; rangee < RANGEES; rangee++) {
+    const c = { colonne: depuis.colonne, rangee };
     if (obstacle(combat, c) || terrainEn(combat, c)?.brume) return false;
   }
   return true;
+}
+
+/**
+ * Tir bloqué : côté de la colonne d'où le Tireur pourrait tirer, la plus proche en longeant sa
+ * rangée sans obstacle (à égalité, vers le centre). Rien si aucune n'est atteignable.
+ */
+function coteDeTir(combat: Combat, tireur: Ennemi): 'gauche' | 'droite' | undefined {
+  const centre = (COLONNES - 1) / 2;
+  let meilleur: { cote: 'gauche' | 'droite'; d: number; versCentre: boolean } | undefined;
+  for (const [dc, cote] of [
+    [-1, 'gauche'],
+    [1, 'droite'],
+  ] as const) {
+    for (let d = 1; ; d++) {
+      const c = { colonne: tireur.colonne + dc * d, rangee: tireur.rangee };
+      if (!peutEntrer(combat, tireur, c)) break;
+      if (!tirLibre(combat, c)) continue;
+      const versCentre = Math.abs(tireur.colonne + dc - centre) < Math.abs(tireur.colonne - centre);
+      if (!meilleur || d < meilleur.d || (d === meilleur.d && versCentre))
+        meilleur = { cote, d, versCentre };
+      break;
+    }
+  }
+  return meilleur?.cote;
 }
 
 const devant = (e: Case, pas = 1): Case => ({ colonne: e.colonne, rangee: e.rangee + pas });
@@ -589,7 +633,12 @@ const devant = (e: Case, pas = 1): Case => ({ colonne: e.colonne, rangee: e.rang
 export function intention(combat: Combat, ennemi: Ennemi): Intention {
   if (ennemi.type === 'devoreuse') return intentionDevoreuse(combat, ennemi);
   if (ennemi.rangee === RANGEES - 1) return 'frapper';
-  if (ennemi.type === 'tireur') return tirLibre(combat, ennemi) ? 'tirer' : 'attendre';
+  if (ennemi.type === 'tireur') {
+    if (tirLibre(combat, ennemi)) return 'tirer';
+    const cote = coteDeTir(combat, ennemi);
+    if (!cote) return 'attendre';
+    return ennemi.ronces ? 'retenu' : cote;
+  }
   const dist = distances(combat, ennemi);
   const pas = prochainPas(dist, ennemi);
   if (!pas || !peutEntrer(combat, ennemi, pas)) return 'attendre';

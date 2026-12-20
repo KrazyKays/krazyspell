@@ -101,7 +101,7 @@ describe('rocher et baril : obstacles', () => {
       colonne: 1,
       rangee: 0,
     });
-    expect(trajet).toEqual([{ colonne: 1, rangee: 4 }]);
+    expect(trajet.map((c) => c.rangee)).toEqual([6, 5, 4]);
     expect(apres.ennemis[0]?.pv).toBe(6);
   });
 
@@ -255,7 +255,7 @@ describe('flaque et Mouillé', () => {
     combat = { ...combat, ennemis: combat.ennemis.map((e) => ({ ...e, rangee: 1 })) };
     const trait: Sort = [{ type: 'trait' }, { type: 'element', element: 'givre' }];
     const { trajet } = lancerSort(combat, trait, { colonne: 1, rangee: 0 });
-    expect(trajet).toEqual([{ colonne: 1, rangee: 3 }]);
+    expect(trajet.map((c) => c.rangee)).toEqual([6, 5, 4, 3]);
   });
 
   it('un élément sur une flaque vide réagit avec l’eau (Foudre : Conduction)', () => {
