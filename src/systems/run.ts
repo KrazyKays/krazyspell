@@ -1,6 +1,6 @@
 // Run (GDD §2, §7) : le siège choisit le combat, PV du mage persistants, un maillon à choisir
 // parmi 3 après chaque victoire. Pur : état → nouvel état.
-import { BOSS, COMBAT, GRIMOIRE_DEPART, KIT_DEPART, RUN } from '../config';
+import { BOSS, COMBAT, GRIMOIRE_DEPART, KIT_DEPART, RUN, SPECIAUX } from '../config';
 import {
   type Combat,
   type Element,
@@ -11,10 +11,22 @@ import {
   issue,
 } from './combat';
 import { type Hasard, creerHasard, tirer } from './hasard';
-import { ELEMENTS, type Siege, avanceeMenace, avancer, creerSiege } from './siege';
+import {
+  ELEMENTS,
+  type Groupe,
+  type Siege,
+  avanceeMenace,
+  avancer,
+  creerSiege,
+  eboulement,
+  indexChampion,
+  piocher,
+  volerGemme,
+} from './siege';
 
-/** 'boss' : présentation de la Dévoreuse, avant son combat (GDD §8). */
-export type EtapeRun = 'siege' | 'boss' | 'combat' | 'draft' | 'atelier' | 'gagne' | 'perdu';
+/** 'boss' : présentation de la Dévoreuse ; 'marchand', 'evenement' : visites sans combat (GDD §7-8). */
+export type EtapeRun =
+  'siege' | 'boss' | 'marchand' | 'evenement' | 'combat' | 'draft' | 'atelier' | 'gagne' | 'perdu';
 
 export interface Run {
   /** État du hasard, sauvegardé avec le run. */
@@ -29,12 +41,18 @@ export interface Run {
   /** PV de la Dévoreuse gardés au répit ; présent = phase 2 (GDD §8). */
   pvBoss?: number;
   pvMage: number;
+  /** Monnaie du run, dépensée chez le marchand (GDD §7). */
+  or: number;
   inventaire: Maillon[];
   grimoire: Sort[];
   etape: EtapeRun;
   combat?: Combat;
   /** Récompenses proposées après une victoire. */
   draft?: Maillon[];
+  /** Maillons encore à prendre dans le draft (2 après une élite) ; absent = 1. */
+  choix?: number;
+  /** Au moins un achat pendant la visite en cours chez le marchand. */
+  achete?: boolean;
 }
 
 export function nouveauRun(graine: number): Run {
@@ -45,16 +63,101 @@ export function nouveauRun(graine: number): Run {
     numero: 0,
     siege,
     pvMage: COMBAT.pvMage,
+    or: 0,
     inventaire: [...KIT_DEPART],
     grimoire: GRIMOIRE_DEPART.map((s) => [...s]),
     etape: 'siege',
   };
 }
 
-/** Le joueur choisit le chemin à défendre ; le combat est généré à l'entrée de la scène. */
+/**
+ * Le joueur choisit le chemin à défendre : combat (généré à l'entrée de la scène), ou visite du
+ * marchand ou de l'événement qui s'y trouve.
+ */
 export function defendre(run: Run, chemin: number): Run {
-  if (run.etape !== 'siege' || !run.siege.chemins[chemin]) return run;
-  return { ...run, chemin, etape: 'combat' };
+  const groupe = run.siege.chemins[chemin];
+  if (run.etape !== 'siege' || !groupe) return run;
+  const etape =
+    groupe.nature === 'marchand' || groupe.nature === 'evenement' ? groupe.nature : 'combat';
+  return { ...run, chemin, etape };
+}
+
+/** Groupe du chemin en cours de défense ou de visite. */
+function groupeEnCours(run: Run): Groupe | undefined {
+  return run.siege.chemins[run.chemin ?? -1];
+}
+
+/** Fin d'une visite : un tour du siège passe, les autres chemins avancent (GDD §7). */
+function apresVisite(run: Run, h: Hasard, siege: Siege = run.siege): Run {
+  const avance = avancer(siege, h, run.chemin ?? 0, SPECIAUX.etapesVisite, run.numero + 1);
+  return { ...run, hasard: h.etat, siege: avance, chemin: undefined, achete: undefined };
+}
+
+/** Achat chez le marchand : un maillon de son étal (index), ou le soin (une fois par visite). */
+export function acheter(run: Run, quoi: number | 'soin'): Run {
+  const groupe = groupeEnCours(run);
+  if (run.etape !== 'marchand' || !groupe) return run;
+  const chemins = [...run.siege.chemins];
+  if (quoi === 'soin') {
+    if (run.or < SPECIAUX.prixSoin || groupe.soigne) return run;
+    chemins[run.chemin ?? 0] = { ...groupe, soigne: true };
+    return {
+      ...run,
+      or: run.or - SPECIAUX.prixSoin,
+      pvMage: Math.min(COMBAT.pvMage, run.pvMage + SPECIAUX.soin),
+      siege: { ...run.siege, chemins },
+      achete: true,
+    };
+  }
+  const maillon = groupe.etal?.[quoi];
+  if (!maillon || run.or < SPECIAUX.prixMaillon) return run;
+  chemins[run.chemin ?? 0] = { ...groupe, etal: groupe.etal?.filter((_, i) => i !== quoi) };
+  return {
+    ...run,
+    or: run.or - SPECIAUX.prixMaillon,
+    inventaire: [...run.inventaire, maillon],
+    siege: { ...run.siege, chemins },
+    achete: true,
+  };
+}
+
+/** Partir de chez le marchand ; reparti bredouille, il vole la gemme de son chemin (GDD §7). */
+export function quitterMarchand(run: Run): Run {
+  if (run.etape !== 'marchand') return run;
+  const h = creerHasard(run.hasard);
+  const suite = apresVisite(run, h);
+  const siege = run.achete ? suite.siege : volerGemme(suite.siege, h, run.chemin ?? 0);
+  return { ...suite, hasard: h.etat, siege, numero: run.numero + 1, etape: 'atelier' };
+}
+
+/** Choix 0 ou 1 de l'événement visité (GDD §7) ; l'autel mène à un draft avant l'Atelier. */
+export function resoudreEvenement(run: Run, choix: 0 | 1): Run {
+  const groupe = groupeEnCours(run);
+  if (run.etape !== 'evenement' || !groupe) return run;
+  const h = creerHasard(run.hasard);
+  const fin = (r: Run, siege?: Siege): Run => ({
+    ...apresVisite(r, h, siege),
+    numero: r.numero + 1,
+    etape: 'atelier',
+  });
+  switch (groupe.evenement) {
+    case 'source':
+      return choix === 0
+        ? fin({ ...run, pvMage: Math.min(COMBAT.pvMage, run.pvMage + SPECIAUX.source.pv) })
+        : fin({ ...run, or: run.or + SPECIAUX.source.or });
+    case 'autel': {
+      if (choix === 1) return fin(run);
+      const pvMage = Math.max(1, run.pvMage - SPECIAUX.autel.pv);
+      const draft = piocher(h, RUN.recompenses, RUN.choixDraft);
+      return { ...apresVisite({ ...run, pvMage }, h), draft, etape: 'draft' };
+    }
+    case 'eboulement':
+      return choix === 0
+        ? fin(run, eboulement(run.siege, run.chemin ?? 0))
+        : fin({ ...run, or: run.or + SPECIAUX.eboulement.or });
+    default:
+      return fin(run);
+  }
 }
 
 /** Après la 8e défense : le boss, dont la variante est fixée une fois pour toutes. */
@@ -134,13 +237,22 @@ export function demarrerCombat(run: Run): Run {
     }
   }
   const placements: Placement[] = [];
-  for (const [type, element] of run.siege.chemins[run.chemin ?? 0]?.ennemis ?? []) {
+  const groupe = groupeEnCours(run);
+  for (const [type, element] of groupe?.ennemis ?? []) {
     if (libres.length === 0) break;
     const [colonne, rangee] = libres.splice(tirer(h, libres.length), 1)[0] ?? [0, 0];
     placements.push(element ? [colonne, rangee, type, element] : [colonne, rangee, type]);
   }
   const combat = creerCombat(placements, gabarit);
   combat.mage.pv = run.pvMage;
+  // Les ennemis gardent l'ordre du groupe : le champion de l'élite est au même index.
+  const champion =
+    groupe?.nature === 'elite' ? combat.ennemis[indexChampion(groupe.ennemis)] : undefined;
+  if (champion) {
+    champion.champion = true;
+    champion.pv *= SPECIAUX.champion.pv;
+    champion.pvMax *= SPECIAUX.champion.pv;
+  }
   return { ...run, hasard: h.etat, combat, etape: 'combat' };
 }
 
@@ -163,22 +275,34 @@ export function finirCombat(run: Run): Run {
   if (fin === 'en cours') return run;
   if (enRouteVersBoss(run)) return { ...base, etape: 'gagne' };
   const h = creerHasard(run.hasard);
+  const groupe = groupeEnCours(run);
+  const elite = groupe?.nature === 'elite';
+  const force = (groupe?.ennemis ?? []).reduce((t, [type]) => t + RUN.couts[type], 0);
+  const or = run.or + (SPECIAUX.orBase + force) * (elite ? 2 : 1);
   const siege = avancer(run.siege, h, run.chemin ?? 0, avanceeMenace(combat), run.numero + 1);
-  // 3 récompenses distinctes tirées dans la réserve.
-  const reserve = [...RUN.recompenses];
-  const draft = Array.from(
-    { length: RUN.choixDraft },
-    () => reserve.splice(tirer(h, reserve.length), 1)[0],
-  ).filter((m): m is Maillon => m !== undefined);
-  return { ...base, hasard: h.etat, siege, draft, etape: 'draft' };
+  const draft = piocher(h, RUN.recompenses, RUN.choixDraft);
+  return {
+    ...base,
+    hasard: h.etat,
+    siege,
+    or,
+    draft,
+    ...(elite && { choix: SPECIAUX.choixElite }),
+    etape: 'draft',
+  };
 }
 
 export function choisirRecompense(run: Run, index: number): Run {
   const choisi = run.draft?.[index];
   if (!choisi) return run;
+  const inventaire = [...run.inventaire, choisi];
+  const reste = (run.choix ?? 1) - 1;
+  if (reste > 0)
+    return { ...run, inventaire, draft: run.draft?.filter((_, i) => i !== index), choix: reste };
   return {
     ...run,
-    inventaire: [...run.inventaire, choisi],
+    choix: undefined,
+    inventaire,
     numero: run.numero + 1,
     draft: undefined,
     etape: 'atelier',

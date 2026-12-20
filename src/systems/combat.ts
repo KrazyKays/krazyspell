@@ -1,5 +1,5 @@
 // Règles du combat (GDD §3-5), sans rendu : état → nouvel état + événements à animer.
-import { BOSS, COLONNES, COMBAT, ENNEMIS, RANGEES } from '../config';
+import { BOSS, COLONNES, COMBAT, ENNEMIS, RANGEES, SPECIAUX } from '../config';
 
 export type Element = 'flamme' | 'givre' | 'seve' | 'foudre';
 /** États posés sur les ennemis et les cases ; Mouillé vient des flaques (GDD §5). */
@@ -44,6 +44,8 @@ export interface Ennemi extends Case {
   etat?: EtatPose;
   /** Tours restants immobilisé par Ronces gelées. */
   ronces?: number;
+  /** Le plus fort d'une élite (GDD §7) : PV doublés à la création, un dégât de plus. */
+  champion?: boolean;
 }
 
 /** Une case du terrain : son décor, l'état laissé par un élément (case vide), la brume. */
@@ -638,7 +640,7 @@ export function finDuTour(combat: Combat): Resultat {
     if (ennemi.pv <= 0) continue;
     const choix = intention(etat, ennemi);
     if (choix === 'frapper' || choix === 'tirer') {
-      const { degats } = ENNEMIS[ennemi.type];
+      const degats = ENNEMIS[ennemi.type].degats + (ennemi.champion ? SPECIAUX.champion.degats : 0);
       etat.mage.pv = Math.max(0, etat.mage.pv - degats);
       ev.push({ type: 'frappe', id: ennemi.id, degats });
     } else if (choix === 'retenu') {

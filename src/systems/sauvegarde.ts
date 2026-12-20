@@ -10,6 +10,8 @@ const VERSION = 2;
 const ETAPES: readonly Run['etape'][] = [
   'siege',
   'boss',
+  'marchand',
+  'evenement',
   'combat',
   'draft',
   'atelier',
@@ -34,7 +36,8 @@ export function lireRun(stockage: Pick<Storage, 'getItem'> | undefined): Run | u
       Array.isArray(data.grimoire) &&
       ETAPES.includes(data.etape as Run['etape'])
     )
-      return data as Run;
+      // L'or est arrivé avec la tranche 3c : un run plus ancien repart de 0.
+      return { ...data, or: data.or ?? 0 } as Run;
   } catch {
     // JSON corrompu ou stockage inaccessible.
   }

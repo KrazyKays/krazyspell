@@ -127,13 +127,18 @@ Plus tard : bouclier, invocateur. Visuels : monstres de fantasy (gobelins, slime
 - Un groupe repoussé ou qui a volé est remplacé par un nouveau groupe au bout de son chemin. Au départ, les groupes sont à des distances différentes.
 - Aucun dégât quand la menace arrive : l'enjeu est le **boss** (§8). Un run sans aucun vol est possible, avec un build rapide.
 - Après **8 défenses**, le boss.
-- Marchand, élite, événement et sanctuaire arriveront comme des groupes sur les chemins (tranche 3c), à adapter au siège.
+- **Groupes spéciaux** (tranche 3c) : un groupe qui réapparaît au bout d'un chemin a 1 chance sur 4 d'être spécial (marchand, élite ou événement, à parts égales) ; jamais deux du même type à la fois, aucun au premier tour. Choisir un chemin spécial compte comme un des 8 tours du siège ; une visite sans combat fait avancer les 3 autres chemins d'une étape.
+  - **Marchand** : son étal (3 maillons à 30 or, un soin +3 PV à 20 or) et l'or du joueur sont affichés sur la carte avant le choix, avec un avertissement si l'or ne suffit à rien. On achète ce qu'on veut, « Partir » mène à l'Atelier. S'il repart bredouille, ou s'il atteint la tour sans visite, il vole la gemme de son chemin.
+  - **Élite** : un groupe dont le monstre le plus fort est un **champion** (PV ×2, +1 dégât, couronne). La battre rapporte le double d'or et le draft laisse choisir 2 maillons parmi 3. Ignorée, elle vole 2 gemmes en arrivant à la tour.
+  - **Événement** : un texte et 2 choix. *Source claire* : +3 PV ou +15 or. *Autel fêlé* : −2 PV contre un maillon au choix parmi 3, ou passer son chemin. *Éboulement* : repousser d'une étape le groupe le plus proche de la tour, ou +20 or. Ignoré, il se dissipe sans voler.
+  - **Animations** : un groupe qui vole repart avec la gemme vers le bout de son chemin avant de laisser place au suivant ; un événement ignoré s'efface en fondu avec un court message.
+- Sanctuaire : plus tard (sans règle pour l'instant).
 - **Draft** après chaque combat : 1 récompense parmi 3, entre :
   - un nouvel exemplaire de maillon ;
   - une **amélioration** de maillon (*Flamme+*, *Rebond+*…) ;
   - une **relique** passive qui oriente le build (gros sort ou petits sorts).
 - **Défis de combat** optionnels avant un combat (« gagne en 3 tours », « déclenche 2 réactions »…), contre une meilleure récompense.
-- Monnaie du run : **or**, dépensé chez le marchand, perdu en fin de run.
+- Monnaie du run : **or** (10 à 20 par victoire selon la force du groupe, le double pour une élite), dépensé chez le marchand, perdu en fin de run.
 
 ## 8. Boss
 - **Pool de boss**, un par run. Un boss = un combat scénarisé à mécaniques : gros ennemi (plusieurs cases, ex. 2×2) et règles propres (gardes du corps à tuer pour le rendre vulnérable, rochers à placer sur des socles…). Pensé pour **récompenser un build optimisé**, pas pour le contrer.
@@ -190,7 +195,7 @@ Mode libre avec le kit de départ, des ennemis d'entraînement et l'éditeur de 
 ## 12. Jalons
 1. **Squelette technique** : Vite + Phaser, version affichée, `?debug=1`, CI et déploiement Pages, smoke test Playwright (cf. AUDIT).
 2. **Sandbox** : grille, kit de départ, éditeur de sorts, réactions, ennemis d'entraînement. Tranches : (a) combat jouable avec un grimoire fixe ✔, (b) éditeur de sorts ✔, (c) autres éléments et réactions ✔, puis décor et états du terrain ✔, (d) ennemis variés ✔, puis animation des sorts ✔.
-3. **Run complet** : siège, draft, méta-progression, sauvegarde. Tranches : (a) run linéaire avec draft et sauvegarde ✔, (b) siège de la tour et gemmes ✔, puis le **jalon 4** (sans boss, les gemmes volées n'ont pas d'effet), puis (c) marchand, élite, événement, améliorations, reliques et or, (d) méta-progression.
+3. **Run complet** : siège, draft, méta-progression, sauvegarde. Tranches : (a) run linéaire avec draft et sauvegarde ✔, (b) siège de la tour et gemmes ✔, puis le **jalon 4** (sans boss, les gemmes volées n'ont pas d'effet), puis (c) marchand, élite, événement et or, (c-2) améliorations et reliques, (d) méta-progression.
 4. **Boss** : un premier boss à mécaniques et ses variantes par gemme, puis le pool. Tranches : (a) la Dévoreuse en phase 1, variante et indices ✔, (b) répit, phase 2 et Élémentaires régurgités ✔.
 
 ## 13. À revoir plus tard

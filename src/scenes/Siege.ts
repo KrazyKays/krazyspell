@@ -1,14 +1,16 @@
 import Phaser from 'phaser';
-import { COMBAT, COULEURS, LARGEUR_JEU, MISE_EN_PAGE as M, RUN, SIEGE } from '../config';
+import { COMBAT, COULEURS, LARGEUR_JEU, MISE_EN_PAGE as M, RUN, SIEGE, SPECIAUX } from '../config';
 import type { Element, Ennemi } from '../systems/combat';
 import { type Run, defendre } from '../systems/run';
 import { ecrireRun } from '../systems/sauvegarde';
-import { ELEMENTS } from '../systems/siege';
-import { creerCorps } from './ennemis';
+import { ELEMENTS, type Groupe, indexChampion } from '../systems/siege';
+import { creerCorps, dessinerCouronne } from './ennemis';
 import { stockage } from './stockage';
 import { dessinerEtat } from './terrain';
+import { TEXTES_EVENEMENTS, nomMaillon } from './ui';
 
 const VERS = ['le nord', "l'est", 'le sud', "l'ouest"] as const;
+const A = ['au nord', "à l'est", 'au sud', "à l'ouest"] as const;
 const DU = ['du nord', "de l'est", 'du sud', "de l'ouest"] as const;
 /** Sens de chaque chemin depuis la tour, dans l'ordre des directions. */
 const SENS = [
@@ -27,10 +29,18 @@ const CENTRE = { x: LARGEUR_JEU / 2, y: 560 };
 /** Distance au centre de la gemme, puis pas entre deux étapes d'un chemin. */
 const RAYON_GEMME = 95;
 const PAS = 55;
+/** Durée d'un départ avec une gemme volée (ms). */
+const DUREE_VOL = 900;
+
+/** Point d'un chemin à `r` du centre de la tour. */
+const point = (chemin: number, r: number) => {
+  const [dx, dy] = SENS[chemin] ?? [0, 0];
+  return { x: CENTRE.x + dx * r, y: CENTRE.y + dy * r };
+};
 
 /**
  * Siège de la tour (GDD §7) : la tour au centre, une gemme et un chemin par point cardinal, le
- * butin du boss en haut ; en bas, une ligne par chemin pour le défendre.
+ * butin du boss en haut ; en bas, une ligne par chemin pour le défendre ou rendre visite.
  */
 export class Siege extends Phaser.Scene {
   run!: Run;
@@ -58,7 +68,10 @@ export class Siege extends Phaser.Scene {
       })
       .setOrigin(0.5);
     this.add
-      .text(x, 100, `PV ${this.run.pvMage}/${COMBAT.pvMage}`, { ...style, fontSize: 28 })
+      .text(x, 100, `PV ${this.run.pvMage}/${COMBAT.pvMage} · Or ${this.run.or}`, {
+        ...style,
+        fontSize: 28,
+      })
       .setOrigin(0.5);
 
     // Butin du boss : symbole + nombre par élément (jamais la couleur seule).
@@ -70,15 +83,18 @@ export class Siege extends Phaser.Scene {
       const n = siege.butin.filter((e) => e === element).length;
       this.add.text(bx + 24, 160, `×${n}`, { ...style, fontSize: 26 }).setOrigin(0, 0.5);
     });
-    const recit = siege.vols.length
-      ? siege.vols
-          .map((v) => `Le groupe ${DU[v.chemin]} a volé la gemme ${NOMS[v.element]}`)
-          .join('\n')
+    const dissipes = siege.dissipes ?? [];
+    const recit = [
+      ...siege.vols.map((v) => `Ce qui venait ${DU[v.chemin]} a volé la gemme ${NOMS[v.element]}`),
+      ...dissipes.map((c) => `L'événement ${DU[c]} s'est dissipé`),
+    ];
+    const texte = recit.length
+      ? recit.join('\n')
       : siege.avancee > 0
         ? `La menace a avancé de ${siege.avancee} étape${siege.avancee > 1 ? 's' : ''}`
         : `La menace avance d'une étape tous les ${SIEGE.toursParEtape} tours de combat`;
     this.add
-      .text(x, 225, recit, { ...style, fontSize: 24, wordWrap: { width: LARGEUR_JEU - 40 } })
+      .text(x, 230, texte, { ...style, fontSize: 22, wordWrap: { width: LARGEUR_JEU - 40 } })
       .setOrigin(0.5);
 
     this.dessinerCarte(g);
@@ -88,28 +104,17 @@ export class Siege extends Phaser.Scene {
   private dessinerCarte(g: Phaser.GameObjects.Graphics): void {
     const siege = this.run.siege;
     const fin = RAYON_GEMME + SIEGE.etapes * PAS;
-    SENS.forEach(([dx, dy], i) => {
-      g.lineStyle(14, COULEURS.case).lineBetween(
-        CENTRE.x,
-        CENTRE.y,
-        CENTRE.x + dx * fin,
-        CENTRE.y + dy * fin,
-      );
+    SENS.forEach((_, i) => {
+      const bout = point(i, fin);
+      g.lineStyle(14, COULEURS.case).lineBetween(CENTRE.x, CENTRE.y, bout.x, bout.y);
       for (let d = 1; d <= SIEGE.etapes; d++) {
-        const r = RAYON_GEMME + d * PAS;
-        g.fillStyle(COULEURS.case)
-          .fillCircle(CENTRE.x + dx * r, CENTRE.y + dy * r, 10)
-          .lineStyle(3, COULEURS.trait)
-          .strokeCircle(CENTRE.x + dx * r, CENTRE.y + dy * r, 10);
+        const p = point(i, RAYON_GEMME + d * PAS);
+        g.fillStyle(COULEURS.case).fillCircle(p.x, p.y, 10);
+        g.lineStyle(3, COULEURS.trait).strokeCircle(p.x, p.y, 10);
       }
       const gemme = siege.gemmes[i];
-      if (gemme)
-        dessinerEtat(g, gemme, CENTRE.x + dx * RAYON_GEMME, CENTRE.y + dy * RAYON_GEMME, 22);
-      const groupe = siege.chemins[i];
-      if (groupe) {
-        const r = RAYON_GEMME + groupe.distance * PAS;
-        this.jeton(CENTRE.x + dx * r, CENTRE.y + dy * r, groupe.ennemis.length);
-      }
+      const pied = point(i, RAYON_GEMME);
+      if (gemme) dessinerEtat(g, gemme, pied.x, pied.y, 22);
     });
     // La tour du mage.
     g.fillStyle(COULEURS.rocher).fillCircle(CENTRE.x, CENTRE.y, 58);
@@ -121,22 +126,89 @@ export class Siege extends Phaser.Scene {
         color: COULEURS.texte,
       })
       .setOrigin(0.5);
+
+    // Ce qui est arrivé à la tour pendant le dernier tour repart (vol) ou s'efface (événement),
+    // puis le nouveau groupe apparaît au bout de son chemin (GDD §7).
+    const partis = new Set([...siege.vols.map((v) => v.chemin), ...(siege.dissipes ?? [])]);
+    siege.vols.forEach((vol, k) => this.animerVol(vol.chemin, vol.element, k * DUREE_VOL));
+    for (const chemin of siege.dissipes ?? []) this.animerDissipation(chemin);
+    siege.chemins.forEach((groupe, i) => {
+      const jeton = this.jeton(point(i, RAYON_GEMME + groupe.distance * PAS), groupe);
+      if (!partis.has(i)) return;
+      const attente = siege.vols.filter((v) => v.chemin <= i).length * DUREE_VOL;
+      jeton.setAlpha(0);
+      this.tweens.add({ targets: jeton, alpha: 1, delay: attente, duration: 400 });
+    });
   }
 
-  /** Groupe sur son chemin : un pion avec le nombre d'ennemis. */
-  private jeton(x: number, y: number, nombre: number): void {
-    this.add.circle(x, y, 26, COULEURS.fonceur).setStrokeStyle(4, COULEURS.trait);
-    this.add
-      .text(x, y, String(nombre), {
-        fontFamily: M.police,
-        fontSize: 28,
-        fontStyle: 'bold',
-        color: COULEURS.texteClair,
-      })
-      .setOrigin(0.5);
+  /** Le voleur part du pied de la tour avec la gemme et s'éloigne au bout de son chemin. */
+  private animerVol(chemin: number, element: Element, delai: number): void {
+    const depart = point(chemin, RAYON_GEMME);
+    const arrivee = point(chemin, RAYON_GEMME + (SIEGE.etapes + 1) * PAS);
+    const voleur = this.add.container(depart.x, depart.y).setAlpha(0);
+    const corps = this.add.circle(0, 0, 26, COULEURS.fonceur).setStrokeStyle(4, COULEURS.trait);
+    const gemme = this.add.graphics();
+    dessinerEtat(gemme, element, 0, -34, 14);
+    voleur.add([corps, gemme]);
+    this.tweens.chain({
+      targets: voleur,
+      delay: delai,
+      tweens: [
+        { alpha: 1, duration: 150 },
+        { x: arrivee.x, y: arrivee.y, duration: DUREE_VOL - 300, ease: 'Quad.easeIn' },
+        { alpha: 0, duration: 150 },
+      ],
+      onComplete: () => voleur.destroy(),
+    });
   }
 
-  /** Une ligne par chemin : direction, distance, gemme, silhouettes du groupe ; appui = défendre. */
+  /** L'événement ignoré s'efface au pied de la tour. */
+  private animerDissipation(chemin: number): void {
+    const pied = point(chemin, RAYON_GEMME + PAS * 0.6);
+    const fantome = this.jeton(pied, { distance: 0, ennemis: [], nature: 'evenement' });
+    this.tweens.add({
+      targets: fantome,
+      alpha: 0,
+      scale: 1.6,
+      delay: 300,
+      duration: 900,
+      onComplete: () => fantome.destroy(),
+    });
+  }
+
+  /**
+   * Groupe sur son chemin : nombre d'ennemis (couronne pour une élite), « M » pour le marchand,
+   * « ? » pour un événement.
+   */
+  private jeton(p: { x: number; y: number }, groupe: Groupe): Phaser.GameObjects.Container {
+    const libelle =
+      groupe.nature === 'marchand'
+        ? 'M'
+        : groupe.nature === 'evenement'
+          ? '?'
+          : String(groupe.ennemis.length);
+    const fond = groupe.nature === 'elite' || !groupe.nature ? COULEURS.fonceur : COULEURS.bouton;
+    const texte = groupe.nature === 'marchand' || groupe.nature === 'evenement';
+    const jeton = this.add.container(p.x, p.y, [
+      this.add.circle(0, 0, 26, fond).setStrokeStyle(4, COULEURS.trait),
+      this.add
+        .text(0, 0, libelle, {
+          fontFamily: M.police,
+          fontSize: 28,
+          fontStyle: 'bold',
+          color: texte ? COULEURS.texte : COULEURS.texteClair,
+        })
+        .setOrigin(0.5),
+    ]);
+    if (groupe.nature === 'elite') {
+      const couronne = this.add.graphics();
+      dessinerCouronne(couronne, 0, -32, 30);
+      jeton.add(couronne);
+    }
+    return jeton;
+  }
+
+  /** Une ligne par chemin : ce qui s'y trouve, distance, gemme ; appui = défendre ou visiter. */
   private dessinerChoix(): void {
     const siege = this.run.siege;
     const hauteur = 86;
@@ -153,22 +225,58 @@ export class Siege extends Phaser.Scene {
         if (this.appui !== i) return;
         const run = defendre(this.run, i);
         ecrireRun(stockage(), run);
-        this.scene.start('Sandbox', { run });
+        const scene =
+          run.etape === 'marchand'
+            ? 'Marchand'
+            : run.etape === 'evenement'
+              ? 'Evenement'
+              : 'Sandbox';
+        this.scene.start(scene, { run });
       });
-      const gemme = siege.gemmes[i];
-      const etapes = `${groupe.distance} étape${groupe.distance > 1 ? 's' : ''}`;
       this.add
-        .text(
-          M.marge * 3,
-          y,
-          `Défendre ${VERS[i]} · à ${etapes}\nGemme : ${gemme ? NOMS[gemme] : '—'}`,
-          { fontFamily: M.police, fontSize: 24, color: COULEURS.texte },
-        )
+        .text(M.marge * 3, y, this.ligne(groupe, i), {
+          fontFamily: M.police,
+          fontSize: 24,
+          color: COULEURS.texte,
+        })
         .setOrigin(0, 0.5);
+      const champion = groupe.nature === 'elite' ? indexChampion(groupe.ennemis) : -1;
       groupe.ennemis.forEach(([type, element], k) => {
-        const ennemi: Ennemi = { id: 0, type, colonne: 0, rangee: 0, pv: 1, pvMax: 1, element };
+        const ennemi: Ennemi = {
+          id: 0,
+          type,
+          colonne: 0,
+          rangee: 0,
+          pv: 1,
+          pvMax: 1,
+          element,
+          ...(k === champion && { champion: true }),
+        };
         creerCorps(this, ennemi, 420 + k * 48, y).setScale(0.38);
       });
     });
+  }
+
+  /** Texte d'une ligne : 2 lignes courtes, l'or montré avant la visite du marchand (GDD §7). */
+  private ligne(groupe: Groupe, i: number): string {
+    const etapes = `à ${groupe.distance} étape${groupe.distance > 1 ? 's' : ''}`;
+    const gemme = NOMS[this.run.siege.gemmes[i] ?? 'flamme'];
+    switch (groupe.nature) {
+      case 'elite':
+        return `Élite ${A[i]} · ${etapes}\nGemme : ${gemme} · en vole ${SPECIAUX.volsElite}`;
+      case 'marchand': {
+        const prix = Math.min(SPECIAUX.prixMaillon, SPECIAUX.prixSoin);
+        if (this.run.or < prix)
+          return `Marchand ${A[i]} · ${etapes} · Or ${this.run.or}\n⚠ Trop peu d'or : il volerait ta gemme`;
+        const etal = (groupe.etal ?? []).map(nomMaillon).join(', ');
+        return `Marchand ${A[i]} · ${etapes} · Or ${this.run.or}\n${etal} (${SPECIAUX.prixMaillon} or) · Soin ${SPECIAUX.prixSoin}`;
+      }
+      case 'evenement': {
+        const texte = TEXTES_EVENEMENTS[groupe.evenement ?? 'source'];
+        return `Événement ${A[i]} · ${etapes}\n${texte.titre} : ${texte.resume}`;
+      }
+      default:
+        return `Défendre ${VERS[i]} · ${etapes}\nGemme : ${gemme}`;
+    }
   }
 }

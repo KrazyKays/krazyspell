@@ -1,7 +1,7 @@
 // Siège de la tour (GDD §7) : 4 chemins vers les gemmes ; ce qui arrive à la tour vole une gemme
 // pour le boss. Pur : état → nouvel état ; le hasard est passé par l'appelant.
-import { RUN, SIEGE } from '../config';
-import type { Combat, Element, TypeEnnemi } from './combat';
+import { RUN, SIEGE, SPECIAUX } from '../config';
+import type { Combat, Element, Maillon, TypeEnnemi } from './combat';
 import { type Hasard, tirer } from './hasard';
 
 export const ELEMENTS: readonly Element[] = ['flamme', 'givre', 'seve', 'foudre'];
@@ -9,10 +9,23 @@ export const ELEMENTS: readonly Element[] = ['flamme', 'givre', 'seve', 'foudre'
 /** Un ennemi du groupe : son rôle, et son élément pour un Élémentaire. */
 export type Composant = readonly [TypeEnnemi, Element?];
 
+/** Groupe spécial (GDD §7) ; absent = monstres ordinaires. */
+export type Nature = 'elite' | 'marchand' | 'evenement';
+export type NomEvenement = 'source' | 'autel' | 'eboulement';
+const NATURES: readonly Nature[] = ['elite', 'marchand', 'evenement'];
+const EVENEMENTS: readonly NomEvenement[] = ['source', 'autel', 'eboulement'];
+
 export interface Groupe {
   /** Étapes avant la tour (1 = arrive à la prochaine avancée). */
   distance: number;
+  /** Vide pour un marchand ou un événement. */
   ennemis: Composant[];
+  nature?: Nature;
+  /** Ce que vend le marchand, tiré à son apparition pour être montré sur la carte. */
+  etal?: Maillon[];
+  evenement?: NomEvenement;
+  /** Le soin du marchand a déjà été acheté pendant sa visite. */
+  soigne?: boolean;
 }
 
 export interface Siege {
@@ -24,6 +37,8 @@ export interface Siege {
   butin: Element[];
   /** Ce qui s'est passé pendant le dernier combat, pour l'annoncer au retour au siège. */
   vols: { chemin: number; element: Element }[];
+  /** Chemins dont l'événement a atteint la tour et s'est dissipé (absent avant la 3c). */
+  dissipes?: number[];
   avancee: number;
 }
 
@@ -41,6 +56,38 @@ export function tirerGroupe(h: Hasard, numero: number, distance: number = SIEGE.
     ennemis.push(type === 'elementaire' ? [type, gemme(h)] : [type]);
   }
   return { distance, ennemis };
+}
+
+/** Le plus fort du groupe (coût le plus élevé, le premier en cas d'égalité) : le champion d'une élite. */
+export function indexChampion(ennemis: readonly Composant[]): number {
+  const couts = ennemis.map(([type]) => RUN.couts[type]);
+  return couts.indexOf(Math.max(...couts));
+}
+
+/** N éléments distincts de `liste`, au hasard. */
+export function piocher<T>(h: Hasard, liste: readonly T[], n: number): T[] {
+  const reserve = [...liste];
+  return Array.from({ length: Math.min(n, reserve.length) }, () =>
+    reserve.splice(tirer(h, reserve.length), 1),
+  ).flat();
+}
+
+/**
+ * Groupe qui réapparaît au bout d'un chemin : spécial 1 fois sur N, d'une nature absente des
+ * `autres` chemins (jamais deux du même type à la fois).
+ */
+function remplacant(h: Hasard, numero: number, autres: readonly Groupe[]): Groupe {
+  if (tirer(h, SPECIAUX.uneChanceSur) !== 0) return tirerGroupe(h, numero);
+  const libres = NATURES.filter((n) => !autres.some((g) => g.nature === n));
+  const nature = libres[tirer(h, libres.length)];
+  if (nature === 'elite') return { ...tirerGroupe(h, numero), nature };
+  if (nature === 'marchand')
+    return { distance: SIEGE.etapes, ennemis: [], nature, etal: piocher(h, RUN.recompenses, 3) };
+  if (nature === 'evenement') {
+    const evenement = EVENEMENTS[tirer(h, EVENEMENTS.length)] ?? 'source';
+    return { distance: SIEGE.etapes, ennemis: [], nature, evenement };
+  }
+  return tirerGroupe(h, numero);
 }
 
 function gemme(h: Hasard): Element {
@@ -71,9 +118,10 @@ export function toursAvantAvancee(combat: Combat): number {
 }
 
 /**
- * Après une victoire sur le chemin `defendu` : il reçoit un groupe neuf, les autres avancent de
- * `etapes` ; un groupe qui atteint la tour vole sa gemme (remplacée au hasard) et laisse la place
- * à un groupe neuf. `numero` = défense à venir, pour la force des nouveaux groupes.
+ * Après la défense du chemin `defendu` (combat ou visite) : il reçoit un groupe neuf, les autres
+ * avancent de `etapes`. Ce qui atteint la tour vole sa gemme (2 pour une élite, remplacée au hasard
+ * à chaque fois) ; un événement se dissipe sans voler. `numero` = défense à venir, pour la force des
+ * nouveaux groupes.
  */
 export function avancer(
   siege: Siege,
@@ -82,18 +130,55 @@ export function avancer(
   etapes: number,
   numero: number,
 ): Siege {
-  const gemmes = [...siege.gemmes];
-  const butin = [...siege.butin];
-  const vols: Siege['vols'] = [];
-  const chemins = siege.chemins.map((groupe, chemin) => {
-    if (chemin === defendu) return tirerGroupe(h, numero);
-    const distance = groupe.distance - etapes;
-    if (distance > 0) return { ...groupe, distance };
-    const element = gemmes[chemin] ?? 'flamme';
-    butin.push(element);
-    vols.push({ chemin, element });
-    gemmes[chemin] = gemme(h);
-    return tirerGroupe(h, numero);
+  let suite: Siege = {
+    ...siege,
+    chemins: [...siege.chemins],
+    vols: [],
+    dissipes: [],
+    avancee: etapes,
+  };
+  siege.chemins.forEach((groupe, chemin) => {
+    const autres = () => suite.chemins.filter((_, i) => i !== chemin);
+    if (chemin !== defendu) {
+      const distance = groupe.distance - etapes;
+      if (distance > 0) {
+        suite.chemins[chemin] = { ...groupe, distance };
+        return;
+      }
+      if (groupe.nature === 'evenement') suite.dissipes?.push(chemin);
+      const vols =
+        groupe.nature === 'elite' ? SPECIAUX.volsElite : groupe.nature === 'evenement' ? 0 : 1;
+      for (let v = 0; v < vols; v++) suite = volerGemme(suite, h, chemin);
+    }
+    suite.chemins[chemin] = remplacant(h, numero, autres());
   });
-  return { chemins, gemmes, butin, vols, avancee: etapes };
+  return suite;
+}
+
+/** Le groupe du chemin emporte sa gemme pour le boss ; une nouvelle pousse à sa place. */
+export function volerGemme(siege: Siege, h: Hasard, chemin: number): Siege {
+  const element = siege.gemmes[chemin] ?? 'flamme';
+  const gemmes = [...siege.gemmes];
+  gemmes[chemin] = gemme(h);
+  return {
+    ...siege,
+    gemmes,
+    butin: [...siege.butin, element],
+    vols: [...siege.vols, { chemin, element }],
+  };
+}
+
+/** Éboulement : le groupe menaçant le plus proche de la tour (hors `exclu`) recule d'une étape. */
+export function eboulement(siege: Siege, exclu: number): Siege {
+  const menaces = siege.chemins
+    .map((g, i) => ({ g, i }))
+    .filter(({ g, i }) => i !== exclu && g.nature !== 'evenement');
+  const proche = menaces.reduce<(typeof menaces)[number] | undefined>(
+    (best, m) => (!best || m.g.distance < best.g.distance ? m : best),
+    undefined,
+  );
+  if (!proche) return siege;
+  const chemins = [...siege.chemins];
+  chemins[proche.i] = { ...proche.g, distance: Math.min(SIEGE.etapes, proche.g.distance + 1) };
+  return { ...siege, chemins };
 }

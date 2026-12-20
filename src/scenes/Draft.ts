@@ -8,20 +8,23 @@ import { creerBouton, descriptionMaillon, nomMaillon } from './ui';
 /** Après une victoire (GDD §7) : un maillon à choisir parmi 3, puis le grimoire à réécrire. */
 export class Draft extends Phaser.Scene {
   run!: Run;
+  /** Titre fourni par l'appelant (autel) ; sinon, la défense réussie. */
+  titre?: string;
 
   constructor() {
     super('Draft');
   }
 
-  init(data: { run: Run }): void {
+  init(data: { run: Run; titre?: string }): void {
     this.run = data.run;
+    this.titre = data.titre;
   }
 
   create(): void {
     const x = LARGEUR_JEU / 2;
     const style = { fontFamily: M.police, color: COULEURS.texte, align: 'center' };
     this.add
-      .text(x, 150, `Défense ${this.run.numero + 1}/${RUN.combats} réussie !`, {
+      .text(x, 150, this.titre ?? `Défense ${this.run.numero + 1}/${RUN.combats} réussie !`, {
         ...style,
         fontSize: 52,
       })
@@ -30,7 +33,11 @@ export class Draft extends Phaser.Scene {
       .text(
         x,
         240,
-        `PV ${this.run.pvMage}/${COMBAT.pvMage}\nChoisis un maillon pour ton inventaire`,
+        `PV ${this.run.pvMage}/${COMBAT.pvMage} · Or ${this.run.or}\n${
+          (this.run.choix ?? 1) > 1
+            ? `Choisis ${this.run.choix} maillons pour ton inventaire`
+            : 'Choisis un maillon pour ton inventaire'
+        }`,
         {
           ...style,
           fontSize: 32,
@@ -48,7 +55,9 @@ export class Draft extends Phaser.Scene {
         () => {
           const run = choisirRecompense(this.run, i);
           ecrireRun(stockage(), run);
-          this.scene.start('Atelier', { run, grimoire: run.grimoire });
+          // Après une élite, un 2e choix parmi ce qui reste.
+          if (run.etape === 'draft') this.scene.restart({ run, titre: this.titre });
+          else this.scene.start('Atelier', { run, grimoire: run.grimoire });
         },
         32,
       );

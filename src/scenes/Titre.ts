@@ -10,6 +10,8 @@ import { creerBouton } from './ui';
 export function reprendre(scene: Phaser.Scene, run: Run): void {
   if (run.etape === 'siege') scene.scene.start('Siege', { run });
   else if (run.etape === 'boss') scene.scene.start('Boss', { run });
+  else if (run.etape === 'marchand') scene.scene.start('Marchand', { run });
+  else if (run.etape === 'evenement') scene.scene.start('Evenement', { run });
   else if (run.etape === 'draft') scene.scene.start('Draft', { run });
   else if (run.etape === 'atelier') scene.scene.start('Atelier', { run, grimoire: run.grimoire });
   else scene.scene.start('Sandbox', { run });
