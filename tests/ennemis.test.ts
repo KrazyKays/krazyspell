@@ -87,7 +87,7 @@ describe('Tireur', () => {
   });
 
   it('un rocher ou un baril dans sa colonne arrête le tir, pas un autre ennemi', () => {
-    const rocher = creerCombat([[2, 0, 'tireur']], gabarit({ 4: '..R..' }));
+    const rocher = creerCombat([[2, 0, 'tireur']], gabarit({ 0: '.R.R.', 4: '..R..' }));
     expect(intentions(rocher)).toEqual(['attendre']);
     expect(finDuTour(rocher).combat.mage.pv).toBe(10);
     const allie = creerCombat([
@@ -97,12 +97,36 @@ describe('Tireur', () => {
     expect(intentions(allie)).toEqual(['tirer', 'avancer']);
   });
 
+  it('tir bloqué : il se décale vers la colonne de tir la plus proche, sans tirer ce tour-là', () => {
+    const combat = creerCombat([[2, 0, 'tireur']], gabarit({ 4: '.RR..' }));
+    expect(intentions(combat)).toEqual(['droite']);
+    const apres = finDuTour(combat).combat;
+    expect(apres.ennemis[0]).toMatchObject({ colonne: 3, rangee: 0 });
+    expect(apres.mage.pv).toBe(10);
+    expect(intentions(apres)).toEqual(['tirer']);
+  });
+
+  it('à égalité, il se décale vers le centre ; sinon il va jusqu’à la colonne libre', () => {
+    const centre = creerCombat([[1, 0, 'tireur']], gabarit({ 4: '.R...' }));
+    expect(intentions(centre)).toEqual(['droite']);
+    const loin = creerCombat([[0, 0, 'tireur']], gabarit({ 4: 'RRR..' }));
+    expect(intentions(loin)).toEqual(['droite']);
+  });
+
+  it('pris dans les ronces, il force et se blesse au lieu de se décaler', () => {
+    const combat = creerCombat([[2, 0, 'tireur']], gabarit({ 4: '.RR..' }));
+    combat.ennemis = combat.ennemis.map((e) => ({ ...e, ronces: 2 }));
+    expect(intentions(combat)).toEqual(['retenu']);
+  });
+
   it('la brume arrête le tir', () => {
     const combat = creerCombat([[2, 0, 'tireur']]);
     const brume: Combat = {
       ...combat,
       terrain: combat.terrain.map((ligne, r) =>
-        ligne.map((t, c) => (r === 3 && c === 2 ? { brume: 2 } : t)),
+        ligne.map((t, c) =>
+          r === 3 && c === 2 ? { brume: 2 } : r === 0 && c !== 2 ? { decor: 'rocher' as const } : t,
+        ),
       ),
     };
     expect(intentions(brume)).toEqual(['attendre']);
@@ -227,7 +251,7 @@ describe('charge et cul-de-sac', () => {
 });
 
 describe('contourner un Tireur', () => {
-  it('le Tireur ne bouge jamais : celui de derrière le contourne au lieu d’attendre', () => {
+  it('le Tireur qui tire reste en place : celui de derrière le contourne au lieu d’attendre', () => {
     const combat = creerCombat([
       [2, 1, 'tireur'],
       [2, 0, 'fonceur'],

@@ -46,6 +46,13 @@ export class Siege extends Phaser.Scene {
   run!: Run;
   /** Ligne sous l'appui en cours. */
   private appui: number | undefined;
+  /** Chemin touché sur la carte, sous l'appui en cours. */
+  private appuiCarte: number | undefined;
+  /** Chemin sélectionné sur la carte : le toucher à nouveau, ou sa ligne, confirme. */
+  private choisi: number | undefined;
+  private lignes: Phaser.GameObjects.Rectangle[] = [];
+  private surbrillance!: Phaser.GameObjects.Graphics;
+  private recit!: Phaser.GameObjects.Text;
 
   constructor() {
     super('Siege');
@@ -57,6 +64,9 @@ export class Siege extends Phaser.Scene {
 
   create(): void {
     this.appui = undefined;
+    this.appuiCarte = undefined;
+    this.choisi = undefined;
+    this.lignes = [];
     ecrireRun(stockage(), this.run);
     const siege = this.run.siege;
     const style = { fontFamily: M.police, color: COULEURS.texte, align: 'center' };
@@ -93,12 +103,65 @@ export class Siege extends Phaser.Scene {
       : siege.avancee > 0
         ? `La menace a avancé de ${siege.avancee} étape${siege.avancee > 1 ? 's' : ''}`
         : `La menace avance d'une étape tous les ${SIEGE.toursParEtape} tours de combat`;
-    this.add
+    this.recit = this.add
       .text(x, 230, texte, { ...style, fontSize: 22, wordWrap: { width: LARGEUR_JEU - 40 } })
       .setOrigin(0.5);
 
+    // Sous la carte : le chemin sélectionné est surligné.
+    this.surbrillance = this.add.graphics().setDepth(-1);
     this.dessinerCarte(g);
     this.dessinerChoix();
+    this.ecouterCarte();
+  }
+
+  /**
+   * Toucher la carte (un quart par chemin) sélectionne un chemin ; le toucher à nouveau confirme.
+   * En deux temps : un appui involontaire au milieu de l'écran ne lance pas de combat.
+   */
+  private ecouterCarte(): void {
+    const zone = this.add.zone(LARGEUR_JEU / 2, 555, LARGEUR_JEU, 590).setInteractive();
+    const chemin = (p: Phaser.Input.Pointer) => {
+      const dx = p.worldX - CENTRE.x;
+      const dy = p.worldY - CENTRE.y;
+      // Ordre de SENS : nord, est, sud, ouest.
+      if (Math.abs(dy) >= Math.abs(dx)) return dy < 0 ? 0 : 2;
+      return dx > 0 ? 1 : 3;
+    };
+    zone.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, (p: Phaser.Input.Pointer) => {
+      this.appuiCarte = chemin(p);
+    });
+    zone.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, (p: Phaser.Input.Pointer) => {
+      const i = chemin(p);
+      if (this.appuiCarte !== i) return;
+      this.appuiCarte = undefined;
+      if (this.choisi === i) this.partir(i);
+      else this.choisir(i);
+    });
+  }
+
+  private choisir(i: number): void {
+    this.choisi = i;
+    const bout = point(i, RAYON_GEMME + (SIEGE.etapes + 0.6) * PAS);
+    this.surbrillance
+      .clear()
+      .lineStyle(44, COULEURS.boutonChoisi)
+      .lineBetween(CENTRE.x, CENTRE.y, bout.x, bout.y);
+    // Pas la couleur seule : la ligne choisie a aussi un contour épais.
+    this.lignes.forEach((ligne, k) =>
+      ligne
+        .setFillStyle(k === i ? COULEURS.boutonChoisi : COULEURS.bouton)
+        .setStrokeStyle(k === i ? 8 : 4, COULEURS.trait),
+    );
+    this.recit.setText(`Touche encore ce chemin, ou sa ligne, pour y aller`);
+  }
+
+  /** Défendre le chemin, ou rendre visite à ce qui s'y trouve. */
+  private partir(i: number): void {
+    const run = defendre(this.run, i);
+    ecrireRun(stockage(), run);
+    const scene =
+      run.etape === 'marchand' ? 'Marchand' : run.etape === 'evenement' ? 'Evenement' : 'Sandbox';
+    this.scene.start(scene, { run });
   }
 
   private dessinerCarte(g: Phaser.GameObjects.Graphics): void {
@@ -222,17 +285,9 @@ export class Siege extends Phaser.Scene {
       // écran (« Nouveau run » est à la même hauteur) ne doit pas choisir un chemin.
       fond.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => (this.appui = i));
       fond.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => {
-        if (this.appui !== i) return;
-        const run = defendre(this.run, i);
-        ecrireRun(stockage(), run);
-        const scene =
-          run.etape === 'marchand'
-            ? 'Marchand'
-            : run.etape === 'evenement'
-              ? 'Evenement'
-              : 'Sandbox';
-        this.scene.start(scene, { run });
+        if (this.appui === i) this.partir(i);
       });
+      this.lignes.push(fond);
       this.add
         .text(M.marge * 3, y, this.ligne(groupe, i), {
           fontFamily: M.police,

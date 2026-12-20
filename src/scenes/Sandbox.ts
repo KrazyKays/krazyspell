@@ -305,12 +305,12 @@ export class Sandbox extends Phaser.Scene {
     let projectile: Phaser.GameObjects.Arc | undefined;
     let element: Element | undefined;
     let ici: Case | undefined;
+    // Le Trait touche chaque case de sa colonne : animation accélérée, sans annoncer chaque élément.
+    const trait = lancement?.sort[0]?.type === 'trait';
     if (lancement) {
-      const [forme] = lancement.sort;
       element = lancement.sort.find((m) => m.type === 'element')?.element;
       ici = lancement.arrivee;
       const arrivee = position(ici);
-      const trait = forme?.type === 'trait';
       // Le Trait part du bas de sa colonne, l'Impact est lancé en cloche depuis le mage.
       const depart = trait
         ? { x: arrivee.x, y: M.hautGrille + RANGEES * TAILLE_CASE + 20 }
@@ -334,14 +334,14 @@ export class Sandbox extends Phaser.Scene {
           const de = ici && position(ici);
           const vers = position(ev.lieu);
           if (de && (de.x !== vers.x || de.y !== vers.y)) {
-            etape(ANIMATION.trajet, (d) => {
+            etape(trait ? ANIMATION.caseTrait : ANIMATION.trajet, (d) => {
               p.setAlpha(1);
               deplacerProjectile(this, p, de, vers, ev.element, d, false);
             });
           }
           ici = ev.lieu;
           // Changement d'élément en cours de sort : anneau et nom du nouvel élément.
-          if (element && element !== ev.element) {
+          if (!trait && element && element !== ev.element) {
             const nouveau = ev.element;
             etape(ANIMATION.changement, (d) => {
               p.setFillStyle(COULEURS[nouveau]);
@@ -356,7 +356,7 @@ export class Sandbox extends Phaser.Scene {
           }
           element = ev.element;
           const touche = ev.element;
-          etape(ANIMATION.impact, (d) => {
+          etape(trait ? ANIMATION.caseTrait : ANIMATION.impact, (d) => {
             p.setFillStyle(COULEURS[touche]).setAlpha(1);
             eclater(this.emetteurs, touche, vers);
             // Une fois l'élément libéré, il s'efface pour laisser lire les PV de la cible.

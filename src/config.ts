@@ -68,6 +68,8 @@ export const ANIMATION = {
   /** Déplacement du point d'effet entre deux cases (après Repousser). */
   trajet: 350,
   impact: 350,
+  /** Trajet et impact sur chaque case traversée par un Trait. */
+  caseTrait: 110,
   /** En plus de l'impact quand l'élément du sort change en cours de chaîne. */
   changement: 400,
   degats: 200,
@@ -110,6 +112,8 @@ export const COMBAT = {
   manaMax: 10,
   /** Coût de chaque maillon ; un sort coûte la somme. */
   coutMaillon: 1,
+  /** Le Trait traverse toute la colonne : il coûte plus qu'une autre forme. */
+  coutTrait: 2,
   /** Chaque maillon au-delà du premier ajoute ce bonus au multiplicateur de puissance. */
   bonusParMaillon: 0.5,
   degatsElement: 2,

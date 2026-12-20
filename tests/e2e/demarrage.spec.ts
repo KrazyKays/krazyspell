@@ -171,6 +171,8 @@ test('Sève ajoutée dans l’éditeur : l’état est posé, puis Flamme achèv
   await toucher(page, 219, 1170); // sort 2 : Trait → Sève
   await toucher(page, 232, 700); // colonne 1 : le Fonceur en (1, 0)
   expect((await lireCombat(page)).ennemis[0]).toMatchObject({ id: 1, etat: { element: 'seve' } });
+  await page.waitForTimeout(700);
+  await page.screenshot({ path: `test-results/captures/${testInfo.project.name}-trait.png` });
   await attendreAnimation(page);
   await toucher(page, 642, 1170); // Fin du tour : il fonce en (1, 2)
   await attendreAnimation(page);
@@ -291,7 +293,14 @@ test('un run : siège, combat sauvegardé et repris, victoire, draft, atelier, s
   await attendreScene(page, 'Atelier');
   await toucher(page, 610, 60); // Au siège
   await attendreScene(page, 'Siege');
-  await toucher(page, 360, 900); // Défendre le nord
+  // Sur la carte : 1er appui = sélection (rien ne se lance), 2e appui = défendre.
+  await toucher(page, 360, 360); // chemin du nord
+  await page.waitForTimeout(200);
+  expect(await page.evaluate(() => (window as Fenetre).jeu?.scene.isActive('Siege'))).toBe(true);
+  await page.screenshot({
+    path: `test-results/captures/${testInfo.project.name}-siege-choix.png`,
+  });
+  await toucher(page, 360, 360);
   await attendreSandbox(page);
   const run = await page.evaluate(() => (window as Fenetre).jeu?.scene.getScene('Sandbox').run);
   expect(run).toMatchObject({ numero: 1, etape: 'combat', chemin: 0 });
