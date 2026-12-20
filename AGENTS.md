@@ -98,7 +98,7 @@ Il n'a pas de console sur téléphone : le jeu doit lui donner les infos lui-mê
 | `/prototype` | Trancher une question de design avant de l'intégrer | demande ou auto |
 | `tdd` | Toute logique non triviale de `src/systems/` | auto |
 | `diagnostic` | Bug signalé, rapport `?debug=1`, lenteur | auto |
-| `/livrer` | Mettre en ligne (vérifs → merge → Pages → rapport) | demande seulement |
+| `/livrer` | Mettre en ligne (vérifs → merge → Pages → rapport) | auto à la fin de chaque développement, ou demande |
 | `/passation` | Repartir dans une nouvelle session | demande seulement |
 | `rules/phaser.md`, `rules/simplicite.md` | Code Phaser / tout code | toujours |
 - Personas de `/conseil` dans `.claude/agents/` : `game-designer`, `ux-mobile`, `tech-lead`, `directeur-artistique`, `joueur-critique` (consultatifs, lecture seule). Un persona demandé qui n'existe pas est créé sur le même modèle. Comptes rendus : `docs/conseils/`.
@@ -106,7 +106,7 @@ Il n'a pas de console sur téléphone : le jeu doit lui donner les infos lui-mê
 - Skill tiers : copie adaptée et figée dans le dépôt, lue en entier avant intégration, licence compatible, provenance dans `.claude/CREDITS.md`. Pas de plugin avec hooks ou scripts non lus.
 
 ## 10. Workflow Git
-- Branche de travail → PR vers `main` → merge = déploiement automatique. Quand l'utilisateur tape `/livrer`, le skill `.claude/skills/livrer/` fait tout ce trajet (vérifs, PR, merge, suivi du déploiement, contrôle en ligne, rapport). Sans `/livrer` ni demande explicite, ne jamais merger.
+- Branche de travail → PR vers `main` → merge = déploiement automatique. Le skill `.claude/skills/livrer/` fait tout ce trajet (vérifs, PR, merge, suivi du déploiement, contrôle en ligne, rapport). **Livraison automatique** (décidée par le propriétaire le 2026-12-20) : à la fin de chaque développement qu'il a demandé, l'agent lance `/livrer` lui-même, sans attendre. Le skill s'arrête sans merger si une vérification échoue (lint, tests, build, e2e, revue de code, captures, déploiement) et l'agent explique ce qui bloque. Hors de ce cas (travail exploratoire, question, prototype jetable), ne pas merger sans demande explicite.
 - Commits courts, impératifs, en français (`Ajoute le système de sorts`).
 - Décision d'architecture ou de design non triviale → une ligne datée dans `docs/DECISIONS.md`.
 - Vérifier le jeu en vrai (Playwright / capture d'écran) avant d'annoncer une feature terminée ; signaler honnêtement ce qui n'a pas été testé.
