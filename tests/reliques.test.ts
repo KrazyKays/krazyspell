@@ -85,6 +85,13 @@ describe('reliques', () => {
     expect(long.ennemis[0]?.pv).toBe(25);
   });
 
+  it('Concision : un élément amplifié ne gagne qu’un dégât', () => {
+    const c = combat(['concision']);
+    const amplifier: Maillon = { type: 'amplifier' };
+    // ×1,5 : 3 dégâts, doublés (6), +1.
+    expect(lancerSort(c, [IMPACT, FLAMME, amplifier], ICI).combat.ennemis[0]?.pv).toBe(23);
+  });
+
   it('Catalyseur : les réactions font +2 dégâts', () => {
     const c = combat(['catalyseur']);
     // Flamme 4 puis Givre 4 (×2), Choc thermique 4 + 2.

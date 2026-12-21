@@ -102,6 +102,7 @@ export interface Piege {
   /** Dégâts d'élément figés au lancement, d'un élément simple et d'un élément+. */
   degats: number;
   degatsPlus?: number;
+  concis?: number;
 }
 
 export type Evenement =
@@ -618,7 +619,7 @@ export function lancerSort(combat: Combat, sort: Sort, cible: Case): ResultatSor
     possede(etat, 'concision') && sort.length <= RELIQUES.concision.maillons
       ? RELIQUES.concision.degats
       : 0;
-  const degats = (base: number) => Math.floor(base * force) + concis;
+  const degats = (base: number) => Math.floor(base * force);
 
   const [forme, ...suite] = sort;
   const departs = forme?.type === 'trait' ? colonneDuTrait(etat, cible.colonne) : [{ ...cible }];
@@ -631,6 +632,7 @@ export function lancerSort(combat: Combat, sort: Sort, cible: Case): ResultatSor
     ev,
     degats: degats(COMBAT.degatsElement),
     degatsPlus: degats(COMBAT.degatsElement + AMELIORATION.degatsElement),
+    concis,
   };
 
   for (const depart of departs) {
@@ -653,6 +655,8 @@ interface Lancer {
   ev: Evenement[];
   degats: number;
   degatsPlus: number;
+  /** Bonus de Concision, ajouté une fois par élément, après Amplifier. */
+  concis: number;
 }
 
 /** Applique la chaîne depuis le point ; Éclat la recopie sur chaque voisine, Rebond déplace le point. */
@@ -673,7 +677,7 @@ function derouler(etat: Combat, chaine: Sort, depart: Case, lancer: Lancer): voi
       const cases = large ? [point, ...voisinesLibres(etat, point, lancer.touches)] : [point];
       for (const c of cases) {
         const coup = maillon.plus ? lancer.degatsPlus : lancer.degats;
-        frapper(etat, c, maillon.element, coup * fois, ev, applications ? 2 : 1);
+        frapper(etat, c, maillon.element, coup * fois + lancer.concis, ev, applications ? 2 : 1);
       }
     } else if (maillon.type === 'repousser') {
       const d = DECALAGES[maillon.direction];
@@ -724,8 +728,8 @@ function derouler(etat: Combat, chaine: Sort, depart: Case, lancer: Lancer): voi
       }
     } else if (maillon.type === 'piege') {
       const pieges = (etat.pieges ??= []);
-      const { degats, degatsPlus } = lancer;
-      pieges.push({ lieu: lieu(point), chaine: chaine.slice(i + 1), degats, degatsPlus });
+      const { degats, degatsPlus, concis } = lancer;
+      pieges.push({ lieu: lieu(point), chaine: chaine.slice(i + 1), degats, degatsPlus, concis });
       const max = possede(etat, 'chaussetrappe') ? RELIQUES.chaussetrappe.pieges : COMBAT.piegesMax;
       if (pieges.length > max) pieges.shift();
       return;
@@ -765,6 +769,7 @@ function declencher(combat: Combat, ennemi: Ennemi, ev: Evenement[], quittees: C
       ev,
       degats: piege.degats,
       degatsPlus: piege.degatsPlus ?? piege.degats,
+      concis: piege.concis ?? 0,
     });
   }
 }

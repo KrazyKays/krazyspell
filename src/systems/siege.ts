@@ -77,15 +77,23 @@ export function piocher<T>(h: Hasard, liste: readonly T[], n: number): T[] {
  * Groupe qui réapparaît au bout d'un chemin : spécial 1 fois sur N, d'une nature absente des
  * `autres` chemins (jamais deux du même type à la fois).
  */
-function remplacant(h: Hasard, numero: number, autres: readonly Groupe[]): Groupe {
+/** Tire l'étal d'un marchand qui apparaît ; le run le tire selon ce que le joueur possède. */
+export type TirerEtal = (h: Hasard) => Recompense[];
+const etalParDefaut: TirerEtal = (h) =>
+  tirerRecompenses(h, reserve(RUN.recompenses, []), SPECIAUX.tailleEtal);
+
+function remplacant(
+  h: Hasard,
+  numero: number,
+  autres: readonly Groupe[],
+  tirerEtal: TirerEtal,
+): Groupe {
   if (tirer(h, SPECIAUX.uneChanceSur) !== 0) return tirerGroupe(h, numero);
   const libres = NATURES.filter((n) => !autres.some((g) => g.nature === n));
   const nature = libres[tirer(h, libres.length)];
   if (nature === 'elite') return { ...tirerGroupe(h, numero), nature };
   if (nature === 'marchand') {
-    // Tiré sans connaître l'inventaire : une offre devenue inutile est grisée chez le marchand.
-    const etal = tirerRecompenses(h, reserve(RUN.recompenses, []), SPECIAUX.tailleEtal);
-    return { distance: SIEGE.etapes, ennemis: [], nature, etal };
+    return { distance: SIEGE.etapes, ennemis: [], nature, etal: tirerEtal(h) };
   }
   if (nature === 'evenement') {
     const evenement = EVENEMENTS[tirer(h, EVENEMENTS.length)] ?? 'source';
@@ -133,6 +141,7 @@ export function avancer(
   defendu: number,
   etapes: number,
   numero: number,
+  tirerEtal: TirerEtal = etalParDefaut,
 ): Siege {
   let suite: Siege = {
     ...siege,
@@ -154,7 +163,7 @@ export function avancer(
         groupe.nature === 'elite' ? SPECIAUX.volsElite : groupe.nature === 'evenement' ? 0 : 1;
       for (let v = 0; v < vols; v++) suite = volerGemme(suite, h, chemin);
     }
-    suite.chemins[chemin] = remplacant(h, numero, autres());
+    suite.chemins[chemin] = remplacant(h, numero, autres(), tirerEtal);
   });
   return suite;
 }

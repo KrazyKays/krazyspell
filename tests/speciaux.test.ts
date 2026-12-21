@@ -13,6 +13,7 @@ import {
   quitterMarchand,
   resoudreEvenement,
 } from '../src/systems/run';
+import { applicable } from '../src/systems/recompenses';
 import { ecrireRun, lireRun } from '../src/systems/sauvegarde';
 import { type Groupe, type Siege, avancer, creerSiege } from '../src/systems/siege';
 
@@ -307,5 +308,21 @@ describe('améliorations et reliques en run', () => {
       expect(reliques.length).toBeLessThanOrEqual(1);
       expect(reliques).not.toContainEqual({ type: 'relique', relique: 'echo' });
     }
+  });
+
+  it('l’étal d’un nouveau marchand suit ce que le joueur possède', () => {
+    const possede: Partial<Run> = { inventaire: [{ type: 'impact' }], reliques: ['echo'] };
+    const proche = { ...FONCEUR, distance: 1 };
+    let marchands = 0;
+    for (let graine = 1; graine < 200; graine++) {
+      const avant = defendre(run([MARCHAND, proche, proche, proche], possede), 0);
+      const apres = quitterMarchand({ ...avant, hasard: graine, achete: true });
+      for (const groupe of apres.siege.chemins.slice(1)) {
+        if (groupe.nature !== 'marchand') continue;
+        marchands++;
+        for (const offre of groupe.etal ?? []) expect(applicable(apres, offre)).toBe(true);
+      }
+    }
+    expect(marchands).toBeGreaterThan(10);
   });
 });

@@ -25,6 +25,7 @@ import {
   ELEMENTS,
   type Groupe,
   type Siege,
+  type TirerEtal,
   avanceeMenace,
   avancer,
   creerSiege,
@@ -100,7 +101,14 @@ function groupeEnCours(run: Run): Groupe | undefined {
 
 /** Fin d'une visite : un tour du siège passe, les autres chemins avancent (GDD §7). */
 function apresVisite(run: Run, h: Hasard, siege: Siege = run.siege): Run {
-  const avance = avancer(siege, h, run.chemin ?? 0, SPECIAUX.etapesVisite, run.numero + 1);
+  const avance = avancer(
+    siege,
+    h,
+    run.chemin ?? 0,
+    SPECIAUX.etapesVisite,
+    run.numero + 1,
+    tirerEtal(run),
+  );
   return { ...run, hasard: h.etat, siege: avance, chemin: undefined, achete: undefined };
 }
 
@@ -291,7 +299,14 @@ export function finirCombat(run: Run): Run {
   const elite = groupe?.nature === 'elite';
   const force = (groupe?.ennemis ?? []).reduce((t, [type]) => t + RUN.couts[type], 0);
   const or = run.or + (SPECIAUX.orBase + force) * (elite ? 2 : 1);
-  const siege = avancer(run.siege, h, run.chemin ?? 0, avanceeMenace(combat), run.numero + 1);
+  const siege = avancer(
+    run.siege,
+    h,
+    run.chemin ?? 0,
+    avanceeMenace(combat),
+    run.numero + 1,
+    tirerEtal(run),
+  );
   const draft = tirage(run, h);
   return {
     ...base,
@@ -303,6 +318,12 @@ export function finirCombat(run: Run): Run {
     etape: 'draft',
   };
 }
+
+/** Étal d'un marchand qui apparaît : tiré comme un draft, selon ce que le joueur possède à ce moment. */
+const tirerEtal =
+  (run: Run): TirerEtal =>
+  (h) =>
+    tirerRecompenses(h, reserve(run.inventaire, run.reliques ?? []), SPECIAUX.tailleEtal);
 
 /** Draft (victoire, élite, autel) : 3 récompenses selon ce que le joueur possède. */
 function tirage(run: Run, h: Hasard): Recompense[] {

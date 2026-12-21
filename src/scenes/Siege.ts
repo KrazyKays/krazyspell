@@ -8,7 +8,7 @@ import { creerCorps, dessinerCouronne } from './ennemis';
 import { stockage } from './stockage';
 import { dessinerEtat } from './terrain';
 import { TEXTES_EVENEMENTS, nomRecompense } from './ui';
-import { prix } from '../systems/recompenses';
+import { applicable, prix } from '../systems/recompenses';
 
 const VERS = ['le nord', "l'est", 'le sud', "l'ouest"] as const;
 const A = ['au nord', "à l'est", 'au sud', "à l'ouest"] as const;
@@ -322,7 +322,9 @@ export class Siege extends Phaser.Scene {
         return `Élite ${A[i]} · ${etapes}\nGemme : ${gemme} · en vole ${SPECIAUX.volsElite}`;
       case 'marchand': {
         const offres = groupe.etal ?? [];
-        const moinsCher = Math.min(SPECIAUX.prixSoin, ...offres.map(prix));
+        // Seules les offres utiles comptent : une relique possédée ne sauve pas la gemme.
+        const utiles = offres.filter((o) => applicable(this.run, o));
+        const moinsCher = Math.min(SPECIAUX.prixSoin, ...utiles.map(prix));
         if (this.run.or < moinsCher)
           return `Marchand ${A[i]} · ${etapes} · Or ${this.run.or}\n⚠ Trop peu d'or : il volerait ta gemme`;
         const etal = offres.map((o) => `${nomRecompense(o)} ${prix(o)}`).join(', ');
