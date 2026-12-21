@@ -26,3 +26,12 @@ Pendant le `/grilling` sur la grammaire des sorts. Membre : `game-designer`, à 
 
 ## Synthèse
 Avis retenu comme base des questions du tour 2 du grilling. Décision du propriétaire : voir `docs/DECISIONS.md`.
+
+## Réplique : Retarder placé avant les maillons différés
+Proposition du propriétaire : `Impact → Retarder → Flamme → Givre` (« à partir d'ici, c'est différé ») plutôt que Retarder sous le maillon qu'il vise.
+
+Avis du game designer :
+- D'accord : ça se lit de haut en bas, comme la chaîne.
+- `Impact → Givre → Retarder → Flamme` amorce la case tout de suite et la déclenche plus tard : un vrai plus.
+- Un seul Retarder par sort, rangé dans une catégorie « Délai » à part (coupure visuelle dans l'éditeur). Coût : 1 mana, hors multiplicateur.
+- Risque : l'amorçage expire (état de case, 2 tours) alors que le piège reste, et le combo rate sans explication. Il propose d'afficher les éléments en attente sur la case, de griser la partie différée dans l'aperçu, et de refuser un deuxième Retarder.
