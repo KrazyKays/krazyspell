@@ -13,6 +13,7 @@ import {
   quitterMarchand,
   resoudreEvenement,
 } from '../src/systems/run';
+import { applicable } from '../src/systems/recompenses';
 import { ecrireRun, lireRun } from '../src/systems/sauvegarde';
 import { type Groupe, type Siege, avancer, creerSiege } from '../src/systems/siege';
 
@@ -258,5 +259,70 @@ describe('sauvegarde', () => {
     delete ancien.or;
     ecrireRun(stockage, ancien as Run);
     expect(lireRun(stockage)?.or).toBe(0);
+  });
+});
+
+describe('améliorations et reliques en run', () => {
+  const MARCHAND_RELIQUE: Groupe = {
+    ...MARCHAND,
+    etal: [
+      { type: 'relique', relique: 'echo' },
+      { type: 'amelioration', maillon: { type: 'element', element: 'seve' } },
+      { type: 'amelioration', maillon: { type: 'element', element: 'flamme' } },
+    ],
+  };
+  const chez = (extra: Partial<Run>) =>
+    defendre(run([MARCHAND_RELIQUE, FONCEUR, FONCEUR, FONCEUR], { or: 200, ...extra }), 0);
+
+  it('une relique coûte 60 or et rejoint les reliques du run, une seule fois', () => {
+    const apres = acheter(chez({}), 0);
+    expect(apres).toMatchObject({ or: 200 - SPECIAUX.prixRelique, reliques: ['echo'] });
+    expect(acheter(chez({ reliques: ['echo'] }), 0).or).toBe(200);
+  });
+
+  it('une amélioration sans exemplaire à améliorer ne s’achète pas', () => {
+    expect(acheter(chez({}), 1).or).toBe(200);
+    const apres = acheter(chez({}), 2);
+    expect(apres.or).toBe(200 - SPECIAUX.prixAmelioration);
+    expect(apres.inventaire).toContainEqual({ type: 'element', element: 'flamme', plus: true });
+  });
+
+  it('le combat reçoit les reliques du run', () => {
+    const r = demarrerCombat(
+      defendre(run([FONCEUR, FONCEUR, FONCEUR, FONCEUR], { reliques: ['catalyseur'] }), 0),
+    );
+    expect(r.combat?.reliques).toEqual(['catalyseur']);
+  });
+
+  it('le draft ne propose jamais plus d’une relique ni une relique possédée', () => {
+    for (let graine = 1; graine < 40; graine++) {
+      const r = demarrerCombat(
+        defendre(
+          { ...run([FONCEUR, FONCEUR, FONCEUR, FONCEUR], { reliques: ['echo'] }), hasard: graine },
+          0,
+        ),
+      );
+      // Combat sans ennemi : victoire.
+      const draft = finirCombat({ ...r, combat: creerCombat([]) }).draft ?? [];
+      const reliques = draft.filter((d) => d.type === 'relique');
+      expect(reliques.length).toBeLessThanOrEqual(1);
+      expect(reliques).not.toContainEqual({ type: 'relique', relique: 'echo' });
+    }
+  });
+
+  it('l’étal d’un nouveau marchand suit ce que le joueur possède', () => {
+    const possede: Partial<Run> = { inventaire: [{ type: 'impact' }], reliques: ['echo'] };
+    const proche = { ...FONCEUR, distance: 1 };
+    let marchands = 0;
+    for (let graine = 1; graine < 200; graine++) {
+      const avant = defendre(run([MARCHAND, proche, proche, proche], possede), 0);
+      const apres = quitterMarchand({ ...avant, hasard: graine, achete: true });
+      for (const groupe of apres.siege.chemins.slice(1)) {
+        if (groupe.nature !== 'marchand') continue;
+        marchands++;
+        for (const offre of groupe.etal ?? []) expect(applicable(apres, offre)).toBe(true);
+      }
+    }
+    expect(marchands).toBeGreaterThan(10);
   });
 });

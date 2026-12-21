@@ -3,9 +3,9 @@ import { COMBAT, COULEURS, LARGEUR_JEU, MISE_EN_PAGE as M, RUN } from '../config
 import { type Run, choisirRecompense } from '../systems/run';
 import { ecrireRun } from '../systems/sauvegarde';
 import { stockage } from './stockage';
-import { creerBouton, descriptionMaillon, nomMaillon } from './ui';
+import { creerBouton, descriptionRecompense, nomRecompense } from './ui';
 
-/** Après une victoire (GDD §7) : un maillon à choisir parmi 3, puis le grimoire à réécrire. */
+/** Après une victoire (GDD §7) : une récompense à choisir parmi 3, puis le grimoire à réécrire. */
 export class Draft extends Phaser.Scene {
   run!: Run;
   /** Titre fourni par l'appelant (autel) ; sinon, la défense réussie. */
@@ -35,8 +35,8 @@ export class Draft extends Phaser.Scene {
         240,
         `PV ${this.run.pvMage}/${COMBAT.pvMage} · Or ${this.run.or}\n${
           (this.run.choix ?? 1) > 1
-            ? `Choisis ${this.run.choix} maillons pour ton inventaire`
-            : 'Choisis un maillon pour ton inventaire'
+            ? `Choisis ${this.run.choix} récompenses`
+            : 'Choisis une récompense'
         }`,
         {
           ...style,
@@ -44,14 +44,14 @@ export class Draft extends Phaser.Scene {
         },
       )
       .setOrigin(0.5);
-    (this.run.draft ?? []).forEach((maillon, i) => {
+    (this.run.draft ?? []).forEach((recompense, i) => {
       creerBouton(
         this,
         x,
         460 + i * 230,
         560,
         190,
-        `${nomMaillon(maillon)}\n${descriptionMaillon(maillon)}`,
+        `${nomRecompense(recompense)}\n${descriptionRecompense(recompense)}`,
         () => {
           const run = choisirRecompense(this.run, i);
           ecrireRun(stockage(), run);

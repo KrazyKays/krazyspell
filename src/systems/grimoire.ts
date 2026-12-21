@@ -10,16 +10,19 @@ export function estForme(m: Maillon | undefined): boolean {
   return m?.type === 'impact' || m?.type === 'trait';
 }
 
-/** Identité d'un exemplaire, sans son réglage : un Repousser reste le même exemplaire quelle que soit sa direction. */
-function cle(m: Maillon): string {
+/** Sorte d'un maillon, sans son réglage : un Repousser reste le même quelle que soit sa direction. */
+export function cle(m: Maillon): string {
   return m.type === 'element' ? `element:${m.element}` : m.type;
 }
 
+/** Identité d'un exemplaire : sa sorte, et s'il est amélioré. */
+const exemplaire = (m: Maillon) => cle(m) + (m.plus ? '+' : '');
+
 /** Exemplaires de l'inventaire qui ne sont dans aucun sort. */
 export function disponibles(inventaire: readonly Maillon[], grimoire: Grimoire): Maillon[] {
-  const pris = grimoire.flat().map(cle);
+  const pris = grimoire.flat().map(exemplaire);
   return inventaire.filter((m) => {
-    const i = pris.indexOf(cle(m));
+    const i = pris.indexOf(exemplaire(m));
     if (i === -1) return true;
     pris.splice(i, 1);
     return false;
@@ -38,7 +41,10 @@ export function ajouter(
   maillon: Maillon,
 ): Grimoire {
   const sort = grimoire[emplacement];
-  if (!sort || !disponibles(inventaire, grimoire).some((m) => cle(m) === cle(maillon))) {
+  if (
+    !sort ||
+    !disponibles(inventaire, grimoire).some((m) => exemplaire(m) === exemplaire(maillon))
+  ) {
     return grimoire;
   }
   if (!estForme(maillon)) return remplacer(grimoire, emplacement, [...sort, maillon]);
@@ -97,6 +103,6 @@ export function sortValide(sort: Sort): boolean {
 }
 
 /** Au moins un sort lançable en combat : avec une forme, et pas plus cher que le mana maximum. */
-export function jouable(grimoire: Grimoire): boolean {
-  return grimoire.some((s) => sortValide(s) && coutSort(s) <= COMBAT.manaMax);
+export function jouable(grimoire: Grimoire, manaMax: number = COMBAT.manaMax): boolean {
+  return grimoire.some((s) => sortValide(s) && coutSort(s) <= manaMax);
 }

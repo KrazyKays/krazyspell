@@ -3,7 +3,8 @@ import { COMBAT, COULEURS, LARGEUR_JEU, MISE_EN_PAGE as M, SPECIAUX } from '../c
 import { type Run, acheter, quitterMarchand } from '../systems/run';
 import { ecrireRun } from '../systems/sauvegarde';
 import { stockage } from './stockage';
-import { creerBouton, descriptionMaillon, nomMaillon } from './ui';
+import { applicable, prix } from '../systems/recompenses';
+import { creerBouton, descriptionRecompense, nomRecompense } from './ui';
 
 const NOMS_GEMMES = { flamme: 'Flamme', givre: 'Givre', seve: 'Sève', foudre: 'Foudre' } as const;
 
@@ -39,19 +40,20 @@ export class Marchand extends Phaser.Scene {
       const run = acheter(this.run, quoi);
       if (run !== this.run) this.scene.restart({ run });
     };
-    (groupe?.etal ?? []).forEach((maillon, i) => {
-      const abordable = this.run.or >= SPECIAUX.prixMaillon;
+    (groupe?.etal ?? []).forEach((offre, i) => {
+      const utile = applicable(this.run, offre);
+      const inutile = offre.type === 'relique' ? 'Déjà possédée' : 'Rien à améliorer';
       const bouton = creerBouton(
         this,
         x,
         320 + i * 180,
         600,
         160,
-        `${nomMaillon(maillon)} · ${SPECIAUX.prixMaillon} or\n${descriptionMaillon(maillon)}`,
+        `${nomRecompense(offre)} · ${prix(offre)} or\n${utile ? descriptionRecompense(offre) : inutile}`,
         () => acheterPuis(i),
         30,
       );
-      if (!abordable) bouton.fond.setAlpha(0.5);
+      if (!utile || this.run.or < prix(offre)) bouton.fond.setAlpha(0.5);
     });
     const soigne = groupe?.soigne;
     const soin = creerBouton(

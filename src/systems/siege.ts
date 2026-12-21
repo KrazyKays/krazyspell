@@ -1,8 +1,9 @@
 // Siège de la tour (GDD §7) : 4 chemins vers les gemmes ; ce qui arrive à la tour vole une gemme
 // pour le boss. Pur : état → nouvel état ; le hasard est passé par l'appelant.
 import { RUN, SIEGE, SPECIAUX } from '../config';
-import type { Combat, Element, Maillon, TypeEnnemi } from './combat';
+import type { Combat, Element, TypeEnnemi } from './combat';
 import { type Hasard, tirer } from './hasard';
+import { type Recompense, reserve, tirerRecompenses } from './recompenses';
 
 export const ELEMENTS: readonly Element[] = ['flamme', 'givre', 'seve', 'foudre'];
 
@@ -22,7 +23,7 @@ export interface Groupe {
   ennemis: Composant[];
   nature?: Nature;
   /** Ce que vend le marchand, tiré à son apparition pour être montré sur la carte. */
-  etal?: Maillon[];
+  etal?: Recompense[];
   evenement?: NomEvenement;
   /** Le soin du marchand a déjà été acheté pendant sa visite. */
   soigne?: boolean;
@@ -76,13 +77,24 @@ export function piocher<T>(h: Hasard, liste: readonly T[], n: number): T[] {
  * Groupe qui réapparaît au bout d'un chemin : spécial 1 fois sur N, d'une nature absente des
  * `autres` chemins (jamais deux du même type à la fois).
  */
-function remplacant(h: Hasard, numero: number, autres: readonly Groupe[]): Groupe {
+/** Tire l'étal d'un marchand qui apparaît ; le run le tire selon ce que le joueur possède. */
+export type TirerEtal = (h: Hasard) => Recompense[];
+const etalParDefaut: TirerEtal = (h) =>
+  tirerRecompenses(h, reserve(RUN.recompenses, []), SPECIAUX.tailleEtal);
+
+function remplacant(
+  h: Hasard,
+  numero: number,
+  autres: readonly Groupe[],
+  tirerEtal: TirerEtal,
+): Groupe {
   if (tirer(h, SPECIAUX.uneChanceSur) !== 0) return tirerGroupe(h, numero);
   const libres = NATURES.filter((n) => !autres.some((g) => g.nature === n));
   const nature = libres[tirer(h, libres.length)];
   if (nature === 'elite') return { ...tirerGroupe(h, numero), nature };
-  if (nature === 'marchand')
-    return { distance: SIEGE.etapes, ennemis: [], nature, etal: piocher(h, RUN.recompenses, 3) };
+  if (nature === 'marchand') {
+    return { distance: SIEGE.etapes, ennemis: [], nature, etal: tirerEtal(h) };
+  }
   if (nature === 'evenement') {
     const evenement = EVENEMENTS[tirer(h, EVENEMENTS.length)] ?? 'source';
     return { distance: SIEGE.etapes, ennemis: [], nature, evenement };
@@ -129,6 +141,7 @@ export function avancer(
   defendu: number,
   etapes: number,
   numero: number,
+  tirerEtal: TirerEtal = etalParDefaut,
 ): Siege {
   let suite: Siege = {
     ...siege,
@@ -150,7 +163,7 @@ export function avancer(
         groupe.nature === 'elite' ? SPECIAUX.volsElite : groupe.nature === 'evenement' ? 0 : 1;
       for (let v = 0; v < vols; v++) suite = volerGemme(suite, h, chemin);
     }
-    suite.chemins[chemin] = remplacant(h, numero, autres());
+    suite.chemins[chemin] = remplacant(h, numero, autres(), tirerEtal);
   });
   return suite;
 }
