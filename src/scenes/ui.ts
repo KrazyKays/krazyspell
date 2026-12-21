@@ -172,6 +172,12 @@ export function nomMaillon(m: Maillon): string {
       return NOMS_ELEMENTS[m.element];
     case 'repousser':
       return `Repousser ${FLECHES[m.direction]}`;
+    case 'rebond':
+      return 'Rebond';
+    case 'eclat':
+      return 'Éclat';
+    case 'attirer':
+      return 'Attirer';
   }
 }
 
@@ -186,6 +192,12 @@ export function descriptionMaillon(m: Maillon): string {
       return `Élément : dégâts et état ${etat(m)[0]}`;
     case 'repousser':
       return 'Effet : pousse la cible d’une case';
+    case 'rebond':
+      return 'Effet : la suite saute vers l’ennemi le plus proche pas encore touché';
+    case 'eclat':
+      return 'Effet : la suite touche les 4 cases voisines, pas le centre';
+    case 'attirer':
+      return 'Effet : les ennemis de la ligne et de la colonne glissent d’une case vers le point';
   }
 }
 

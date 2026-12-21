@@ -34,6 +34,7 @@ interface Donnees {
 
 /** Mannequin de l'aperçu, et case visée par un Impact (un Trait part de sa colonne). */
 const CIBLE_APERCU: Case = { colonne: 2, rangee: 3 };
+const AUTRE_APERCU: Case = { colonne: 0, rangee: 1 };
 
 /**
  * Éditeur de sorts (GDD §4) : un onglet par emplacement, la chaîne à gauche, l'aperçu à droite,
@@ -212,11 +213,21 @@ export class Atelier extends Phaser.Scene {
       `Coût ${coutSort(sort)} · Puissance ×${String(multiplicateur(sort)).replace('.', ',')}`,
     );
 
-    const combat = creerCombat([[CIBLE_APERCU.colonne, CIBLE_APERCU.rangee]]);
+    // Un second mannequin, à l'écart, montre où part un Rebond.
+    const mannequins = [CIBLE_APERCU, AUTRE_APERCU];
+    const combat = creerCombat(mannequins.map((m) => [m.colonne, m.rangee]));
     combat.mage.mana = coutSort(sort);
-    const { trajet } = lancerSort(combat, sort, CIBLE_APERCU);
-    const depart = centre(CIBLE_APERCU);
-    g.fillStyle(COULEURS.mannequin, 0.35).fillCircle(depart.x, depart.y, c * 0.34);
+    const { trajet, evenements } = lancerSort(combat, sort, CIBLE_APERCU);
+    for (const m of mannequins) {
+      const p = centre(m);
+      g.fillStyle(COULEURS.mannequin, 0.35).fillCircle(p.x, p.y, c * 0.34);
+    }
+    // Cases frappées hors du trajet (voisines d'un Éclat).
+    for (const ev of evenements) {
+      if (ev.type !== 'impact') continue;
+      const p = centre(ev.lieu);
+      g.lineStyle(4, COULEURS.frappe, 0.8).strokeCircle(p.x, p.y, c * 0.2);
+    }
 
     const points = trajet.map(centre);
     // Un Trait part du mage, sous la grille.
