@@ -226,6 +226,9 @@ export const RUN = {
     { type: 'element', element: 'seve' },
     { type: 'element', element: 'foudre' },
     { type: 'repousser', direction: 'haut' },
+    { type: 'rebond' },
+    { type: 'eclat' },
+    { type: 'attirer' },
   ] satisfies Maillon[] as readonly Maillon[],
   /** Gabarits faits main (GDD §3), même notation que GABARIT_SANDBOX. */
   gabarits: [
@@ -280,11 +283,14 @@ export const KIT_DEPART: readonly Maillon[] = [
   { type: 'repousser', direction: 'haut' },
 ];
 
-/** Inventaire du sandbox : le kit de départ, plus Sève et Foudre pour essayer toutes les réactions. */
+/** Inventaire du sandbox : le kit de départ, plus de quoi essayer toutes les réactions et tous les effets. */
 export const INVENTAIRE_SANDBOX: readonly Maillon[] = [
   ...KIT_DEPART,
   { type: 'element', element: 'seve' },
   { type: 'element', element: 'foudre' },
+  { type: 'rebond' },
+  { type: 'eclat' },
+  { type: 'attirer' },
 ];
 
 /** Grimoire de départ, composé avec tout le kit ; 4 emplacements (GDD §4), le dernier vide. */

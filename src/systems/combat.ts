@@ -16,7 +16,10 @@ export type Maillon =
   | { type: 'impact' }
   | { type: 'trait' }
   | { type: 'element'; element: Element }
-  | { type: 'repousser'; direction: Direction };
+  | { type: 'repousser'; direction: Direction }
+  | { type: 'rebond' }
+  | { type: 'eclat' }
+  | { type: 'attirer' };
 
 /** Chaîne de maillons lue de haut en bas ; le premier est une forme. */
 export type Sort = readonly Maillon[];
@@ -236,7 +239,7 @@ function dansGrille(c: Case): boolean {
 }
 
 const lieu = (c: Case): Case => ({ colonne: c.colonne, rangee: c.rangee });
-const memeCase = (a: Case, b: Case) => a.colonne === b.colonne && a.rangee === b.rangee;
+export const memeCase = (a: Case, b: Case) => a.colonne === b.colonne && a.rangee === b.rangee;
 
 /** Rocher et baril bloquent la marche, les poussées et les Traits. */
 function obstacle(combat: Combat, c: Case): boolean {
@@ -531,31 +534,132 @@ export function lancerSort(combat: Combat, sort: Sort, cible: Case): ResultatSor
 
   const [forme, ...suite] = sort;
   const departs = forme?.type === 'trait' ? colonneDuTrait(etat, cible.colonne) : [{ ...cible }];
-  const trajet: Case[] = [];
-  // Un ennemi repoussé plus loin sur la colonne d'un Trait n'est pas touché deux fois.
-  const touches = new Set<Ennemi>();
+  // Un ennemi déjà touché (repoussé plus loin sur la colonne d'un Trait, voisin d'un Éclat, cible
+  // d'un Rebond) ne l'est pas deux fois.
+  const lancer: Lancer = {
+    trajet: [],
+    touches: new Set(),
+    eclatees: new Set(),
+    ev,
+    degats: Math.floor(COMBAT.degatsElement * puissance),
+  };
 
   for (const depart of departs) {
     const occupant = ennemiEn(etat, depart);
-    if (occupant && touches.has(occupant)) continue;
-    if (occupant) touches.add(occupant);
-    let point = depart;
-    trajet.push(point);
-    for (const maillon of suite) {
-      if (maillon.type === 'element') {
-        frapper(etat, point, maillon.element, Math.floor(COMBAT.degatsElement * puissance), ev);
-      } else if (maillon.type === 'repousser') {
-        const cibleCourante = ennemiEn(etat, point);
-        if (cibleCourante && pousser(etat, cibleCourante, DECALAGES[maillon.direction], ev)) {
-          point = lieu(cibleCourante);
-          trajet.push(point);
-        }
-      }
-    }
+    if (occupant && lancer.touches.has(occupant)) continue;
+    if (occupant) lancer.touches.add(occupant);
+    lancer.trajet.push(depart);
+    derouler(etat, suite, depart, lancer);
   }
 
   enterrer(etat, ev);
-  return { combat: etat, evenements: ev, trajet };
+  return { combat: etat, evenements: ev, trajet: lancer.trajet };
+}
+
+interface Lancer {
+  trajet: Case[];
+  touches: Set<Ennemi>;
+  /** Cases déjà atteintes par un Éclat (centres compris). */
+  eclatees: Set<string>;
+  ev: Evenement[];
+  degats: number;
+}
+
+/** Applique la chaîne depuis le point ; Éclat la recopie sur chaque voisine, Rebond déplace le point. */
+function derouler(etat: Combat, chaine: Sort, depart: Case, lancer: Lancer): void {
+  const { ev } = lancer;
+  let point = depart;
+  for (const [i, maillon] of chaine.entries()) {
+    if (maillon.type === 'element') {
+      frapper(etat, point, maillon.element, lancer.degats, ev);
+    } else if (maillon.type === 'repousser') {
+      const cibleCourante = ennemiEn(etat, point);
+      if (cibleCourante && pousser(etat, cibleCourante, DECALAGES[maillon.direction], ev)) {
+        point = lieu(cibleCourante);
+        lancer.trajet.push(point);
+      }
+    } else if (maillon.type === 'rebond') {
+      const saut = plusProche(etat, point, lancer.touches);
+      if (!saut) return;
+      lancer.touches.add(saut.ennemi);
+      point = saut.lieu;
+      lancer.trajet.push(point);
+    } else if (maillon.type === 'eclat') {
+      // Chaque case ne reçoit la suite qu'une fois par sort : sans ça, n Éclats imbriqués font 4^n branches.
+      lancer.eclatees.add(cle(point));
+      const voisines = adjacentes(point).filter((v) => !lancer.eclatees.has(cle(v)));
+      for (const v of voisines) lancer.eclatees.add(cle(v));
+      // Les branches n'allongent pas le trajet : leurs points ne se suivent pas.
+      const branche = { ...lancer, trajet: [] };
+      for (const voisine of voisines) {
+        const occupant = ennemiEn(etat, voisine);
+        if (occupant && lancer.touches.has(occupant)) continue;
+        if (occupant) lancer.touches.add(occupant);
+        derouler(etat, chaine.slice(i + 1), voisine, branche);
+      }
+      return;
+    } else if (maillon.type === 'attirer') {
+      const avant = ennemiEn(etat, point);
+      attirer(etat, point, ev);
+      // Un ennemi tiré jusque sur le point reçoit la suite, sauf s'il a déjà été touché.
+      const arrive = ennemiEn(etat, point);
+      if (arrive && arrive !== avant) {
+        if (lancer.touches.has(arrive)) return;
+        lancer.touches.add(arrive);
+      }
+    }
+  }
+}
+
+const cle = (c: Case) => `${c.colonne},${c.rangee}`;
+const distance = (a: Case, b: Case) =>
+  Math.abs(a.colonne - b.colonne) + Math.abs(a.rangee - b.rangee);
+
+/** Ennemi vivant pas encore touché le plus proche (en cases) ; à égalité le plus bas, puis le plus à gauche. */
+function plusProche(
+  combat: Combat,
+  point: Case,
+  touches: Set<Ennemi>,
+): { ennemi: Ennemi; lieu: Case } | undefined {
+  let meilleur: { ennemi: Ennemi; lieu: Case; d: number } | undefined;
+  for (const ennemi of combat.ennemis) {
+    if (ennemi.pv <= 0 || touches.has(ennemi)) continue;
+    for (const c of casesDe(ennemi)) {
+      const d = distance(point, c);
+      const mieux =
+        !meilleur ||
+        d < meilleur.d ||
+        (d === meilleur.d &&
+          (c.rangee > meilleur.lieu.rangee ||
+            (c.rangee === meilleur.lieu.rangee && c.colonne < meilleur.lieu.colonne)));
+      if (mieux) meilleur = { ennemi, lieu: c, d };
+    }
+  }
+  return meilleur && { ennemi: meilleur.ennemi, lieu: meilleur.lieu };
+}
+
+/** Les ennemis de la ligne et de la colonne du point glissent d'une case vers lui, le plus proche d'abord. */
+function attirer(combat: Combat, point: Case, ev: Evenement[]): void {
+  const ici = ennemiEn(combat, point);
+  const alignes = combat.ennemis
+    .filter((e) => e.pv > 0 && e !== ici)
+    .flatMap((e) => {
+      // Case de l'ennemi la plus proche du point, s'il est sur sa ligne ou sa colonne.
+      const surLigne = casesDe(e).filter(
+        (c) => c.colonne === point.colonne || c.rangee === point.rangee,
+      );
+      const proche = surLigne.sort((a, b) => distance(point, a) - distance(point, b))[0];
+      return proche ? [{ e, c: proche, d: distance(point, proche) }] : [];
+    })
+    .sort((a, b) => a.d - b.d);
+  for (const { e, c } of alignes) {
+    pousser(
+      combat,
+      e,
+      { colonne: Math.sign(point.colonne - c.colonne), rangee: Math.sign(point.rangee - c.rangee) },
+      ev,
+    );
+  }
 }
 
 /**
