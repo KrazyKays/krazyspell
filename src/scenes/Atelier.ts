@@ -10,7 +10,14 @@ import {
   MISE_EN_PAGE_ATELIER as A,
   RANGEES,
 } from '../config';
-import { type Case, coutSort, creerCombat, lancerSort, multiplicateur } from '../systems/combat';
+import {
+  type Case,
+  coutSort,
+  creerCombat,
+  lancerSort,
+  memeCase,
+  multiplicateur,
+} from '../systems/combat';
 import {
   type Grimoire,
   ajouter,
@@ -222,9 +229,9 @@ export class Atelier extends Phaser.Scene {
       const p = centre(m);
       g.fillStyle(COULEURS.mannequin, 0.35).fillCircle(p.x, p.y, c * 0.34);
     }
-    // Cases frappées hors du trajet (voisines d'un Éclat).
+    // Cases frappées hors du trajet (branches d'un Éclat).
     for (const ev of evenements) {
-      if (ev.type !== 'impact') continue;
+      if (ev.type !== 'impact' || trajet.some((t) => memeCase(t, ev.lieu))) continue;
       const p = centre(ev.lieu);
       g.lineStyle(4, COULEURS.frappe, 0.8).strokeCircle(p.x, p.y, c * 0.2);
     }

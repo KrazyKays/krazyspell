@@ -107,7 +107,27 @@ describe('Éclat', () => {
   });
 });
 
+describe('Éclats imbriqués', () => {
+  it('chaque case ne reçoit la suite qu’une fois, quel que soit le nombre d’Éclats', () => {
+    const c = combat([]);
+    const sort = [IMPACT, ECLAT, ECLAT, ECLAT, ECLAT, FLAMME];
+    const { evenements } = lancerSort(c, sort, ici(2, 3));
+    const frappes = evenements.filter((e) => e.type === 'impact');
+    const cases = new Set(
+      frappes.map((e) => (e.type === 'impact' ? `${e.lieu.colonne},${e.lieu.rangee}` : '')),
+    );
+    expect(frappes).toHaveLength(cases.size);
+  });
+});
+
 describe('Attirer', () => {
+  it('un ennemi déjà touché, tiré sur le point d’une autre branche, n’est pas frappé deux fois', () => {
+    const c = combat([[2, 1]]);
+    const { evenements } = lancerSort(c, [IMPACT, ECLAT, ATTIRER, FLAMME], ici(2, 3));
+    const coups = evenements.filter((e) => e.type === 'degats' && e.id === 1);
+    expect(coups).toHaveLength(1);
+  });
+
   it('les ennemis de la ligne et de la colonne glissent d’une case vers le point', () => {
     const c = combat([
       [2, 0],

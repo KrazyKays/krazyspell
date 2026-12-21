@@ -239,7 +239,7 @@ function dansGrille(c: Case): boolean {
 }
 
 const lieu = (c: Case): Case => ({ colonne: c.colonne, rangee: c.rangee });
-const memeCase = (a: Case, b: Case) => a.colonne === b.colonne && a.rangee === b.rangee;
+export const memeCase = (a: Case, b: Case) => a.colonne === b.colonne && a.rangee === b.rangee;
 
 /** Rocher et baril bloquent la marche, les poussées et les Traits. */
 function obstacle(combat: Combat, c: Case): boolean {
@@ -539,6 +539,7 @@ export function lancerSort(combat: Combat, sort: Sort, cible: Case): ResultatSor
   const lancer: Lancer = {
     trajet: [],
     touches: new Set(),
+    eclatees: new Set(),
     ev,
     degats: Math.floor(COMBAT.degatsElement * puissance),
   };
@@ -558,6 +559,8 @@ export function lancerSort(combat: Combat, sort: Sort, cible: Case): ResultatSor
 interface Lancer {
   trajet: Case[];
   touches: Set<Ennemi>;
+  /** Cases déjà atteintes par un Éclat (centres compris). */
+  eclatees: Set<string>;
   ev: Evenement[];
   degats: number;
 }
@@ -582,22 +585,33 @@ function derouler(etat: Combat, chaine: Sort, depart: Case, lancer: Lancer): voi
       point = saut.lieu;
       lancer.trajet.push(point);
     } else if (maillon.type === 'eclat') {
-      for (const voisine of adjacentes(point)) {
+      // Chaque case ne reçoit la suite qu'une fois par sort : sans ça, n Éclats imbriqués font 4^n branches.
+      lancer.eclatees.add(cle(point));
+      const voisines = adjacentes(point).filter((v) => !lancer.eclatees.has(cle(v)));
+      for (const v of voisines) lancer.eclatees.add(cle(v));
+      // Les branches n'allongent pas le trajet : leurs points ne se suivent pas.
+      const branche = { ...lancer, trajet: [] };
+      for (const voisine of voisines) {
         const occupant = ennemiEn(etat, voisine);
         if (occupant && lancer.touches.has(occupant)) continue;
         if (occupant) lancer.touches.add(occupant);
-        derouler(etat, chaine.slice(i + 1), voisine, lancer);
+        derouler(etat, chaine.slice(i + 1), voisine, branche);
       }
       return;
     } else if (maillon.type === 'attirer') {
+      const avant = ennemiEn(etat, point);
       attirer(etat, point, ev);
-      // Un ennemi tiré jusque sur le point reçoit la suite : il compte comme touché.
+      // Un ennemi tiré jusque sur le point reçoit la suite, sauf s'il a déjà été touché.
       const arrive = ennemiEn(etat, point);
-      if (arrive) lancer.touches.add(arrive);
+      if (arrive && arrive !== avant) {
+        if (lancer.touches.has(arrive)) return;
+        lancer.touches.add(arrive);
+      }
     }
   }
 }
 
+const cle = (c: Case) => `${c.colonne},${c.rangee}`;
 const distance = (a: Case, b: Case) =>
   Math.abs(a.colonne - b.colonne) + Math.abs(a.rangee - b.rangee);
 
