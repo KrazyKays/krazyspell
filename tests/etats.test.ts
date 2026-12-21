@@ -145,3 +145,52 @@ describe('Brûlé et Chargé', () => {
     expect(c.ennemis[0]?.pv).toBe(pv - 2);
   });
 });
+
+describe('cas limites relevés en revue', () => {
+  it('un Élémentaire de Flamme ne se brûle pas lui-même', () => {
+    const c = combat([[2, 0, 'elementaire', 'flamme']]);
+    expect(finDuTour(c).combat.ennemis[0]?.pv).toBe(30);
+  });
+
+  it('un Élémentaire de Foudre ne subit pas le bonus de Chargé', () => {
+    const c = lancerSort(
+      combat([[0, 2, 'elementaire', 'foudre']]),
+      [{ type: 'impact' }, { type: 'repousser', direction: 'gauche' }],
+      { colonne: 0, rangee: 2 },
+    ).combat;
+    expect(c.ennemis[0]?.pv).toBe(29);
+  });
+
+  it('un ennemi tué par sa brûlure libère sa case avant que les autres bougent', () => {
+    const c = combat([
+      [2, 4],
+      [2, 3],
+    ]);
+    for (const e of c.ennemis) e.etat = { element: 'flamme', tours: 2 };
+    for (const e of c.ennemis.slice(0, 1)) e.pv = 1;
+    const apres = finDuTour(c).combat;
+    expect(apres.ennemis).toHaveLength(1);
+    expect(apres.ennemis[0]).toMatchObject({ colonne: 2, rangee: 4 });
+  });
+
+  it('un Gel pris pendant le tour ennemi (flaque) immobilise bien au tour suivant', () => {
+    let c = combat([[2, 1]], ['.....', '.....', '..~..']);
+    c = lancer(c, 'givre', 2, 1);
+    c = finDuTour(c).combat;
+    expect(c.ennemis[0]).toMatchObject({ rangee: 2, etat: { element: 'givre', fort: true } });
+    expect(intention(c, c.ennemis[0] as never)).toBe('gele');
+  });
+
+  it('un Fonceur gelé au premier pas de sa charge s’arrête', () => {
+    let c = combat([[2, 0, 'fonceur']], ['.....', '..~..']);
+    c = lancer(c, 'givre', 2, 0);
+    c = finDuTour(c).combat;
+    expect(c.ennemis[0]).toMatchObject({ colonne: 2, rangee: 1 });
+  });
+
+  it('un Élémentaire de Givre mouillé n’est pas gelé par le Givre', () => {
+    const c = combat([[2, 2, 'elementaire', 'givre']]);
+    for (const e of c.ennemis) e.etat = { element: 'mouille', tours: 2 };
+    expect(lancer(c, 'givre', 2, 2).ennemis[0]?.etat?.fort).toBeUndefined();
+  });
+});

@@ -140,6 +140,8 @@ const TOURS_FORT: Partial<Record<Etat, number>> = {
   seve: COMBAT.toursEntrave,
 };
 
+/** L'ennemi subit l'effet de cet état : pas l'Élémentaire, qui porte le sien sans en souffrir. */
+const subit = (e: Ennemi, element: Etat) => e.etat?.element === element && e.element !== element;
 const estGele = (e: Ennemi) => e.etat?.element === 'givre' && e.etat.fort === true;
 const estEntrave = (e: Ennemi) => e.etat?.element === 'seve' && e.etat.fort === true;
 
@@ -344,7 +346,8 @@ function poser(
   // La Dévoreuse ne prend jamais l'état de sa variante (GDD §8).
   if (occupant?.type === 'devoreuse' && occupant.element === element) return;
   if (occupant) {
-    const palier2 = fort && TOURS_FORT[element] !== undefined;
+    // Un Élémentaire ne monte jamais de palier avec son propre élément.
+    const palier2 = fort && TOURS_FORT[element] !== undefined && occupant.element !== element;
     occupant.etat = palier2
       ? { element, tours: TOURS_FORT[element] ?? tours, fort: true }
       : { element, tours };
@@ -373,9 +376,8 @@ function appliquer(
     : (t?.etat?.element ?? (t?.decor === 'flaque' ? 'mouille' : undefined));
   const reaction = avant && reactionEntre(avant, element);
   if (!reaction) {
-    // Givre ou Sève sur le même état : palier 2 (GDD §5), sauf pour l'Élémentaire de cet élément.
-    const palier2 = cible !== undefined && avant === element && cible.element !== element;
-    poser(combat, c, element, COMBAT.dureeEtat, ev, palier2);
+    // Givre ou Sève sur le même état : palier 2 (GDD §5).
+    poser(combat, c, element, COMBAT.dureeEtat, ev, avant === element);
     return;
   }
   ev.push({ type: 'reaction', lieu: lieu(c), nom: reaction.nom });
@@ -439,7 +441,7 @@ function reagir(
 
 function blesser(ennemi: Ennemi, coup: number, ev: Evenement[]): void {
   // Chargé : chaque coup reçu fait un dégât de plus (GDD §5).
-  const montant = coup + (ennemi.etat?.element === 'foudre' ? COMBAT.bonusCharge : 0);
+  const montant = coup + (subit(ennemi, 'foudre') ? COMBAT.bonusCharge : 0);
   ennemi.pv = Math.max(0, ennemi.pv - montant);
   ev.push({ type: 'degats', id: ennemi.id, montant });
 }
@@ -725,8 +727,10 @@ export function finDuTour(combat: Combat): Resultat {
   const ev: Evenement[] = [];
   // Brûlé : la brûlure mord au début du tour ennemi (GDD §5).
   for (const ennemi of etat.ennemis) {
-    if (ennemi.etat?.element === 'flamme') blesser(ennemi, COMBAT.degatsBrule, ev);
+    if (subit(ennemi, 'flamme')) blesser(ennemi, COMBAT.degatsBrule, ev);
   }
+  // Un état pris pendant ce tour (flaque, case piégée) ne s'use pas tout de suite : il dure ses tours.
+  const etatsAvant = new Map(etat.ennemis.map((e) => [e.id, e.etat]));
   // Du bas vers le haut : celui de devant libère la place avant que celui de derrière bouge.
   const ordre = [...etat.ennemis].sort((a, b) => b.rangee - a.rangee);
   for (const ennemi of ordre) {
@@ -746,7 +750,13 @@ export function finDuTour(combat: Combat): Resultat {
       // Revérifié à chaque pas : la case traversée peut avoir déplacé ou tué quelqu'un.
       for (let pas = choix === 'foncer' ? 2 : 1; pas > 0; pas--) {
         // Ronces gelées prises en chemin arrêtent la charge.
-        if (ennemi.pv <= 0 || ennemi.ronces || !peutEntrer(etat, ennemi, devant(ennemi))) break;
+        if (
+          ennemi.pv <= 0 ||
+          ennemi.ronces ||
+          estGele(ennemi) ||
+          !peutEntrer(etat, ennemi, devant(ennemi))
+        )
+          break;
         deplacer(etat, ennemi, devant(ennemi), ev);
       }
     } else if (choix === 'gauche' || choix === 'droite') {
@@ -759,7 +769,8 @@ export function finDuTour(combat: Combat): Resultat {
   }
   for (const ennemi of etat.ennemis) {
     const fond = estGele(ennemi);
-    if (ennemi.etat && --ennemi.etat.tours <= 0) delete ennemi.etat;
+    const ancien = ennemi.etat === etatsAvant.get(ennemi.id);
+    if (ennemi.etat && ancien && --ennemi.etat.tours <= 0) delete ennemi.etat;
     // La glace fond : Gelé devient Mouillé (GDD §5).
     if (fond && !ennemi.etat) poser(etat, ennemi, 'mouille', COMBAT.dureeEtat, ev);
     if (ennemi.ronces && --ennemi.ronces <= 0) delete ennemi.ronces;

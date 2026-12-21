@@ -226,6 +226,12 @@ export class Sandbox extends Phaser.Scene {
     this.synchroniser();
   }
 
+  /** Consigne en haut à droite ; un texte long (ennemi champion et son état) passe en plus petit. */
+  private ecrireConsigne(texte: string): void {
+    this.consigne.setFontSize(28).setText(texte);
+    if (this.consigne.height > M.hautGrille - M.marge) this.consigne.setFontSize(22);
+  }
+
   private creerBoutonBas(index: number, libelle: string, action: () => void): Bouton {
     const x = M.marge + LARGEUR_BOUTON / 2 + index * (LARGEUR_BOUTON + M.marge);
     return creerBouton(this, x, M.ySorts, LARGEUR_BOUTON, M.hauteurBouton, libelle, action, 22);
@@ -240,7 +246,7 @@ export class Sandbox extends Phaser.Scene {
     const sort = this.grimoire[index];
     if (!sort || !sortValide(sort)) return;
     if (coutSort(sort) > this.combat.mage.mana) {
-      this.consigne.setText('Pas assez de mana');
+      this.ecrireConsigne('Pas assez de mana');
       return;
     }
     this.sortChoisi = this.sortChoisi === index ? undefined : index;
@@ -260,7 +266,7 @@ export class Sandbox extends Phaser.Scene {
       }
       const t = this.combat.terrain[rangee]?.[colonne];
       const description = ennemi ? descriptionEnnemi(ennemi) : t && descriptionCase(t);
-      this.consigne.setText(description || 'Choisis un sort');
+      this.ecrireConsigne(description || 'Choisis un sort');
       return;
     }
     const avant = this.combat;
@@ -496,9 +502,9 @@ export class Sandbox extends Phaser.Scene {
     }
 
     const sort = this.sortCourant();
-    if (!sort) this.consigne.setText('Choisis un sort');
-    else if (sort[0]?.type === 'trait') this.consigne.setText('Touche une colonne');
-    else this.consigne.setText('Touche une case');
+    if (!sort) this.ecrireConsigne('Choisis un sort');
+    else if (sort[0]?.type === 'trait') this.ecrireConsigne('Touche une colonne');
+    else this.ecrireConsigne('Touche une case');
     for (const c of this.cases) c.setFillStyle(sort ? COULEURS.caseCiblable : COULEURS.case);
     this.terrain.clear();
     this.combat.terrain.forEach((ligne, rangee) =>

@@ -124,7 +124,8 @@ export function descriptionEnnemi(e: Ennemi): string {
     ? `\nChampion : PV ×${SPECIAUX.champion.pv}, +${SPECIAUX.champion.degats} dégât`
     : '';
   // Pas d'info au survol sur téléphone : l'effet de l'état s'affiche à l'appui.
-  const [nomEtat, effet] = e.etat ? etat(e.etat) : [];
+  // L'Élémentaire porte son propre état sans en souffrir : déjà dit par sa ligne, on ne le répète pas.
+  const [nomEtat, effet] = e.etat && e.etat.element !== e.element ? etat(e.etat) : [];
   const ligneEtat = nomEtat ? `\n${nomEtat} : ${effet}` : '';
   if (e.type === 'devoreuse' || !e.element) return ENNEMIS[e.type] + champion + ligneEtat;
   const nom = NOMS_ELEMENTS[e.element];
