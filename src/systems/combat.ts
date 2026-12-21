@@ -29,6 +29,8 @@ export interface Case {
 export interface EtatPose {
   element: Etat;
   tours: number;
+  /** Palier 2 du Givre (Gelé) ou de la Sève (Entravé), sur un ennemi seulement (GDD §5). */
+  fort?: true;
 }
 
 export interface Ennemi extends Case {
@@ -44,6 +46,8 @@ export interface Ennemi extends Case {
   etat?: EtatPose;
   /** Tours restants immobilisé par Ronces gelées. */
   ronces?: number;
+  /** Vient de fondre : ne peut pas être regelé avant la fin du prochain tour ennemi (GDD §5). */
+  degel?: number;
   /** Le plus fort d'une élite (GDD §7) : PV doublés à la création, un dégât de plus. */
   champion?: boolean;
 }
@@ -67,7 +71,7 @@ export interface Combat {
 
 export type Evenement =
   | { type: 'degats'; id: number; montant: number }
-  | { type: 'etat'; id: number; element: Etat }
+  | { type: 'etat'; id: number; element: Etat; fort?: true }
   | { type: 'reaction'; lieu: Case; nom: string }
   /** Effet du décor : Explosion, Incendie, Pousse, Chute. */
   | { type: 'terrain'; lieu: Case; nom: string }
@@ -98,7 +102,9 @@ export type Intention =
   | 'attendre'
   | 'frapper'
   | 'tirer'
-  | 'retenu';
+  | 'retenu'
+  /** Gelé : ni déplacement ni attaque ce tour-ci. */
+  | 'gele';
 
 type Reaction =
   | 'choc'
@@ -109,7 +115,8 @@ type Reaction =
   | 'proliferation'
   | 'brume'
   | 'conduction'
-  | 'gel';
+  | 'gel'
+  | 'enlisement';
 
 // Une réaction par paire d'éléments, quel que soit l'ordre (GDD §5).
 const REACTIONS: Record<string, { nom: string; effet: Reaction }> = {
@@ -121,12 +128,24 @@ const REACTIONS: Record<string, { nom: string; effet: Reaction }> = {
   'foudre+seve': { nom: 'Prolifération', effet: 'proliferation' },
   'flamme+mouille': { nom: 'Brume', effet: 'brume' },
   'foudre+mouille': { nom: 'Conduction', effet: 'conduction' },
-  'givre+mouille': { nom: 'Gel prolongé', effet: 'gel' },
+  'givre+mouille': { nom: 'Gel', effet: 'gel' },
+  'mouille+seve': { nom: 'Enlisement', effet: 'enlisement' },
 };
 
 function reactionEntre(a: Etat, b: Etat) {
   return REACTIONS[[a, b].sort().join('+')];
 }
+
+/** Durée du palier 2 : Gelé (Givre) ou Entravé (Sève). */
+const TOURS_FORT: Partial<Record<Etat, number>> = {
+  givre: COMBAT.toursGele,
+  seve: COMBAT.toursEntrave,
+};
+
+/** L'ennemi subit l'effet de cet état : pas l'Élémentaire, qui porte le sien sans en souffrir. */
+const subit = (e: Ennemi, element: Etat) => e.etat?.element === element && e.element !== element;
+const estGele = (e: Ennemi) => e.etat?.element === 'givre' && e.etat.fort === true;
+const estEntrave = (e: Ennemi) => e.etat?.element === 'seve' && e.etat.fort === true;
 
 const DECALAGES: Record<Direction, Case> = {
   haut: { colonne: 0, rangee: -1 },
@@ -313,14 +332,34 @@ function entrer(combat: Combat, ennemi: Ennemi, ev: Evenement[]): void {
   if (t.decor === 'flaque' && auSol) appliquer(combat, lieu(ennemi), 'mouille', ev);
 }
 
-/** Pose un état sur l'occupant de la case, ou sur la case si elle est vide (sans réaction). */
-function poser(combat: Combat, c: Case, element: Etat, tours: number, ev: Evenement[]): void {
+/**
+ * Pose un état sur l'occupant de la case, ou sur la case si elle est vide (sans réaction).
+ * `fort` : palier 2, sur un ennemi seulement (une case reste au palier 1).
+ */
+function poser(
+  combat: Combat,
+  c: Case,
+  element: Etat,
+  tours: number,
+  ev: Evenement[],
+  fort = false,
+): void {
   const occupant = ennemiEn(combat, c);
   // La Dévoreuse ne prend jamais l'état de sa variante (GDD §8).
   if (occupant?.type === 'devoreuse' && occupant.element === element) return;
   if (occupant) {
-    occupant.etat = { element, tours };
-    ev.push({ type: 'etat', id: occupant.id, element });
+    // Un Élémentaire ne monte jamais de palier avec son propre élément ; pas de regel juste après
+    // la fonte ; un palier 2 ne se prolonge pas (sinon un Givre par tour gèlerait en boucle).
+    const palier2 =
+      fort &&
+      TOURS_FORT[element] !== undefined &&
+      occupant.element !== element &&
+      !(element === 'givre' && occupant.degel);
+    if (palier2 && occupant.etat?.element === element && occupant.etat.fort) return;
+    occupant.etat = palier2
+      ? { element, tours: TOURS_FORT[element] ?? tours, fort: true }
+      : { element, tours };
+    ev.push({ type: 'etat', id: occupant.id, element, ...(palier2 && { fort: true as const }) });
   } else {
     const t = terrainEn(combat, c);
     if (t) t.etat = { element, tours };
@@ -345,7 +384,8 @@ function appliquer(
     : (t?.etat?.element ?? (t?.decor === 'flaque' ? 'mouille' : undefined));
   const reaction = avant && reactionEntre(avant, element);
   if (!reaction) {
-    poser(combat, c, element, COMBAT.dureeEtat, ev);
+    // Givre ou Sève sur le même état : palier 2 (GDD §5).
+    poser(combat, c, element, COMBAT.dureeEtat, ev, avant === element);
     return;
   }
   ev.push({ type: 'reaction', lieu: lieu(c), nom: reaction.nom });
@@ -399,12 +439,17 @@ function reagir(
       break;
     }
     case 'gel':
-      poser(combat, c, 'givre', COMBAT.dureeGelProlonge, ev);
+      poser(combat, c, 'givre', COMBAT.dureeEtat, ev, true);
+      break;
+    case 'enlisement':
+      poser(combat, c, 'seve', COMBAT.dureeEtat, ev, true);
       break;
   }
 }
 
-function blesser(ennemi: Ennemi, montant: number, ev: Evenement[]): void {
+function blesser(ennemi: Ennemi, coup: number, ev: Evenement[]): void {
+  // Chargé : chaque coup reçu fait un dégât de plus (GDD §5).
+  const montant = coup + (subit(ennemi, 'foudre') ? COMBAT.bonusCharge : 0);
   ennemi.pv = Math.max(0, ennemi.pv - montant);
   ev.push({ type: 'degats', id: ennemi.id, montant });
 }
@@ -631,13 +676,19 @@ const devant = (e: Case, pas = 1): Case => ({ colonne: e.colonne, rangee: e.rang
 
 /** Ce que l'ennemi fera au prochain tour ennemi ; affiché au joueur et suivi à la lettre. */
 export function intention(combat: Combat, ennemi: Ennemi): Intention {
+  if (estGele(ennemi)) return 'gele';
   if (ennemi.type === 'devoreuse') return intentionDevoreuse(combat, ennemi);
   if (ennemi.rangee === RANGEES - 1) return 'frapper';
   if (ennemi.type === 'tireur') {
     if (tirLibre(combat, ennemi)) return 'tirer';
-    const cote = coteDeTir(combat, ennemi);
+    const cote = estEntrave(ennemi) ? undefined : coteDeTir(combat, ennemi);
     if (!cote) return 'attendre';
     return ennemi.ronces ? 'retenu' : cote;
+  }
+  // Entravé : seulement tout droit, d'une case, sans contourner (GDD §5).
+  if (estEntrave(ennemi)) {
+    if (!peutEntrer(combat, ennemi, devant(ennemi))) return 'attendre';
+    return ennemi.ronces ? 'retenu' : 'avancer';
   }
   const dist = distances(combat, ennemi);
   const pas = prochainPas(dist, ennemi);
@@ -682,6 +733,12 @@ function ecraser(combat: Combat, ennemi: Ennemi, ev: Evenement[]): void {
 export function finDuTour(combat: Combat): Resultat {
   const etat = structuredClone(combat);
   const ev: Evenement[] = [];
+  // Brûlé : la brûlure mord au début du tour ennemi (GDD §5).
+  for (const ennemi of etat.ennemis) {
+    if (subit(ennemi, 'flamme')) blesser(ennemi, COMBAT.degatsBrule, ev);
+  }
+  // Un état pris pendant ce tour (flaque, case piégée) ne s'use pas tout de suite : il dure ses tours.
+  const etatsAvant = new Map(etat.ennemis.map((e) => [e.id, e.etat]));
   // Du bas vers le haut : celui de devant libère la place avant que celui de derrière bouge.
   const ordre = [...etat.ennemis].sort((a, b) => b.rangee - a.rangee);
   for (const ennemi of ordre) {
@@ -701,7 +758,13 @@ export function finDuTour(combat: Combat): Resultat {
       // Revérifié à chaque pas : la case traversée peut avoir déplacé ou tué quelqu'un.
       for (let pas = choix === 'foncer' ? 2 : 1; pas > 0; pas--) {
         // Ronces gelées prises en chemin arrêtent la charge.
-        if (ennemi.pv <= 0 || ennemi.ronces || !peutEntrer(etat, ennemi, devant(ennemi))) break;
+        if (
+          ennemi.pv <= 0 ||
+          ennemi.ronces ||
+          estGele(ennemi) ||
+          !peutEntrer(etat, ennemi, devant(ennemi))
+        )
+          break;
         deplacer(etat, ennemi, devant(ennemi), ev);
       }
     } else if (choix === 'gauche' || choix === 'droite') {
@@ -713,7 +776,16 @@ export function finDuTour(combat: Combat): Resultat {
     }
   }
   for (const ennemi of etat.ennemis) {
-    if (ennemi.etat && --ennemi.etat.tours <= 0) delete ennemi.etat;
+    // Avant la fonte de ce tour : le dégel posé ci-dessous vaut pour tout le tour suivant.
+    if (ennemi.degel && --ennemi.degel <= 0) delete ennemi.degel;
+    const fond = estGele(ennemi);
+    const ancien = ennemi.etat === etatsAvant.get(ennemi.id);
+    if (ennemi.etat && ancien && --ennemi.etat.tours <= 0) delete ennemi.etat;
+    // La glace fond : Gelé devient Mouillé (GDD §5).
+    if (fond && !ennemi.etat) {
+      poser(etat, ennemi, 'mouille', COMBAT.dureeEtat, ev);
+      ennemi.degel = 1;
+    }
     if (ennemi.ronces && --ennemi.ronces <= 0) delete ennemi.ronces;
     // L'élémentaire retrouve son état (consommé par une réaction ou usé).
     if (!ennemi.etat && ennemi.element) {

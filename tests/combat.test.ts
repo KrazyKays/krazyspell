@@ -115,15 +115,15 @@ describe('états et réactions', () => {
     expect(resultat.combat.ennemis).toEqual([]);
   });
 
-  it('le même élément rafraîchit l’état sans réaction', () => {
+  it('le même élément rafraîchit l’état sans réaction (sans palier pour la Flamme)', () => {
     const base = avecMana(creerCombat([[2, 3]]), 10);
     let combat: Combat = { ...base, ennemis: base.ennemis.map((e) => ({ ...e, pv: 20 })) };
-    combat = lancerSort(combat, IMPACT_GIVRE, { colonne: 2, rangee: 3 }).combat;
+    combat = lancerSort(combat, IMPACT_FLAMME, { colonne: 2, rangee: 3 }).combat;
     combat = finDuTour(combat).combat;
     // Le mannequin a avancé en rangée 4.
-    const resultat = lancerSort(combat, IMPACT_GIVRE, { colonne: 2, rangee: 4 });
+    const resultat = lancerSort(combat, IMPACT_FLAMME, { colonne: 2, rangee: 4 });
     expect(resultat.evenements.some((e) => e.type === 'reaction')).toBe(false);
-    expect(resultat.combat.ennemis[0]?.etat).toEqual({ element: 'givre', tours: 2 });
+    expect(resultat.combat.ennemis[0]?.etat).toEqual({ element: 'flamme', tours: 2 });
   });
 
   it('un changement d’élément en cours de chaîne déclenche la réaction sur la même cible', () => {

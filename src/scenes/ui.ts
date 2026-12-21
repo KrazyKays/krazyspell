@@ -8,6 +8,7 @@ import type {
   Element,
   Ennemi,
   Etat,
+  EtatPose,
   Maillon,
   TypeEnnemi,
 } from '../systems/combat';
@@ -28,19 +29,31 @@ const DECORS: Record<Decor, string> = {
   herbes: 'Herbes : brûlent en bloc, la Sève les fait pousser',
 };
 
-const NOMS_ETATS: Record<Etat, string> = {
-  flamme: 'Brûlé',
-  givre: 'Gelé',
-  seve: 'Entravé',
-  foudre: 'Chargé',
-  mouille: 'Mouillé',
+// Nom et effet de chaque état, au palier 1 puis au palier 2 (GDD §5).
+const ETATS: Record<Etat, [string, string][]> = {
+  flamme: [['Brûlé', 'perd 1 PV à chaque tour']],
+  givre: [
+    ['Givré', 'un 2e Givre le gèle'],
+    ['Gelé', 'ne bouge ni n’attaque, puis fond'],
+  ],
+  seve: [
+    ['Enlacé', 'une 2e Sève l’entrave'],
+    ['Entravé', 'n’avance que tout droit, d’une case'],
+  ],
+  foudre: [['Chargé', '+1 dégât sur chaque coup reçu']],
+  mouille: [['Mouillé', 'réagit à Givre, Sève, Foudre, Flamme']],
 };
+
+function etat(e: Pick<EtatPose, 'element' | 'fort'>): [string, string] {
+  const paliers = ETATS[e.element];
+  return (e.fort ? paliers[1] : paliers[0]) ?? paliers[0] ?? ['', ''];
+}
 
 /** Ce qu'il y a sur une case, une ligne par élément ; vide si rien à dire. */
 export function descriptionCase(t: CaseTerrain): string {
   return [
     t.decor && DECORS[t.decor],
-    t.etat && `Sol ${NOMS_ETATS[t.etat.element]}`,
+    t.etat && `Sol ${etat(t.etat)[0]}`,
     t.brume && 'Brume : arrête les Traits',
   ]
     .filter(Boolean)
@@ -97,7 +110,7 @@ export function ficheDevoreuse(
   regurgites?: readonly Element[],
 ): string[] {
   return [
-    'Sa carapace de cristal ne cède que sous un état : pose-lui d’abord Brûlé, Gelé, Entravé, Chargé ou Mouillé, puis frappe.',
+    'Sa carapace de cristal ne cède que sous un état : pose-lui d’abord Brûlé, Givré, Enlacé, Chargé ou Mouillé, puis frappe.',
     variante
       ? `Elle a mangé ${PARTITIF[variante]} : ${AVEC_ARTICLE[variante]} glisse sur elle, et elle en laisse derrière elle.`
       : 'Elle n’a mangé aucune gemme : rien ne lui résiste.',
@@ -110,9 +123,13 @@ export function descriptionEnnemi(e: Ennemi): string {
   const champion = e.champion
     ? `\nChampion : PV ×${SPECIAUX.champion.pv}, +${SPECIAUX.champion.degats} dégât`
     : '';
-  if (e.type === 'devoreuse' || !e.element) return ENNEMIS[e.type] + champion;
+  // Pas d'info au survol sur téléphone : l'effet de l'état s'affiche à l'appui.
+  // L'Élémentaire porte son propre état sans en souffrir : déjà dit par sa ligne, on ne le répète pas.
+  const [nomEtat, effet] = e.etat && e.etat.element !== e.element ? etat(e.etat) : [];
+  const ligneEtat = nomEtat ? `\n${nomEtat} : ${effet}` : '';
+  if (e.type === 'devoreuse' || !e.element) return ENNEMIS[e.type] + champion + ligneEtat;
   const nom = NOMS_ELEMENTS[e.element];
-  return `Élémentaire de ${nom} : insensible à ${nom}, en laisse sur son passage${champion}`;
+  return `Élémentaire de ${nom} : insensible à ${nom}, en laisse sur son passage${champion}${ligneEtat}`;
 }
 
 /** Événements du siège (GDD §7) : titre, récit, résumé pour la carte, les 2 choix. */
@@ -166,7 +183,7 @@ export function descriptionMaillon(m: Maillon): string {
     case 'trait':
       return 'Forme : traverse la colonne jusqu’à un obstacle, la suite touche chaque case';
     case 'element':
-      return `Élément : dégâts et état ${NOMS_ETATS[m.element]}`;
+      return `Élément : dégâts et état ${etat(m)[0]}`;
     case 'repousser':
       return 'Effet : pousse la cible d’une case';
   }

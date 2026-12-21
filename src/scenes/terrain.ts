@@ -38,7 +38,7 @@ const FORMES: Record<Exclude<Etat, 'seve'>, [number, number][]> = {
 
 /**
  * Icône d'état centrée en (cx, cy) : triangle (Flamme), losange (Givre), rond (Sève),
- * éclair (Foudre), goutte (Mouillé).
+ * éclair (Foudre), goutte (Mouillé). Palier 2 (Gelé, Entravé) : cerclée d'un anneau épais.
  */
 export function dessinerEtat(
   g: Phaser.GameObjects.Graphics,
@@ -46,7 +46,12 @@ export function dessinerEtat(
   cx: number,
   cy: number,
   r: number,
+  fort = false,
 ): void {
+  if (fort) {
+    g.fillStyle(COULEURS.fond).lineStyle(5, COULEURS.trait);
+    g.fillCircle(cx, cy, r * 1.45).strokeCircle(cx, cy, r * 1.45);
+  }
   g.fillStyle(COULEURS[element]).lineStyle(4, COULEURS.trait);
   if (element === 'seve') {
     g.fillCircle(cx, cy, r * 0.85).strokeCircle(cx, cy, r * 0.85);
