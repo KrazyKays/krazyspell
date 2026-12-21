@@ -54,8 +54,8 @@ Avant chaque commit : `lint`, `test`, `build` doivent passer.
 
 ## 5. Déploiement GitHub Pages
 - Workflow `.github/workflows/deploy.yml` : sur chaque PR vers `main`, vérifications seules (lint, tests, build, e2e) ; sur push `main` + `workflow_dispatch`, vérifications puis déploiement. **Aucun merge sans CI de la PR verte.**
-  Jobs : `actions/checkout` → `actions/setup-node` (cache npm) → `npm ci` → lint/test/build → `actions/configure-pages` → `actions/upload-pages-artifact` (`dist/`) → `actions/deploy-pages`.
-  Permissions : `contents: read`, `pages: write`, `id-token: write` ; `concurrency: pages` (un groupe par PR pour les vérifications).
+  Jobs : `build` = `actions/checkout` → `actions/setup-node` (cache npm) → `npm ci` → lint/test/build/e2e → `actions/upload-pages-artifact` (`dist/`, hors PR) ; `deploy` (hors PR) = `actions/configure-pages` → `actions/deploy-pages`.
+  Permissions : `contents: read` pour tout le workflow, `pages: write` + `id-token: write` sur le seul job `deploy` ; `concurrency: pages` (un groupe par PR pour les vérifications).
 - Utiliser les **dernières versions majeures** des actions officielles (au 2026-12-17 : `checkout@v7`, `setup-node@v7`, `configure-pages@v6`, `upload-pages-artifact@v5`, `deploy-pages@v5`). Vérifier avec `git ls-remote --tags https://github.com/actions/<nom>` (l'API GitHub des autres dépôts n'est pas accessible depuis les sessions cloud).
 - Vite : `base: '/krazyspell/'` (sinon assets en 404 sur Pages). Chemins d'assets toujours relatifs à `import.meta.env.BASE_URL`.
 - Réglage manuel unique (humain) : *Settings → Pages → Source : GitHub Actions*.
