@@ -209,7 +209,7 @@ export class Siege extends Phaser.Scene {
     const depart = point(chemin, RAYON_GEMME);
     const arrivee = point(chemin, RAYON_GEMME + (SIEGE.etapes + 1) * PAS);
     const voleur = this.add.container(depart.x, depart.y).setAlpha(0);
-    const corps = this.add.circle(0, 0, 26, COULEURS.fonceur).setStrokeStyle(4, COULEURS.trait);
+    const corps = this.add.circle(0, 0, 26, COULEURS.jeton).setStrokeStyle(4, COULEURS.trait);
     const gemme = this.add.graphics();
     dessinerEtat(gemme, element, 0, -34, 14);
     voleur.add([corps, gemme]);
@@ -250,7 +250,7 @@ export class Siege extends Phaser.Scene {
         : groupe.nature === 'evenement'
           ? '?'
           : String(groupe.ennemis.length);
-    const fond = groupe.nature === 'elite' || !groupe.nature ? COULEURS.fonceur : COULEURS.bouton;
+    const fond = groupe.nature === 'elite' || !groupe.nature ? COULEURS.jeton : COULEURS.bouton;
     const texte = groupe.nature === 'marchand' || groupe.nature === 'evenement';
     const jeton = this.add.container(p.x, p.y, [
       this.add.circle(0, 0, 26, fond).setStrokeStyle(4, COULEURS.trait),

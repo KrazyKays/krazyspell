@@ -21,7 +21,8 @@ export const COULEURS = {
   /** Mise en garde (vol du marchand) : rouge de la frappe, doublé d'un texte explicite. */
   texteAlerte: '#a8322a',
   mannequin: 0x8a6a48,
-  fonceur: 0x7f7a3a,
+  /** Jeton des groupes de monstres sur la carte du siège (chiffre en texteClair dessus). */
+  jeton: 0x68632f,
   corne: 0xe6d3a8,
   frappe: 0xa8322a,
   flamme: 0xf28c28,

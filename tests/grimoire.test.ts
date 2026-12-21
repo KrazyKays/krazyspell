@@ -4,6 +4,7 @@ import {
   ajouter,
   deplacer,
   disponibles,
+  jouable,
   retirer,
   sortValide,
   tournerDirection,
@@ -90,5 +91,20 @@ describe('validité', () => {
     expect(sortValide([TRAIT])).toBe(true);
     expect(sortValide([])).toBe(false);
     expect(sortValide([FLAMME, REPOUSSER])).toBe(false);
+  });
+});
+
+describe('grimoire jouable', () => {
+  it('faux sans aucun sort qui commence par une forme', () => {
+    expect(jouable([[FLAMME], [], [], []])).toBe(false);
+  });
+
+  it('vrai dès qu’un sort est lançable', () => {
+    expect(jouable([[], [IMPACT, FLAMME], [], []])).toBe(true);
+  });
+
+  it('faux si le seul sort coûte plus que le mana maximum', () => {
+    const long: Maillon[] = [TRAIT, ...Array<Maillon>(9).fill(FLAMME)];
+    expect(jouable([long, [], [], []])).toBe(false);
   });
 });

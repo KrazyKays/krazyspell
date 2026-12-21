@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import {
   COLONNES,
+  COMBAT,
   COULEURS,
   GRIMOIRE_DEPART,
   INVENTAIRE_SANDBOX,
@@ -15,6 +16,7 @@ import {
   ajouter,
   deplacer,
   disponibles,
+  jouable,
   retirer,
   sortValide,
   tournerDirection,
@@ -67,6 +69,14 @@ export class Atelier extends Phaser.Scene {
       84,
       boss ? 'Le boss' : this.run ? 'Au siège' : 'Combattre',
       () => {
+        // Sans sort lançable, le combat serait perdu d'avance (et un combat de run ne s'abandonne pas).
+        if (!jouable(this.grimoire)) {
+          return afficherFiche(this, 'Aucun sort lançable', [
+            'Chaque sort doit commencer par une forme (Impact ou Trait).',
+            `Un sort ne doit pas coûter plus de ${COMBAT.manaMax} mana.`,
+            'Corrige au moins un sort avant de partir.',
+          ]);
+        }
         if (!this.run) return this.scene.start('Sandbox', { grimoire: this.grimoire });
         const run = { ...this.run, grimoire: this.grimoire.map((s) => [...s]) };
         if (boss) this.scene.start('Boss', { run: allerAuBoss(run) });
@@ -92,7 +102,12 @@ export class Atelier extends Phaser.Scene {
     } else {
       this.add.text(M.marge * 2, 60, 'Grimoire', { ...style, fontSize: 48 }).setOrigin(0, 0.5);
     }
-    combattre.fond.setFillStyle(COULEURS.boutonChoisi);
+    // Libellé et couleur : l'info n'est pas portée par la couleur seule.
+    if (jouable(this.grimoire)) combattre.fond.setFillStyle(COULEURS.boutonChoisi);
+    else {
+      combattre.fond.setFillStyle(COULEURS.boutonInactif);
+      combattre.texte.setText('Aucun sort\nlançable');
+    }
 
     this.dessinerOnglets();
     this.dessinerChaine();

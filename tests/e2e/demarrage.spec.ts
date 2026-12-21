@@ -150,6 +150,27 @@ test('l’éditeur : déplacer Impact → Flamme du sort 1 au sort 4, puis le la
   expect(erreurs).toEqual([]);
 });
 
+test('l’éditeur : sans sort lançable, on ne peut pas partir au combat', async ({
+  page,
+}, testInfo) => {
+  await ouvrirSandbox(page);
+  await toucher(page, 96, 60); // Grimoire
+  await attendreScene(page, 'Atelier');
+  // Retire la forme des sorts 1 à 3 (le 4e est vide) : la forme est toujours le 1er maillon.
+  for (const onglet of [96, 272, 448]) {
+    await toucher(page, onglet, 180);
+    await toucher(page, 222, 310); // 1er maillon : la forme
+    await toucher(page, 624, 900); // Retirer
+  }
+  await page.screenshot({
+    path: `test-results/captures/${testInfo.project.name}-atelier-injouable.png`,
+  });
+  await toucher(page, 610, 60); // « Aucun sort lançable »
+  await page.waitForTimeout(300);
+  expect(await page.evaluate(() => (window as Fenetre).jeu?.scene.isActive('Sandbox'))).toBe(false);
+  await attendreScene(page, 'Atelier');
+});
+
 test('Sève ajoutée dans l’éditeur : l’état est posé, puis Flamme achève la cible', async ({
   page,
 }, testInfo) => {

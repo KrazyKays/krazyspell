@@ -1,6 +1,6 @@
 # KrazySpell — Game Design Document
 
-Source de vérité du game design (cf. AGENTS.md §1). Écrit avec le propriétaire via `/grilling` le 2026-12-17. Les valeurs chiffrées sont des **ordres de grandeur** à valider dans le sandbox ; les régler ensuite dans `src/config.ts`.
+Source de vérité du game design (cf. AGENTS.md §1). Écrit avec le propriétaire via `/grilling` le 2026-12-17. Les valeurs chiffrées sont des **ordres de grandeur** à valider dans le sandbox ; les régler ensuite dans `src/config.ts`. Les règles détaillées réellement en jeu (trous comblés, chiffres) sont dans l'**annexe « Règles en vigueur »**, tenue à jour à chaque tranche.
 
 ## 1. Pitch
 Roguelite tactique au tour par tour où l'on **invente ses propres sorts** en enchaînant des maillons (forme, éléments, mouvements, effets, modificateurs), puis où on les lance sur une petite grille pour déclencher des **réactions élémentaires** avec les ennemis et le décor.
@@ -151,7 +151,7 @@ Plus tard : bouclier, invocateur. Visuels : monstres de fantasy (gobelins, slime
 - Après les 8 défenses du siège, au pied de la tour ; PV du mage conservés ; la battre gagne le run, perdre le perd.
 - **Avant le combat** : écran de présentation avec sa fiche (« Préparer mes sorts » → Atelier, « Affronter »). Indices **en clair** : la règle (« sa carapace de cristal ne cède que sous un état »), la variante (« elle a mangé du Givre : le givre glisse sur elle »), « elle cache autre chose dans son ventre ». Bandeau de rappel dans l'Atelier ; appui sur elle en combat = fiche. *(Redemander au propriétaire, après ses tests, si les indices sont trop flagrants.)*
 - **Corps** : 2×2 cases, part en haut au centre ; descend d'une rangée tous les 2 tours ; arrivée en bas, frappe le mage chaque tour. Ne peut pas être poussée. Écrase le décor sur son passage (un baril écrasé explose sur elle) ; trop grosse pour tomber dans un ravin. Provisoire : 40 PV, 3 dégâts.
-- **La blesser** : seulement si elle porte déjà un état (Brûlé, Gelé, Enraciné, Chargé, Mouillé). Le maillon qui pose l'état ne la blesse pas, les suivants oui ; réactions et explosions la blessent toujours.
+- **La blesser** : seulement si elle porte déjà un état (Brûlé, Gelé, Entravé, Chargé, Mouillé). Le maillon qui pose l'état ne la blesse pas, les suivants oui ; réactions et explosions la blessent toujours.
 - **Variante** : insensible à son élément (ni dégâts, ni état, ni réaction), et laisse cet élément sur les cases qu'elle quitte.
 - **Répit à la moitié des PV** : fiche de la phase 2 en clair (« elle régurgite 2 Élémentaires : Flamme, Givre »), Atelier, puis grille remise à neuf (elle revient en haut ; PV gardés, mana plein). Achevée d'un coup en phase 1, elle a quand même son répit, avec 1 PV.
 - **Phase 2** : un Élémentaire par gemme volée, de l'élément de cette gemme, 3 au plus en commençant par les plus volées (la variante d'abord en cas d'égalité), placés autour d'elle ; aucun vol = pas d'Élémentaire. Quand elle tombe, ses Élémentaires tombent avec elle : la battre suffit.
@@ -172,7 +172,7 @@ Mode libre avec le kit de départ, des ennemis d'entraînement et l'éditeur de 
   - police Inter ;
   - icônes génériques ou emojis ;
   - mode sombre néon.
-- **Lisibilité** : chaque élément et chaque état a une couleur **et** une forme ou icône (jamais la couleur seule). Contraste du texte vérifié automatiquement (test Playwright).
+- **Lisibilité** : chaque élément et chaque état a une couleur **et** une forme ou icône (jamais la couleur seule). Contraste du texte vérifié automatiquement (`tests/contraste.test.ts`, WCAG AA 4,5:1).
 - **Sorts animés et compréhensibles** :
   - chaque élément est reconnaissable à son mouvement et à ses particules ;
   - le changement d'élément en cours de sort est clairement marqué ;
@@ -195,8 +195,10 @@ Mode libre avec le kit de départ, des ennemis d'entraînement et l'éditeur de 
 ## 12. Jalons
 1. **Squelette technique** : Vite + Phaser, version affichée, `?debug=1`, CI et déploiement Pages, smoke test Playwright (cf. AUDIT).
 2. **Sandbox** : grille, kit de départ, éditeur de sorts, réactions, ennemis d'entraînement. Tranches : (a) combat jouable avec un grimoire fixe ✔, (b) éditeur de sorts ✔, (c) autres éléments et réactions ✔, puis décor et états du terrain ✔, (d) ennemis variés ✔, puis animation des sorts ✔.
-3. **Run complet** : siège, draft, méta-progression, sauvegarde. Tranches : (a) run linéaire avec draft et sauvegarde ✔, (b) siège de la tour et gemmes ✔, puis le **jalon 4** (sans boss, les gemmes volées n'ont pas d'effet), puis (c) marchand, élite, événement et or, (c-2) améliorations et reliques, (d) méta-progression.
+3. **Run complet** : siège, draft, méta-progression, sauvegarde. Tranches : (a) run linéaire avec draft et sauvegarde ✔, (b) siège de la tour et gemmes ✔, (jalon 4 fait entre les deux), (c) marchand, élite, événement et or ✔, (c-2) améliorations et reliques, (d) méta-progression.
 4. **Boss** : un premier boss à mécaniques et ses variantes par gemme, puis le pool. Tranches : (a) la Dévoreuse en phase 1, variante et indices ✔, (b) répit, phase 2 et Élémentaires régurgités ✔.
+
+**Prévu au GDD mais dans aucun jalon** (ordre à décider avec le propriétaire, cf. `docs/AUDIT-2026-12-20.md`) : le reste de la grammaire des sorts (§4 : *Rebond*, *Éclat*, *Attirer*, *Entraver*, modificateurs *Amplifier*, *Élargir*, *Retarder*), l'effet propre des états (Gelé, Brûlé, Entravé, Chargé), le carnet des réactions (§5), les défis de combat (§7), le sanctuaire.
 
 ## 13. À revoir plus tard
 - Chemins élémentaires : chaque chemin prend l'élément avec lequel on l'a défendu, ce qui change sa façon d'avancer (si le siège paraît trop plat).
@@ -204,3 +206,65 @@ Mode libre avec le kit de départ, des ennemis d'entraînement et l'éditeur de 
 - Boss qui reprend les sorts du joueur.
 - Forme *Onde*.
 - Ennemis bouclier et invocateur.
+
+## Annexe : règles en vigueur
+État du jeu livré (tranches 2 à 4b, 3c). Chiffres dans `src/config.ts`, raisons dans `docs/DECISIONS.md`. À mettre à jour à chaque tranche qui change une règle.
+
+### Combat
+- Mage : 10 PV, persistants sur le run. Mana : 3 au départ, +3 par tour, plafond 10.
+- Coût d'un sort : 1 par maillon, 2 pour un *Trait*. Puissance : ×(1 + 0,5 par maillon au-delà du premier), appliquée aux dégâts d'élément (2 de base, arrondis à l'entier inférieur).
+- Maillons existants : *Impact*, *Trait*, Flamme, Givre, Sève, Foudre, *Repousser* (direction réglable).
+- *Trait* : part du bas de la colonne et monte ; s'arrête sur la case d'un rocher, d'un baril, d'une brume ou de la Dévoreuse (incluse). La suite de la chaîne s'applique à chaque case, chaque ennemi n'est touché qu'une fois.
+- *Repousser* : pousse l'occupant d'une case ; le point d'effet le suit. Contre le bord, un obstacle ou un ennemi : collision, 1 dégât, pas de déplacement. La Dévoreuse ne bouge pas.
+- Un élément frappe l'occupant de la case, sinon la case vide. L'état dure 2 tours ; celui d'une case passe au premier ennemi qui y entre (avec réaction s'il en porte un autre).
+- Les états n'ont **pas encore d'effet propre** : ils ne servent qu'aux réactions (et à blesser la Dévoreuse).
+- Grimoire : on ne quitte l'Atelier que si au moins un sort est lançable (une forme en tête, coût ≤ 10).
+
+### Réactions
+Chaque paire réagit dans les deux ordres, consomme l'état, et ne déclenche pas d'autre réaction.
+
+| Paire | Effet |
+|---|---|
+| Flamme + Givre — Choc thermique | 4 dégâts à la cible |
+| Flamme + Sève — Embrasement | 2 dégâts + Brûlé aux 4 voisins |
+| Flamme + Foudre — Surcharge | 2 dégâts aux voisins, repoussés loin de la cible (collision possible) |
+| Givre + Sève — Ronces gelées | la cible ne peut plus avancer pendant 2 tours, 1 dégât à chaque tour où elle force ; elle frappe encore depuis la dernière rangée |
+| Foudre + Givre — Éclats | 2 dégâts aux voisins |
+| Foudre + Sève — Prolifération | Sève posée sur les voisins |
+| Mouillé + Foudre — Conduction | 2 dégâts aux autres ennemis de la flaque |
+| Mouillé + Givre — Gel prolongé | Gelé pendant 4 tours |
+| Mouillé + Flamme — Brume | brume 2 tours sur la case : arrête Traits et tirs |
+| Mouillé + Sève | rien |
+
+### Décor
+- Flaque : mouille qui y entre ou y reste (pas les Volants) ; une flaque vide compte comme Mouillée.
+- Ravin : un ennemi au sol attend devant ; poussé dedans, il meurt. Le Volant peut s'y arrêter.
+- Baril : bloque ; la Flamme le fait exploser (3 dégâts en 3×3, fait sauter les barils de la zone).
+- Rocher : bloque marche, poussées, Traits et tirs.
+- Hautes herbes : la Flamme embrase tout le massif (les herbes disparaissent ; 2 dégâts + Brûlé aux autres occupants du massif, la case touchée garde le feu au sol) ; la Sève les fait pousser sur les 4 cases voisines sans décor et pose Sève sur leurs occupants.
+
+### Ennemis
+| Rôle | PV | Dégâts | Comportement |
+|---|---|---|---|
+| Fonceur | 6 | 2 | 2 cases par tour, case par case ; une seule si la 2e est prise ou hors du plus court chemin |
+| Tireur | 4 | 1 | ne bouge pas, tire chaque tour dans sa colonne (arrêté par rocher, baril, brume, pas par les ennemis) ; tir bloqué : se décale d'une case vers la colonne de tir la plus proche, sans tirer |
+| Volant | 4 | 2 | ignore ravins et flaques |
+| Élémentaire | 8 | 2 | insensible aux coups directs de son élément (pas aux réactions) ; son état revient en fin de tour ; laisse son élément sur les cases qu'il quitte |
+| Mannequin (sandbox) | 6 | 2 | avance d'une case |
+
+- Tour ennemi du bas vers le haut. Chacun suit le plus court chemin vers la dernière rangée (bas, gauche, droite ; jamais vers le haut) autour du décor ; les autres ennemis sont ignorés (on les attend), sauf le Tireur, contourné comme un rocher. À égalité : descendre, puis vers le centre, puis à gauche.
+- En dernière rangée, un ennemi reste et frappe le mage à chaque tour. L'intention affichée est recalculée après chaque sort et c'est elle qui s'exécute.
+
+### Run et siège
+- 8 défenses, puis la Dévoreuse. Un groupe est acheté avec un budget de 5 + 1,5 × numéro de défense (Fonceur, Tireur, Volant : 2 ; Élémentaire : 3, élément au hasard ; 6 ennemis max), au moment où il apparaît.
+- Combat : un des 4 gabarits faits main, ennemis placés au hasard dans les 3 premières rangées, hors décor.
+- Siège : 4 chemins de 3 étapes, distances de départ 2, 2, 3, 3 mélangées. Les autres chemins avancent d'une étape tous les 3 tours de combat (une visite sans combat : 1 étape).
+- Groupe qui réapparaît : spécial 1 fois sur 4 (élite, marchand, événement ; jamais deux de même nature).
+- Or d'une victoire : 5 + coût des ennemis du groupe, ×2 pour une élite. Champion d'élite : PV ×2, +1 dégât ; une élite qui atteint la tour vole 2 gemmes, battue elle donne 2 choix au draft.
+- Marchand : 3 maillons à 30 or, soin +3 PV à 20 or (une fois). Événements : Source claire (+3 PV ou +15 or), Autel fêlé (−2 PV, minimum 1, contre un draft), Éboulement (le groupe menaçant le plus proche recule d'une étape, ou +20 or).
+- Draft : 3 maillons distincts parmi un exemplaire de chaque maillon existant.
+- Hasard à graine sauvegardé ; sauvegarde après chaque action dans `krazyspell.run` (version 2), options dans `krazyspell.options` (version 1).
+
+### La Dévoreuse
+- 40 PV, 3 dégâts, 2×2, part en (1, 0) ; descend d'une rangée tous les 2 tours ennemis, n'attend que pour un ennemi dessous ; écrase rochers et herbes, un baril explose sur elle.
+- Répit dès qu'elle est à la moitié de ses PV ou moins (ou 1 PV si achevée d'un coup en phase 1). Phase 2 : PV gardés, mana plein, jusqu'à 3 Élémentaires régurgités en (0, 1), (4, 1), (3, 0).

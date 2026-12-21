@@ -1,7 +1,11 @@
-name: Déploiement GitHub Pages
+name: Vérifications et déploiement
 
+# Sur une PR : vérifications seules (lint, tests, build, e2e), pour ne jamais merger un main cassé.
+# Sur main : vérifications puis déploiement.
 on:
   push:
+    branches: [main]
+  pull_request:
     branches: [main]
   workflow_dispatch:
 
@@ -10,9 +14,10 @@ permissions:
   pages: write
   id-token: write
 
+# Un seul déploiement à la fois ; une PR relancée annule seulement sa propre vérification précédente.
 concurrency:
-  group: pages
-  cancel-in-progress: false
+  group: ${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.number) || 'pages' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:
@@ -31,12 +36,15 @@ jobs:
       - run: npm run e2e
         env:
           CI: 'true'
-      - uses: actions/configure-pages@v6
-      - uses: actions/upload-pages-artifact@v5
+      - if: github.event_name != 'pull_request'
+        uses: actions/configure-pages@v6
+      - if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v5
         with:
           path: dist
 
   deploy:
+    if: github.event_name != 'pull_request'
     needs: build
     runs-on: ubuntu-latest
     environment:
