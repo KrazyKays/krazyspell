@@ -163,6 +163,36 @@ describe('Piège', () => {
   });
 });
 
+describe('cas limites', () => {
+  it('un ennemi tombé dans le ravin n’est pas poussé une 2e fois', () => {
+    const c = creerCombat([[2, 3]], ['.....', '.....', '..V..']);
+    c.mage.mana = 10;
+    const { combat: apres, evenements } = lancerSort(c, [IMPACT, REPOUSSER, AMPLIFIER], ici(2, 3));
+    expect(apres.ennemis).toHaveLength(0);
+    expect(evenements.filter((e) => e.type === 'deplacement')).toHaveLength(1);
+  });
+
+  it('Repousser élargi pousse le groupe ensemble, le plus avancé d’abord', () => {
+    const c = combat([
+      [2, 3],
+      [2, 2],
+    ]);
+    const { combat: apres, evenements } = lancerSort(c, [IMPACT, REPOUSSER, ELARGIR], ici(2, 3));
+    expect(apres.ennemis.map((e) => e.rangee)).toEqual([2, 1]);
+    expect(evenements.some((e) => e.type === 'collision')).toBe(false);
+  });
+
+  it('la Dévoreuse ne déclenche pas un piège déjà sous elle en avançant', () => {
+    const c = combat([[1, 0, 'devoreuse']], 99);
+    // Case basse gauche de la Dévoreuse : encore couverte après un pas.
+    let apres = lancerSort(c, [IMPACT, PIEGE, FLAMME], ici(1, 1)).combat;
+    // Elle n'avance pas à chaque tour : on joue jusqu'à son premier pas.
+    while (apres.ennemis[0]?.rangee === 0) apres = finDuTour(apres).combat;
+    expect(apres.ennemis[0]?.rangee).toBe(1);
+    expect(apres.pieges).toHaveLength(1);
+  });
+});
+
 describe('validité', () => {
   it('un seul Piège, jamais en dernier', () => {
     expect(sortValide([IMPACT, PIEGE, FLAMME])).toBe(true);

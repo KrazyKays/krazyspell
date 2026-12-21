@@ -297,8 +297,8 @@ function massif(combat: Combat, depart: Case, decor: Decor): Case[] {
 
 /** Déplace d'une case ; contre le bord, un obstacle ou un autre ennemi : collision (dégâts, pas de déplacement). */
 function pousser(combat: Combat, ennemi: Ennemi, d: Case, ev: Evenement[]): boolean {
-  // Trop lourde : rien ne la déplace.
-  if (ennemi.type === 'devoreuse') return false;
+  // Trop lourde : rien ne la déplace ; un ennemi tué en cours de sort non plus.
+  if (ennemi.type === 'devoreuse' || ennemi.pv <= 0) return false;
   const vers = { colonne: ennemi.colonne + d.colonne, rangee: ennemi.rangee + d.rangee };
   if (!dansGrille(vers) || ennemiEn(combat, vers) || obstacle(combat, vers)) {
     ev.push({ type: 'collision', id: ennemi.id });
@@ -318,13 +318,13 @@ function deplacer(combat: Combat, ennemi: Ennemi, vers: Case, ev: Evenement[]): 
   if (element) {
     for (const c of avant) if (!occupe(ennemi, c)) poser(combat, c, element, COMBAT.dureeEtat, ev);
   }
-  entrer(combat, ennemi, ev);
+  entrer(combat, ennemi, ev, avant);
 }
 
 /** Ce qui arrive à un ennemi qui entre sur une case : chute, état laissé sur la case, flaque. */
-function entrer(combat: Combat, ennemi: Ennemi, ev: Evenement[]): void {
+function entrer(combat: Combat, ennemi: Ennemi, ev: Evenement[], quittees: Case[]): void {
   entrerSol(combat, ennemi, ev);
-  declencher(combat, ennemi, ev);
+  declencher(combat, ennemi, ev, quittees);
 }
 
 /** États au sol, flaque et ravin de la case où l'ennemi arrive. */
@@ -552,7 +552,11 @@ function frapper(
     }
     ev.push({ type: 'terrain', lieu: lieu(c), nom: 'Pousse' });
   }
-  for (let k = 0; k < applications; k++) appliquer(combat, c, element, ev, cible);
+  for (let k = 0; k < applications; k++) {
+    // La 2e application d'un Givre ou d'une Sève amplifiés ne tombe pas au sol si la cible est morte.
+    if (k > 0 && cible && cible.pv <= 0) break;
+    appliquer(combat, c, element, ev, cible);
+  }
 }
 
 /** Lance un sort (cible = case choisie, ou colonne de départ pour un Trait). Lève une erreur si le mana manque. */
@@ -622,11 +626,18 @@ function derouler(etat: Combat, chaine: Sort, depart: Case, lancer: Lancer): voi
       const autour = large
         ? voisinesLibres(etat, point, lancer.touches).flatMap((c) => ennemiEn(etat, c) ?? [])
         : [];
-      for (let k = 0; k < fois && centre && pousser(etat, centre, d, ev); k++) {
-        point = lieu(centre);
-        lancer.trajet.push(point);
+      // Le plus avancé dans la direction d'abord : le groupe glisse sans se cogner.
+      const avance = (e: Ennemi) => e.colonne * d.colonne + e.rangee * d.rangee;
+      const pousses = [...(centre ? [centre] : []), ...autour].sort(
+        (a, b) => avance(b) - avance(a),
+      );
+      for (const e of pousses) {
+        for (let k = 0; k < fois && pousser(etat, e, d, ev); k++) {
+          if (e !== centre) continue;
+          point = lieu(centre);
+          lancer.trajet.push(point);
+        }
       }
-      for (const e of autour) for (let k = 0; k < fois && pousser(etat, e, d, ev); k++);
     } else if (maillon.type === 'rebond') {
       const saut = plusProche(etat, point, lancer.touches);
       if (!saut) return;
@@ -680,10 +691,12 @@ function voisinesLibres(combat: Combat, point: Case, touches: Set<Ennemi>): Case
 }
 
 /** Un ennemi entre sur la case d'un piège : il le déclenche (une fois), suite du sort comprise. */
-function declencher(combat: Combat, ennemi: Ennemi, ev: Evenement[]): void {
+function declencher(combat: Combat, ennemi: Ennemi, ev: Evenement[], quittees: Case[]): void {
+  // Une case déjà couverte avant le pas (la Dévoreuse en couvre 4) ne compte pas comme une entrée.
+  const entre = (c: Case) => occupe(ennemi, c) && !quittees.some((q) => memeCase(q, c));
   for (;;) {
     if (ennemi.pv <= 0) return;
-    const i = combat.pieges?.findIndex((p) => occupe(ennemi, p.lieu)) ?? -1;
+    const i = combat.pieges?.findIndex((p) => entre(p.lieu)) ?? -1;
     if (i < 0) return;
     const [piege] = combat.pieges?.splice(i, 1) ?? [];
     if (!piege) return;
