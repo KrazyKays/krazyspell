@@ -120,6 +120,8 @@ export const COMBAT = {
   degatsElement: 2,
   degatsReaction: 4,
   degatsCollision: 1,
+  /** Pièges actifs au plus ; un de plus remplace le plus ancien. */
+  piegesMax: 2,
   /** Dégâts aux voisins d'Embrasement, Surcharge et Éclats (non multipliés). */
   degatsVoisins: 2,
   /** Ronces gelées : tours d'immobilisation, dégâts à chaque tour où l'ennemi force. */
@@ -229,6 +231,9 @@ export const RUN = {
     { type: 'rebond' },
     { type: 'eclat' },
     { type: 'attirer' },
+    { type: 'amplifier' },
+    { type: 'elargir' },
+    { type: 'piege' },
   ] satisfies Maillon[] as readonly Maillon[],
   /** Gabarits faits main (GDD §3), même notation que GABARIT_SANDBOX. */
   gabarits: [
@@ -291,6 +296,9 @@ export const INVENTAIRE_SANDBOX: readonly Maillon[] = [
   { type: 'rebond' },
   { type: 'eclat' },
   { type: 'attirer' },
+  { type: 'amplifier' },
+  { type: 'elargir' },
+  { type: 'piege' },
 ];
 
 /** Grimoire de départ, composé avec tout le kit ; 4 emplacements (GDD §4), le dernier vide. */

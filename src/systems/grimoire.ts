@@ -87,9 +87,13 @@ export function tournerDirection(grimoire: Grimoire, emplacement: number, index:
   );
 }
 
-/** Un sort se lance s'il commence par une forme (l'éditeur garantit qu'il n'y en a qu'une). */
+/**
+ * Un sort se lance s'il commence par une forme (l'éditeur garantit qu'il n'y en a qu'une), avec au
+ * plus un Piège, jamais en dernier (il n'aurait rien à mettre en attente).
+ */
 export function sortValide(sort: Sort): boolean {
-  return estForme(sort[0]);
+  const pieges = sort.filter((m) => m.type === 'piege').length;
+  return estForme(sort[0]) && pieges <= 1 && sort[sort.length - 1]?.type !== 'piege';
 }
 
 /** Au moins un sort lançable en combat : avec une forme, et pas plus cher que le mana maximum. */

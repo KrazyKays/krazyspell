@@ -23,6 +23,7 @@ import {
   ajouter,
   deplacer,
   disponibles,
+  estForme,
   jouable,
   retirer,
   sortValide,
@@ -30,6 +31,7 @@ import {
 } from '../systems/grimoire';
 import { type Run, allerAuBoss, elementairesBoss, enRouteVersBoss } from '../systems/run';
 import { afficherFiche, creerBouton, ficheDevoreuse, nomMaillon, resumeDevoreuse } from './ui';
+import { dessinerPiege } from './terrain';
 
 interface Donnees {
   grimoire?: Grimoire;
@@ -212,7 +214,12 @@ export class Atelier extends Phaser.Scene {
     }
 
     if (!sortValide(sort)) {
-      texte(A.yChaine + 10, 'Commence par une forme :\nImpact ou Trait');
+      texte(
+        A.yChaine + 10,
+        estForme(sort[0])
+          ? 'Un seul Piège,\njamais en dernier'
+          : 'Commence par une forme :\nImpact ou Trait',
+      );
       return;
     }
     texte(
@@ -224,7 +231,11 @@ export class Atelier extends Phaser.Scene {
     const mannequins = [CIBLE_APERCU, AUTRE_APERCU];
     const combat = creerCombat(mannequins.map((m) => [m.colonne, m.rangee]));
     combat.mage.mana = coutSort(sort);
-    const { trajet, evenements } = lancerSort(combat, sort, CIBLE_APERCU);
+    const { trajet, evenements, combat: apres } = lancerSort(combat, sort, CIBLE_APERCU);
+    for (const p of apres.pieges ?? []) {
+      const { x, y } = centre(p.lieu);
+      dessinerPiege(g, p, x, y, c);
+    }
     for (const m of mannequins) {
       const p = centre(m);
       g.fillStyle(COULEURS.mannequin, 0.35).fillCircle(p.x, p.y, c * 0.34);

@@ -215,7 +215,7 @@ Mode libre avec le kit de départ, des ennemis d'entraînement et l'éditeur de 
 3. **Run complet** : siège, draft, méta-progression, sauvegarde. Tranches : (a) run linéaire avec draft et sauvegarde ✔, (b) siège de la tour et gemmes ✔, (jalon 4 fait entre les deux), (c) marchand, élite, événement et or ✔, (c-2) améliorations et reliques, (d) méta-progression.
 4. **Boss** : un premier boss à mécaniques et ses variantes par gemme, puis le pool. Tranches : (a) la Dévoreuse en phase 1, variante et indices ✔, (b) répit, phase 2 et Élémentaires régurgités ✔.
 
-5. **Grammaire des sorts** (grilling du 2026-12-21, passe avant 3c-2 et 3d) : (a) effets des états et paliers ✔, (b) *Rebond*, *Éclat*, *Attirer* ✔, (c) *Amplifier*, *Élargir*, *Piège*.
+5. **Grammaire des sorts** (grilling du 2026-12-21, passe avant 3c-2 et 3d) : (a) effets des états et paliers ✔, (b) *Rebond*, *Éclat*, *Attirer* ✔, (c) *Amplifier*, *Élargir*, *Piège* ✔.
 
 **Prévu au GDD mais dans aucun jalon** : le carnet des réactions (§5), les défis de combat (§7), le sanctuaire.
 
@@ -231,14 +231,18 @@ Mode libre avec le kit de départ, des ennemis d'entraînement et l'éditeur de 
 
 ### Combat
 - Mage : 10 PV, persistants sur le run. Mana : 3 au départ, +3 par tour, plafond 10.
-- Coût d'un sort : 1 par maillon, 2 pour un *Trait*. Puissance : ×(1 + 0,5 par maillon au-delà du premier), appliquée aux dégâts d'élément (2 de base, arrondis à l'entier inférieur).
-- Maillons existants : *Impact*, *Trait*, Flamme, Givre, Sève, Foudre, *Repousser* (direction réglable), *Rebond*, *Éclat*, *Attirer* (tous dans la réserve du draft et chez le marchand).
+- Coût d'un sort : 1 par maillon, 2 pour un *Trait*. Puissance : ×(1 + 0,5 par maillon au-delà du premier, sans compter *Amplifier*, *Élargir* ni *Piège*), appliquée aux dégâts d'élément (2 de base, arrondis à l'entier inférieur).
+- Maillons existants : *Impact*, *Trait*, Flamme, Givre, Sève, Foudre, *Repousser* (direction réglable), *Rebond*, *Éclat*, *Attirer*, *Amplifier*, *Élargir*, *Piège* (tous dans la réserve du draft et chez le marchand).
 - *Trait* : part du bas de la colonne et monte ; s'arrête sur la case d'un rocher, d'un baril, d'une brume ou de la Dévoreuse (incluse). La suite de la chaîne s'applique à chaque case, chaque ennemi n'est touché qu'une fois.
 - *Repousser* : pousse l'occupant d'une case ; le point d'effet le suit. Contre le bord, un obstacle ou un ennemi : collision, 1 dégât, pas de déplacement. La Dévoreuse ne bouge pas.
 - Un même sort ne touche jamais deux fois le même ennemi (cible de départ, voisins d'un *Éclat*, cibles de *Rebond*).
 - *Rebond* : le point saute sur la case la plus proche (en cases, distance de Manhattan) d'un ennemi vivant pas encore touché, sans limite de portée ; à égalité, la plus basse, puis la plus à gauche. Aucun : la suite s'arrête.
 - *Éclat* : la suite entière (y compris un *Rebond* ou un autre *Éclat*) part de chacune des 4 cases voisines, dans l'ordre haut, bas, gauche, droite ; chaque case ne la reçoit qu'une fois par sort, même avec plusieurs *Éclat* (le centre non plus) ; une case vide reçoit l'élément au sol, un baril peut exploser.
 - *Attirer* : chaque ennemi qui a une case sur la ligne ou la colonne du point, à n'importe quelle distance, glisse d'une case vers lui, le plus proche d'abord ; bloqué : collision. Le point ne bouge pas ; un ennemi tiré sur une case vide du point reçoit la suite. Dans un ravin, il tombe.
+- Modificateurs : agissent sur le premier maillon non modificateur au-dessus d'eux ; ils se cumulent. Sans effet sous une forme, *Rebond*, *Éclat* ou *Piège* (et *Élargir* sous *Attirer*).
+  - *Amplifier* : ×2 par exemplaire sur les dégâts d'un élément, le nombre de cases d'une poussée ou d'une attraction ; Givre ou Sève amplifiés s'appliquent deux fois (palier 2 d'un coup sur un ennemi).
+  - *Élargir* : l'élément frappe aussi les 4 cases voisines, *Repousser* pousse aussi leurs occupants dans la même direction ; les ennemis déjà touchés sont sautés, les autres comptent comme touchés. La suite reste sur le point.
+- *Piège* : un par sort, jamais en dernier. La suite est mise en attente sur la case du point (une par point : un *Trait* ou un *Éclat* peut en poser plusieurs), avec les dégâts du lancement. Se déclenche une fois quand un ennemi y entre (marche, poussée, attraction ; un ennemi déjà dessus ne le déclenche pas en restant), après la flaque et l'état au sol de la case ; l'ennemi qui le déclenche compte comme touché (un *Rebond* du piège part vers un autre). 2 pièges actifs au plus, le 3e remplace le plus ancien ; ils durent tout le combat. La case montre des coins et les éléments en attente ; un appui la décrit.
 - Un élément frappe l'occupant de la case, sinon la case vide. L'état dure 2 tours ; celui d'une case passe au premier ennemi qui y entre (avec réaction s'il en porte un autre).
 - Effets des états (aussi sur la Dévoreuse, sauf l'élément de sa variante) :
   - Brûlé : 1 dégât au début de chaque tour ennemi. Chargé : +1 dégât sur chaque coup reçu (éléments, réactions, collisions, Ronces).

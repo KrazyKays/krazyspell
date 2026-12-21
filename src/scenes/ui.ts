@@ -10,6 +10,7 @@ import type {
   Etat,
   EtatPose,
   Maillon,
+  Piege,
   TypeEnnemi,
 } from '../systems/combat';
 import type { NomEvenement } from '../systems/siege';
@@ -50,11 +51,12 @@ function etat(e: Pick<EtatPose, 'element' | 'fort'>): [string, string] {
 }
 
 /** Ce qu'il y a sur une case, une ligne par élément ; vide si rien à dire. */
-export function descriptionCase(t: CaseTerrain): string {
+export function descriptionCase(t: CaseTerrain, piege?: Piege): string {
   return [
     t.decor && DECORS[t.decor],
     t.etat && `Sol ${etat(t.etat)[0]}`,
     t.brume && 'Brume : arrête les Traits',
+    piege && `Piège : ${piege.chaine.map(nomMaillon).join(' → ')}`,
   ]
     .filter(Boolean)
     .join('\n');
@@ -178,6 +180,12 @@ export function nomMaillon(m: Maillon): string {
       return 'Éclat';
     case 'attirer':
       return 'Attirer';
+    case 'amplifier':
+      return 'Amplifier';
+    case 'elargir':
+      return 'Élargir';
+    case 'piege':
+      return 'Piège';
   }
 }
 
@@ -198,6 +206,12 @@ export function descriptionMaillon(m: Maillon): string {
       return 'Effet : la suite touche les 4 cases voisines, pas le centre';
     case 'attirer':
       return 'Effet : les ennemis de la ligne et de la colonne glissent d’une case vers le point';
+    case 'amplifier':
+      return 'Modificateur : double le maillon du dessus (dégâts, poussée ; Givre et Sève : 2 fois)';
+    case 'elargir':
+      return 'Modificateur : le maillon du dessus touche aussi les 4 cases voisines';
+    case 'piege':
+      return 'Piège : la suite attend sur la case le premier ennemi qui y entre (2 pièges au plus)';
   }
 }
 
