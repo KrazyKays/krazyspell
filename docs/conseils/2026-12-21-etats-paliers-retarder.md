@@ -35,3 +35,6 @@ Avis du game designer :
 - `Impact → Givre → Retarder → Flamme` amorce la case tout de suite et la déclenche plus tard : un vrai plus.
 - Un seul Retarder par sort, rangé dans une catégorie « Délai » à part (coupure visuelle dans l'éditeur). Coût : 1 mana, hors multiplicateur.
 - Risque : l'amorçage expire (état de case, 2 tours) alors que le piège reste, et le combo rate sans explication. Il propose d'afficher les éléments en attente sur la case, de griser la partie différée dans l'aperçu, et de refuser un deuxième Retarder.
+
+## Correction du propriétaire
+L'exemple `Impact → Givre → Retarder → Flamme` est un mauvais piège : le Givré posé sur la case expire après 2 tours, alors que la Flamme reste en attente. `Impact → Retarder → Givre → Flamme` déclenche le Choc thermique à coup sûr, quel que soit le tour. La partie placée au-dessus de Retarder sert donc à un effet immédiat (blesser maintenant, piéger ensuite), pas à amorcer un combo.
