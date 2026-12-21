@@ -28,7 +28,7 @@ import {
   occupe,
   taille,
 } from '../systems/combat';
-import { type Grimoire, sortValide } from '../systems/grimoire';
+import { type Grimoire, estForme, sortValide } from '../systems/grimoire';
 import { type Options, ecrireOptions, lireOptions, vitesseSuivante } from '../systems/options';
 import {
   type Run,
@@ -42,7 +42,7 @@ import { ecrireRun, effacerRun } from '../systems/sauvegarde';
 import { anneau, creerEmetteurs, deplacerProjectile, eclater } from './effets';
 import { stockage } from './stockage';
 import { creerCorps, dessinerIntention } from './ennemis';
-import { IMAGES_DECOR, dessinerCase, dessinerEtat } from './terrain';
+import { IMAGES_DECOR, dessinerCase, dessinerEtat, dessinerPiege } from './terrain';
 import {
   type Bouton,
   afficherFiche,
@@ -265,7 +265,10 @@ export class Sandbox extends Phaser.Scene {
         return;
       }
       const t = this.combat.terrain[rangee]?.[colonne];
-      const description = ennemi ? descriptionEnnemi(ennemi) : t && descriptionCase(t);
+      const piege = this.combat.pieges?.find(
+        (p) => p.lieu.colonne === colonne && p.lieu.rangee === rangee,
+      );
+      const description = ennemi ? descriptionEnnemi(ennemi) : t && descriptionCase(t, piege);
       this.ecrireConsigne(description || 'Choisis un sort');
       return;
     }
@@ -315,7 +318,10 @@ export class Sandbox extends Phaser.Scene {
     // Le Trait touche chaque case de sa colonne : animation accélérée, sans annoncer chaque élément.
     const trait = lancement?.sort[0]?.type === 'trait';
     if (lancement) {
-      element = lancement.sort.find((m) => m.type === 'element')?.element;
+      // Ce qui suit un Piège part plus tard : le projectile prend le premier élément d'avant.
+      const fin = lancement.sort.findIndex((m) => m.type === 'piege');
+      const immediat = fin < 0 ? lancement.sort : lancement.sort.slice(0, fin);
+      element = immediat.find((m) => m.type === 'element')?.element;
       ici = lancement.arrivee;
       const arrivee = position(ici);
       // Le Trait part du bas de sa colonne, l'Impact est lancé en cloche depuis le mage.
@@ -517,6 +523,10 @@ export class Sandbox extends Phaser.Scene {
         decor?.setVisible(Boolean(image));
       }),
     );
+    for (const p of this.combat.pieges ?? []) {
+      const { x, y } = centreCase(p.lieu.colonne, p.lieu.rangee);
+      dessinerPiege(this.terrain, p, x, y);
+    }
 
     this.boutonsSorts.forEach((b, i) => {
       const s = this.grimoire[i] ?? [];
@@ -529,7 +539,7 @@ export class Sandbox extends Phaser.Scene {
             : COULEURS.boutonInactif;
       b.fond.setFillStyle(couleur);
       if (s.length === 0) b.texte.setText('Vide');
-      else if (!sortValide(s)) b.texte.setText('Sans forme');
+      else if (!sortValide(s)) b.texte.setText(estForme(s[0]) ? 'Piège\nmal placé' : 'Sans forme');
       else b.texte.setText(`${s.map(nomMaillon).join('\n')}\n${coutSort(s)} mana`);
     });
 

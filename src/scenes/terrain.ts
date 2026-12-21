@@ -1,7 +1,7 @@
 // Dessin du sol (flaque, ravin), des états et de la brume ; les décors posés sont des images.
 import Phaser from 'phaser';
 import { COULEURS, TAILLE_CASE } from '../config';
-import type { CaseTerrain, Decor, Etat } from '../systems/combat';
+import type { CaseTerrain, Decor, Etat, Piege } from '../systems/combat';
 
 const v = (x: number, y: number) => new Phaser.Math.Vector2(x, y);
 
@@ -101,4 +101,34 @@ export function dessinerCase(
     g.lineStyle(4, COULEURS.trait, 0.5);
     for (const k of [-0.5, 0, 0.5]) g.lineBetween(x - d * 0.8, y + k * d, x + d * 0.8, y + k * d);
   }
+}
+
+/**
+ * Piège d'une case de côté `cote` centrée en (x, y) : coins marqués et éléments en attente en haut
+ * (formes des états : pas la couleur seule).
+ */
+export function dessinerPiege(
+  g: Phaser.GameObjects.Graphics,
+  piege: Piege,
+  x: number,
+  y: number,
+  cote = TAILLE_CASE,
+): void {
+  const d = cote * 0.42;
+  const b = cote * 0.16;
+  g.lineStyle(Math.max(3, cote / 26), COULEURS.trait);
+  for (const [sx, sy] of [
+    [-1, -1],
+    [1, -1],
+    [1, 1],
+    [-1, 1],
+  ] as const) {
+    g.lineBetween(x + sx * d, y + sy * d, x + sx * (d - b), y + sy * d);
+    g.lineBetween(x + sx * d, y + sy * d, x + sx * d, y + sy * (d - b));
+  }
+  const elements = piege.chaine.flatMap((m) => (m.type === 'element' ? [m.element] : []));
+  const r = cote * 0.09;
+  elements.forEach((e, i) => {
+    dessinerEtat(g, e, x + (i - (elements.length - 1) / 2) * r * 2.6, y - d + r * 1.4, r);
+  });
 }
