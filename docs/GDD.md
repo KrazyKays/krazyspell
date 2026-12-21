@@ -47,16 +47,25 @@ Un sort est une **chaîne de maillons lue de haut en bas**, qui déplace un **po
 | Forme (toujours en tête) | D'où part le point | *Impact* (case choisie), *Trait* (part du mage dans la colonne choisie et la traverse jusqu'au premier obstacle, nuage de brume ou Dévoreuse ; la suite de la chaîne s'applique à chaque case traversée, chaque ennemi n'étant touché qu'une fois ; coûte 2) |
 | Élément | Inflige des dégâts de l'élément et laisse son état sur la case et l'occupant ; un nouvel élément en cours de chaîne **change l'élément du sort** à partir de ce point | Flamme, Givre, Sève, Foudre |
 | Mouvement du point | Déplace le point d'effet | *Rebond* (vers l'ennemi le plus proche pas encore touché), *Éclat* (cases adjacentes) |
-| Effet | Agit sur la cible | *Repousser*, *Attirer*, *Entraver* |
-| Modificateur | S'applique au **maillon juste au-dessus** | *Amplifier*, *Élargir*, *Retarder* |
+| Effet | Agit sur la cible | *Repousser*, *Attirer* |
+| Modificateur | S'applique au **maillon juste au-dessus** | *Amplifier*, *Élargir* |
+| Piège | Coupe la chaîne : **ce qui est en dessous** est mis en attente sur la case | *Piège* |
 
 - Certains maillons ont un **paramètre**, fixé quand on les place dans le sort (ex. direction de *Repousser* : haut, bas, gauche, droite ; « haut » = vers le haut de l'écran).
 - Exemple : `Impact → Givre → Rebond → Flamme` gèle la cible, rebondit sur la plus proche et l'enflamme ; si elle était gelée, la réaction se déclenche. *Rebond* n'applique à la nouvelle cible que les maillons qui le suivent.
-- Écartée pour l'instant : la Forme *Onde* (ligne ou colonne entière).
+- Écartée pour l'instant : la Forme *Onde* (ligne ou colonne entière). Retiré : *Entraver* (les paliers de la Sève, §5, font ce travail).
+
+### Maillons détaillés (grilling du 2026-12-21)
+- **Rebond** : le point saute vers l'ennemi vivant le plus proche (en cases) que ce sort n'a pas encore touché, sans limite de portée ; à égalité, le plus bas (le plus proche du mage) ; s'il n'y en a aucun, la suite du sort s'arrête.
+- **Éclat** : la suite de la chaîne s'applique aux 4 cases voisines du point (pas à la case elle-même) ; chaque ennemi n'est touché qu'une fois.
+- **Attirer** : les ennemis sur la même ligne et la même colonne que le point glissent d'une case vers lui (collision s'ils sont bloqués).
+- **Amplifier** : double le maillon du dessus (dégâts d'un élément, distance d'une poussée ou d'une attraction) ; sur Givre ou Sève, il compte aussi comme **deux applications** (palier 2 d'un coup, §5).
+- **Élargir** : le maillon du dessus s'applique aussi aux 4 cases voisines ; la suite du sort reste sur le point.
+- **Piège** : ce qui est au-dessus part tout de suite ; ce qui est en dessous devient un piège sur la case du point. Le piège reste **tout le combat**, sert **une fois**, se déclenche quand un ennemi **entre** sur la case (même poussé ou attiré), avec la puissance figée au lancement. Un seul Piège par sort ; en dernière position, le sort n'est pas lançable. **2 pièges actifs au plus** (un 3e remplace le plus ancien) ; les ennemis ne les évitent pas. La case affiche les éléments en attente. Bon usage : mettre tout le combo sous le Piège (`Impact → Piège → Givre → Flamme` déclenche toujours un Choc thermique), car un état posé sur la case avant le Piège s'efface au bout de 2 tours.
 
 ### Coût et puissance
 - Coût d'un sort = somme du coût de ses maillons.
-- Chaque maillon au-delà du premier ajoute un **multiplicateur** de puissance.
+- Chaque maillon au-delà du premier ajoute un **multiplicateur** de puissance, sauf les modificateurs et le Piège (1 mana, sans bonus : leur effet est déjà leur gain).
 - Arbitrage voulu : un **gros sort planifié** (cher, puissant, demande d'accumuler du mana, pari sur la suite du combat) ou **plusieurs petits sorts souples** lancés selon le besoin.
 
 ### Grimoire
@@ -75,7 +84,14 @@ Un sort est une **chaîne de maillons lue de haut en bas**, qui déplace un **po
 
 ## 5. Éléments, états et réactions
 - 4 éléments jouables : **Flamme, Givre, Sève, Foudre**. *Mouillé* est un état venu du terrain (flaques).
-- Un élément laisse un **état** (Brûlé, Gelé, Entravé, Chargé) sur l'ennemi touché, ou sur la case si elle est vide ; l'état d'une case passe au premier ennemi qui y entre.
+- Un élément laisse un **état** sur l'ennemi touché, ou sur la case si elle est vide ; l'état d'une case passe au premier ennemi qui y entre.
+- **Effets des états** (grilling du 2026-12-21) ; ils s'appliquent aussi à la Dévoreuse (sauf l'élément de sa variante) :
+  - **Brûlé** (Flamme) : 1 dégât au début de chaque tour ennemi.
+  - **Chargé** (Foudre) : +1 dégât sur chaque coup reçu (éléments, réactions, collisions).
+  - **Givre, à paliers** : 1er Givre → **Givré** (pas d'effet propre, réagit comme le Givre) ; Givre sur Givré → **Gelé** : ni déplacement ni attaque pendant 1 tour, puis la cible **fond en Mouillé**.
+  - **Sève, à paliers** : 1re Sève → **Enlacé** (pas d'effet propre, réagit comme la Sève) ; Sève sur Enlacé → **Entravé** pendant 2 tours : n'avance que tout droit d'une case (ni pas de côté ni charge), attend s'il est bloqué.
+  - **Mouillé** : pas d'effet propre.
+  - Pas de paliers pour Flamme et Foudre (leur état agit dès la première application). Le palier est montré par un pictogramme à crans, jamais par la couleur seule.
 - Un autre élément frappant une cible qui porte déjà un état **déclenche une réaction**. Chaque paire a sa réaction ; le socle reste prévisible.
 - Le **terrain partage le même système d'états** que les ennemis.
 - Les réactions découvertes sont notées dans un **carnet**.
@@ -91,7 +107,8 @@ Un sort est une **chaîne de maillons lue de haut en bas**, qui déplace un **po
 | Foudre + Givre | *Éclats* : la glace se brise sur les voisins |
 | Sève + Foudre | *Prolifération* : les racines s'étendent autour |
 | Mouillé + Foudre | *Conduction* dans toute la flaque |
-| Mouillé + Givre | Gel prolongé |
+| Mouillé + Givre | Gelé directement |
+| Mouillé + Sève | Entravé directement |
 | Mouillé + Flamme | Brume qui bloque les *Traits* |
 
 ## 6. Ennemis et décor (départ)
@@ -101,7 +118,7 @@ Un sort est une **chaîne de maillons lue de haut en bas**, qui déplace un **po
 | Fonceur | Avance de 2 cases par tour |
 | Tireur | Reste au fond, frappe le mage à distance ; si un obstacle ou la brume bloque son tir, il se décale d'une case par tour vers la colonne de tir la plus proche (sans tirer ce tour-là) |
 | Volant | Ignore ravins et flaques (pas de chute) |
-| Élémentaire | Insensible aux dégâts de son élément ; porte son état en permanence (une réaction le consomme, il revient au tour suivant) ; applique son élément aux cases qu'il traverse |
+| Élémentaire | Insensible aux dégâts de son élément ; porte son état en permanence, au palier 1 pour Givre et Sève (une réaction le consomme, il revient au tour suivant) ; applique son élément aux cases qu'il traverse |
 
 Plus tard : bouclier, invocateur. Visuels : monstres de fantasy (gobelins, slimes, champignons, chauves-souris…).
 
@@ -198,7 +215,9 @@ Mode libre avec le kit de départ, des ennemis d'entraînement et l'éditeur de 
 3. **Run complet** : siège, draft, méta-progression, sauvegarde. Tranches : (a) run linéaire avec draft et sauvegarde ✔, (b) siège de la tour et gemmes ✔, (jalon 4 fait entre les deux), (c) marchand, élite, événement et or ✔, (c-2) améliorations et reliques, (d) méta-progression.
 4. **Boss** : un premier boss à mécaniques et ses variantes par gemme, puis le pool. Tranches : (a) la Dévoreuse en phase 1, variante et indices ✔, (b) répit, phase 2 et Élémentaires régurgités ✔.
 
-**Prévu au GDD mais dans aucun jalon** (ordre à décider avec le propriétaire, cf. `docs/AUDIT-2026-12-20.md`) : le reste de la grammaire des sorts (§4 : *Rebond*, *Éclat*, *Attirer*, *Entraver*, modificateurs *Amplifier*, *Élargir*, *Retarder*), l'effet propre des états (Gelé, Brûlé, Entravé, Chargé), le carnet des réactions (§5), les défis de combat (§7), le sanctuaire.
+5. **Grammaire des sorts** (grilling du 2026-12-21, passe avant 3c-2 et 3d) : (a) effets des états et paliers, (b) *Rebond*, *Éclat*, *Attirer*, (c) *Amplifier*, *Élargir*, *Piège*.
+
+**Prévu au GDD mais dans aucun jalon** : le carnet des réactions (§5), les défis de combat (§7), le sanctuaire.
 
 ## 13. À revoir plus tard
 - Chemins élémentaires : chaque chemin prend l'élément avec lequel on l'a défendu, ce qui change sa façon d'avancer (si le siège paraît trop plat).
