@@ -46,6 +46,8 @@ export interface Ennemi extends Case {
   etat?: EtatPose;
   /** Tours restants immobilisé par Ronces gelées. */
   ronces?: number;
+  /** Vient de fondre : ne peut pas être regelé avant la fin du prochain tour ennemi (GDD §5). */
+  degel?: number;
   /** Le plus fort d'une élite (GDD §7) : PV doublés à la création, un dégât de plus. */
   champion?: boolean;
 }
@@ -346,8 +348,14 @@ function poser(
   // La Dévoreuse ne prend jamais l'état de sa variante (GDD §8).
   if (occupant?.type === 'devoreuse' && occupant.element === element) return;
   if (occupant) {
-    // Un Élémentaire ne monte jamais de palier avec son propre élément.
-    const palier2 = fort && TOURS_FORT[element] !== undefined && occupant.element !== element;
+    // Un Élémentaire ne monte jamais de palier avec son propre élément ; pas de regel juste après
+    // la fonte ; un palier 2 ne se prolonge pas (sinon un Givre par tour gèlerait en boucle).
+    const palier2 =
+      fort &&
+      TOURS_FORT[element] !== undefined &&
+      occupant.element !== element &&
+      !(element === 'givre' && occupant.degel);
+    if (palier2 && occupant.etat?.element === element && occupant.etat.fort) return;
     occupant.etat = palier2
       ? { element, tours: TOURS_FORT[element] ?? tours, fort: true }
       : { element, tours };
@@ -768,11 +776,16 @@ export function finDuTour(combat: Combat): Resultat {
     }
   }
   for (const ennemi of etat.ennemis) {
+    // Avant la fonte de ce tour : le dégel posé ci-dessous vaut pour tout le tour suivant.
+    if (ennemi.degel && --ennemi.degel <= 0) delete ennemi.degel;
     const fond = estGele(ennemi);
     const ancien = ennemi.etat === etatsAvant.get(ennemi.id);
     if (ennemi.etat && ancien && --ennemi.etat.tours <= 0) delete ennemi.etat;
     // La glace fond : Gelé devient Mouillé (GDD §5).
-    if (fond && !ennemi.etat) poser(etat, ennemi, 'mouille', COMBAT.dureeEtat, ev);
+    if (fond && !ennemi.etat) {
+      poser(etat, ennemi, 'mouille', COMBAT.dureeEtat, ev);
+      ennemi.degel = 1;
+    }
     if (ennemi.ronces && --ennemi.ronces <= 0) delete ennemi.ronces;
     // L'élémentaire retrouve son état (consommé par une réaction ou usé).
     if (!ennemi.etat && ennemi.element) {

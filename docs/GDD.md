@@ -88,7 +88,7 @@ Un sort est une **chaîne de maillons lue de haut en bas**, qui déplace un **po
 - **Effets des états** (grilling du 2026-12-21) ; ils s'appliquent aussi à la Dévoreuse (sauf l'élément de sa variante) :
   - **Brûlé** (Flamme) : 1 dégât au début de chaque tour ennemi.
   - **Chargé** (Foudre) : +1 dégât sur chaque coup reçu (éléments, réactions, collisions).
-  - **Givre, à paliers** : 1er Givre → **Givré** (pas d'effet propre, réagit comme le Givre) ; Givre sur Givré → **Gelé** : ni déplacement ni attaque pendant 1 tour, puis la cible **fond en Mouillé**.
+  - **Givre, à paliers** : 1er Givre → **Givré** (pas d'effet propre, réagit comme le Givre) ; Givre sur Givré → **Gelé** : ni déplacement ni attaque pendant 1 tour, puis la cible **fond en Mouillé**. Pas de regel en boucle : un Givre ne prolonge pas un gel, et au tour qui suit la fonte le Givre ne pose que Givré.
   - **Sève, à paliers** : 1re Sève → **Enlacé** (pas d'effet propre, réagit comme la Sève) ; Sève sur Enlacé → **Entravé** pendant 2 tours : n'avance que tout droit d'une case (ni pas de côté ni charge), attend s'il est bloqué.
   - **Mouillé** : pas d'effet propre.
   - Pas de paliers pour Flamme et Foudre (leur état agit dès la première application). Le palier est montré par un pictogramme à crans, jamais par la couleur seule.
@@ -238,7 +238,7 @@ Mode libre avec le kit de départ, des ennemis d'entraînement et l'éditeur de 
 - Un élément frappe l'occupant de la case, sinon la case vide. L'état dure 2 tours ; celui d'une case passe au premier ennemi qui y entre (avec réaction s'il en porte un autre).
 - Effets des états (aussi sur la Dévoreuse, sauf l'élément de sa variante) :
   - Brûlé : 1 dégât au début de chaque tour ennemi. Chargé : +1 dégât sur chaque coup reçu (éléments, réactions, collisions, Ronces).
-  - Givre sur un ennemi Givré → **Gelé** 1 tour : ni déplacement ni attaque, puis il fond en Mouillé (2 tours). Il réagit encore comme le Givre.
+  - Givre sur un ennemi Givré → **Gelé** 1 tour : ni déplacement ni attaque, puis il fond en Mouillé (2 tours). Il réagit encore comme le Givre. Un Givre ne prolonge pas le gel ; jusqu'à la fin du tour ennemi qui suit la fonte, il ne peut pas être regelé (Givre et Gel ne posent que Givré).
   - Sève sur un ennemi Enlacé → **Entravé** 2 tours : n'avance que tout droit d'une case (ni pas de côté, ni charge, ni décalage du Tireur), attend s'il est bloqué ; frappe encore depuis la dernière rangée.
   - Le palier 2 n'existe que sur un ennemi : une case touchée deux fois reste Givrée ou Enlacée. Un Élémentaire ne monte pas de palier avec son propre élément.
 - Grimoire : on ne quitte l'Atelier que si au moins un sort est lançable (une forme en tête, coût ≤ 10).

@@ -194,3 +194,28 @@ describe('cas limites relevés en revue', () => {
     expect(lancer(c, 'givre', 2, 2).ennemis[0]?.etat?.fort).toBeUndefined();
   });
 });
+
+describe('pas de regel en boucle (Q27)', () => {
+  function gele(): Combat {
+    return lancer(lancer(combat([[2, 0]]), 'givre', 2, 0), 'givre', 2, 0);
+  }
+
+  it('un Givre sur un ennemi déjà Gelé ne prolonge pas le gel', () => {
+    const c = finDuTour(lancer(gele(), 'givre', 2, 0)).combat;
+    expect(c.ennemis[0]?.etat).toEqual({ element: 'mouille', tours: 2 });
+  });
+
+  it('au tour qui suit la fonte, le Givre ne pose que Givré, même deux fois', () => {
+    let c = finDuTour(gele()).combat;
+    c = lancer(lancer(c, 'givre', 2, 0), 'givre', 2, 0);
+    expect(c.ennemis[0]?.etat?.fort).toBeUndefined();
+    expect(intention(c, c.ennemis[0] as never)).not.toBe('gele');
+  });
+
+  it('un tour plus tard, il peut de nouveau être gelé', () => {
+    let c = finDuTour(gele()).combat;
+    c = finDuTour(c).combat;
+    c = lancer(lancer(c, 'givre', 2, 1), 'givre', 2, 1);
+    expect(c.ennemis[0]?.etat).toMatchObject({ element: 'givre', fort: true });
+  });
+});
