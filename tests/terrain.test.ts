@@ -239,11 +239,11 @@ describe('flaque et Mouillé', () => {
     expect(apres.ennemis.map((e) => e.pv)).toEqual([3, 4, 4, 6]);
   });
 
-  it('Mouillé + Givre : Gel prolongé (4 tours)', () => {
+  it('Mouillé + Givre : Gel, l’ennemi est Gelé directement (palier 2)', () => {
     let combat = creerCombat([[1, 2]], FLAQUE);
     combat = finDuTour(combat).combat;
     const apres = lancerSort(combat, frapper('givre'), { colonne: 1, rangee: 3 }).combat;
-    expect(apres.ennemis[0]?.etat).toEqual({ element: 'givre', tours: 4 });
+    expect(apres.ennemis[0]?.etat).toEqual({ element: 'givre', tours: 1, fort: true });
   });
 
   it('Mouillé + Flamme : Brume, qui arrête les Traits pendant 2 tours', () => {

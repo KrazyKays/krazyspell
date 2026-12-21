@@ -127,8 +127,14 @@ export const COMBAT = {
   degatsRonces: 1,
   /** Tours joueur pendant lesquels un état reste après avoir été posé. */
   dureeEtat: 2,
-  /** Gel prolongé (Mouillé + Givre) : durée de Gelé. */
-  dureeGelProlonge: 4,
+  /** Palier 2 (GDD §5) : Gelé ne bouge ni n'attaque pendant N tours, puis fond en Mouillé. */
+  toursGele: 1,
+  /** Palier 2 de la Sève : Entravé n'avance que tout droit, d'une case. */
+  toursEntrave: 2,
+  /** Brûlé : dégâts au début de chaque tour ennemi. */
+  degatsBrule: 1,
+  /** Chargé : dégât en plus sur chaque coup reçu. */
+  bonusCharge: 1,
   /** Brume (Mouillé + Flamme) : tours pendant lesquels elle arrête les Traits. */
   toursBrume: 2,
   /** Explosion d'un baril, à chaque ennemi de la zone 3×3. */

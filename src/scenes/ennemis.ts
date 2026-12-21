@@ -83,7 +83,7 @@ export function dessinerCouronne(
  * Intention sous l'ennemi : flèche vers le bas (avancer), double flèche (foncer de 2 cases),
  * flèche sur le côté (contourner le décor),
  * étoile rouge (frapper le mage), cible rouge (tirer sur le mage), croix de ronces verte (retenu),
- * rien (attendre).
+ * flocon bleu (gelé : n'agit pas), rien (attendre).
  */
 export function dessinerIntention(g: Phaser.GameObjects.Graphics, choix: Intention): void {
   g.clear();
@@ -118,6 +118,18 @@ export function dessinerIntention(g: Phaser.GameObjects.Graphics, choix: Intenti
     ] as const) {
       g.lineStyle(epaisseur, couleur).strokeCircle(0, y, 12);
       g.lineBetween(-20, y, 20, y).lineBetween(0, y - 20, 0, y + 20);
+    }
+  } else if (choix === 'gele') {
+    for (const [epaisseur, couleur] of [
+      [9, COULEURS.trait],
+      [4, COULEURS.givre],
+    ] as const) {
+      g.lineStyle(epaisseur, couleur);
+      for (const a of [0, Math.PI / 3, (2 * Math.PI) / 3]) {
+        const dx = 15 * Math.cos(a);
+        const dy = 15 * Math.sin(a);
+        g.lineBetween(-dx, y - dy, dx, y + dy);
+      }
     }
   } else if (choix === 'retenu') {
     for (const [epaisseur, couleur] of [

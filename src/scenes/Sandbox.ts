@@ -79,7 +79,8 @@ const EFFETS_ANNONCES: Record<string, Element> = {
   Prolifération: 'seve',
   Conduction: 'foudre',
   Surcharge: 'foudre',
-  'Gel prolongé': 'givre',
+  Gel: 'givre',
+  Enlisement: 'seve',
   'Ronces gelées': 'givre',
   Éclats: 'givre',
 };
@@ -382,7 +383,7 @@ export class Sandbox extends Phaser.Scene {
           etape(0, () => {
             if (!vue) return;
             vue.etat.clear();
-            dessinerEtat(vue.etat, ev.element, TAILLE_CASE * 0.3, -TAILLE_CASE * 0.3, 18);
+            dessinerEtat(vue.etat, ev.element, TAILLE_CASE * 0.3, -TAILLE_CASE * 0.3, 18, ev.fort);
           });
           break;
         case 'reaction':
@@ -579,7 +580,14 @@ export class Sandbox extends Phaser.Scene {
     vue.pv.setText(String(ennemi.pv));
     vue.etat.clear();
     if (ennemi.etat)
-      dessinerEtat(vue.etat, ennemi.etat.element, TAILLE_CASE * 0.3, -TAILLE_CASE * 0.3, 18);
+      dessinerEtat(
+        vue.etat,
+        ennemi.etat.element,
+        TAILLE_CASE * 0.3,
+        -TAILLE_CASE * 0.3,
+        18,
+        ennemi.etat.fort,
+      );
     dessinerIntention(vue.intention, intention(this.combat, ennemi));
   }
 
