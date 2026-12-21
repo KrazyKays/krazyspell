@@ -1,5 +1,6 @@
 // Édition du grimoire (GDD §4) : des sorts composés d'exemplaires de maillons pris dans l'inventaire.
-import type { Direction, Maillon, Sort } from './combat';
+import { COMBAT } from '../config';
+import { type Direction, type Maillon, type Sort, coutSort } from './combat';
 
 export type Grimoire = readonly Sort[];
 
@@ -89,4 +90,9 @@ export function tournerDirection(grimoire: Grimoire, emplacement: number, index:
 /** Un sort se lance s'il commence par une forme (l'éditeur garantit qu'il n'y en a qu'une). */
 export function sortValide(sort: Sort): boolean {
   return estForme(sort[0]);
+}
+
+/** Au moins un sort lançable en combat : avec une forme, et pas plus cher que le mana maximum. */
+export function jouable(grimoire: Grimoire): boolean {
+  return grimoire.some((s) => sortValide(s) && coutSort(s) <= COMBAT.manaMax);
 }

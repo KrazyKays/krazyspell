@@ -19,16 +19,19 @@ Interdits, quoi qu'il arrive : pousser directement sur `main`, `push --force`, d
 - `npm run lint`, `npm test`, `npm run build`, `npm run e2e`. Corriger les échecs (au plus 3 tentatives, sinon s'arrêter et expliquer).
 - Taille : JS initial de `dist/` < 600 Ko gzip (`gzip -c fichier | wc -c`). Dépassement = le signaler dans le rapport.
 - Captures Playwright iPhone 15 portrait + desktop dans `test-results/livraison/`, les regarder (outil Read) : écran blanc, texte coupé, élément sous l'encoche = à corriger.
+- Docs à jour : la tranche livrée est cochée dans GDD §12, toute règle de jeu nouvelle ou changée est dans l'annexe « Règles en vigueur » du GDD, et chaque décision non triviale a sa ligne dans `docs/DECISIONS.md`.
 - Si le diff touche du code : lancer le skill `code-review` (niveau `medium`) sur `origin/main...HEAD` et corriger ce qui est confirmé.
 
 ## 2. Pousser et ouvrir la PR
 - Commit(s) en français, impératif. Push sur la branche de travail de la session (`git push -u origin <branche>`).
 - PR existante pour cette branche ? `gh api "repos/KrazyKays/krazyspell/pulls?head=KrazyKays:<branche>&state=open"`. Sinon la créer (`gh api repos/KrazyKays/krazyspell/pulls -X POST -f head=… -f base=main -f title=… -f body=…`), corps en français : ce qui change, ce qui a été vérifié, ce qui ne l'a pas été.
 
-## 3. Merger
-- `gh api -X PUT repos/KrazyKays/krazyspell/pulls/<n>/merge -f merge_method=squash`. Noter le `sha` renvoyé (= version qui sera déployée).
-- Conflit ou `main` a bougé : `git fetch origin main && git merge --no-edit origin/main`, refaire l'étape 1, pousser, réessayer.
-- Après le merge, la branche de travail est consommée : la livraison suivante repart de `origin/main` sur une nouvelle branche `claude/<sujet>-<horodatage>` (pas de push forcé).
+## 3. Attendre la CI de la PR, puis merger
+- Le workflow tourne aussi sur la PR (lint, tests, build, e2e, sans déploiement). Run pour le dernier commit poussé : `gh api "repos/KrazyKays/krazyspell/actions/runs?head_sha=<sha du commit>&event=pull_request"`.
+- Attendre la fin avec l'outil Monitor (boucle `until`, intervalle ~20 s, limite 10 min). Échec : lire les logs (comme à l'étape 4), corriger, pousser, réattendre ; au 2e échec, s'arrêter et rapporter. **Jamais de merge sans CI verte.**
+- CI verte : `gh api -X PUT repos/KrazyKays/krazyspell/pulls/<n>/merge -f merge_method=squash`. Noter le `sha` renvoyé (= version qui sera déployée).
+- Conflit ou `main` a bougé : `git fetch origin main && git merge --no-edit origin/main`, refaire l'étape 1, pousser, réattendre la CI, réessayer.
+- Après le merge, la livraison suivante repart de `origin/main` sur la branche de travail désignée par la session (consignes Git de la session : redémarrer la branche du même nom, ou à défaut une nouvelle branche `claude/<sujet>-<horodatage>`) ; jamais de push forcé sur une branche non mergée.
 
 ## 4. Suivre le déploiement
 - Run du workflow pour ce sha : `gh api "repos/KrazyKays/krazyspell/actions/runs?head_sha=<sha>"`.

@@ -1,6 +1,6 @@
 # Décisions
 
-Une ligne par décision non triviale : `AAAA-MM-JJ — décision — raison`.
+Une ligne par décision non triviale : `AAAA-MM-JJ — décision — raison`. Les règles de jeu en vigueur sont regroupées dans l'annexe du GDD ; ce fichier en garde l'historique et les raisons.
 
 - 2026-12-17 — Phaser 4 (pas Phaser 3) — version stable actuelle ; les agents s'appuient sur les skills officiels Phaser 4 (plugin `phaser@phaserjs`) plutôt que sur leur mémoire, majoritairement Phaser 3.
 - 2026-12-17 — TypeScript 6.0.x épinglé — typescript-eslint 8.x n'accepte pas TypeScript 7 (`typescript <6.1`). À relever quand typescript-eslint le supportera.
@@ -38,3 +38,6 @@ Une ligne par décision non triviale : `AAAA-MM-JJ — décision — raison`.
 - 2026-12-20 — Tranche 3c (séance /grilling, GDD §7) : marchand, élite et événement deviennent des groupes spéciaux des chemins (1 chance sur 4 à la réapparition) ; améliorations et reliques reportées en 3c-2, sanctuaire plus tard. Marchand visité sans achat : il vole la gemme de son chemin (avis du persona game designer, retenu par le propriétaire contre « menace +2 », jugée diffuse et exceptionnelle) ; l'étal et l'or sont montrés avant le choix pour éviter le piège.
 - 2026-12-20 — Tireurs, Trait, carte (idées du propriétaire, avis du persona game designer) : le Tireur bloqué se décale vers la colonne de tir la plus proche au lieu d'attendre ; le Trait devient perforant (toute la chaîne sur chaque case de la colonne, ennemi touché une fois, arrêté par la Dévoreuse) et coûte 2 pour compenser ; sur la carte du siège, un toucher sélectionne un chemin, un second confirme (évite de lancer un combat par erreur). Rebond directionnel écarté : le *Rebond* du GDD reste prévu.
 - 2026-12-20 — Livraison automatique : à la demande du propriétaire, l'agent lance `/livrer` lui-même à la fin de chaque développement demandé ; la livraison s'arrête sans merger au moindre échec de vérification (AGENTS.md §10).
+- 2026-12-21 — CI sur chaque PR (lint, tests, build, e2e, sans déploiement) et `/livrer` ne merge qu'avec la CI de la PR verte — 3 merges avaient cassé `main` sans que les vérifications locales le voient (audit du 2026-12-20).
+- 2026-12-21 — L'Atelier refuse de partir sans sort lançable (forme en tête, coût ≤ mana max) — sinon le combat de run suivant est perdu d'avance, sans moyen d'abandonner.
+- 2026-12-21 — Règles en vigueur regroupées en annexe du GDD, contraste du texte testé (WCAG AA 4,5:1) ; jeton des groupes du siège assombri (3,8:1 → 5,3:1 sous le chiffre clair).

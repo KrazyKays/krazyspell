@@ -53,9 +53,9 @@ npm run lint      # eslint + prettier --check
 Avant chaque commit : `lint`, `test`, `build` doivent passer.
 
 ## 5. Déploiement GitHub Pages
-- Workflow `.github/workflows/deploy.yml` : déclenché sur push `main` + `workflow_dispatch`.
-  Jobs : `actions/checkout` → `actions/setup-node` (cache npm) → `npm ci` → lint/test/build → `actions/configure-pages` → `actions/upload-pages-artifact` (`dist/`) → `actions/deploy-pages`.
-  Permissions : `contents: read`, `pages: write`, `id-token: write` ; `concurrency: pages`.
+- Workflow `.github/workflows/deploy.yml` : sur chaque PR vers `main`, vérifications seules (lint, tests, build, e2e) ; sur push `main` + `workflow_dispatch`, vérifications puis déploiement. **Aucun merge sans CI de la PR verte.**
+  Jobs : `build` = `actions/checkout` → `actions/setup-node` (cache npm) → `npm ci` → lint/test/build/e2e → `actions/upload-pages-artifact` (`dist/`, hors PR) ; `deploy` (hors PR) = `actions/configure-pages` → `actions/deploy-pages`.
+  Permissions : `contents: read` pour tout le workflow, `pages: write` + `id-token: write` sur le seul job `deploy` ; `concurrency: pages` (un groupe par PR pour les vérifications).
 - Utiliser les **dernières versions majeures** des actions officielles (au 2026-12-17 : `checkout@v7`, `setup-node@v7`, `configure-pages@v6`, `upload-pages-artifact@v5`, `deploy-pages@v5`). Vérifier avec `git ls-remote --tags https://github.com/actions/<nom>` (l'API GitHub des autres dépôts n'est pas accessible depuis les sessions cloud).
 - Vite : `base: '/krazyspell/'` (sinon assets en 404 sur Pages). Chemins d'assets toujours relatifs à `import.meta.env.BASE_URL`.
 - Réglage manuel unique (humain) : *Settings → Pages → Source : GitHub Actions*.
@@ -106,7 +106,7 @@ Il n'a pas de console sur téléphone : le jeu doit lui donner les infos lui-mê
 - Skill tiers : copie adaptée et figée dans le dépôt, lue en entier avant intégration, licence compatible, provenance dans `.claude/CREDITS.md`. Pas de plugin avec hooks ou scripts non lus.
 
 ## 10. Workflow Git
-- Branche de travail → PR vers `main` → merge = déploiement automatique. Le skill `.claude/skills/livrer/` fait tout ce trajet (vérifs, PR, merge, suivi du déploiement, contrôle en ligne, rapport). **Livraison automatique** (décidée par le propriétaire le 2026-12-20) : à la fin de chaque développement qu'il a demandé, l'agent lance `/livrer` lui-même, sans attendre. Le skill s'arrête sans merger si une vérification échoue (lint, tests, build, e2e, revue de code, captures, déploiement) et l'agent explique ce qui bloque. Hors de ce cas (travail exploratoire, question, prototype jetable), ne pas merger sans demande explicite.
+- Branche de travail → PR vers `main` → CI de la PR verte → merge = déploiement automatique. Le skill `.claude/skills/livrer/` fait tout ce trajet (vérifs, PR, attente de la CI, merge, suivi du déploiement, contrôle en ligne, rapport). **Livraison automatique** (décidée par le propriétaire le 2026-12-20) : à la fin de chaque développement qu'il a demandé, l'agent lance `/livrer` lui-même, sans attendre. Le skill s'arrête sans merger si une vérification échoue (lint, tests, build, e2e, revue de code, captures, CI de la PR, déploiement) et l'agent explique ce qui bloque. Hors de ce cas (travail exploratoire, question, prototype jetable), ne pas merger sans demande explicite.
 - Commits courts, impératifs, en français (`Ajoute le système de sorts`).
 - Décision d'architecture ou de design non triviale → une ligne datée dans `docs/DECISIONS.md`.
 - Vérifier le jeu en vrai (Playwright / capture d'écran) avant d'annoncer une feature terminée ; signaler honnêtement ce qui n'a pas été testé.
