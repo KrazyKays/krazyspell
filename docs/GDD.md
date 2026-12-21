@@ -215,7 +215,7 @@ Mode libre avec le kit de départ, des ennemis d'entraînement et l'éditeur de 
 3. **Run complet** : siège, draft, méta-progression, sauvegarde. Tranches : (a) run linéaire avec draft et sauvegarde ✔, (b) siège de la tour et gemmes ✔, (jalon 4 fait entre les deux), (c) marchand, élite, événement et or ✔, (c-2) améliorations et reliques, (d) méta-progression.
 4. **Boss** : un premier boss à mécaniques et ses variantes par gemme, puis le pool. Tranches : (a) la Dévoreuse en phase 1, variante et indices ✔, (b) répit, phase 2 et Élémentaires régurgités ✔.
 
-5. **Grammaire des sorts** (grilling du 2026-12-21, passe avant 3c-2 et 3d) : (a) effets des états et paliers, (b) *Rebond*, *Éclat*, *Attirer*, (c) *Amplifier*, *Élargir*, *Piège*.
+5. **Grammaire des sorts** (grilling du 2026-12-21, passe avant 3c-2 et 3d) : (a) effets des états et paliers ✔, (b) *Rebond*, *Éclat*, *Attirer*, (c) *Amplifier*, *Élargir*, *Piège*.
 
 **Prévu au GDD mais dans aucun jalon** : le carnet des réactions (§5), les défis de combat (§7), le sanctuaire.
 
@@ -236,7 +236,11 @@ Mode libre avec le kit de départ, des ennemis d'entraînement et l'éditeur de 
 - *Trait* : part du bas de la colonne et monte ; s'arrête sur la case d'un rocher, d'un baril, d'une brume ou de la Dévoreuse (incluse). La suite de la chaîne s'applique à chaque case, chaque ennemi n'est touché qu'une fois.
 - *Repousser* : pousse l'occupant d'une case ; le point d'effet le suit. Contre le bord, un obstacle ou un ennemi : collision, 1 dégât, pas de déplacement. La Dévoreuse ne bouge pas.
 - Un élément frappe l'occupant de la case, sinon la case vide. L'état dure 2 tours ; celui d'une case passe au premier ennemi qui y entre (avec réaction s'il en porte un autre).
-- Les états n'ont **pas encore d'effet propre** : ils ne servent qu'aux réactions (et à blesser la Dévoreuse).
+- Effets des états (aussi sur la Dévoreuse, sauf l'élément de sa variante) :
+  - Brûlé : 1 dégât au début de chaque tour ennemi. Chargé : +1 dégât sur chaque coup reçu (éléments, réactions, collisions, Ronces).
+  - Givre sur un ennemi Givré → **Gelé** 1 tour : ni déplacement ni attaque, puis il fond en Mouillé (2 tours). Il réagit encore comme le Givre.
+  - Sève sur un ennemi Enlacé → **Entravé** 2 tours : n'avance que tout droit d'une case (ni pas de côté, ni charge, ni décalage du Tireur), attend s'il est bloqué ; frappe encore depuis la dernière rangée.
+  - Le palier 2 n'existe que sur un ennemi : une case touchée deux fois reste Givrée ou Enlacée. Un Élémentaire ne monte pas de palier avec son propre élément.
 - Grimoire : on ne quitte l'Atelier que si au moins un sort est lançable (une forme en tête, coût ≤ 10).
 
 ### Réactions
@@ -251,9 +255,9 @@ Chaque paire réagit dans les deux ordres, consomme l'état, et ne déclenche pa
 | Foudre + Givre — Éclats | 2 dégâts aux voisins |
 | Foudre + Sève — Prolifération | Sève posée sur les voisins |
 | Mouillé + Foudre — Conduction | 2 dégâts aux autres ennemis de la flaque |
-| Mouillé + Givre — Gel prolongé | Gelé pendant 4 tours |
+| Mouillé + Givre — Gel | Gelé directement (palier 2) |
 | Mouillé + Flamme — Brume | brume 2 tours sur la case : arrête Traits et tirs |
-| Mouillé + Sève | rien |
+| Mouillé + Sève — Enlisement | Entravé directement (palier 2) |
 
 ### Décor
 - Flaque : mouille qui y entre ou y reste (pas les Volants) ; une flaque vide compte comme Mouillée.
