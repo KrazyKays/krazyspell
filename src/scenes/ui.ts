@@ -11,8 +11,10 @@ import type {
   EtatPose,
   Maillon,
   Piege,
+  Relique,
   TypeEnnemi,
 } from '../systems/combat';
+import type { Recompense } from '../systems/recompenses';
 import type { NomEvenement } from '../systems/siege';
 
 const NOMS_ELEMENTS: Record<Element, string> = {
@@ -165,6 +167,10 @@ export const TEXTES_EVENEMENTS: Record<
 const FLECHES: Record<Direction, string> = { haut: '↑', droite: '→', bas: '↓', gauche: '←' };
 
 export function nomMaillon(m: Maillon): string {
+  return nomBase(m) + (m.plus ? '+' : '');
+}
+
+function nomBase(m: Maillon): string {
   switch (m.type) {
     case 'impact':
       return 'Impact';
@@ -189,8 +195,15 @@ export function nomMaillon(m: Maillon): string {
   }
 }
 
-/** Ce que fait un maillon, en une ligne (draft). */
+/** Ce que fait un maillon, en une ligne (draft) ; un « + » ajoute son bonus. */
 export function descriptionMaillon(m: Maillon): string {
+  return descriptionBase(m) + (m.plus ? ` (+ : ${bonusPlus(m)})` : '');
+}
+
+const bonusPlus = (m: Maillon) =>
+  m.type === 'element' ? '1 dégât de base en plus' : 'coûte 1 mana de moins';
+
+function descriptionBase(m: Maillon): string {
   switch (m.type) {
     case 'impact':
       return 'Forme : frappe la case choisie';
@@ -280,4 +293,28 @@ export function afficherFiche(scene: Phaser.Scene, titre: string, lignes: string
   bouton.fond.setDepth(32);
   bouton.texte.setDepth(33);
   objets.push(voile, panneau, texte, bouton.fond, bouton.texte);
+}
+
+const RELIQUES: Record<Relique, [string, string]> = {
+  reservoir: ['Réservoir', 'Mana jusqu’à 13 au lieu de 10'],
+  grandOeuvre: ['Grand œuvre', 'Sorts de 5 maillons ou plus : puissance +0,5'],
+  echo: ['Écho', 'Le premier sort de chaque tour coûte 1 mana de moins'],
+  concision: ['Concision', 'Sorts de 3 maillons ou moins : +1 dégât par élément'],
+  catalyseur: ['Catalyseur', 'Les réactions font 2 dégâts de plus'],
+  chaussetrappe: ['Chausse-trappe', '3 pièges actifs au lieu de 2'],
+};
+
+export const nomRelique = (r: Relique) => RELIQUES[r][0];
+export const descriptionRelique = (r: Relique) => RELIQUES[r][1];
+
+export function nomRecompense(r: Recompense): string {
+  if (r.type === 'amelioration') return `${nomMaillon(r.maillon)}+`;
+  if (r.type === 'relique') return `Relique : ${nomRelique(r.relique)}`;
+  return nomMaillon(r);
+}
+
+export function descriptionRecompense(r: Recompense): string {
+  if (r.type === 'amelioration') return `Amélioration : ${bonusPlus(r.maillon)}`;
+  if (r.type === 'relique') return descriptionRelique(r.relique);
+  return descriptionMaillon(r);
 }

@@ -1,7 +1,6 @@
 import Phaser from 'phaser';
 import {
   COLONNES,
-  COMBAT,
   COULEURS,
   GRIMOIRE_DEPART,
   INVENTAIRE_SANDBOX,
@@ -16,7 +15,8 @@ import {
   creerCombat,
   lancerSort,
   memeCase,
-  multiplicateur,
+  plafondMana,
+  puissance,
 } from '../systems/combat';
 import {
   type Grimoire,
@@ -30,7 +30,15 @@ import {
   tournerDirection,
 } from '../systems/grimoire';
 import { type Run, allerAuBoss, elementairesBoss, enRouteVersBoss } from '../systems/run';
-import { afficherFiche, creerBouton, ficheDevoreuse, nomMaillon, resumeDevoreuse } from './ui';
+import {
+  afficherFiche,
+  creerBouton,
+  descriptionRelique,
+  ficheDevoreuse,
+  nomMaillon,
+  nomRelique,
+  resumeDevoreuse,
+} from './ui';
 import { dessinerPiege } from './terrain';
 
 interface Donnees {
@@ -39,6 +47,8 @@ interface Donnees {
   run?: Run;
   emplacement?: number;
   selection?: number;
+  /** Page de l'inventaire, quand il ne tient pas sur 2 lignes. */
+  page?: number;
 }
 
 /** Mannequin de l'aperçu, et case visée par un Impact (un Trait part de sa colonne). */
@@ -54,6 +64,7 @@ export class Atelier extends Phaser.Scene {
   grimoire: Grimoire = GRIMOIRE_DEPART;
   private emplacement = 0;
   private selection: number | undefined;
+  private page = 0;
   private run: Run | undefined;
 
   constructor() {
@@ -65,6 +76,7 @@ export class Atelier extends Phaser.Scene {
     this.grimoire = data.grimoire ?? GRIMOIRE_DEPART;
     this.emplacement = data.emplacement ?? 0;
     this.selection = data.selection;
+    this.page = data.page ?? 0;
   }
 
   create(): void {
@@ -80,10 +92,10 @@ export class Atelier extends Phaser.Scene {
       boss ? 'Le boss' : this.run ? 'Au siège' : 'Combattre',
       () => {
         // Sans sort lançable, le combat serait perdu d'avance (et un combat de run ne s'abandonne pas).
-        if (!jouable(this.grimoire)) {
+        if (!jouable(this.grimoire, this.manaMax())) {
           return afficherFiche(this, 'Aucun sort lançable', [
             'Chaque sort doit commencer par une forme (Impact ou Trait).',
-            `Un sort ne doit pas coûter plus de ${COMBAT.manaMax} mana.`,
+            `Un sort ne doit pas coûter plus de ${this.manaMax()} mana.`,
             'Corrige au moins un sort avant de partir.',
           ]);
         }
@@ -113,7 +125,7 @@ export class Atelier extends Phaser.Scene {
       this.add.text(M.marge * 2, 60, 'Grimoire', { ...style, fontSize: 48 }).setOrigin(0, 0.5);
     }
     // Libellé et couleur : l'info n'est pas portée par la couleur seule.
-    if (jouable(this.grimoire)) combattre.fond.setFillStyle(COULEURS.boutonChoisi);
+    if (jouable(this.grimoire, this.manaMax())) combattre.fond.setFillStyle(COULEURS.boutonChoisi);
     else {
       combattre.fond.setFillStyle(COULEURS.boutonInactif);
       combattre.texte.setText('Aucun sort\nlançable');
@@ -124,10 +136,46 @@ export class Atelier extends Phaser.Scene {
     this.dessinerApercu();
     this.dessinerActions();
     this.dessinerInventaire();
+    this.dessinerReliques();
   }
 
-  private modifier(grimoire: Grimoire, selection?: number, emplacement = this.emplacement): void {
-    this.scene.restart({ grimoire, emplacement, selection, run: this.run } satisfies Donnees);
+  private reliques() {
+    return this.run?.reliques ?? [];
+  }
+
+  private manaMax() {
+    return plafondMana(this.reliques());
+  }
+
+  /** Sous l'aperçu : les reliques du run, détaillées à l'appui (rien au survol seul). */
+  private dessinerReliques(): void {
+    const reliques = this.reliques();
+    if (reliques.length === 0) return;
+    const largeur = COLONNES * A.caseApercu;
+    creerBouton(
+      this,
+      A.xApercu + largeur / 2,
+      A.yApercu + RANGEES * A.caseApercu + 60,
+      largeur,
+      80,
+      `Reliques (${reliques.length})`,
+      () =>
+        afficherFiche(
+          this,
+          'Reliques',
+          reliques.map((r) => `${nomRelique(r)} : ${descriptionRelique(r)}`),
+        ),
+      26,
+    );
+  }
+
+  private modifier(
+    grimoire: Grimoire,
+    selection?: number,
+    emplacement = this.emplacement,
+    page = this.page,
+  ): void {
+    this.scene.restart({ grimoire, emplacement, selection, run: this.run, page } satisfies Donnees);
   }
 
   private dessinerOnglets(): void {
@@ -224,13 +272,14 @@ export class Atelier extends Phaser.Scene {
     }
     texte(
       A.yChaine + 10,
-      `Coût ${coutSort(sort)} · Puissance ×${String(multiplicateur(sort)).replace('.', ',')}`,
+      `Coût ${coutSort(sort)} · Puissance ×${String(puissance(sort, this.reliques())).replace('.', ',')}`,
     );
 
     // Un second mannequin, à l'écart, montre où part un Rebond.
     const mannequins = [CIBLE_APERCU, AUTRE_APERCU];
     const combat = creerCombat(mannequins.map((m) => [m.colonne, m.rangee]));
     combat.mage.mana = coutSort(sort);
+    combat.reliques = this.reliques();
     const { trajet, evenements, combat: apres } = lancerSort(combat, sort, CIBLE_APERCU);
     for (const p of apres.pieges ?? []) {
       const { x, y } = centre(p.lieu);
@@ -320,16 +369,30 @@ export class Atelier extends Phaser.Scene {
       if (g) g.nombre++;
       else groupes.set(nomMaillon(m), { maillon: m, nombre: 1 });
     }
-    // 4 par ligne : les 7 types de maillons du sandbox tiennent sur 2 lignes.
+    // 2 lignes de 4 tuiles (≥ 44 px au doigt) ; au-delà, des pages, la dernière tuile tourne la page.
     const parLigne = 4;
+    const cases = parLigne * 2;
+    const tous = [...groupes.values()];
+    const parPage = tous.length > cases ? cases - 1 : cases;
+    const pages = Math.ceil(tous.length / parPage);
+    const page = Math.min(this.page, pages - 1);
     const largeur = (LARGEUR_JEU - (parLigne + 1) * M.marge) / parLigne;
-    [...groupes.values()].forEach(({ maillon, nombre }, k) => {
-      const x = M.marge + largeur / 2 + (k % parLigne) * (largeur + M.marge);
-      const y =
+    const position = (k: number) => ({
+      x: M.marge + largeur / 2 + (k % parLigne) * (largeur + M.marge),
+      y:
         A.yInventaire +
         50 +
         A.hauteurInventaire / 2 +
-        Math.floor(k / parLigne) * (A.hauteurInventaire + M.marge);
+        Math.floor(k / parLigne) * (A.hauteurInventaire + M.marge),
+    });
+    if (pages > 1) {
+      const { x, y } = position(cases - 1);
+      creerBouton(this, x, y, largeur, A.hauteurInventaire, `Suite ▸\n${page + 1}/${pages}`, () =>
+        this.modifier(this.grimoire, this.selection, this.emplacement, (page + 1) % pages),
+      );
+    }
+    tous.slice(page * parPage, (page + 1) * parPage).forEach(({ maillon, nombre }, k) => {
+      const { x, y } = position(k);
       const resultat = ajouter(this.inventaire(), this.grimoire, this.emplacement, maillon);
       const possible = resultat !== this.grimoire;
       const libelle = `${nomMaillon(maillon)}${nombre > 1 ? ` ×${nombre}` : ''}`;

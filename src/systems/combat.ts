@@ -1,5 +1,14 @@
 // Règles du combat (GDD §3-5), sans rendu : état → nouvel état + événements à animer.
-import { BOSS, COLONNES, COMBAT, ENNEMIS, RANGEES, SPECIAUX } from '../config';
+import {
+  AMELIORATION,
+  BOSS,
+  COLONNES,
+  COMBAT,
+  ENNEMIS,
+  RANGEES,
+  RELIQUES,
+  SPECIAUX,
+} from '../config';
 
 export type Element = 'flamme' | 'givre' | 'seve' | 'foudre';
 /** États posés sur les ennemis et les cases ; Mouillé vient des flaques (GDD §5). */
@@ -12,7 +21,10 @@ export type TypeEnnemi =
 export type Placement = readonly [number, number, TypeEnnemi?, Element?];
 export type Direction = 'haut' | 'bas' | 'gauche' | 'droite';
 
-export type Maillon =
+export type Relique = keyof typeof RELIQUES;
+
+/** `plus` : exemplaire amélioré (GDD §7). */
+export type Maillon = (
   | { type: 'impact' }
   | { type: 'trait' }
   | { type: 'element'; element: Element }
@@ -23,7 +35,8 @@ export type Maillon =
   /** Modificateurs : agissent sur le maillon (non modificateur) juste au-dessus. */
   | { type: 'amplifier' }
   | { type: 'elargir' }
-  | { type: 'piege' };
+  | { type: 'piege' }
+) & { plus?: true };
 
 /** Chaîne de maillons lue de haut en bas ; le premier est une forme. */
 export type Sort = readonly Maillon[];
@@ -76,14 +89,19 @@ export interface Combat {
   tour: number;
   /** Pièges actifs, du plus ancien au plus récent (absent dans les sauvegardes d'avant les pièges). */
   pieges?: Piege[];
+  /** Reliques du run (absent au sandbox). */
+  reliques?: Relique[];
+  /** Sorts lancés pendant ce tour du joueur (Écho). */
+  lances?: number;
 }
 
 /** Suite d'un sort en attente sur une case, déclenchée par le premier ennemi qui y entre. */
 export interface Piege {
   lieu: Case;
   chaine: Sort;
-  /** Dégâts d'élément figés au lancement. */
+  /** Dégâts d'élément figés au lancement, d'un élément simple et d'un élément+. */
   degats: number;
+  degatsPlus?: number;
 }
 
 export type Evenement =
@@ -208,7 +226,33 @@ export function creerCombat(
 }
 
 export function coutSort(sort: Sort): number {
-  return sort.reduce((t, m) => t + (m.type === 'trait' ? COMBAT.coutTrait : COMBAT.coutMaillon), 0);
+  return sort.reduce((t, m) => {
+    const base = m.type === 'trait' ? COMBAT.coutTrait : COMBAT.coutMaillon;
+    const reduction = m.plus && m.type !== 'element' ? AMELIORATION.reductionCout : 0;
+    return t + Math.max(0, base - reduction);
+  }, 0);
+}
+
+const possede = (combat: Combat, r: Relique) => combat.reliques?.includes(r) ?? false;
+
+/** Coût réel au lancement : Écho retire 1 au premier sort du tour. */
+export function coutLancer(combat: Combat, sort: Sort): number {
+  const echo = possede(combat, 'echo') && !combat.lances ? RELIQUES.echo.reduction : 0;
+  return Math.max(0, coutSort(sort) - echo);
+}
+
+export function manaMax(combat: Combat): number {
+  return plafondMana(combat.reliques);
+}
+
+export function plafondMana(reliques: readonly Relique[] = []): number {
+  return reliques.includes('reservoir') ? RELIQUES.reservoir.manaMax : COMBAT.manaMax;
+}
+
+/** Multiplicateur, plus le bonus de Grand œuvre pour les longs sorts. */
+export function puissance(sort: Sort, reliques: readonly Relique[] = []): number {
+  const oeuvre = reliques.includes('grandOeuvre') && sort.length >= RELIQUES.grandOeuvre.maillons;
+  return multiplicateur(sort) + (oeuvre ? RELIQUES.grandOeuvre.puissance : 0);
 }
 
 /** Modificateurs et Piège n'ajoutent pas de puissance : leur effet est déjà leur gain (GDD §4). */
@@ -430,19 +474,21 @@ function reagir(
   ev: Evenement[],
 ): void {
   const autour = voisins(combat, c);
+  const catalyse = possede(combat, 'catalyseur') ? RELIQUES.catalyseur.degats : 0;
+  const reactionVoisins = COMBAT.degatsVoisins + catalyse;
   switch (effet) {
     case 'choc':
-      if (cible) blesser(cible, COMBAT.degatsReaction, ev);
+      if (cible) blesser(cible, COMBAT.degatsReaction + catalyse, ev);
       break;
     case 'embrasement':
       for (const v of autour) {
-        blesser(v, COMBAT.degatsVoisins, ev);
+        blesser(v, reactionVoisins, ev);
         poser(combat, v, 'flamme', COMBAT.dureeEtat, ev);
       }
       break;
     case 'surcharge':
       for (const v of autour) {
-        blesser(v, COMBAT.degatsVoisins, ev);
+        blesser(v, reactionVoisins, ev);
         pousser(combat, v, { colonne: v.colonne - c.colonne, rangee: v.rangee - c.rangee }, ev);
       }
       break;
@@ -450,7 +496,7 @@ function reagir(
       if (cible) cible.ronces = COMBAT.toursRonces;
       break;
     case 'eclats':
-      for (const v of autour) blesser(v, COMBAT.degatsVoisins, ev);
+      for (const v of autour) blesser(v, reactionVoisins, ev);
       break;
     case 'proliferation':
       for (const v of autour) poser(combat, v, 'seve', COMBAT.dureeEtat, ev);
@@ -462,7 +508,7 @@ function reagir(
     }
     case 'conduction': {
       const touches = new Set(massif(combat, c, 'flaque').map((k) => ennemiEn(combat, k)));
-      for (const e of touches) if (e && e !== cible) blesser(e, COMBAT.degatsVoisins, ev);
+      for (const e of touches) if (e && e !== cible) blesser(e, reactionVoisins, ev);
       break;
     }
     case 'gel':
@@ -561,12 +607,18 @@ function frapper(
 
 /** Lance un sort (cible = case choisie, ou colonne de départ pour un Trait). Lève une erreur si le mana manque. */
 export function lancerSort(combat: Combat, sort: Sort, cible: Case): ResultatSort {
-  const cout = coutSort(sort);
+  const cout = coutLancer(combat, sort);
   if (cout > combat.mage.mana) throw new Error('Mana insuffisant');
   const etat = structuredClone(combat);
   const ev: Evenement[] = [];
   etat.mage.mana -= cout;
-  const puissance = multiplicateur(sort);
+  etat.lances = (etat.lances ?? 0) + 1;
+  const force = puissance(sort, etat.reliques);
+  const concis =
+    possede(etat, 'concision') && sort.length <= RELIQUES.concision.maillons
+      ? RELIQUES.concision.degats
+      : 0;
+  const degats = (base: number) => Math.floor(base * force) + concis;
 
   const [forme, ...suite] = sort;
   const departs = forme?.type === 'trait' ? colonneDuTrait(etat, cible.colonne) : [{ ...cible }];
@@ -577,7 +629,8 @@ export function lancerSort(combat: Combat, sort: Sort, cible: Case): ResultatSor
     touches: new Set(),
     eclatees: new Set(),
     ev,
-    degats: Math.floor(COMBAT.degatsElement * puissance),
+    degats: degats(COMBAT.degatsElement),
+    degatsPlus: degats(COMBAT.degatsElement + AMELIORATION.degatsElement),
   };
 
   for (const depart of departs) {
@@ -599,6 +652,7 @@ interface Lancer {
   eclatees: Set<string>;
   ev: Evenement[];
   degats: number;
+  degatsPlus: number;
 }
 
 /** Applique la chaîne depuis le point ; Éclat la recopie sur chaque voisine, Rebond déplace le point. */
@@ -618,7 +672,8 @@ function derouler(etat: Combat, chaine: Sort, depart: Case, lancer: Lancer): voi
       const applications = fois > 1 && (maillon.element === 'givre' || maillon.element === 'seve');
       const cases = large ? [point, ...voisinesLibres(etat, point, lancer.touches)] : [point];
       for (const c of cases) {
-        frapper(etat, c, maillon.element, lancer.degats * fois, ev, applications ? 2 : 1);
+        const coup = maillon.plus ? lancer.degatsPlus : lancer.degats;
+        frapper(etat, c, maillon.element, coup * fois, ev, applications ? 2 : 1);
       }
     } else if (maillon.type === 'repousser') {
       const d = DECALAGES[maillon.direction];
@@ -669,8 +724,10 @@ function derouler(etat: Combat, chaine: Sort, depart: Case, lancer: Lancer): voi
       }
     } else if (maillon.type === 'piege') {
       const pieges = (etat.pieges ??= []);
-      pieges.push({ lieu: lieu(point), chaine: chaine.slice(i + 1), degats: lancer.degats });
-      if (pieges.length > COMBAT.piegesMax) pieges.shift();
+      const { degats, degatsPlus } = lancer;
+      pieges.push({ lieu: lieu(point), chaine: chaine.slice(i + 1), degats, degatsPlus });
+      const max = possede(etat, 'chaussetrappe') ? RELIQUES.chaussetrappe.pieges : COMBAT.piegesMax;
+      if (pieges.length > max) pieges.shift();
       return;
     }
   }
@@ -707,6 +764,7 @@ function declencher(combat: Combat, ennemi: Ennemi, ev: Evenement[], quittees: C
       eclatees: new Set(),
       ev,
       degats: piege.degats,
+      degatsPlus: piege.degatsPlus ?? piege.degats,
     });
   }
 }
@@ -1008,7 +1066,8 @@ export function finDuTour(combat: Combat): Resultat {
     if (t.brume && --t.brume <= 0) delete t.brume;
   }
   enterrer(etat, ev);
-  etat.mage.mana = Math.min(COMBAT.manaMax, etat.mage.mana + COMBAT.manaParTour);
+  etat.mage.mana = Math.min(manaMax(etat), etat.mage.mana + COMBAT.manaParTour);
+  delete etat.lances;
   // À la fin : l'intention affichée pendant le tour du joueur est celle qui s'exécute.
   etat.tour += 1;
   return { combat: etat, evenements: ev };

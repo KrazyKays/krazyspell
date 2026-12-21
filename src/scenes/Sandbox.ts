@@ -19,7 +19,7 @@ import {
   type Ennemi,
   type Evenement,
   type Sort,
-  coutSort,
+  coutLancer,
   creerCombat,
   finDuTour,
   intention,
@@ -245,7 +245,7 @@ export class Sandbox extends Phaser.Scene {
     if (this.occupe) return;
     const sort = this.grimoire[index];
     if (!sort || !sortValide(sort)) return;
-    if (coutSort(sort) > this.combat.mage.mana) {
+    if (coutLancer(this.combat, sort) > this.combat.mage.mana) {
       this.ecrireConsigne('Pas assez de mana');
       return;
     }
@@ -277,7 +277,7 @@ export class Sandbox extends Phaser.Scene {
     this.combat = resultat.combat;
     // Sauver avant l'animation : fermer le jeu pendant qu'elle joue n'annule pas l'action.
     this.sauver();
-    if (coutSort(sort) > this.combat.mage.mana) this.sortChoisi = undefined;
+    if (coutLancer(this.combat, sort) > this.combat.mage.mana) this.sortChoisi = undefined;
     const arrivee = resultat.trajet[0] ?? { colonne, rangee };
     this.jouer(resultat.evenements, avant, { sort, arrivee });
   }
@@ -530,7 +530,7 @@ export class Sandbox extends Phaser.Scene {
 
     this.boutonsSorts.forEach((b, i) => {
       const s = this.grimoire[i] ?? [];
-      const abordable = sortValide(s) && coutSort(s) <= mage.mana;
+      const abordable = sortValide(s) && coutLancer(this.combat, s) <= mage.mana;
       const couleur =
         i === this.sortChoisi
           ? COULEURS.boutonChoisi
@@ -540,7 +540,7 @@ export class Sandbox extends Phaser.Scene {
       b.fond.setFillStyle(couleur);
       if (s.length === 0) b.texte.setText('Vide');
       else if (!sortValide(s)) b.texte.setText(estForme(s[0]) ? 'Piège\nmal placé' : 'Sans forme');
-      else b.texte.setText(`${s.map(nomMaillon).join('\n')}\n${coutSort(s)} mana`);
+      else b.texte.setText(`${s.map(nomMaillon).join('\n')}\n${coutLancer(this.combat, s)} mana`);
     });
 
     const vivants = new Set(ennemis.map((e) => e.id));

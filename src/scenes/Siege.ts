@@ -7,7 +7,8 @@ import { ELEMENTS, type Groupe, indexChampion } from '../systems/siege';
 import { creerCorps, dessinerCouronne } from './ennemis';
 import { stockage } from './stockage';
 import { dessinerEtat } from './terrain';
-import { TEXTES_EVENEMENTS, nomMaillon } from './ui';
+import { TEXTES_EVENEMENTS, nomRecompense } from './ui';
+import { prix } from '../systems/recompenses';
 
 const VERS = ['le nord', "l'est", 'le sud', "l'ouest"] as const;
 const A = ['au nord', "à l'est", 'au sud', "à l'ouest"] as const;
@@ -320,11 +321,12 @@ export class Siege extends Phaser.Scene {
       case 'elite':
         return `Élite ${A[i]} · ${etapes}\nGemme : ${gemme} · en vole ${SPECIAUX.volsElite}`;
       case 'marchand': {
-        const prix = Math.min(SPECIAUX.prixMaillon, SPECIAUX.prixSoin);
-        if (this.run.or < prix)
+        const offres = groupe.etal ?? [];
+        const moinsCher = Math.min(SPECIAUX.prixSoin, ...offres.map(prix));
+        if (this.run.or < moinsCher)
           return `Marchand ${A[i]} · ${etapes} · Or ${this.run.or}\n⚠ Trop peu d'or : il volerait ta gemme`;
-        const etal = (groupe.etal ?? []).map(nomMaillon).join(', ');
-        return `Marchand ${A[i]} · ${etapes} · Or ${this.run.or}\n${etal} (${SPECIAUX.prixMaillon} or) · Soin ${SPECIAUX.prixSoin}`;
+        const etal = offres.map((o) => `${nomRecompense(o)} ${prix(o)}`).join(', ');
+        return `Marchand ${A[i]} · ${etapes} · Or ${this.run.or}\n${etal} · Soin ${SPECIAUX.prixSoin}`;
       }
       case 'evenement': {
         const texte = TEXTES_EVENEMENTS[groupe.evenement ?? 'source'];

@@ -1,8 +1,9 @@
 // Siège de la tour (GDD §7) : 4 chemins vers les gemmes ; ce qui arrive à la tour vole une gemme
 // pour le boss. Pur : état → nouvel état ; le hasard est passé par l'appelant.
 import { RUN, SIEGE, SPECIAUX } from '../config';
-import type { Combat, Element, Maillon, TypeEnnemi } from './combat';
+import type { Combat, Element, TypeEnnemi } from './combat';
 import { type Hasard, tirer } from './hasard';
+import { type Recompense, reserve, tirerRecompenses } from './recompenses';
 
 export const ELEMENTS: readonly Element[] = ['flamme', 'givre', 'seve', 'foudre'];
 
@@ -22,7 +23,7 @@ export interface Groupe {
   ennemis: Composant[];
   nature?: Nature;
   /** Ce que vend le marchand, tiré à son apparition pour être montré sur la carte. */
-  etal?: Maillon[];
+  etal?: Recompense[];
   evenement?: NomEvenement;
   /** Le soin du marchand a déjà été acheté pendant sa visite. */
   soigne?: boolean;
@@ -81,8 +82,11 @@ function remplacant(h: Hasard, numero: number, autres: readonly Groupe[]): Group
   const libres = NATURES.filter((n) => !autres.some((g) => g.nature === n));
   const nature = libres[tirer(h, libres.length)];
   if (nature === 'elite') return { ...tirerGroupe(h, numero), nature };
-  if (nature === 'marchand')
-    return { distance: SIEGE.etapes, ennemis: [], nature, etal: piocher(h, RUN.recompenses, 3) };
+  if (nature === 'marchand') {
+    // Tiré sans connaître l'inventaire : une offre devenue inutile est grisée chez le marchand.
+    const etal = tirerRecompenses(h, reserve(RUN.recompenses, []), SPECIAUX.tailleEtal);
+    return { distance: SIEGE.etapes, ennemis: [], nature, etal };
+  }
   if (nature === 'evenement') {
     const evenement = EVENEMENTS[tirer(h, EVENEMENTS.length)] ?? 'source';
     return { distance: SIEGE.etapes, ennemis: [], nature, evenement };

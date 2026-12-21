@@ -260,3 +260,52 @@ describe('sauvegarde', () => {
     expect(lireRun(stockage)?.or).toBe(0);
   });
 });
+
+describe('améliorations et reliques en run', () => {
+  const MARCHAND_RELIQUE: Groupe = {
+    ...MARCHAND,
+    etal: [
+      { type: 'relique', relique: 'echo' },
+      { type: 'amelioration', maillon: { type: 'element', element: 'seve' } },
+      { type: 'amelioration', maillon: { type: 'element', element: 'flamme' } },
+    ],
+  };
+  const chez = (extra: Partial<Run>) =>
+    defendre(run([MARCHAND_RELIQUE, FONCEUR, FONCEUR, FONCEUR], { or: 200, ...extra }), 0);
+
+  it('une relique coûte 60 or et rejoint les reliques du run, une seule fois', () => {
+    const apres = acheter(chez({}), 0);
+    expect(apres).toMatchObject({ or: 200 - SPECIAUX.prixRelique, reliques: ['echo'] });
+    expect(acheter(chez({ reliques: ['echo'] }), 0).or).toBe(200);
+  });
+
+  it('une amélioration sans exemplaire à améliorer ne s’achète pas', () => {
+    expect(acheter(chez({}), 1).or).toBe(200);
+    const apres = acheter(chez({}), 2);
+    expect(apres.or).toBe(200 - SPECIAUX.prixAmelioration);
+    expect(apres.inventaire).toContainEqual({ type: 'element', element: 'flamme', plus: true });
+  });
+
+  it('le combat reçoit les reliques du run', () => {
+    const r = demarrerCombat(
+      defendre(run([FONCEUR, FONCEUR, FONCEUR, FONCEUR], { reliques: ['catalyseur'] }), 0),
+    );
+    expect(r.combat?.reliques).toEqual(['catalyseur']);
+  });
+
+  it('le draft ne propose jamais plus d’une relique ni une relique possédée', () => {
+    for (let graine = 1; graine < 40; graine++) {
+      const r = demarrerCombat(
+        defendre(
+          { ...run([FONCEUR, FONCEUR, FONCEUR, FONCEUR], { reliques: ['echo'] }), hasard: graine },
+          0,
+        ),
+      );
+      // Combat sans ennemi : victoire.
+      const draft = finirCombat({ ...r, combat: creerCombat([]) }).draft ?? [];
+      const reliques = draft.filter((d) => d.type === 'relique');
+      expect(reliques.length).toBeLessThanOrEqual(1);
+      expect(reliques).not.toContainEqual({ type: 'relique', relique: 'echo' });
+    }
+  });
+});

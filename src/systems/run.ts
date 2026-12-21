@@ -6,10 +6,20 @@ import {
   type Element,
   type Maillon,
   type Placement,
+  type Relique,
   type Sort,
   creerCombat,
   issue,
+  manaMax,
 } from './combat';
+import {
+  type Recompense,
+  applicable,
+  obtenir,
+  prix,
+  reserve,
+  tirerRecompenses,
+} from './recompenses';
 import { type Hasard, creerHasard, tirer } from './hasard';
 import {
   ELEMENTS,
@@ -20,7 +30,6 @@ import {
   creerSiege,
   eboulement,
   indexChampion,
-  piocher,
   volerGemme,
 } from './siege';
 
@@ -47,8 +56,10 @@ export interface Run {
   grimoire: Sort[];
   etape: EtapeRun;
   combat?: Combat;
+  /** Reliques passives (GDD §7) ; absent = aucune. */
+  reliques?: Relique[];
   /** Récompenses proposées après une victoire. */
-  draft?: Maillon[];
+  draft?: Recompense[];
   /** Maillons encore à prendre dans le draft (2 après une élite) ; absent = 1. */
   choix?: number;
   /** Au moins un achat pendant la visite en cours chez le marchand. */
@@ -109,13 +120,12 @@ export function acheter(run: Run, quoi: number | 'soin'): Run {
       achete: true,
     };
   }
-  const maillon = groupe.etal?.[quoi];
-  if (!maillon || run.or < SPECIAUX.prixMaillon) return run;
+  const offre = groupe.etal?.[quoi];
+  if (!offre || run.or < prix(offre) || !applicable(run, offre)) return run;
   chemins[run.chemin ?? 0] = { ...groupe, etal: groupe.etal?.filter((_, i) => i !== quoi) };
   return {
-    ...run,
-    or: run.or - SPECIAUX.prixMaillon,
-    inventaire: [...run.inventaire, maillon],
+    ...obtenir(run, offre),
+    or: run.or - prix(offre),
     siege: { ...run.siege, chemins },
     achete: true,
   };
@@ -148,7 +158,7 @@ export function resoudreEvenement(run: Run, choix: 0 | 1): Run {
     case 'autel': {
       if (choix === 1) return fin(run);
       const pvMage = Math.max(1, run.pvMage - SPECIAUX.autel.pv);
-      const draft = piocher(h, RUN.recompenses, RUN.choixDraft);
+      const draft = tirage(run, h);
       return { ...apresVisite({ ...run, pvMage }, h), draft, etape: 'draft' };
     }
     case 'eboulement':
@@ -220,10 +230,11 @@ export function demarrerCombat(run: Run): Run {
       BOSS.arene,
     );
     combat.mage.pv = run.pvMage;
+    if (run.reliques) combat.reliques = run.reliques;
     const boss = combat.ennemis[0];
     if (run.pvBoss !== undefined && boss) {
       boss.pv = run.pvBoss;
-      combat.mage.mana = COMBAT.manaMax;
+      combat.mage.mana = manaMax(combat);
     }
     return { ...run, combat, etape: 'combat' };
   }
@@ -245,6 +256,7 @@ export function demarrerCombat(run: Run): Run {
   }
   const combat = creerCombat(placements, gabarit);
   combat.mage.pv = run.pvMage;
+  if (run.reliques) combat.reliques = run.reliques;
   // Les ennemis gardent l'ordre du groupe : le champion de l'élite est au même index.
   const champion =
     groupe?.nature === 'elite' ? combat.ennemis[indexChampion(groupe.ennemis)] : undefined;
@@ -280,7 +292,7 @@ export function finirCombat(run: Run): Run {
   const force = (groupe?.ennemis ?? []).reduce((t, [type]) => t + RUN.couts[type], 0);
   const or = run.or + (SPECIAUX.orBase + force) * (elite ? 2 : 1);
   const siege = avancer(run.siege, h, run.chemin ?? 0, avanceeMenace(combat), run.numero + 1);
-  const draft = piocher(h, RUN.recompenses, RUN.choixDraft);
+  const draft = tirage(run, h);
   return {
     ...base,
     hasard: h.etat,
@@ -292,17 +304,20 @@ export function finirCombat(run: Run): Run {
   };
 }
 
+/** Draft (victoire, élite, autel) : 3 récompenses selon ce que le joueur possède. */
+function tirage(run: Run, h: Hasard): Recompense[] {
+  return tirerRecompenses(h, reserve(run.inventaire, run.reliques ?? []), RUN.choixDraft);
+}
+
 export function choisirRecompense(run: Run, index: number): Run {
   const choisi = run.draft?.[index];
   if (!choisi) return run;
-  const inventaire = [...run.inventaire, choisi];
+  const pris = obtenir(run, choisi);
   const reste = (run.choix ?? 1) - 1;
-  if (reste > 0)
-    return { ...run, inventaire, draft: run.draft?.filter((_, i) => i !== index), choix: reste };
+  if (reste > 0) return { ...pris, draft: run.draft?.filter((_, i) => i !== index), choix: reste };
   return {
-    ...run,
+    ...pris,
     choix: undefined,
-    inventaire,
     numero: run.numero + 1,
     draft: undefined,
     etape: 'atelier',

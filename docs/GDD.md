@@ -145,8 +145,8 @@ Plus tard : bouclier, invocateur. Visuels : monstres de fantasy (gobelins, slime
 - Aucun dégât quand la menace arrive : l'enjeu est le **boss** (§8). Un run sans aucun vol est possible, avec un build rapide.
 - Après **8 défenses**, le boss.
 - **Groupes spéciaux** (tranche 3c) : un groupe qui réapparaît au bout d'un chemin a 1 chance sur 4 d'être spécial (marchand, élite ou événement, à parts égales) ; jamais deux du même type à la fois, aucun au premier tour. Choisir un chemin spécial compte comme un des 8 tours du siège ; une visite sans combat fait avancer les 3 autres chemins d'une étape.
-  - **Marchand** : son étal (3 maillons à 30 or, un soin +3 PV à 20 or) et l'or du joueur sont affichés sur la carte avant le choix, avec un avertissement si l'or ne suffit à rien. On achète ce qu'on veut, « Partir » mène à l'Atelier. S'il repart bredouille, ou s'il atteint la tour sans visite, il vole la gemme de son chemin.
-  - **Élite** : un groupe dont le monstre le plus fort est un **champion** (PV ×2, +1 dégât, couronne). La battre rapporte le double d'or et le draft laisse choisir 2 maillons parmi 3. Ignorée, elle vole 2 gemmes en arrivant à la tour.
+  - **Marchand** : son étal (3 offres tirées comme un draft : maillon 30 or, amélioration 40, relique 60 ; un soin +3 PV à 20 or) et l'or du joueur sont affichés sur la carte avant le choix, avec un avertissement si l'or ne suffit à rien. On achète ce qu'on veut, « Partir » mène à l'Atelier. S'il repart bredouille, ou s'il atteint la tour sans visite, il vole la gemme de son chemin.
+  - **Élite** : un groupe dont le monstre le plus fort est un **champion** (PV ×2, +1 dégât, couronne). La battre rapporte le double d'or et le draft laisse choisir 2 récompenses parmi 3. Ignorée, elle vole 2 gemmes en arrivant à la tour.
   - **Événement** : un texte et 2 choix. *Source claire* : +3 PV ou +15 or. *Autel fêlé* : −2 PV contre un maillon au choix parmi 3, ou passer son chemin. *Éboulement* : repousser d'une étape le groupe le plus proche de la tour, ou +20 or. Ignoré, il se dissipe sans voler.
   - **Animations** : un groupe qui vole repart avec la gemme vers le bout de son chemin avant de laisser place au suivant ; un événement ignoré s'efface en fondu avec un court message.
 - Sanctuaire : plus tard (sans règle pour l'instant).
@@ -154,6 +154,9 @@ Plus tard : bouclier, invocateur. Visuels : monstres de fantasy (gobelins, slime
   - un nouvel exemplaire de maillon ;
   - une **amélioration** de maillon (*Flamme+*, *Rebond+*…) ;
   - une **relique** passive qui oriente le build (gros sort ou petits sorts).
+- **Tirage** (grilling du 2026-12-21) : les 3 offres viennent d'une réserve commune (chaque maillon, une amélioration par sorte de maillon possédée non améliorée, chaque relique pas encore possédée), avec **au plus 1 relique** ; même tirage pour l'élite, l'autel et l'étal du marchand.
+- **Amélioration** : un exemplaire devient « + » (un seul niveau). Élément+ : 3 dégâts de base au lieu de 2 ; tout autre maillon+ coûte 1 mana de moins (*Trait+* 1, les autres 0).
+- **Reliques** (une fois chacune par run) : *Réservoir* (mana jusqu'à 13), *Grand œuvre* (sorts de 5 maillons ou plus : puissance +0,5), *Écho* (le premier sort du tour coûte 1 de moins), *Concision* (sorts de 3 maillons ou moins : +1 dégât par élément), *Catalyseur* (réactions +2 dégâts), *Chausse-trappe* (3 pièges actifs). Listées dans l'Atelier (appui = fiche). Le sandbox n'en a pas.
 - **Défis de combat** optionnels avant un combat (« gagne en 3 tours », « déclenche 2 réactions »…), contre une meilleure récompense.
 - Monnaie du run : **or** (10 à 20 par victoire selon la force du groupe, le double pour une élite), dépensé chez le marchand, perdu en fin de run.
 
@@ -212,7 +215,7 @@ Mode libre avec le kit de départ, des ennemis d'entraînement et l'éditeur de 
 ## 12. Jalons
 1. **Squelette technique** : Vite + Phaser, version affichée, `?debug=1`, CI et déploiement Pages, smoke test Playwright (cf. AUDIT).
 2. **Sandbox** : grille, kit de départ, éditeur de sorts, réactions, ennemis d'entraînement. Tranches : (a) combat jouable avec un grimoire fixe ✔, (b) éditeur de sorts ✔, (c) autres éléments et réactions ✔, puis décor et états du terrain ✔, (d) ennemis variés ✔, puis animation des sorts ✔.
-3. **Run complet** : siège, draft, méta-progression, sauvegarde. Tranches : (a) run linéaire avec draft et sauvegarde ✔, (b) siège de la tour et gemmes ✔, (jalon 4 fait entre les deux), (c) marchand, élite, événement et or ✔, (c-2) améliorations et reliques, (d) méta-progression.
+3. **Run complet** : siège, draft, méta-progression, sauvegarde. Tranches : (a) run linéaire avec draft et sauvegarde ✔, (b) siège de la tour et gemmes ✔, (jalon 4 fait entre les deux), (c) marchand, élite, événement et or ✔, (c-2) améliorations et reliques ✔, (d) méta-progression.
 4. **Boss** : un premier boss à mécaniques et ses variantes par gemme, puis le pool. Tranches : (a) la Dévoreuse en phase 1, variante et indices ✔, (b) répit, phase 2 et Élémentaires régurgités ✔.
 
 5. **Grammaire des sorts** (grilling du 2026-12-21, passe avant 3c-2 et 3d) : (a) effets des états et paliers ✔, (b) *Rebond*, *Éclat*, *Attirer* ✔, (c) *Amplifier*, *Élargir*, *Piège* ✔.
@@ -292,8 +295,8 @@ Chaque paire réagit dans les deux ordres, consomme l'état, et ne déclenche pa
 - Siège : 4 chemins de 3 étapes, distances de départ 2, 2, 3, 3 mélangées. Les autres chemins avancent d'une étape tous les 3 tours de combat (une visite sans combat : 1 étape).
 - Groupe qui réapparaît : spécial 1 fois sur 4 (élite, marchand, événement ; jamais deux de même nature).
 - Or d'une victoire : 5 + coût des ennemis du groupe, ×2 pour une élite. Champion d'élite : PV ×2, +1 dégât ; une élite qui atteint la tour vole 2 gemmes, battue elle donne 2 choix au draft.
-- Marchand : 3 maillons à 30 or, soin +3 PV à 20 or (une fois). Événements : Source claire (+3 PV ou +15 or), Autel fêlé (−2 PV, minimum 1, contre un draft), Éboulement (le groupe menaçant le plus proche recule d'une étape, ou +20 or).
-- Draft : 3 maillons distincts parmi un exemplaire de chaque maillon existant.
+- Marchand : 3 offres (maillon 30 or, amélioration 40, relique 60 ; une offre devenue inutile est grisée), soin +3 PV à 20 or (une fois). Événements : Source claire (+3 PV ou +15 or), Autel fêlé (−2 PV, minimum 1, contre un draft), Éboulement (le groupe menaçant le plus proche recule d'une étape, ou +20 or).
+- Draft : 3 récompenses distinctes, au plus 1 relique (§7) : maillons, améliorations (élément+ : 3 dégâts de base ; autre maillon+ : 1 mana de moins), reliques (Réservoir, Grand œuvre, Écho, Concision, Catalyseur, Chausse-trappe).
 - Hasard à graine sauvegardé ; sauvegarde après chaque action dans `krazyspell.run` (version 2), options dans `krazyspell.options` (version 1).
 
 ### La Dévoreuse

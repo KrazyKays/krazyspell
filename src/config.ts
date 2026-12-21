@@ -257,13 +257,30 @@ export const SIEGE = {
   distancesDepart: [2, 2, 3, 3],
 } as const;
 
+/** Maillon amélioré (« + », GDD §7) : un élément frappe plus fort, les autres coûtent moins. */
+export const AMELIORATION = { degatsElement: 1, reductionCout: 1 } as const;
+
+/** Reliques passives d'un run (GDD §7, tranche 3c-2), une fois chacune. */
+export const RELIQUES = {
+  reservoir: { manaMax: 13 },
+  grandOeuvre: { maillons: 5, puissance: 0.5 },
+  echo: { reduction: 1 },
+  concision: { maillons: 3, degats: 1 },
+  catalyseur: { degats: 2 },
+  chaussetrappe: { pieges: 3 },
+} as const;
+
 /** Groupes spéciaux du siège et or du run (GDD §7, tranche 3c). */
 export const SPECIAUX = {
   /** Un groupe qui réapparaît est spécial 1 fois sur N. */
   uneChanceSur: 4,
   /** Or d'une victoire : base + coût des ennemis du groupe (×2 pour une élite). */
   orBase: 5,
+  /** Offres de l'étal du marchand, tirées comme un draft. */
+  tailleEtal: 3,
   prixMaillon: 30,
+  prixAmelioration: 40,
+  prixRelique: 60,
   prixSoin: 20,
   soin: 3,
   /** Le plus fort d'une élite : PV multipliés, dégâts en plus. */
