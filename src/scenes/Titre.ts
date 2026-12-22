@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { COULEURS, HAUTEUR_JEU, LARGEUR_JEU, MISE_EN_PAGE as M, RUN } from '../config';
 import { type Run, enRouteVersBoss, nouveauRun } from '../systems/run';
-import { lireMeta, verrous } from '../systems/meta';
+import { crediter, ecrireMeta, lireMeta, verrous } from '../systems/meta';
 import { ecrireRun, lireRun } from '../systems/sauvegarde';
 import { SPRITES } from './ennemis';
 import { stockage } from './stockage';
@@ -60,7 +60,10 @@ export class Titre extends Phaser.Scene {
       120,
       reprenable ? 'Nouveau run\n(remplace le run en cours)' : 'Nouveau run',
       () => {
-        const run = nouveauRun(Date.now(), verrous(lireMeta(stockage())));
+        // Un run abandonné garde les éclats déjà gagnés (GDD §9 : gagnés à chaque run).
+        const meta = reprenable ? crediter(lireMeta(stockage()), enCours) : lireMeta(stockage());
+        ecrireMeta(stockage(), meta);
+        const run = nouveauRun(Date.now(), verrous(meta));
         ecrireRun(stockage(), run);
         reprendre(this, run);
       },

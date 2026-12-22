@@ -469,10 +469,10 @@ export class Sandbox extends Phaser.Scene {
 
   /** En run : sauvegarde le combat tel quel, ou la suite du run s'il est fini. */
   private sauver(): void {
-    if (!this.run) return;
+    // Run déjà fini : ses éclats sont crédités, le refinir les compterait deux fois.
+    if (!this.run || this.run.etape === 'gagne' || this.run.etape === 'perdu') return;
     this.run = finirCombat({ ...this.run, combat: this.combat });
     if (this.run.etape === 'gagne' || this.run.etape === 'perdu') {
-      // Le run est effacé juste après : ses éclats ne sont crédités qu'une fois.
       ecrireMeta(stockage(), crediter(lireMeta(stockage()), this.run));
       effacerRun(stockage());
     } else ecrireRun(stockage(), this.run);
