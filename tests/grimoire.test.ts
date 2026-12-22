@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { COMBAT } from '../src/config';
 import {
   type Grimoire,
   ajouter,
@@ -104,7 +105,7 @@ describe('grimoire jouable', () => {
   });
 
   it('faux si le seul sort coûte plus que le mana maximum', () => {
-    const long: Maillon[] = [TRAIT, ...Array<Maillon>(9).fill(FLAMME)];
+    const long: Maillon[] = [TRAIT, ...Array<Maillon>(COMBAT.manaMax).fill(FLAMME)];
     expect(jouable([long, [], [], []])).toBe(false);
   });
 });

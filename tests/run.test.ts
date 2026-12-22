@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BOSS, COLONNES, COMBAT, ENNEMIS, RANGEES, RUN, SIEGE } from '../src/config';
+import { BOSS, COLONNES, COMBAT, ENNEMIS, KIT_DEPART, RANGEES, RUN, SIEGE } from '../src/config';
 import { creerHasard, tirer } from '../src/systems/hasard';
 import {
   type Run,
@@ -49,7 +49,7 @@ describe('run', () => {
   it('commence au siège avec le kit, le grimoire de départ et les PV pleins', () => {
     const run = nouveauRun(1);
     expect(run).toMatchObject({ numero: 0, pvMage: 10, etape: 'siege' });
-    expect(run.inventaire).toHaveLength(6);
+    expect(run.inventaire).toHaveLength(KIT_DEPART.length);
     expect(run.combat).toBeUndefined();
   });
 
@@ -178,10 +178,10 @@ describe('la Dévoreuse en deux phases (GDD §8)', () => {
     expect(repit).toMatchObject({ etape: 'boss', pvBoss: moitie, combat: undefined });
   });
 
-  it('phase 2 : grille neuve, elle revient en haut avec ses PV, mana plein, Élémentaires des gemmes', () => {
+  it('phase 2 : grille neuve, elle revient en haut avec ses PV, mana de départ (pas plein), Élémentaires des gemmes', () => {
     const repit = finirCombat(auBoss(['givre', 'flamme', 'givre'], moitie - 3));
     const combat = demarrerCombat(affronterBoss(repit)).combat;
-    expect(combat?.mage.mana).toBe(COMBAT.manaMax);
+    expect(combat?.mage.mana).toBe(COMBAT.manaDepart);
     expect(combat?.terrain[2]?.[1]?.decor).toBe('rocher');
     const [boss, ...autres] = combat?.ennemis ?? [];
     expect(boss).toMatchObject({ colonne: BOSS.depart[0], rangee: BOSS.depart[1], pv: moitie - 3 });

@@ -1,6 +1,6 @@
 // Éléments d'interface partagés par les scènes.
 import Phaser from 'phaser';
-import { BOSS, COULEURS, MISE_EN_PAGE as M, SPECIAUX } from '../config';
+import { BOSS, COMBAT, COULEURS, MISE_EN_PAGE as M, RELIQUES as EFFETS, SPECIAUX } from '../config';
 import type {
   CaseTerrain,
   Decor,
@@ -296,7 +296,10 @@ export function afficherFiche(scene: Phaser.Scene, titre: string, lignes: string
 }
 
 const RELIQUES: Record<Relique, [string, string]> = {
-  reservoir: ['Réservoir', 'Mana jusqu’à 13 au lieu de 10'],
+  reservoir: [
+    'Réservoir',
+    `Chaque combat commence à ${EFFETS.reservoir.manaDepart} mana (au lieu de ${COMBAT.manaDepart}), plafond ${EFFETS.reservoir.manaMax}`,
+  ],
   grandOeuvre: ['Grand œuvre', 'Sorts de 5 maillons ou plus : puissance +0,5'],
   echo: ['Écho', 'Le premier sort de chaque tour coûte 1 mana de moins'],
   concision: ['Concision', 'Sorts de 3 maillons ou moins : +1 dégât par élément'],

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { ENNEMIS } from '../src/config';
 import {
   type Combat,
   type Element,
@@ -26,11 +27,11 @@ describe('placement', () => {
       [4, 0, 'elementaire', 'givre'],
     ]);
     expect(combat.ennemis.map((e) => [e.type, e.pv])).toEqual([
-      ['mannequin', 6],
-      ['fonceur', 6],
-      ['tireur', 4],
-      ['volant', 4],
-      ['elementaire', 8],
+      ['mannequin', ENNEMIS.mannequin.pv],
+      ['fonceur', ENNEMIS.fonceur.pv],
+      ['tireur', ENNEMIS.tireur.pv],
+      ['volant', ENNEMIS.volant.pv],
+      ['elementaire', ENNEMIS.elementaire.pv],
     ]);
     expect(combat.ennemis[4]).toMatchObject({ element: 'givre', etat: { element: 'givre' } });
   });
@@ -144,7 +145,7 @@ describe('Volant', () => {
     const combat = creerCombat([[2, 3, 'volant']], RAVIN);
     const sort: Sort = [{ type: 'impact' }, { type: 'repousser', direction: 'haut' }];
     const apres = lancerSort(combat, sort, { colonne: 2, rangee: 3 }).combat;
-    expect(apres.ennemis[0]).toMatchObject({ rangee: 2, pv: 4 });
+    expect(apres.ennemis[0]).toMatchObject({ rangee: 2, pv: ENNEMIS.volant.pv });
   });
 
   it('avance au-dessus d’un ravin et d’une flaque sans être mouillé', () => {
@@ -171,7 +172,7 @@ describe('Élémentaire', () => {
       colonne: 2,
       rangee: 3,
     });
-    expect(apres.ennemis[0]?.pv).toBe(8);
+    expect(apres.ennemis[0]?.pv).toBe(ENNEMIS.elementaire.pv);
     expect(evenements).toContainEqual({ type: 'insensible', id: 1 });
   });
 
@@ -181,8 +182,8 @@ describe('Élémentaire', () => {
     expect(
       resultat.evenements.some((e) => e.type === 'reaction' && e.nom === 'Choc thermique'),
     ).toBe(true);
-    // 8 - 3 (givre) - 4 (choc).
-    expect(resultat.combat.ennemis[0]).toMatchObject({ pv: 1 });
+    // PV - 3 (givre) - 4 (choc).
+    expect(resultat.combat.ennemis[0]).toMatchObject({ pv: ENNEMIS.elementaire.pv - 7 });
     expect(resultat.combat.ennemis[0]?.etat).toBeUndefined();
     combat = finDuTour(resultat.combat).combat;
     expect(combat.ennemis[0]?.etat).toMatchObject({ element: 'flamme' });

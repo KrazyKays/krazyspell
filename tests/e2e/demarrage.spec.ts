@@ -1,5 +1,6 @@
 import { type Page, expect, test } from '@playwright/test';
 import type { Combat } from '../../src/systems/combat';
+import { COMBAT, ENNEMIS, SPECIAUX } from '../../src/config';
 
 interface Fenetre {
   jeu?: {
@@ -91,14 +92,17 @@ test('un tour : lancer Impact → Flamme sur un mannequin puis finir le tour', a
   await toucher(page, 78, 1170); // 1er sort : Impact → Flamme
   await toucher(page, 232, 184); // case (1, 0) : le Fonceur (n° 1)
   let combat = await lireCombat(page);
-  expect(combat.mage.mana).toBe(1);
-  expect(combat.ennemis[0]).toMatchObject({ pv: 3, etat: { element: 'flamme' } });
+  expect(combat.mage.mana).toBe(COMBAT.manaDepart - 2);
+  expect(combat.ennemis[0]).toMatchObject({
+    pv: ENNEMIS.fonceur.pv - 3,
+    etat: { element: 'flamme' },
+  });
   await page.screenshot({ path: `test-results/captures/${testInfo.project.name}-sort.png` });
 
   await attendreAnimation(page);
   await toucher(page, 642, 1170); // Fin du tour
   combat = await lireCombat(page);
-  expect(combat.mage.mana).toBe(4);
+  expect(combat.mage.mana).toBe(COMBAT.manaDepart - 2 + COMBAT.manaParTour);
   // Le Fonceur avance de 2 cases ; le Tireur a tiré.
   expect(combat.ennemis[0]).toMatchObject({ colonne: 1, rangee: 2 });
   expect(combat.mage.pv).toBe(9);
@@ -122,9 +126,13 @@ test('l’éditeur : déplacer Impact → Flamme du sort 1 au sort 4, puis le la
   await toucher(page, 624, 900); // Retirer
   await toucher(page, 222, 310); // 1er maillon : Impact
   await toucher(page, 624, 900); // Retirer
-  await toucher(page, 624, 180); // onglet Sort 4
+  await toucher(page, 624, 180); // onglet Sort 4 : Impact → Sève, vidé
+  await toucher(page, 222, 310);
+  await toucher(page, 624, 900);
+  await toucher(page, 222, 310);
+  await toucher(page, 624, 900);
   await toucher(page, 96, 1103); // inventaire : Impact
-  await toucher(page, 96, 1103); // inventaire : Flamme (seul restant)
+  await toucher(page, 96, 1103); // inventaire : Flamme (désormais en tête)
   const grimoire = await page.evaluate(
     () => (window as Fenetre).jeu?.scene.getScene('Atelier').grimoire,
   );
@@ -143,7 +151,10 @@ test('l’éditeur : déplacer Impact → Flamme du sort 1 au sort 4, puis le la
   await toucher(page, 501, 1170); // sort 4
   await toucher(page, 232, 184); // le Fonceur
   const combat = await lireCombat(page);
-  expect(combat.ennemis[0]).toMatchObject({ pv: 3, etat: { element: 'flamme' } });
+  expect(combat.ennemis[0]).toMatchObject({
+    pv: ENNEMIS.fonceur.pv - 3,
+    etat: { element: 'flamme' },
+  });
   await page.screenshot({
     path: `test-results/captures/${testInfo.project.name}-sandbox-grimoire.png`,
   });
@@ -156,8 +167,8 @@ test('l’éditeur : sans sort lançable, on ne peut pas partir au combat', asyn
   await ouvrirSandbox(page);
   await toucher(page, 96, 60); // Grimoire
   await attendreScene(page, 'Atelier');
-  // Retire la forme des sorts 1 à 3 (le 4e est vide) : la forme est toujours le 1er maillon.
-  for (const onglet of [96, 272, 448]) {
+  // Retire la forme des 4 sorts : la forme est toujours le 1er maillon.
+  for (const onglet of [96, 272, 448, 624]) {
     await toucher(page, onglet, 180);
     await toucher(page, 222, 310); // 1er maillon : la forme
     await toucher(page, 624, 900); // Retirer
@@ -201,8 +212,10 @@ test('Sève ajoutée dans l’éditeur : l’état est posé, puis Flamme achèv
   await toucher(page, 78, 1170); // sort 1 : Impact → Flamme
   await toucher(page, 232, 440); // case (1, 2)
   const combat = await lireCombat(page);
-  // Sève 3 + Flamme 3 = 6 : le Fonceur est détruit (la réaction elle-même est testée en unitaire).
-  expect(combat.ennemis.map((e) => e.id)).not.toContain(1);
+  // Sève 3 + Flamme 3, plus la réaction (testée en unitaire).
+  expect(combat.ennemis.find((e) => e.id === 1)?.pv ?? 0).toBeLessThanOrEqual(
+    ENNEMIS.fonceur.pv - 6,
+  );
   expect(erreurs).toEqual([]);
 });
 
@@ -409,7 +422,10 @@ test('le siège : marchand, événement puis élite sur les chemins', async ({ p
   await toucher(page, 360, 1092); // Élite au sud
   await attendreSandbox(page);
   const combat = await lireCombat(page);
-  expect(combat.ennemis.find((e) => e.champion)).toMatchObject({ type: 'elementaire', pv: 16 });
+  expect(combat.ennemis.find((e) => e.champion)).toMatchObject({
+    type: 'elementaire',
+    pv: SPECIAUX.champion.pv * ENNEMIS.elementaire.pv,
+  });
   await capture('elite');
   expect(erreurs).toEqual([]);
 });
@@ -502,7 +518,7 @@ test('après la 8e défense : la Dévoreuse, sa fiche, son combat, le répit et 
   await toucher(page, 360, 1170); // Affronter
   await attendreSandbox(page);
   const phase2 = await lireCombat(page);
-  expect(phase2.mage.mana).toBe(10); // plein
+  expect(phase2.mage.mana).toBe(COMBAT.manaDepart); // pas plein : sinon achevée en un tour
   expect(phase2.ennemis).toMatchObject([
     { type: 'devoreuse', colonne: 1, rangee: 0 },
     { type: 'elementaire', element: 'givre', colonne: 0, rangee: 1 },

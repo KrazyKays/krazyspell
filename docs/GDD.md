@@ -28,7 +28,7 @@ Sensation recherchée : la fierté de créer « son » sort unique et la satisfa
 - Grilles = **gabarits faits main** (placement du décor), avec variations aléatoires d'ennemis.
 
 ### Déroulé d'un tour
-1. **Tour du joueur** : il lance autant de sorts que son mana le permet. Pour chaque sort : choisir le sort, puis la case cible (ou la colonne de départ pour un *Trait*).
+1. **Tour du joueur** : il lance autant de sorts que son mana le permet, **chaque sort du grimoire une fois par tour** (jusqu'à 4 sorts différents). Pour chaque sort : choisir le sort, puis la case cible (ou la colonne de départ pour un *Trait*).
 2. **Tour ennemi** : chaque ennemi exécute l'**intention affichée** (flèche de déplacement, case visée).
 3. Les états s'usent d'un cran, puis les nouvelles intentions s'affichent.
 
@@ -36,7 +36,7 @@ Le combat est gagné quand la grille ne contient plus d'ennemis.
 
 ### Mage
 - **PV persistants sur tout le run**, soins rares (sanctuaire, récompenses). À 0 PV, le run est perdu ; les déblocages méta sont conservés.
-- **Mana** : recharge à chaque tour et s'accumule jusqu'à un plafond (ordre d'idée : +3/tour, plafond 10).
+- **Mana** : recharge à chaque tour et s'accumule jusqu'à un plafond (ordre d'idée : +5/tour, plafond 12).
 
 ## 4. Sorts
 ### Grammaire
@@ -80,7 +80,7 @@ Un sort est une **chaîne de maillons lue de haut en bas**, qui déplace un **po
 - Affichage en direct du coût, du multiplicateur et d'un **aperçu fantôme** du trajet sur une mini-grille.
 
 ### Kit de départ
-2 *Impact*, 1 *Trait*, 1 *Flamme*, 1 *Givre*, 1 *Repousser*.
+3 *Impact*, 1 *Trait*, 1 *Flamme*, 1 *Givre*, 1 *Sève*, 1 *Repousser* (de quoi remplir les 4 sorts du grimoire).
 
 ## 5. Éléments, états et réactions
 - 4 éléments jouables : **Flamme, Givre, Sève, Foudre**. *Mouillé* est un état venu du terrain (flaques).
@@ -156,7 +156,7 @@ Plus tard : bouclier, invocateur. Visuels : monstres de fantasy (gobelins, slime
   - une **relique** passive qui oriente le build (gros sort ou petits sorts).
 - **Tirage** (grilling du 2026-12-21) : les 3 offres viennent d'une réserve commune (chaque maillon, une amélioration par sorte de maillon possédée non améliorée, chaque relique pas encore possédée), avec **au plus 1 relique** ; même tirage pour l'élite, l'autel et l'étal du marchand.
 - **Amélioration** : un exemplaire devient « + » (un seul niveau). Élément+ : 3 dégâts de base au lieu de 2 ; tout autre maillon+ coûte 1 mana de moins (*Trait+* 1, les autres 0).
-- **Reliques** (une fois chacune par run) : *Réservoir* (mana jusqu'à 13), *Grand œuvre* (sorts de 5 maillons ou plus : puissance +0,5), *Écho* (le premier sort du tour coûte 1 de moins), *Concision* (sorts de 3 maillons ou moins : +1 dégât par élément), *Catalyseur* (réactions +2 dégâts), *Chausse-trappe* (3 pièges actifs). Listées dans l'Atelier (appui = fiche). Le sandbox n'en a pas.
+- **Reliques** (une fois chacune par run) : *Réservoir* (8 mana au départ du combat, plafond 15), *Grand œuvre* (sorts de 5 maillons ou plus : puissance +0,5), *Écho* (le premier sort du tour coûte 1 de moins), *Concision* (sorts de 3 maillons ou moins : +1 dégât par élément), *Catalyseur* (réactions +2 dégâts), *Chausse-trappe* (3 pièges actifs). Listées dans l'Atelier (appui = fiche). Le sandbox n'en a pas.
 - **Défis de combat** optionnels avant un combat (« gagne en 3 tours », « déclenche 2 réactions »…), contre une meilleure récompense.
 - Monnaie du run : **or** (10 à 20 par victoire selon la force du groupe, le double pour une élite), dépensé chez le marchand, perdu en fin de run.
 
@@ -170,10 +170,10 @@ Plus tard : bouclier, invocateur. Visuels : monstres de fantasy (gobelins, slime
 ### La Dévoreuse (jalon 4)
 - Après les 8 défenses du siège, au pied de la tour ; PV du mage conservés ; la battre gagne le run, perdre le perd.
 - **Avant le combat** : écran de présentation avec sa fiche (« Préparer mes sorts » → Atelier, « Affronter »). Indices **en clair** : la règle (« sa carapace de cristal ne cède que sous un état »), la variante (« elle a mangé du Givre : le givre glisse sur elle »), « elle cache autre chose dans son ventre ». Bandeau de rappel dans l'Atelier ; appui sur elle en combat = fiche. *(Redemander au propriétaire, après ses tests, si les indices sont trop flagrants.)*
-- **Corps** : 2×2 cases, part en haut au centre ; descend d'une rangée tous les 2 tours ; arrivée en bas, frappe le mage chaque tour. Ne peut pas être poussée. Écrase le décor sur son passage (un baril écrasé explose sur elle) ; trop grosse pour tomber dans un ravin. Provisoire : 40 PV, 3 dégâts.
+- **Corps** : 2×2 cases, part en haut au centre ; descend d'une rangée tous les 2 tours ; arrivée en bas, frappe le mage chaque tour. Ne peut pas être poussée. Écrase le décor sur son passage (un baril écrasé explose sur elle) ; trop grosse pour tomber dans un ravin. Provisoire : 80 PV, 3 dégâts.
 - **La blesser** : seulement si elle porte déjà un état (Brûlé, Gelé, Entravé, Chargé, Mouillé). Le maillon qui pose l'état ne la blesse pas, les suivants oui ; réactions et explosions la blessent toujours.
 - **Variante** : insensible à son élément (ni dégâts, ni état, ni réaction), et laisse cet élément sur les cases qu'elle quitte.
-- **Répit à la moitié des PV** : fiche de la phase 2 en clair (« elle régurgite 2 Élémentaires : Flamme, Givre »), Atelier, puis grille remise à neuf (elle revient en haut ; PV gardés, mana plein). Achevée d'un coup en phase 1, elle a quand même son répit, avec 1 PV.
+- **Répit à la moitié des PV** : fiche de la phase 2 en clair (« elle régurgite 2 Élémentaires : Flamme, Givre »), Atelier, puis grille remise à neuf (elle revient en haut ; PV gardés, mana de départ : un mana plein permettait de l'achever en un tour). Achevée d'un coup en phase 1, elle a quand même son répit, avec 1 PV.
 - **Phase 2** : un Élémentaire par gemme volée, de l'élément de cette gemme, 3 au plus en commençant par les plus volées (la variante d'abord en cas d'égalité), placés autour d'elle ; aucun vol = pas d'Élémentaire. Quand elle tombe, ses Élémentaires tombent avec elle : la battre suffit.
 
 ## 9. Méta-progression
@@ -233,7 +233,7 @@ Mode libre avec le kit de départ, des ennemis d'entraînement et l'éditeur de 
 État du jeu livré (tranches 2 à 4b, 3c). Chiffres dans `src/config.ts`, raisons dans `docs/DECISIONS.md`. À mettre à jour à chaque tranche qui change une règle.
 
 ### Combat
-- Mage : 10 PV, persistants sur le run. Mana : 3 au départ, +3 par tour, plafond 10.
+- Mage : 10 PV, persistants sur le run. Mana : 5 au départ, +5 par tour, plafond 12. Chaque sort du grimoire une fois par tour (bouton « Lancé » jusqu'à la fin du tour).
 - Coût d'un sort : 1 par maillon, 2 pour un *Trait*. Puissance : ×(1 + 0,5 par maillon au-delà du premier, sans compter *Amplifier*, *Élargir* ni *Piège*), appliquée aux dégâts d'élément (2 de base, arrondis à l'entier inférieur).
 - Maillons existants : *Impact*, *Trait*, Flamme, Givre, Sève, Foudre, *Repousser* (direction réglable), *Rebond*, *Éclat*, *Attirer*, *Amplifier*, *Élargir*, *Piège* (tous dans la réserve du draft et chez le marchand).
 - *Trait* : part du bas de la colonne et monte ; s'arrête sur la case d'un rocher, d'un baril, d'une brume ou de la Dévoreuse (incluse). La suite de la chaîne s'applique à chaque case, chaque ennemi n'est touché qu'une fois.
@@ -280,10 +280,10 @@ Chaque paire réagit dans les deux ordres, consomme l'état, et ne déclenche pa
 ### Ennemis
 | Rôle | PV | Dégâts | Comportement |
 |---|---|---|---|
-| Fonceur | 6 | 2 | 2 cases par tour, case par case ; une seule si la 2e est prise ou hors du plus court chemin |
-| Tireur | 4 | 1 | ne bouge pas, tire chaque tour dans sa colonne (arrêté par rocher, baril, brume, pas par les ennemis) ; tir bloqué : se décale d'une case vers la colonne de tir la plus proche, sans tirer |
-| Volant | 4 | 2 | ignore ravins et flaques |
-| Élémentaire | 8 | 2 | insensible aux coups directs de son élément (pas aux réactions) ; son état revient en fin de tour ; laisse son élément sur les cases qu'il quitte |
+| Fonceur | 18 | 2 | 2 cases par tour, case par case ; une seule si la 2e est prise ou hors du plus court chemin |
+| Tireur | 12 | 1 | ne bouge pas, tire chaque tour dans sa colonne (arrêté par rocher, baril, brume, pas par les ennemis) ; tir bloqué : se décale d'une case vers la colonne de tir la plus proche, sans tirer |
+| Volant | 12 | 2 | ignore ravins et flaques |
+| Élémentaire | 24 | 2 | insensible aux coups directs de son élément (pas aux réactions) ; son état revient en fin de tour ; laisse son élément sur les cases qu'il quitte |
 | Mannequin (sandbox) | 6 | 2 | avance d'une case |
 
 - Tour ennemi du bas vers le haut. Chacun suit le plus court chemin vers la dernière rangée (bas, gauche, droite ; jamais vers le haut) autour du décor ; les autres ennemis sont ignorés (on les attend), sauf le Tireur, contourné comme un rocher. À égalité : descendre, puis vers le centre, puis à gauche.
@@ -300,5 +300,5 @@ Chaque paire réagit dans les deux ordres, consomme l'état, et ne déclenche pa
 - Hasard à graine sauvegardé ; sauvegarde après chaque action dans `krazyspell.run` (version 2), options dans `krazyspell.options` (version 1).
 
 ### La Dévoreuse
-- 40 PV, 3 dégâts, 2×2, part en (1, 0) ; descend d'une rangée tous les 2 tours ennemis, n'attend que pour un ennemi dessous ; écrase rochers et herbes, un baril explose sur elle.
-- Répit dès qu'elle est à la moitié de ses PV ou moins (ou 1 PV si achevée d'un coup en phase 1). Phase 2 : PV gardés, mana plein, jusqu'à 3 Élémentaires régurgités en (0, 1), (4, 1), (3, 0).
+- 80 PV, 3 dégâts, 2×2, part en (1, 0) ; descend d'une rangée tous les 2 tours ennemis, n'attend que pour un ennemi dessous ; écrase rochers et herbes, un baril explose sur elle.
+- Répit dès qu'elle est à la moitié de ses PV ou moins (ou 1 PV si achevée d'un coup en phase 1). Phase 2 : PV gardés, mana de départ, jusqu'à 3 Élémentaires régurgités en (0, 1), (4, 1), (3, 0).

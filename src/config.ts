@@ -109,8 +109,10 @@ export const DEBUG_MAX_ERREURS = 20;
 /** Combat (GDD §3-5). Ordres de grandeur à régler dans le sandbox. */
 export const COMBAT = {
   pvMage: 10,
-  manaParTour: 3,
-  manaMax: 10,
+  /** Plusieurs sorts par tour, chacun une fois (décision du 2026-12-22). */
+  manaDepart: 5,
+  manaParTour: 5,
+  manaMax: 12,
   /** Coût de chaque maillon ; un sort coûte la somme. */
   coutMaillon: 1,
   /** Le Trait traverse toute la colonne : il coûte plus qu'une autre forme. */
@@ -146,12 +148,12 @@ export const COMBAT = {
 /** PV et dégâts au mage (au contact, ou par tir pour le Tireur) de chaque rôle (GDD §6). */
 export const ENNEMIS: Record<TypeEnnemi, { pv: number; degats: number }> = {
   mannequin: { pv: 6, degats: 2 },
-  fonceur: { pv: 6, degats: 2 },
-  tireur: { pv: 4, degats: 1 },
-  volant: { pv: 4, degats: 2 },
-  elementaire: { pv: 8, degats: 2 },
+  fonceur: { pv: 18, degats: 2 },
+  tireur: { pv: 12, degats: 1 },
+  volant: { pv: 12, degats: 2 },
+  elementaire: { pv: 24, degats: 2 },
   /** Boss (GDD §8), provisoire. */
-  devoreuse: { pv: 40, degats: 3 },
+  devoreuse: { pv: 80, degats: 3 },
 };
 
 /** La Dévoreuse (GDD §8, jalon 4). */
@@ -262,7 +264,7 @@ export const AMELIORATION = { degatsElement: 1, reductionCout: 1 } as const;
 
 /** Reliques passives d'un run (GDD §7, tranche 3c-2), une fois chacune. */
 export const RELIQUES = {
-  reservoir: { manaMax: 13 },
+  reservoir: { manaMax: 15, manaDepart: 8 },
   grandOeuvre: { maillons: 5, puissance: 0.5 },
   echo: { reduction: 1 },
   concision: { maillons: 3, degats: 1 },
@@ -303,6 +305,8 @@ export const KIT_DEPART: readonly Maillon[] = [
   { type: 'element', element: 'flamme' },
   { type: 'element', element: 'givre' },
   { type: 'repousser', direction: 'haut' },
+  { type: 'impact' },
+  { type: 'element', element: 'seve' },
 ];
 
 /** Inventaire du sandbox : le kit de départ, plus de quoi essayer toutes les réactions et tous les effets. */
@@ -323,5 +327,5 @@ export const GRIMOIRE_DEPART: readonly Sort[] = [
   [{ type: 'impact' }, { type: 'element', element: 'flamme' }],
   [{ type: 'trait' }, { type: 'element', element: 'givre' }],
   [{ type: 'impact' }, { type: 'repousser', direction: 'haut' }],
-  [],
+  [{ type: 'impact' }, { type: 'element', element: 'seve' }],
 ];
