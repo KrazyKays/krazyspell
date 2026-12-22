@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { COMBAT, COULEURS, ENNEMIS, LARGEUR_JEU, MISE_EN_PAGE as M } from '../config';
+import { BOSS, COMBAT, COULEURS, ENNEMIS, LARGEUR_JEU, MISE_EN_PAGE as M } from '../config';
 import { type Run, affronterBoss, elementairesBoss } from '../systems/run';
 import { ecrireRun } from '../systems/sauvegarde';
 import { creerCorps } from './ennemis';
@@ -45,7 +45,7 @@ export class Boss extends Phaser.Scene {
     const situation =
       this.run.pvBoss === undefined
         ? `Elle t’attend au pied de la tour · ${mage}`
-        : `Phase 2 · Elle : PV ${this.run.pvBoss}/${ENNEMIS.devoreuse.pv} · ${mage}`;
+        : `Phase 2 · Elle : PV ${this.run.pvBoss}/${ENNEMIS.devoreuse.pv} · ${mage} (répit : +${BOSS.soinRepit})`;
     this.add.text(x, 430, situation, { ...style, fontSize: 26 }).setOrigin(0.5);
     const fiche = ficheDevoreuse(this.run.variante, elementairesBoss(this.run));
     this.add

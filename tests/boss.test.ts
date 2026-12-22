@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { COMBAT, ENNEMIS } from '../src/config';
+import { BOSS, COMBAT, ENNEMIS } from '../src/config';
 import {
   type Combat,
   type Ennemi,
@@ -11,7 +11,7 @@ import {
   lancerSort,
 } from '../src/systems/combat';
 
-// La Dévoreuse (GDD §8) : 2×2 repérée par sa case en haut à gauche, 40 PV, frappe pour 3.
+// La Dévoreuse (GDD §8) : 2×2 repérée par sa case en haut à gauche, frappe au contact et crache à distance.
 const VIDE = ['.....', '.....', '.....', '.....', '.....', '.....', '.....'];
 const gabarit = (lignes: Record<number, string>) => VIDE.map((l, i) => lignes[i] ?? l);
 const avecMana = (c: Combat): Combat => ({ ...c, mage: { ...c.mage, mana: 10 } });
@@ -96,7 +96,7 @@ describe('la Dévoreuse', () => {
 
   it('descend d’une rangée tous les 2 tours, puis frappe le mage chaque tour', () => {
     let combat = creerCombat([[1, 0, 'devoreuse']]);
-    expect(intentionBoss(combat)).toBe('attendre');
+    expect(intentionBoss(combat)).toBe('tirer');
     combat = finDuTour(combat).combat;
     expect(boss(combat)?.rangee).toBe(0);
     expect(intentionBoss(combat)).toBe('avancer');
@@ -105,6 +105,30 @@ describe('la Dévoreuse', () => {
     const enBas = creerCombat([[1, 5, 'devoreuse']]);
     expect(intentionBoss(enBas)).toBe('frapper');
     expect(finDuTour(enBas).combat.mage.pv).toBe(10 - ENNEMIS.devoreuse.degats);
+  });
+
+  it('les tours où elle ne descend pas, elle crache sur le mage', () => {
+    const combat = creerCombat([[1, 0, 'devoreuse']]);
+    const { combat: apres, evenements } = finDuTour(combat);
+    expect(apres.mage.pv).toBe(10 - BOSS.crachat);
+    expect(evenements).toContainEqual({ type: 'frappe', id: 1, degats: BOSS.crachat });
+  });
+
+  it('une Brume sous elle, sur l’une de ses colonnes, arrête le crachat ; le décor non', () => {
+    const brume = creerCombat([[1, 0, 'devoreuse']], gabarit({ 2: '.R...', 4: '..B..' }));
+    expect(intentionBoss(brume)).toBe('tirer');
+    const t = brume.terrain[4]?.[2];
+    if (t) t.brume = 2;
+    expect(intentionBoss(brume)).toBe('attendre');
+    expect(finDuTour(brume).combat.mage.pv).toBe(10);
+  });
+
+  it('Gelée, elle ne crache pas', () => {
+    const combat = creerCombat([[1, 0, 'devoreuse']]);
+    const b = boss(combat);
+    if (b) b.etat = { element: 'givre', tours: 1, fort: true };
+    expect(intentionBoss(combat)).toBe('gele');
+    expect(finDuTour(combat).combat.mage.pv).toBe(10);
   });
 
   it('attend qu’un ennemi sous elle avance ; les autres la contournent ou l’attendent', () => {

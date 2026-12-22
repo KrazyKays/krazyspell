@@ -290,8 +290,9 @@ export function finirCombat(run: Run): Run {
   // Répit à la moitié de ses PV (GDD §8) ; achevée d'un coup en phase 1, elle garde 1 PV.
   if (enRouteVersBoss(run) && run.pvBoss === undefined) {
     const boss = combat.ennemis.find((e) => e.type === 'devoreuse');
-    if (!boss) return { ...base, pvBoss: 1, etape: 'boss' };
-    if (boss.pv <= boss.pvMax / 2) return { ...base, pvBoss: boss.pv, etape: 'boss' };
+    const repit = { ...base, pvMage: Math.min(COMBAT.pvMage, base.pvMage + BOSS.soinRepit) };
+    if (!boss) return { ...repit, pvBoss: 1, etape: 'boss' };
+    if (boss.pv <= boss.pvMax / 2) return { ...repit, pvBoss: boss.pv, etape: 'boss' };
   }
   if (fin === 'en cours') return run;
   if (enRouteVersBoss(run)) return { ...base, etape: 'gagne' };

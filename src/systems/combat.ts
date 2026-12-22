@@ -1009,13 +1009,25 @@ export function intention(combat: Combat, ennemi: Ennemi): Intention {
 /** Lente : une rangée tous les BOSS.toursParRangee tours ; elle n'attend que pour un ennemi dessous. */
 function intentionDevoreuse(combat: Combat, ennemi: Ennemi): Intention {
   if (ennemi.rangee + taille(ennemi) >= RANGEES) return 'frapper';
-  if ((combat.tour + 1) % BOSS.toursParRangee !== 0) return 'attendre';
+  if ((combat.tour + 1) % BOSS.toursParRangee !== 0) {
+    return crachatLibre(combat, ennemi) ? 'tirer' : 'attendre';
+  }
   if (ennemi.ronces) return 'retenu';
   const dessous = [0, 1].map((dc) => ({
     colonne: ennemi.colonne + dc,
     rangee: ennemi.rangee + taille(ennemi),
   }));
   return dessous.some((c) => ennemiEn(combat, c)) ? 'attendre' : 'avancer';
+}
+
+/** Le crachat passe au-dessus du décor ; une brume sous elle, sur l'une de ses colonnes, l'arrête. */
+function crachatLibre(combat: Combat, ennemi: Ennemi): boolean {
+  for (let dc = 0; dc < taille(ennemi); dc++) {
+    for (let rangee = ennemi.rangee + taille(ennemi); rangee < RANGEES; rangee++) {
+      if (terrainEn(combat, { colonne: ennemi.colonne + dc, rangee })?.brume) return false;
+    }
+  }
+  return true;
 }
 
 /** La Dévoreuse écrase le décor de la rangée où elle entre ; un baril explose sur elle. */
@@ -1048,7 +1060,10 @@ export function finDuTour(combat: Combat): Resultat {
     if (ennemi.pv <= 0) continue;
     const choix = intention(etat, ennemi);
     if (choix === 'frapper' || choix === 'tirer') {
-      const degats = ENNEMIS[ennemi.type].degats + (ennemi.champion ? SPECIAUX.champion.degats : 0);
+      const crachat = ennemi.type === 'devoreuse' && choix === 'tirer';
+      const degats = crachat
+        ? BOSS.crachat
+        : ENNEMIS[ennemi.type].degats + (ennemi.champion ? SPECIAUX.champion.degats : 0);
       etat.mage.pv = Math.max(0, etat.mage.pv - degats);
       ev.push({ type: 'frappe', id: ennemi.id, degats });
     } else if (choix === 'retenu') {

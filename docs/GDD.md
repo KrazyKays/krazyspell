@@ -171,10 +171,11 @@ Plus tard : bouclier, invocateur. Visuels : monstres de fantasy (gobelins, slime
 ### La Dévoreuse (jalon 4)
 - Après les 8 défenses du siège, au pied de la tour ; PV du mage conservés ; la battre gagne le run, perdre le perd.
 - **Avant le combat** : écran de présentation avec sa fiche (« Préparer mes sorts » → Atelier, « Affronter »). Indices **en clair** : la règle (« sa carapace de cristal ne cède que sous un état »), la variante (« elle a mangé du Givre : le givre glisse sur elle »), « elle cache autre chose dans son ventre ». Bandeau de rappel dans l'Atelier ; appui sur elle en combat = fiche. *(Redemander au propriétaire, après ses tests, si les indices sont trop flagrants.)*
-- **Corps** : 2×2 cases, part en haut au centre ; descend d'une rangée tous les 2 tours ; arrivée en bas, frappe le mage chaque tour. Ne peut pas être poussée. Écrase le décor sur son passage (un baril écrasé explose sur elle) ; trop grosse pour tomber dans un ravin. Provisoire : 80 PV, 3 dégâts.
+- **Corps** : 2×2 cases, part en haut au centre ; descend d'une rangée tous les 2 tours ; arrivée en bas, frappe le mage chaque tour. Ne peut pas être poussée. Écrase le décor sur son passage (un baril écrasé explose sur elle) ; trop grosse pour tomber dans un ravin. Provisoire : 100 PV, 3 dégâts.
+- **Crachat** : les tours où elle ne descend pas, elle crache sur le mage (intention de visée, comme le Tireur). Contres : la geler (palier 2), ou une brume sous elle sur l'une de ses colonnes. Il oblige à se défendre au lieu de seulement frapper.
 - **La blesser** : seulement si elle porte déjà un état (Brûlé, Gelé, Entravé, Chargé, Mouillé). Le maillon qui pose l'état ne la blesse pas, les suivants oui ; réactions et explosions la blessent toujours.
 - **Variante** : insensible à son élément (ni dégâts, ni état, ni réaction), et laisse cet élément sur les cases qu'elle quitte.
-- **Répit à la moitié des PV** : fiche de la phase 2 en clair (« elle régurgite 2 Élémentaires : Flamme, Givre »), Atelier, puis grille remise à neuf (elle revient en haut ; PV gardés, mana de départ : un mana plein permettait de l'achever en un tour). Achevée d'un coup en phase 1, elle a quand même son répit, avec 1 PV.
+- **Répit à la moitié des PV** : fiche de la phase 2 en clair (« elle régurgite 2 Élémentaires : Flamme, Givre »), Atelier, puis grille remise à neuf (elle revient en haut ; PV gardés, mana de départ : un mana plein permettait de l'achever en un tour ; le mage récupère 3 PV). Achevée d'un coup en phase 1, elle a quand même son répit, avec 1 PV.
 - **Phase 2** : un Élémentaire par gemme volée, de l'élément de cette gemme, 3 au plus en commençant par les plus volées (la variante d'abord en cas d'égalité), placés autour d'elle ; aucun vol = pas d'Élémentaire. Quand elle tombe, ses Élémentaires tombent avec elle : la battre suffit.
 
 ## 9. Méta-progression
@@ -302,5 +303,6 @@ Chaque paire réagit dans les deux ordres, consomme l'état, et ne déclenche pa
 - Hasard à graine sauvegardé ; sauvegarde après chaque action dans `krazyspell.run` (version 2), options dans `krazyspell.options` (version 1).
 
 ### La Dévoreuse
-- 80 PV, 3 dégâts, 2×2, part en (1, 0) ; descend d'une rangée tous les 2 tours ennemis, n'attend que pour un ennemi dessous ; écrase rochers et herbes, un baril explose sur elle.
-- Répit dès qu'elle est à la moitié de ses PV ou moins (ou 1 PV si achevée d'un coup en phase 1). Phase 2 : PV gardés, mana de départ, jusqu'à 3 Élémentaires régurgités en (0, 1), (4, 1), (3, 0).
+- 100 PV, 3 dégâts au contact, 2×2, part en (1, 0) ; descend d'une rangée tous les 2 tours ennemis, n'attend que pour un ennemi dessous ; écrase rochers et herbes, un baril explose sur elle.
+- Crachat les autres tours (dès le premier tour ennemi) : 1 dégât au mage, quelle que soit sa rangée. Passe au-dessus du décor ; une brume sous elle, sur l'une de ses 2 colonnes, l'arrête ; Gelée, elle n'agit pas. En bas de la grille, elle frappe au contact au lieu de cracher.
+- Répit dès qu'elle est à la moitié de ses PV ou moins (ou 1 PV si achevée d'un coup en phase 1). Phase 2 : PV gardés, mana de départ, +3 PV au mage (sans dépasser 10), jusqu'à 3 Élémentaires régurgités en (0, 1), (4, 1), (3, 0).

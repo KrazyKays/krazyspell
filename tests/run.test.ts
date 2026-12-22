@@ -127,7 +127,12 @@ describe('run', () => {
     expect(run.combat?.mage.pv).toBe(7);
     // Phase 1 achevée d'un coup : répit quand même, elle garde 1 PV pour la phase 2.
     run = finirCombat(gagner(run, 6));
-    expect(run).toMatchObject({ etape: 'boss', pvBoss: 1, pvMage: 6, combat: undefined });
+    expect(run).toMatchObject({
+      etape: 'boss',
+      pvBoss: 1,
+      pvMage: 6 + BOSS.soinRepit,
+      combat: undefined,
+    });
     run = demarrerCombat(affronterBoss(run));
     expect(finirCombat(gagner(run)).etape).toBe('gagne');
   });
@@ -176,6 +181,13 @@ describe('la Dévoreuse en deux phases (GDD §8)', () => {
     expect(finirCombat(auBoss([], moitie + 1)).etape).toBe('combat');
     const repit = finirCombat(auBoss([], moitie));
     expect(repit).toMatchObject({ etape: 'boss', pvBoss: moitie, combat: undefined });
+  });
+
+  it('le répit rend des PV au mage, sans dépasser son maximum', () => {
+    const blesse = auBoss([], moitie);
+    if (blesse.combat) blesse.combat.mage.pv = 4;
+    expect(finirCombat(blesse).pvMage).toBe(4 + BOSS.soinRepit);
+    expect(finirCombat(auBoss([], moitie)).pvMage).toBe(COMBAT.pvMage);
   });
 
   it('phase 2 : grille neuve, elle revient en haut avec ses PV, mana de départ (pas plein), Élémentaires des gemmes', () => {
