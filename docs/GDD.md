@@ -93,6 +93,7 @@ Un sort est une **chaîne de maillons lue de haut en bas**, qui déplace un **po
   - **Mouillé** : pas d'effet propre.
   - Pas de paliers pour Flamme et Foudre (leur état agit dès la première application). Le palier est montré par un pictogramme à crans, jamais par la couleur seule.
 - Un autre élément frappant une cible qui porte déjà un état **déclenche une réaction**. Chaque paire a sa réaction ; le socle reste prévisible.
+- **Enchaînement** : une réaction sur un état qu'un *autre* sort du même tour a posé sur l'ennemi lui inflige 2 dégâts de plus (« Enchaînement ! » à l'écran). Préparer avec un sort, déclencher avec un autre paie plus que répéter un seul combo.
 - Le **terrain partage le même système d'états** que les ennemis.
 - Les réactions découvertes sont notées dans un **carnet**.
 
@@ -218,7 +219,7 @@ Mode libre avec le kit de départ, des ennemis d'entraînement et l'éditeur de 
 3. **Run complet** : siège, draft, méta-progression, sauvegarde. Tranches : (a) run linéaire avec draft et sauvegarde ✔, (b) siège de la tour et gemmes ✔, (jalon 4 fait entre les deux), (c) marchand, élite, événement et or ✔, (c-2) améliorations et reliques ✔, (d) méta-progression.
 4. **Boss** : un premier boss à mécaniques et ses variantes par gemme, puis le pool. Tranches : (a) la Dévoreuse en phase 1, variante et indices ✔, (b) répit, phase 2 et Élémentaires régurgités ✔.
 
-5. **Grammaire des sorts** (grilling du 2026-12-21, passe avant 3c-2 et 3d) : (a) effets des états et paliers ✔, (b) *Rebond*, *Éclat*, *Attirer* ✔, (c) *Amplifier*, *Élargir*, *Piège* ✔.
+5. **Grammaire des sorts** (grilling du 2026-12-21, passe avant 3c-2 et 3d) : (a) effets des états et paliers ✔, (b) *Rebond*, *Éclat*, *Attirer* ✔, (c) *Amplifier*, *Élargir*, *Piège* ✔. Puis rythme du tour (chaque sort une fois par tour) ✔ et Enchaînement ✔.
 
 **Prévu au GDD mais dans aucun jalon** : le carnet des réactions (§5), les défis de combat (§7), le sanctuaire.
 
@@ -256,6 +257,7 @@ Mode libre avec le kit de départ, des ennemis d'entraînement et l'éditeur de 
 
 ### Réactions
 Chaque paire réagit dans les deux ordres, consomme l'état, et ne déclenche pas d'autre réaction.
+**Enchaînement** : +2 dégâts à l'ennemi qui réagit, si son état a été posé par un autre sort du même tour (pas par le même sort, ni au tour précédent, ni par le tour ennemi, le terrain, un piège déclenché au tour ennemi ou l'état permanent d'un Élémentaire) ; s'ajoute après la réaction, seulement si l'ennemi est encore en vie. Pas d'Enchaînement sur une case vide.
 
 | Paire | Effet |
 |---|---|

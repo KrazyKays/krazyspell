@@ -95,6 +95,10 @@ export interface Combat {
   lances?: number;
   /** Emplacements du grimoire déjà lancés ce tour : chacun une fois par tour. */
   emplacements?: number[];
+  /** Numéro du sort en train d'être lancé (absent hors lancer, au tour ennemi). */
+  sortEnCours?: number;
+  /** Par id d'ennemi : numéro du sort de ce tour qui a posé son état (Enchaînement). */
+  poses?: Record<number, number>;
 }
 
 /** Suite d'un sort en attente sur une case, déclenchée par le premier ennemi qui y entre. */
@@ -441,6 +445,8 @@ function poser(
     occupant.etat = palier2
       ? { element, tours: TOURS_FORT[element] ?? tours, fort: true }
       : { element, tours };
+    if (combat.sortEnCours !== undefined) (combat.poses ??= {})[occupant.id] = combat.sortEnCours;
+    else delete combat.poses?.[occupant.id];
     ev.push({ type: 'etat', id: occupant.id, element, ...(palier2 && { fort: true as const }) });
   } else {
     const t = terrainEn(combat, c);
@@ -471,9 +477,16 @@ function appliquer(
     return;
   }
   ev.push({ type: 'reaction', lieu: lieu(c), nom: reaction.nom });
+  const posePar = cible && combat.poses?.[cible.id];
+  if (cible) delete combat.poses?.[cible.id];
   if (cible) delete cible.etat;
   else delete t?.etat;
   reagir(combat, c, cible, reaction.effet, ev);
+  const enchaine = posePar !== undefined && posePar !== combat.sortEnCours;
+  if (cible && enchaine && combat.sortEnCours !== undefined && cible.pv > 0) {
+    ev.push({ type: 'reaction', lieu: lieu(c), nom: 'Enchaînement !' });
+    blesser(cible, COMBAT.degatsEnchainement, ev);
+  }
 }
 
 /** Effet d'une réaction, centrée sur une case ; elle ne déclenche pas d'autre réaction (pas de chaîne). */
@@ -634,6 +647,7 @@ export function lancerSort(
   etat.mage.mana -= cout;
   etat.lances = (etat.lances ?? 0) + 1;
   if (emplacement !== undefined) etat.emplacements = [...(etat.emplacements ?? []), emplacement];
+  etat.sortEnCours = etat.lances;
   const force = puissance(sort, etat.reliques);
   const concis =
     possede(etat, 'concision') && sort.length <= RELIQUES.concision.maillons
@@ -664,6 +678,7 @@ export function lancerSort(
   }
 
   enterrer(etat, ev);
+  delete etat.sortEnCours;
   return { combat: etat, evenements: ev, trajet: lancer.trajet };
 }
 
@@ -1094,6 +1109,8 @@ export function finDuTour(combat: Combat): Resultat {
   etat.mage.mana = Math.min(manaMax(etat), etat.mage.mana + COMBAT.manaParTour);
   delete etat.lances;
   delete etat.emplacements;
+  // L'Enchaînement ne vaut que dans le tour où l'état a été posé.
+  delete etat.poses;
   // À la fin : l'intention affichée pendant le tour du joueur est celle qui s'exécute.
   etat.tour += 1;
   return { combat: etat, evenements: ev };
