@@ -243,6 +243,7 @@ export function demarrerCombat(run: Run): Run {
     const boss = combat.ennemis[0];
     if (run.pvBoss !== undefined && boss) {
       boss.pv = run.pvBoss;
+      combat.phase2 = true;
     }
     return { ...run, combat, etape: 'combat' };
   }

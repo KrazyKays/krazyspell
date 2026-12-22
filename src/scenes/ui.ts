@@ -119,6 +119,7 @@ export function ficheDevoreuse(
       ? `Elle a mangé ${PARTITIF[variante]} : ${AVEC_ARTICLE[variante]} glisse sur elle, et elle en laisse derrière elle.`
       : 'Elle n’a mangé aucune gemme : rien ne lui résiste.',
     `Lente mais lourde : elle descend d’une rangée tous les ${BOSS.toursParRangee} tours, écrase le décor, et rien ne la pousse.`,
+    `Entre deux pas, elle crache sur toi (${BOSS.crachat.phase1} PV, ${BOSS.crachat.phase2} après son répit) : gèle-la, ou fais monter une brume sous elle.`,
     regurgites ? ventre(regurgites) : 'Elle cache autre chose dans son ventre…',
   ];
 }

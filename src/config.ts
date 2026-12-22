@@ -155,13 +155,15 @@ export const ENNEMIS: Record<TypeEnnemi, { pv: number; degats: number }> = {
   volant: { pv: 12, degats: 2 },
   elementaire: { pv: 24, degats: 2 },
   /** Boss (GDD §8), provisoire. */
-  devoreuse: { pv: 80, degats: 3 },
+  devoreuse: { pv: 100, degats: 3 },
 };
 
 /** La Dévoreuse (GDD §8, jalon 4). */
 export const BOSS = {
   /** Elle descend d'une rangée tous les N tours ennemis. */
   toursParRangee: 2,
+  /** Les autres tours, elle crache sur le mage (arrêté par la brume, ou si elle est Gelée). */
+  crachat: { phase1: 1, phase2: 2 },
   /** Case en haut à gauche de ses 2×2 cases au départ. */
   depart: [1, 0] as const,
   /** Arène : un rocher et des herbes à écraser, une flaque qui la mouille, un baril qui explose sur elle. */

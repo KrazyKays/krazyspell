@@ -182,6 +182,7 @@ describe('la Dévoreuse en deux phases (GDD §8)', () => {
     const repit = finirCombat(auBoss(['givre', 'flamme', 'givre'], moitie - 3));
     const combat = demarrerCombat(affronterBoss(repit)).combat;
     expect(combat?.mage.mana).toBe(COMBAT.manaDepart);
+    expect(combat?.phase2).toBe(true);
     expect(combat?.terrain[2]?.[1]?.decor).toBe('rocher');
     const [boss, ...autres] = combat?.ennemis ?? [];
     expect(boss).toMatchObject({ colonne: BOSS.depart[0], rangee: BOSS.depart[1], pv: moitie - 3 });
