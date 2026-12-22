@@ -107,12 +107,11 @@ describe('la Dévoreuse', () => {
     expect(finDuTour(enBas).combat.mage.pv).toBe(10 - ENNEMIS.devoreuse.degats);
   });
 
-  it('les tours où elle ne descend pas, elle crache sur le mage : plus fort en phase 2', () => {
+  it('les tours où elle ne descend pas, elle crache sur le mage', () => {
     const combat = creerCombat([[1, 0, 'devoreuse']]);
     const { combat: apres, evenements } = finDuTour(combat);
-    expect(apres.mage.pv).toBe(10 - BOSS.crachat.phase1);
-    expect(evenements).toContainEqual({ type: 'frappe', id: 1, degats: BOSS.crachat.phase1 });
-    expect(finDuTour({ ...combat, phase2: true }).combat.mage.pv).toBe(10 - BOSS.crachat.phase2);
+    expect(apres.mage.pv).toBe(10 - BOSS.crachat);
+    expect(evenements).toContainEqual({ type: 'frappe', id: 1, degats: BOSS.crachat });
   });
 
   it('une Brume sous elle, sur l’une de ses colonnes, arrête le crachat ; le décor non', () => {

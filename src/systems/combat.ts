@@ -99,8 +99,6 @@ export interface Combat {
   sortEnCours?: number;
   /** Par id d'ennemi : numéro du sort de ce tour qui a posé son état (Enchaînement). */
   poses?: Record<number, number>;
-  /** Phase 2 de la Dévoreuse : son crachat frappe plus fort. */
-  phase2?: true;
 }
 
 /** Suite d'un sort en attente sur une case, déclenchée par le premier ennemi qui y entre. */
@@ -1063,9 +1061,8 @@ export function finDuTour(combat: Combat): Resultat {
     const choix = intention(etat, ennemi);
     if (choix === 'frapper' || choix === 'tirer') {
       const crachat = ennemi.type === 'devoreuse' && choix === 'tirer';
-      const phase = etat.phase2 ? BOSS.crachat.phase2 : BOSS.crachat.phase1;
       const degats = crachat
-        ? phase
+        ? BOSS.crachat
         : ENNEMIS[ennemi.type].degats + (ennemi.champion ? SPECIAUX.champion.degats : 0);
       etat.mage.pv = Math.max(0, etat.mage.pv - degats);
       ev.push({ type: 'frappe', id: ennemi.id, degats });
