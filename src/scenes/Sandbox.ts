@@ -40,6 +40,7 @@ import {
 } from '../systems/run';
 import { toursAvantAvancee } from '../systems/siege';
 import { ecrireRun, effacerRun } from '../systems/sauvegarde';
+import { crediter, ecrireMeta, lireMeta } from '../systems/meta';
 import { anneau, creerEmetteurs, deplacerProjectile, eclater } from './effets';
 import { stockage } from './stockage';
 import { creerCorps, dessinerIntention } from './ennemis';
@@ -470,8 +471,11 @@ export class Sandbox extends Phaser.Scene {
   private sauver(): void {
     if (!this.run) return;
     this.run = finirCombat({ ...this.run, combat: this.combat });
-    if (this.run.etape === 'gagne' || this.run.etape === 'perdu') effacerRun(stockage());
-    else ecrireRun(stockage(), this.run);
+    if (this.run.etape === 'gagne' || this.run.etape === 'perdu') {
+      // Le run est effacé juste après : ses éclats ne sont crédités qu'une fois.
+      ecrireMeta(stockage(), crediter(lireMeta(stockage()), this.run));
+      effacerRun(stockage());
+    } else ecrireRun(stockage(), this.run);
   }
 
   private texteFlottant(x: number, yVoulu: number, texte: string, couleur: number): void {
@@ -636,6 +640,18 @@ export class Sandbox extends Phaser.Scene {
       .text(panneau.x, 440, titre, { fontFamily: M.police, fontSize: 64, color: COULEURS.texte })
       .setOrigin(0.5)
       .setDepth(21);
+    const fini = run?.etape === 'gagne' || run?.etape === 'perdu';
+    if (fini) {
+      const n = run.eclats ?? 0;
+      this.add
+        .text(panneau.x, 520, `+${n} éclat${n > 1 ? 's' : ''}`, {
+          fontFamily: M.police,
+          fontSize: 36,
+          color: COULEURS.texte,
+        })
+        .setOrigin(0.5)
+        .setDepth(21);
+    }
     const actions: [string, () => void][] = [];
     if (repit) actions.push(['Elle recule…', () => this.scene.start('Boss', { run })]);
     if (run?.etape === 'draft')
@@ -643,7 +659,8 @@ export class Sandbox extends Phaser.Scene {
     if (!run) actions.push(['Recommencer', () => this.scene.restart()]);
     actions.push(['Menu', () => this.scene.start('Titre')]);
     actions.forEach(([libelle, action], k) => {
-      const bouton = creerBouton(this, panneau.x, 560 + k * 130, 360, 110, libelle, () => {}, 40);
+      const y = (fini ? 620 : 560) + k * 130;
+      const bouton = creerBouton(this, panneau.x, y, 360, 110, libelle, () => {}, 40);
       bouton.fond.setDepth(21).off(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN);
       bouton.texte.setDepth(22);
       if (k === 0) bouton.fond.setFillStyle(COULEURS.boutonChoisi);

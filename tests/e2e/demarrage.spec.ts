@@ -527,6 +527,31 @@ test('après la 8e défense : la Dévoreuse, sa fiche, son combat, le répit et 
   expect(erreurs).toEqual([]);
 });
 
+test('les éclats : débloquer le Piège depuis l’écran titre', async ({ page }, testInfo) => {
+  const erreurs: string[] = [];
+  page.on('pageerror', (e) => erreurs.push(e.message));
+  await page.addInitScript(() =>
+    localStorage.setItem(
+      'krazyspell.meta',
+      JSON.stringify({ version: 1, data: { eclats: 20, debloques: [] } }),
+    ),
+  );
+  await page.goto('./');
+  await attendreScene(page, 'Titre');
+  await toucher(page, 360, 900); // Éclats : 20
+  await attendreScene(page, 'Eclats');
+  await toucher(page, 360, 644); // 4e ligne : Piège, 8 éclats
+  await page.screenshot({ path: `test-results/captures/${testInfo.project.name}-eclats.png` });
+  const meta = await page.evaluate(() => localStorage.getItem('krazyspell.meta'));
+  expect(JSON.parse(meta ?? '{}')).toEqual({
+    version: 1,
+    data: { eclats: 12, debloques: ['piege'] },
+  });
+  await toucher(page, 360, 1200); // Retour
+  await attendreScene(page, 'Titre');
+  expect(erreurs).toEqual([]);
+});
+
 test('?debug=1 affiche la version, les FPS et le bouton de rapport', async ({ page }) => {
   await page.goto('./?debug=1');
   const panneau = page.locator('#debug');

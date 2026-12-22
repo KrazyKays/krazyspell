@@ -1,6 +1,7 @@
 // Run (GDD §2, §7) : le siège choisit le combat, PV du mage persistants, un maillon à choisir
 // parmi 3 après chaque victoire. Pur : état → nouvel état.
-import { BOSS, COMBAT, GRIMOIRE_DEPART, KIT_DEPART, RUN, SPECIAUX } from '../config';
+import { BOSS, COMBAT, GRIMOIRE_DEPART, KIT_DEPART, META, RUN, SPECIAUX } from '../config';
+import type { Deblocable } from './meta';
 import {
   type Combat,
   type Element,
@@ -65,9 +66,13 @@ export interface Run {
   choix?: number;
   /** Au moins un achat pendant la visite en cours chez le marchand. */
   achete?: boolean;
+  /** Maillons et reliques hors du tirage, figés au départ du run ; absent = rien (run d'avant la méta). */
+  verrous?: Deblocable[];
+  /** Éclats gagnés pendant ce run, crédités à la méta à sa fin. */
+  eclats?: number;
 }
 
-export function nouveauRun(graine: number): Run {
+export function nouveauRun(graine: number, verrous?: readonly Deblocable[]): Run {
   const h = creerHasard(graine);
   const siege = creerSiege(h, 0);
   return {
@@ -79,6 +84,7 @@ export function nouveauRun(graine: number): Run {
     inventaire: [...KIT_DEPART],
     grimoire: GRIMOIRE_DEPART.map((s) => [...s]),
     etape: 'siege',
+    ...(verrous && { verrous: [...verrous] }),
   };
 }
 
@@ -295,7 +301,8 @@ export function finirCombat(run: Run): Run {
     if (boss.pv <= boss.pvMax / 2) return { ...repit, pvBoss: boss.pv, etape: 'boss' };
   }
   if (fin === 'en cours') return run;
-  if (enRouteVersBoss(run)) return { ...base, etape: 'gagne' };
+  const eclats = (gain: number) => (run.eclats ?? 0) + gain;
+  if (enRouteVersBoss(run)) return { ...base, eclats: eclats(META.gains.boss), etape: 'gagne' };
   const h = creerHasard(run.hasard);
   const groupe = groupeEnCours(run);
   const elite = groupe?.nature === 'elite';
@@ -316,6 +323,7 @@ export function finirCombat(run: Run): Run {
     siege,
     or,
     draft,
+    eclats: eclats(META.gains.defense + (elite ? META.gains.elite : 0)),
     ...(elite && { choix: SPECIAUX.choixElite }),
     etape: 'draft',
   };
@@ -325,11 +333,19 @@ export function finirCombat(run: Run): Run {
 const tirerEtal =
   (run: Run): TirerEtal =>
   (h) =>
-    tirerRecompenses(h, reserve(run.inventaire, run.reliques ?? []), SPECIAUX.tailleEtal);
+    tirerRecompenses(
+      h,
+      reserve(run.inventaire, run.reliques ?? [], run.verrous),
+      SPECIAUX.tailleEtal,
+    );
 
 /** Draft (victoire, élite, autel) : 3 récompenses selon ce que le joueur possède. */
 function tirage(run: Run, h: Hasard): Recompense[] {
-  return tirerRecompenses(h, reserve(run.inventaire, run.reliques ?? []), RUN.choixDraft);
+  return tirerRecompenses(
+    h,
+    reserve(run.inventaire, run.reliques ?? [], run.verrous),
+    RUN.choixDraft,
+  );
 }
 
 export function choisirRecompense(run: Run, index: number): Run {

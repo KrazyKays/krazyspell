@@ -182,6 +182,8 @@ Plus tard : bouclier, invocateur. Visuels : monstres de fantasy (gobelins, slime
 - Monnaie conservée : **éclats**.
 - Ils débloquent dans le pool du draft de nouveaux maillons, reliques et kits de départ (« écoles » de mage). Ils achètent aussi des **skins** et des **options du sandbox**.
 - **Aucun bonus de puissance permanent** (ni PV, ni mana).
+- Gain (tranche 3d) : à la fin de chaque run, gagné ou perdu, 1 éclat par défense réussie, +2 par élite battue, +10 pour la Dévoreuse vaincue.
+- Au premier run, le tirage (draft, marchand) n'a que 9 maillons et 3 reliques ; Éclat, Attirer, Élargir, Piège (8 éclats chacun) et Grand œuvre, Concision, Chausse-trappe (12 chacune) s'achètent dans l'écran « Éclats » de l'écran titre. Le sandbox garde tout, pour essayer avant d'acheter.
 
 ## 10. Sandbox
 Mode libre avec le kit de départ, des ennemis d'entraînement et l'éditeur de sorts. Il sert à la fois de **tutoriel**, de **banc d'essai** des mécaniques et de **premier jalon jouable**. Des options s'y débloquent avec les éclats.
@@ -217,7 +219,7 @@ Mode libre avec le kit de départ, des ennemis d'entraînement et l'éditeur de 
 ## 12. Jalons
 1. **Squelette technique** : Vite + Phaser, version affichée, `?debug=1`, CI et déploiement Pages, smoke test Playwright (cf. AUDIT).
 2. **Sandbox** : grille, kit de départ, éditeur de sorts, réactions, ennemis d'entraînement. Tranches : (a) combat jouable avec un grimoire fixe ✔, (b) éditeur de sorts ✔, (c) autres éléments et réactions ✔, puis décor et états du terrain ✔, (d) ennemis variés ✔, puis animation des sorts ✔.
-3. **Run complet** : siège, draft, méta-progression, sauvegarde. Tranches : (a) run linéaire avec draft et sauvegarde ✔, (b) siège de la tour et gemmes ✔, (jalon 4 fait entre les deux), (c) marchand, élite, événement et or ✔, (c-2) améliorations et reliques ✔, (d) méta-progression.
+3. **Run complet** : siège, draft, méta-progression, sauvegarde. Tranches : (a) run linéaire avec draft et sauvegarde ✔, (b) siège de la tour et gemmes ✔, (jalon 4 fait entre les deux), (c) marchand, élite, événement et or ✔, (c-2) améliorations et reliques ✔, (d) méta-progression : éclats et déblocages du tirage ✔, (d-2) écoles de mage, skins et options du sandbox.
 4. **Boss** : un premier boss à mécaniques et ses variantes par gemme, puis le pool. Tranches : (a) la Dévoreuse en phase 1, variante et indices ✔, (b) répit, phase 2 et Élémentaires régurgités ✔.
 
 5. **Grammaire des sorts** (grilling du 2026-12-21, passe avant 3c-2 et 3d) : (a) effets des états et paliers ✔, (b) *Rebond*, *Éclat*, *Attirer* ✔, (c) *Amplifier*, *Élargir*, *Piège* ✔. Puis rythme du tour (chaque sort une fois par tour) ✔ et Enchaînement ✔.
@@ -300,7 +302,8 @@ Chaque paire réagit dans les deux ordres, consomme l'état, et ne déclenche pa
 - Or d'une victoire : 5 + coût des ennemis du groupe, ×2 pour une élite. Champion d'élite : PV ×2, +1 dégât ; une élite qui atteint la tour vole 2 gemmes, battue elle donne 2 choix au draft.
 - Marchand : 3 offres (maillon 30 or, amélioration 40, relique 60 ; une offre devenue inutile est grisée), soin +3 PV à 20 or (une fois). Événements : Source claire (+3 PV ou +15 or), Autel fêlé (−2 PV, minimum 1, contre un draft), Éboulement (le groupe menaçant le plus proche recule d'une étape, ou +20 or).
 - Draft : 3 récompenses distinctes, au plus 1 relique (§7) : maillons, améliorations (élément+ : 3 dégâts de base ; autre maillon+ : 1 mana de moins), reliques (Réservoir, Grand œuvre, Écho, Concision, Catalyseur, Chausse-trappe).
-- Hasard à graine sauvegardé ; sauvegarde après chaque action dans `krazyspell.run` (version 2), options dans `krazyspell.options` (version 1).
+- Éclats : 1 par défense gagnée, +2 pour une élite, +10 pour la Dévoreuse, crédités à la fin du run. Verrouillés au départ (hors draft et marchand, pas hors sandbox) : Éclat, Attirer, Élargir, Piège (8 éclats), Grand œuvre, Concision, Chausse-trappe (12). Les verrous sont figés au départ du run : un déblocage vaut pour le run suivant.
+- Hasard à graine sauvegardé ; sauvegarde après chaque action dans `krazyspell.run` (version 2), options dans `krazyspell.options` (version 1), éclats et déblocages dans `krazyspell.meta` (version 1).
 
 ### La Dévoreuse
 - 100 PV, 3 dégâts au contact, 2×2, part en (1, 0) ; descend d'une rangée tous les 2 tours ennemis, n'attend que pour un ennemi dessous ; écrase rochers et herbes, un baril explose sur elle.
