@@ -37,9 +37,9 @@ describe('la Dévoreuse', () => {
     const premier = lancerSort(combat, FLAMME, { colonne: 1, rangee: 0 });
     expect(boss(premier.combat)?.pv).toBe(ENNEMIS.devoreuse.pv);
     expect(premier.evenements).toContainEqual({ type: 'insensible', id: 1 });
-    // Brûlée : le Givre la blesse (3) et déclenche le Choc thermique (4).
+    // Brûlée : le Givre la blesse (3) et déclenche le Choc thermique (4), plus l'Enchaînement.
     const second = lancerSort(premier.combat, GIVRE, { colonne: 2, rangee: 1 }).combat;
-    expect(boss(second)?.pv).toBe(ENNEMIS.devoreuse.pv - 7);
+    expect(boss(second)?.pv).toBe(ENNEMIS.devoreuse.pv - 7 - COMBAT.degatsEnchainement);
     // Dans une même chaîne : Flamme ouvre, Foudre blesse (4) et réagit (Surcharge, sans voisin).
     const chaine = lancerSort(combat, FLAMME_FOUDRE, { colonne: 1, rangee: 0 }).combat;
     expect(boss(chaine)?.pv).toBe(ENNEMIS.devoreuse.pv - 4);

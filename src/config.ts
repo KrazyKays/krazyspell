@@ -121,6 +121,8 @@ export const COMBAT = {
   bonusParMaillon: 0.5,
   degatsElement: 2,
   degatsReaction: 4,
+  /** Réaction sur un état posé par un autre sort du même tour (Enchaînement). */
+  degatsEnchainement: 2,
   degatsCollision: 1,
   /** Pièges actifs au plus ; un de plus remplace le plus ancien. */
   piegesMax: 2,
