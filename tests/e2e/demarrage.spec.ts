@@ -437,6 +437,12 @@ test('remplacer un run arrive sur le siège, sans défendre le chemin sous le do
   await attendreScene(page, 'Titre');
   await toucher(page, 360, 560); // Nouveau run
   await attendreScene(page, 'Siege');
+  // Le run remplacé avait gagné 3 éclats : ils sont gardés.
+  await page.evaluate(() => {
+    const save = JSON.parse(localStorage.getItem('krazyspell.run') ?? '{}');
+    save.data.eclats = 3;
+    localStorage.setItem('krazyspell.run', JSON.stringify(save));
+  });
   await page.reload();
   await attendreScene(page, 'Titre');
   // « Nouveau run (remplace le run en cours) », à la hauteur du nord : le doigt se lève sur le siège.
@@ -449,6 +455,8 @@ test('remplacer un run arrive sur le siège, sans défendre le chemin sous le do
   await page.mouse.up();
   await page.waitForTimeout(300);
   expect(await page.evaluate(() => (window as Fenetre).jeu?.scene.isActive('Siege'))).toBe(true);
+  const meta = await page.evaluate(() => localStorage.getItem('krazyspell.meta'));
+  expect(JSON.parse(meta ?? '{}').data.eclats).toBe(3);
 });
 
 test('après la 8e défense : la Dévoreuse, sa fiche, son combat, le répit et la phase 2', async ({
@@ -524,6 +532,31 @@ test('après la 8e défense : la Dévoreuse, sa fiche, son combat, le répit et 
     { type: 'elementaire', element: 'givre', colonne: 0, rangee: 1 },
   ]);
   expect(phase2.ennemis[0]?.pv).toBeLessThanOrEqual(20);
+  expect(erreurs).toEqual([]);
+});
+
+test('les éclats : débloquer le Piège depuis l’écran titre', async ({ page }, testInfo) => {
+  const erreurs: string[] = [];
+  page.on('pageerror', (e) => erreurs.push(e.message));
+  await page.addInitScript(() =>
+    localStorage.setItem(
+      'krazyspell.meta',
+      JSON.stringify({ version: 1, data: { eclats: 20, debloques: [] } }),
+    ),
+  );
+  await page.goto('./');
+  await attendreScene(page, 'Titre');
+  await toucher(page, 360, 900); // Éclats : 20
+  await attendreScene(page, 'Eclats');
+  await toucher(page, 360, 644); // 4e ligne : Piège, 8 éclats
+  await page.screenshot({ path: `test-results/captures/${testInfo.project.name}-eclats.png` });
+  const meta = await page.evaluate(() => localStorage.getItem('krazyspell.meta'));
+  expect(JSON.parse(meta ?? '{}')).toEqual({
+    version: 1,
+    data: { eclats: 12, debloques: ['piege'] },
+  });
+  await toucher(page, 360, 1200); // Retour
+  await attendreScene(page, 'Titre');
   expect(erreurs).toEqual([]);
 });
 

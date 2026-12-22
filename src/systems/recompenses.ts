@@ -18,20 +18,26 @@ export interface Possessions {
 
 export const TOUTES_RELIQUES = Object.keys(RELIQUES) as Relique[];
 
-/** Réserve d'un tirage : chaque maillon, une amélioration par sorte possédée non améliorée, les reliques manquantes. */
+/**
+ * Réserve d'un tirage : chaque maillon, une amélioration par sorte possédée non améliorée, les reliques
+ * manquantes ; sauf ce que la méta n'a pas encore débloqué (`verrous`).
+ */
 export function reserve(
   inventaire: readonly Maillon[],
   reliques: readonly Relique[],
+  verrous: readonly string[] = [],
 ): Recompense[] {
   const ameliorables = new Map<string, Maillon>();
   for (const m of inventaire) if (!m.plus && !ameliorables.has(cle(m))) ameliorables.set(cle(m), m);
   return [
-    ...RUN.recompenses,
+    ...RUN.recompenses.filter((m) => !verrous.includes(m.type)),
     ...[...ameliorables.values()].map((m) => ({ type: 'amelioration' as const, maillon: m })),
-    ...TOUTES_RELIQUES.filter((r) => !reliques.includes(r)).map((relique) => ({
-      type: 'relique' as const,
-      relique,
-    })),
+    ...TOUTES_RELIQUES.filter((r) => !reliques.includes(r) && !verrous.includes(r)).map(
+      (relique) => ({
+        type: 'relique' as const,
+        relique,
+      }),
+    ),
   ];
 }
 

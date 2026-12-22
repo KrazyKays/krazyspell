@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { COULEURS, HAUTEUR_JEU, LARGEUR_JEU, MISE_EN_PAGE as M, RUN } from '../config';
 import { type Run, enRouteVersBoss, nouveauRun } from '../systems/run';
+import { crediter, ecrireMeta, lireMeta, verrous } from '../systems/meta';
 import { ecrireRun, lireRun } from '../systems/sauvegarde';
 import { SPRITES } from './ennemis';
 import { stockage } from './stockage';
@@ -17,7 +18,7 @@ export function reprendre(scene: Phaser.Scene, run: Run): void {
   else scene.scene.start('Sandbox', { run });
 }
 
-/** Écran titre : reprendre le run sauvegardé, en commencer un, ou s'entraîner au sandbox. */
+/** Écran titre : reprendre le run sauvegardé, en commencer un, s'entraîner au sandbox, ou dépenser ses éclats. */
 export class Titre extends Phaser.Scene {
   constructor() {
     super('Titre');
@@ -59,7 +60,10 @@ export class Titre extends Phaser.Scene {
       120,
       reprenable ? 'Nouveau run\n(remplace le run en cours)' : 'Nouveau run',
       () => {
-        const run = nouveauRun(Date.now());
+        // Un run abandonné garde les éclats déjà gagnés (GDD §9 : gagnés à chaque run).
+        const meta = reprenable ? crediter(lireMeta(stockage()), enCours) : lireMeta(stockage());
+        ecrireMeta(stockage(), meta);
+        const run = nouveauRun(Date.now(), verrous(meta));
         ecrireRun(stockage(), run);
         reprendre(this, run);
       },
@@ -67,6 +71,17 @@ export class Titre extends Phaser.Scene {
     );
     // Données explicites : sans elles, Phaser reprendrait celles du dernier start (un run fini).
     creerBouton(this, x, 730, 480, 120, 'Sandbox', () => this.scene.start('Sandbox', {}), 34);
+    const { eclats } = lireMeta(stockage());
+    creerBouton(
+      this,
+      x,
+      reprenable ? 1070 : 900,
+      480,
+      120,
+      `Éclats : ${eclats}`,
+      () => this.scene.start('Eclats'),
+      34,
+    );
 
     // Version visible sans mode debug (AGENTS.md §7) : à donner avec un retour de test.
     this.add

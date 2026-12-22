@@ -335,3 +335,17 @@ export const GRIMOIRE_DEPART: readonly Sort[] = [
   [{ type: 'impact' }, { type: 'repousser', direction: 'haut' }],
   [{ type: 'impact' }, { type: 'element', element: 'seve' }],
 ];
+
+/**
+ * Méta-progression (GDD §9) : éclats gagnés à chaque run, gardés d'un run à l'autre, pour débloquer
+ * des maillons et des reliques du tirage (de la variété, jamais de puissance).
+ */
+export const META = {
+  verrouilles: {
+    maillons: ['eclat', 'attirer', 'elargir', 'piege'],
+    reliques: ['grandOeuvre', 'concision', 'chaussetrappe'],
+  },
+  prix: { maillon: 8, relique: 12 },
+  /** Par défense gagnée, en plus pour une élite, et pour la Dévoreuse vaincue. */
+  gains: { defense: 1, elite: 2, boss: 10 },
+} as const;
