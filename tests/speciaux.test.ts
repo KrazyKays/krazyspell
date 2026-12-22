@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { COMBAT, RUN, SPECIAUX } from '../src/config';
+import { COMBAT, ENNEMIS, RUN, SPECIAUX } from '../src/config';
 import { creerCombat, finDuTour } from '../src/systems/combat';
 import { creerHasard } from '../src/systems/hasard';
 import {
@@ -129,7 +129,8 @@ describe('or et élite', () => {
     };
     const combat = demarrerCombat(defendre(run([groupe, FONCEUR, FONCEUR, FONCEUR]), 0)).combat;
     const champion = combat?.ennemis.find((e) => e.champion);
-    expect(champion).toMatchObject({ type: 'elementaire', pv: 16, pvMax: 16 });
+    const pv = SPECIAUX.champion.pv * ENNEMIS.elementaire.pv;
+    expect(champion).toMatchObject({ type: 'elementaire', pv, pvMax: pv });
     expect(combat?.ennemis.filter((e) => e.champion)).toHaveLength(1);
     // Au contact du mage, il frappe avec un dégât de plus.
     const contact = creerCombat([[0, 6, 'fonceur']]);
@@ -267,7 +268,7 @@ describe('améliorations et reliques en run', () => {
     ...MARCHAND,
     etal: [
       { type: 'relique', relique: 'echo' },
-      { type: 'amelioration', maillon: { type: 'element', element: 'seve' } },
+      { type: 'amelioration', maillon: { type: 'element', element: 'foudre' } },
       { type: 'amelioration', maillon: { type: 'element', element: 'flamme' } },
     ],
   };

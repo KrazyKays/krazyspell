@@ -93,6 +93,8 @@ export interface Combat {
   reliques?: Relique[];
   /** Sorts lancés pendant ce tour du joueur (Écho). */
   lances?: number;
+  /** Emplacements du grimoire déjà lancés ce tour : chacun une fois par tour. */
+  emplacements?: number[];
 }
 
 /** Suite d'un sort en attente sur une case, déclenchée par le premier ennemi qui y entre. */
@@ -210,7 +212,7 @@ export function creerCombat(
         return decor ? { decor } : {};
       }),
     ),
-    mage: { pv: COMBAT.pvMage, mana: COMBAT.manaParTour },
+    mage: { pv: COMBAT.pvMage, mana: COMBAT.manaDepart },
     tour: 0,
     ennemis: placements.map(([colonne, rangee, type = 'mannequin', element], i) => ({
       id: i + 1,
@@ -244,6 +246,14 @@ export function coutLancer(combat: Combat, sort: Sort): number {
 
 export function manaMax(combat: Combat): number {
   return plafondMana(combat.reliques);
+}
+
+export function manaDepart(reliques: readonly Relique[] = []): number {
+  return reliques.includes('reservoir') ? RELIQUES.reservoir.manaDepart : COMBAT.manaDepart;
+}
+
+export function dejaLance(combat: Combat, emplacement: number): boolean {
+  return combat.emplacements?.includes(emplacement) ?? false;
 }
 
 export function plafondMana(reliques: readonly Relique[] = []): number {
@@ -606,14 +616,24 @@ function frapper(
   }
 }
 
-/** Lance un sort (cible = case choisie, ou colonne de départ pour un Trait). Lève une erreur si le mana manque. */
-export function lancerSort(combat: Combat, sort: Sort, cible: Case): ResultatSort {
+/**
+ * Lance un sort (cible = case choisie, ou colonne de départ pour un Trait), depuis l'emplacement
+ * du grimoire donné (absent pour l'aperçu). Lève une erreur si le mana manque ou s'il a déjà servi.
+ */
+export function lancerSort(
+  combat: Combat,
+  sort: Sort,
+  cible: Case,
+  emplacement?: number,
+): ResultatSort {
   const cout = coutLancer(combat, sort);
   if (cout > combat.mage.mana) throw new Error('Mana insuffisant');
+  if (emplacement !== undefined && dejaLance(combat, emplacement)) throw new Error('Déjà lancé');
   const etat = structuredClone(combat);
   const ev: Evenement[] = [];
   etat.mage.mana -= cout;
   etat.lances = (etat.lances ?? 0) + 1;
+  if (emplacement !== undefined) etat.emplacements = [...(etat.emplacements ?? []), emplacement];
   const force = puissance(sort, etat.reliques);
   const concis =
     possede(etat, 'concision') && sort.length <= RELIQUES.concision.maillons
@@ -1073,6 +1093,7 @@ export function finDuTour(combat: Combat): Resultat {
   enterrer(etat, ev);
   etat.mage.mana = Math.min(manaMax(etat), etat.mage.mana + COMBAT.manaParTour);
   delete etat.lances;
+  delete etat.emplacements;
   // À la fin : l'intention affichée pendant le tour du joueur est celle qui s'exécute.
   etat.tour += 1;
   return { combat: etat, evenements: ev };

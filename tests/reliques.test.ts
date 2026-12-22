@@ -1,6 +1,6 @@
 // Améliorations (maillons « + ») et reliques (GDD §7, tranche 3c-2).
 import { describe, expect, it } from 'vitest';
-import { COMBAT } from '../src/config';
+import { COMBAT, RELIQUES } from '../src/config';
 import {
   type Combat,
   type Maillon,
@@ -56,9 +56,9 @@ describe('maillons améliorés', () => {
 });
 
 describe('reliques', () => {
-  it('Réservoir : plafond de mana 13', () => {
+  it('Réservoir : plafond de mana relevé', () => {
     const c = combat(['reservoir']);
-    expect(finDuTour(c).combat.mage.mana).toBe(13);
+    expect(finDuTour(c).combat.mage.mana).toBe(RELIQUES.reservoir.manaMax);
     expect(finDuTour(combat()).combat.mage.mana).toBe(COMBAT.manaMax);
   });
 

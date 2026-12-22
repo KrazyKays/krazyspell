@@ -20,6 +20,7 @@ import {
   type Evenement,
   type Sort,
   coutLancer,
+  dejaLance,
   creerCombat,
   finDuTour,
   intention,
@@ -245,6 +246,10 @@ export class Sandbox extends Phaser.Scene {
     if (this.occupe) return;
     const sort = this.grimoire[index];
     if (!sort || !sortValide(sort)) return;
+    if (dejaLance(this.combat, index)) {
+      this.ecrireConsigne('Déjà lancé ce tour');
+      return;
+    }
     if (coutLancer(this.combat, sort) > this.combat.mage.mana) {
       this.ecrireConsigne('Pas assez de mana');
       return;
@@ -273,11 +278,12 @@ export class Sandbox extends Phaser.Scene {
       return;
     }
     const avant = this.combat;
-    const resultat = lancerSort(avant, sort, { colonne, rangee });
+    const resultat = lancerSort(avant, sort, { colonne, rangee }, this.sortChoisi);
     this.combat = resultat.combat;
     // Sauver avant l'animation : fermer le jeu pendant qu'elle joue n'annule pas l'action.
     this.sauver();
-    if (coutLancer(this.combat, sort) > this.combat.mage.mana) this.sortChoisi = undefined;
+    // Un sort ne sert qu'une fois par tour : la main est libérée pour le suivant.
+    this.sortChoisi = undefined;
     const arrivee = resultat.trajet[0] ?? { colonne, rangee };
     this.jouer(resultat.evenements, avant, { sort, arrivee });
   }
@@ -530,7 +536,8 @@ export class Sandbox extends Phaser.Scene {
 
     this.boutonsSorts.forEach((b, i) => {
       const s = this.grimoire[i] ?? [];
-      const abordable = sortValide(s) && coutLancer(this.combat, s) <= mage.mana;
+      const lance = dejaLance(this.combat, i);
+      const abordable = sortValide(s) && !lance && coutLancer(this.combat, s) <= mage.mana;
       const couleur =
         i === this.sortChoisi
           ? COULEURS.boutonChoisi
@@ -540,7 +547,10 @@ export class Sandbox extends Phaser.Scene {
       b.fond.setFillStyle(couleur);
       if (s.length === 0) b.texte.setText('Vide');
       else if (!sortValide(s)) b.texte.setText(estForme(s[0]) ? 'Piège\nmal placé' : 'Sans forme');
-      else b.texte.setText(`${s.map(nomMaillon).join('\n')}\n${coutLancer(this.combat, s)} mana`);
+      else
+        b.texte.setText(
+          `${s.map(nomMaillon).join('\n')}\n${lance ? 'Lancé' : `${coutLancer(this.combat, s)} mana`}`,
+        );
     });
 
     const vivants = new Set(ennemis.map((e) => e.id));

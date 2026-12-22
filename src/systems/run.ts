@@ -10,7 +10,7 @@ import {
   type Sort,
   creerCombat,
   issue,
-  manaMax,
+  manaDepart,
 } from './combat';
 import {
   type Recompense,
@@ -239,10 +239,10 @@ export function demarrerCombat(run: Run): Run {
     );
     combat.mage.pv = run.pvMage;
     if (run.reliques) combat.reliques = run.reliques;
+    combat.mage.mana = manaDepart(run.reliques);
     const boss = combat.ennemis[0];
     if (run.pvBoss !== undefined && boss) {
       boss.pv = run.pvBoss;
-      combat.mage.mana = manaMax(combat);
     }
     return { ...run, combat, etape: 'combat' };
   }
@@ -265,6 +265,7 @@ export function demarrerCombat(run: Run): Run {
   const combat = creerCombat(placements, gabarit);
   combat.mage.pv = run.pvMage;
   if (run.reliques) combat.reliques = run.reliques;
+  combat.mage.mana = manaDepart(run.reliques);
   // Les ennemis gardent l'ordre du groupe : le champion de l'élite est au même index.
   const champion =
     groupe?.nature === 'elite' ? combat.ennemis[indexChampion(groupe.ennemis)] : undefined;

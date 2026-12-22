@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { COMBAT } from '../src/config';
 import {
   type Combat,
   type Element,
@@ -39,8 +40,7 @@ describe('coût et puissance', () => {
   });
 
   it('le mana est dépensé, et un sort trop cher est refusé', () => {
-    const combat = creerCombat([[2, 3]]);
-    expect(combat.mage.mana).toBe(3);
+    const combat = avecMana(creerCombat([[2, 3]]), 3);
     const { combat: apres } = lancerSort(combat, IMPACT_FLAMME, { colonne: 2, rangee: 3 });
     expect(apres.mage.mana).toBe(1);
     expect(() => lancerSort(apres, IMPACT_FLAMME, { colonne: 2, rangee: 3 })).toThrow();
@@ -50,7 +50,7 @@ describe('coût et puissance', () => {
     const combat = creerCombat([[2, 3]]);
     const { combat: apres } = lancerSort(combat, IMPACT_FLAMME, { colonne: 0, rangee: 0 });
     expect(apres.ennemis[0]?.pv).toBe(6);
-    expect(apres.mage.mana).toBe(1);
+    expect(apres.mage.mana).toBe(COMBAT.manaDepart - 2);
   });
 });
 
@@ -367,9 +367,11 @@ describe('tour ennemi', () => {
     expect(apres.ennemis.map((e) => e.rangee)).toEqual([5, 4]);
   });
 
-  it('le mana remonte de 3 sans dépasser 10', () => {
-    expect(finDuTour(creerCombat([[0, 0]])).combat.mage.mana).toBe(6);
-    expect(finDuTour(avecMana(creerCombat([[0, 0]]), 9)).combat.mage.mana).toBe(10);
+  it('le mana remonte sans dépasser le plafond', () => {
+    expect(finDuTour(avecMana(creerCombat([[0, 0]]), 1)).combat.mage.mana).toBe(
+      1 + COMBAT.manaParTour,
+    );
+    expect(finDuTour(avecMana(creerCombat([[0, 0]]), 9)).combat.mage.mana).toBe(COMBAT.manaMax);
   });
 });
 
