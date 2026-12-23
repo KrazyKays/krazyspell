@@ -435,6 +435,6 @@ export const META = {
     options: ['adversaire', 'manaPlein'],
   },
   prix: { maillon: 8, relique: 12, ecole: 15, option: 6 },
-  /** Par défense gagnée, en plus pour une élite, et pour la Dévoreuse vaincue. */
-  gains: { defense: 1, elite: 2, boss: 10 },
+  /** Par défense gagnée, en plus pour une élite, pour la Dévoreuse vaincue, par réaction découverte. */
+  gains: { defense: 1, elite: 2, boss: 10, reaction: 1 },
 } as const;

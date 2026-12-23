@@ -1,7 +1,7 @@
 // Méta-progression (GDD §9, tranche 3d) : éclats gagnés en run, déblocages entre les runs.
 import { describe, expect, it } from 'vitest';
 import { ECOLES, GRIMOIRE_DEPART, KIT_DEPART, META, RUN } from '../src/config';
-import { type Sort, coutSort } from '../src/systems/combat';
+import { REACTIONS_CARNET, type Sort, coutSort } from '../src/systems/combat';
 import {
   DEBLOCABLES,
   META_VIDE,
@@ -9,6 +9,7 @@ import {
   debloquer,
   lireMeta,
   ecrireMeta,
+  decouvrir,
   ecoles,
   verrous,
 } from '../src/systems/meta';
@@ -141,5 +142,25 @@ describe('écoles de mage', () => {
   it('le kit de chaque école est aussi cher à lancer que celui de l’Apprenti', () => {
     const cout = (sorts: readonly Sort[]) => sorts.reduce((t, s) => t + coutSort(s), 0);
     for (const ecole of Object.values(ECOLES)) expect(cout(ecole)).toBe(cout(GRIMOIRE_DEPART));
+  });
+});
+
+describe('carnet des réactions', () => {
+  it('une réaction découverte est notée et rapporte un éclat, une seule fois', () => {
+    const { meta, nouvelles } = decouvrir(META_VIDE, ['Gel', 'Gel', 'Enchaînement !', 'Explosion']);
+    expect(nouvelles).toEqual(['Gel']);
+    expect(meta).toEqual({ eclats: META.gains.reaction, debloques: [], reactions: ['Gel'] });
+    const encore = decouvrir(meta, ['Gel', 'Brume']);
+    expect(encore.nouvelles).toEqual(['Brume']);
+    expect(encore.meta.eclats).toBe(2 * META.gains.reaction);
+    expect(decouvrir(encore.meta, ['Gel']).meta).toBe(encore.meta);
+  });
+
+  it('le carnet survit à la sauvegarde et à un déblocage', () => {
+    const s = memoire();
+    const riche = { eclats: 20, debloques: [], reactions: ['Gel'] };
+    ecrireMeta(s, debloquer(riche, 'piege'));
+    expect(lireMeta(s).reactions).toEqual(['Gel']);
+    expect(REACTIONS_CARNET).toHaveLength(10);
   });
 });

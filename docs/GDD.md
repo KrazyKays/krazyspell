@@ -95,7 +95,7 @@ Un sort est une **chaîne de maillons lue de haut en bas**, qui déplace un **po
 - Un autre élément frappant une cible qui porte déjà un état **déclenche une réaction**. Chaque paire a sa réaction ; le socle reste prévisible.
 - **Enchaînement** : une réaction sur un état qu'un *autre* sort du même tour a posé sur l'ennemi lui inflige 2 dégâts de plus (« Enchaînement ! » à l'écran). Préparer avec un sort, déclencher avec un autre paie plus que répéter un seul combo.
 - Le **terrain partage le même système d'états** que les ennemis.
-- Les réactions découvertes sont notées dans un **carnet**.
+- Les réactions découvertes sont notées dans un **carnet** (grilling du 2026-12-23) : gardé d'un run à l'autre, sandbox compris ; ouvert depuis l'écran titre, il montre le nom et l'effet des réactions découvertes, la seule paire des autres (« Flamme + Sève : ??? »). La première fois, « Nouvelle réaction ! » s'affiche sous son nom ; chaque découverte rapporte +1 éclat (10 en tout).
 
 Ébauche des réactions (noms et chiffres à régler au sandbox) :
 
@@ -227,7 +227,7 @@ Mode libre avec le kit de départ, des ennemis d'entraînement et l'éditeur de 
 
 5. **Grammaire des sorts** (grilling du 2026-12-21, passe avant 3c-2 et 3d) : (a) effets des états et paliers ✔, (b) *Rebond*, *Éclat*, *Attirer* ✔, (c) *Amplifier*, *Élargir*, *Piège* ✔. Puis rythme du tour (chaque sort une fois par tour) ✔ et Enchaînement ✔.
 
-**Prévu au GDD mais dans aucun jalon** : le carnet des réactions (§5), le sanctuaire. Fait hors jalon : les défis de combat (§7) ✔.
+**Prévu au GDD mais dans aucun jalon** : le sanctuaire. Fait hors jalon : les défis de combat (§7) ✔, le carnet des réactions (§5) ✔.
 
 ## 13. À revoir plus tard
 - Chemins élémentaires : chaque chemin prend l'élément avec lequel on l'a défendu, ce qui change sa façon d'avancer (si le siège paraît trop plat).
@@ -308,7 +308,7 @@ Chaque paire réagit dans les deux ordres, consomme l'état, et ne déclenche pa
 - Éclats : 1 par défense gagnée, +2 pour une élite, +10 pour la Dévoreuse, crédités à la fin du run. Verrouillés au départ (hors draft et marchand, pas hors sandbox) : Éclat, Attirer, Élargir, Piège (8 éclats), Grand œuvre, Concision, Chausse-trappe (12). Les verrous sont figés au départ du run : un déblocage vaut pour le run suivant.
 - Écoles : Apprenti (Impact → Flamme, Trait → Givre, Impact → Repousser, Impact → Sève), Tempête (Impact → Foudre, Trait → Givre, Impact → Givre → Rebond → Foudre), Ronces (Impact → Sève, Trait → Flamme, Impact → Attirer → Sève → Flamme), 9 mana en tout chacune ; 15 éclats. Options du sandbox (adversaire au choix, mana toujours plein) : 6 éclats.
 - Défis : un combat ordinaire sur 2 (tiré à l'apparition du groupe). Éclair : victoire avant la fin du 3e tour ennemi. Alchimiste : 3 réactions (celles du tour ennemi comptent, pas l'Enchaînement). Intact : PV du mage jamais sous ceux du début du combat. Virtuose : 1 Enchaînement. Réussi : +1 éclat, 2 choix au draft.
-- Hasard à graine sauvegardé ; sauvegarde après chaque action dans `krazyspell.run` (version 2), options dans `krazyspell.options` (version 1), éclats et déblocages dans `krazyspell.meta` (version 1).
+- Hasard à graine sauvegardé ; sauvegarde après chaque action dans `krazyspell.run` (version 2), options dans `krazyspell.options` (version 1), éclats, déblocages et carnet des réactions dans `krazyspell.meta` (version 1). Carnet : +1 éclat par réaction déclenchée pour la première fois (run ou sandbox).
 
 ### La Dévoreuse
 - 100 PV, 3 dégâts au contact, 2×2, part en (1, 0) ; descend d'une rangée tous les 2 tours ennemis, n'attend que pour un ennemi dessous ; écrase rochers et herbes, un baril explose sur elle.
