@@ -1,6 +1,14 @@
 // Éléments d'interface partagés par les scènes.
 import Phaser from 'phaser';
-import { BOSS, COMBAT, COULEURS, MISE_EN_PAGE as M, RELIQUES as EFFETS, SPECIAUX } from '../config';
+import {
+  BOSS,
+  COMBAT,
+  COULEURS,
+  type Ecole,
+  MISE_EN_PAGE as M,
+  RELIQUES as EFFETS,
+  SPECIAUX,
+} from '../config';
 import type {
   CaseTerrain,
   Decor,
@@ -12,6 +20,7 @@ import type {
   Maillon,
   Piege,
   Relique,
+  Sort,
   TypeEnnemi,
 } from '../systems/combat';
 import type { Recompense } from '../systems/recompenses';
@@ -322,3 +331,23 @@ export function descriptionRecompense(r: Recompense): string {
   if (r.type === 'relique') return descriptionRelique(r.relique);
   return descriptionMaillon(r);
 }
+
+export const NOMS_ECOLES: Record<Ecole, string> = {
+  apprenti: 'Apprenti',
+  tempete: 'Tempête',
+  ronces: 'Ronces',
+};
+
+/** Un sort en une ligne : « Impact → Givre → Rebond → Foudre ». */
+export function texteSort(sort: Sort): string {
+  return sort.map(nomMaillon).join(' → ');
+}
+
+/** Options du sandbox débloquables (GDD §10) : nom et effet. */
+export const OPTIONS_SANDBOX: Record<'adversaire' | 'manaPlein', [string, string]> = {
+  adversaire: [
+    'Adversaire au choix',
+    'Sandbox : Fonceurs, Tireurs, Volants, Élémentaires ou la Dévoreuse',
+  ],
+  manaPlein: ['Mana toujours plein', 'Sandbox : le mana remonte au plafond après chaque sort'],
+};

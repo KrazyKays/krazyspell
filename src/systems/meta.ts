@@ -1,11 +1,11 @@
 // Méta-progression (GDD §9) : éclats et déblocages conservés entre les runs, en localStorage versionné.
-import { META } from '../config';
+import { type Ecole, META } from '../config';
 import type { Run } from './run';
 
 type Stockage = Pick<Storage, 'getItem' | 'setItem'>;
 
-export type Deblocable =
-  (typeof META.verrouilles.maillons)[number] | (typeof META.verrouilles.reliques)[number];
+type Verrouilles = typeof META.verrouilles;
+export type Deblocable = Verrouilles[keyof Verrouilles][number];
 
 export interface Meta {
   eclats: number;
@@ -14,20 +14,26 @@ export interface Meta {
 
 export const META_VIDE: Meta = { eclats: 0, debloques: [] };
 
-export const DEBLOCABLES: readonly Deblocable[] = [
-  ...META.verrouilles.maillons,
-  ...META.verrouilles.reliques,
-];
+export const DEBLOCABLES: readonly Deblocable[] = Object.values(META.verrouilles).flat();
 
-const estMaillon = (d: Deblocable) => (META.verrouilles.maillons as readonly string[]).includes(d);
+const dans = (liste: readonly string[], d: Deblocable) => liste.includes(d);
 
 export function prixDeblocage(d: Deblocable): number {
-  return estMaillon(d) ? META.prix.maillon : META.prix.relique;
+  const { maillons, reliques, ecoles } = META.verrouilles;
+  if (dans(maillons, d)) return META.prix.maillon;
+  if (dans(reliques, d)) return META.prix.relique;
+  return dans(ecoles, d) ? META.prix.ecole : META.prix.option;
 }
 
-/** Ce qui reste verrouillé : figé dans le run à son départ. */
+/** Maillons et reliques encore hors du tirage : figés dans le run à son départ. */
 export function verrous(meta: Meta): Deblocable[] {
-  return DEBLOCABLES.filter((d) => !meta.debloques.includes(d));
+  const { maillons, reliques } = META.verrouilles;
+  return [...maillons, ...reliques].filter((d) => !meta.debloques.includes(d));
+}
+
+/** Écoles au choix d'un nouveau run : l'Apprenti, puis celles débloquées. */
+export function ecoles(meta: Meta): Ecole[] {
+  return ['apprenti', ...META.verrouilles.ecoles.filter((e) => meta.debloques.includes(e))];
 }
 
 /** Débloque si les éclats suffisent ; sinon (ou déjà débloqué) la méta est rendue telle quelle. */

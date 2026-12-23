@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
-import { COULEURS, HAUTEUR_JEU, LARGEUR_JEU, MISE_EN_PAGE as M, RUN } from '../config';
+import { COULEURS, type Ecole, HAUTEUR_JEU, LARGEUR_JEU, MISE_EN_PAGE as M, RUN } from '../config';
 import { type Run, enRouteVersBoss, nouveauRun } from '../systems/run';
-import { crediter, ecrireMeta, lireMeta, verrous } from '../systems/meta';
+import { crediter, ecoles, ecrireMeta, lireMeta, verrous } from '../systems/meta';
 import { ecrireRun, lireRun } from '../systems/sauvegarde';
 import { SPRITES } from './ennemis';
 import { stockage } from './stockage';
@@ -16,6 +16,18 @@ export function reprendre(scene: Phaser.Scene, run: Run): void {
   else if (run.etape === 'draft') scene.scene.start('Draft', { run });
   else if (run.etape === 'atelier') scene.scene.start('Atelier', { run, grimoire: run.grimoire });
   else scene.scene.start('Sandbox', { run });
+}
+
+/**
+ * Commence un run. Le run remplacé garde ses éclats (GDD §9 : gagnés à chaque run) : crédités ici,
+ * au moment où il est vraiment écrasé, pour ne jamais les compter deux fois.
+ */
+export function lancerRun(scene: Phaser.Scene, ecole: Ecole, remplace?: Run): void {
+  const meta = remplace ? crediter(lireMeta(stockage()), remplace) : lireMeta(stockage());
+  ecrireMeta(stockage(), meta);
+  const run = nouveauRun(Date.now(), verrous(meta), ecole);
+  ecrireRun(stockage(), run);
+  reprendre(scene, run);
 }
 
 /** Écran titre : reprendre le run sauvegardé, en commencer un, s'entraîner au sandbox, ou dépenser ses éclats. */
@@ -60,18 +72,28 @@ export class Titre extends Phaser.Scene {
       120,
       reprenable ? 'Nouveau run\n(remplace le run en cours)' : 'Nouveau run',
       () => {
-        // Un run abandonné garde les éclats déjà gagnés (GDD §9 : gagnés à chaque run).
-        const meta = reprenable ? crediter(lireMeta(stockage()), enCours) : lireMeta(stockage());
-        ecrireMeta(stockage(), meta);
-        const run = nouveauRun(Date.now(), verrous(meta));
-        ecrireRun(stockage(), run);
-        reprendre(this, run);
+        const remplace = reprenable ? enCours : undefined;
+        if (ecoles(lireMeta(stockage())).length > 1) {
+          return this.scene.start('Ecole', { remplace });
+        }
+        lancerRun(this, 'apprenti', remplace);
       },
       34,
     );
     // Données explicites : sans elles, Phaser reprendrait celles du dernier start (un run fini).
-    creerBouton(this, x, 730, 480, 120, 'Sandbox', () => this.scene.start('Sandbox', {}), 34);
-    const { eclats } = lireMeta(stockage());
+    const { eclats, debloques } = lireMeta(stockage());
+    // Une option débloquée passe par ses réglages ; sinon, le sandbox tout de suite.
+    const options = debloques.some((d) => d === 'adversaire' || d === 'manaPlein');
+    creerBouton(
+      this,
+      x,
+      730,
+      480,
+      120,
+      'Sandbox',
+      () => (options ? this.scene.start('Entrainement') : this.scene.start('Sandbox', {})),
+      34,
+    );
     creerBouton(
       this,
       x,

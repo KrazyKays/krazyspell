@@ -548,7 +548,7 @@ test('les éclats : débloquer le Piège depuis l’écran titre', async ({ page
   await attendreScene(page, 'Titre');
   await toucher(page, 360, 900); // Éclats : 20
   await attendreScene(page, 'Eclats');
-  await toucher(page, 360, 644); // 4e ligne : Piège, 8 éclats
+  await toucher(page, 360, 702); // 4e ligne : Piège, 8 éclats
   await page.screenshot({ path: `test-results/captures/${testInfo.project.name}-eclats.png` });
   const meta = await page.evaluate(() => localStorage.getItem('krazyspell.meta'));
   expect(JSON.parse(meta ?? '{}')).toEqual({
@@ -557,6 +557,72 @@ test('les éclats : débloquer le Piège depuis l’écran titre', async ({ page
   });
   await toucher(page, 360, 1200); // Retour
   await attendreScene(page, 'Titre');
+  expect(erreurs).toEqual([]);
+});
+
+test('une école débloquée : choisie au nouveau run, son grimoire part avec', async ({ page }) => {
+  await page.addInitScript(() =>
+    localStorage.setItem(
+      'krazyspell.meta',
+      JSON.stringify({ version: 1, data: { eclats: 0, debloques: ['tempete'] } }),
+    ),
+  );
+  await page.goto('./');
+  await attendreScene(page, 'Titre');
+  await toucher(page, 360, 560); // Nouveau run
+  await attendreScene(page, 'Ecole');
+  await toucher(page, 360, 580); // 2e école : Tempête
+  await attendreScene(page, 'Siege');
+  const run = await page.evaluate(() => localStorage.getItem('krazyspell.run'));
+  expect(JSON.parse(run ?? '{}').data.grimoire[0]).toEqual([
+    { type: 'impact' },
+    { type: 'element', element: 'foudre' },
+  ]);
+  // Run en cours avec 3 éclats : Retour depuis le choix d'école ne les crédite pas ; le remplacer, une fois.
+  await page.evaluate(() => {
+    const save = JSON.parse(localStorage.getItem('krazyspell.run') ?? '{}');
+    save.data.eclats = 3;
+    localStorage.setItem('krazyspell.run', JSON.stringify(save));
+  });
+  await page.reload();
+  await attendreScene(page, 'Titre');
+  await toucher(page, 360, 900); // Nouveau run (remplace le run en cours)
+  await attendreScene(page, 'Ecole');
+  await toucher(page, 360, 1200); // Retour
+  await attendreScene(page, 'Titre');
+  await toucher(page, 360, 900);
+  await attendreScene(page, 'Ecole');
+  await toucher(page, 360, 320); // Apprenti
+  await attendreScene(page, 'Siege');
+  const meta = await page.evaluate(() => localStorage.getItem('krazyspell.meta'));
+  expect(JSON.parse(meta ?? '{}').data.eclats).toBe(3);
+});
+
+test('sandbox avec options : la Dévoreuse, mana toujours plein', async ({ page }, testInfo) => {
+  const erreurs: string[] = [];
+  page.on('pageerror', (e) => erreurs.push(e.message));
+  await page.addInitScript(() =>
+    localStorage.setItem(
+      'krazyspell.meta',
+      JSON.stringify({ version: 1, data: { eclats: 0, debloques: ['adversaire', 'manaPlein'] } }),
+    ),
+  );
+  await page.goto('./');
+  await attendreScene(page, 'Titre');
+  await toucher(page, 360, 730); // Sandbox
+  await attendreScene(page, 'Entrainement');
+  await toucher(page, 360, 210); // Mana toujours plein : oui
+  await page.waitForTimeout(200);
+  await toucher(page, 360, 360 + 5 * 130); // La Dévoreuse
+  await attendreScene(page, 'Sandbox');
+  expect((await lireCombat(page)).ennemis.map((e) => e.type)).toEqual(['devoreuse']);
+  await toucher(page, 78, 1170); // 1er sort : Impact → Flamme
+  await toucher(page, 232, 184); // case (1, 0) : la Dévoreuse
+  expect((await lireCombat(page)).mage.mana).toBe(COMBAT.manaMax);
+  await attendreAnimation(page);
+  await page.screenshot({
+    path: `test-results/captures/${testInfo.project.name}-sandbox-boss.png`,
+  });
   expect(erreurs).toEqual([]);
 });
 

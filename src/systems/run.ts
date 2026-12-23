@@ -1,6 +1,6 @@
 // Run (GDD §2, §7) : le siège choisit le combat, PV du mage persistants, un maillon à choisir
 // parmi 3 après chaque victoire. Pur : état → nouvel état.
-import { BOSS, COMBAT, GRIMOIRE_DEPART, KIT_DEPART, META, RUN, SPECIAUX } from '../config';
+import { BOSS, COMBAT, ECOLES, type Ecole, KIT_DEPART, META, RUN, SPECIAUX } from '../config';
 import type { Deblocable } from './meta';
 import {
   type Combat,
@@ -72,7 +72,11 @@ export interface Run {
   eclats?: number;
 }
 
-export function nouveauRun(graine: number, verrous?: readonly Deblocable[]): Run {
+export function nouveauRun(
+  graine: number,
+  verrous?: readonly Deblocable[],
+  ecole: Ecole = 'apprenti',
+): Run {
   const h = creerHasard(graine);
   const siege = creerSiege(h, 0);
   return {
@@ -81,8 +85,9 @@ export function nouveauRun(graine: number, verrous?: readonly Deblocable[]): Run
     siege,
     pvMage: COMBAT.pvMage,
     or: 0,
-    inventaire: [...KIT_DEPART],
-    grimoire: GRIMOIRE_DEPART.map((s) => [...s]),
+    // L'Apprenti garde l'ordre de son kit (sauvegardes, tests) ; une autre école a son grimoire pour kit.
+    inventaire: ecole === 'apprenti' ? [...KIT_DEPART] : ECOLES[ecole].flat(),
+    grimoire: ECOLES[ecole].map((s) => [...s]),
     etape: 'siege',
     ...(verrous && { verrous: [...verrous] }),
   };

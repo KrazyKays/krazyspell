@@ -40,6 +40,7 @@ import {
   resumeDevoreuse,
 } from './ui';
 import { dessinerPiege } from './terrain';
+import type { Reglages } from './Entrainement';
 
 interface Donnees {
   grimoire?: Grimoire;
@@ -49,6 +50,8 @@ interface Donnees {
   selection?: number;
   /** Page de l'inventaire, quand il ne tient pas sur 2 lignes. */
   page?: number;
+  /** Sandbox : ses réglages, rendus au retour. */
+  entrainement?: Reglages;
 }
 
 /** Mannequin de l'aperçu, et case visée par un Impact (un Trait part de sa colonne). */
@@ -65,6 +68,7 @@ export class Atelier extends Phaser.Scene {
   private emplacement = 0;
   private selection: number | undefined;
   private page = 0;
+  private entrainement: Reglages | undefined;
   private run: Run | undefined;
 
   constructor() {
@@ -77,6 +81,7 @@ export class Atelier extends Phaser.Scene {
     this.emplacement = data.emplacement ?? 0;
     this.selection = data.selection;
     this.page = data.page ?? 0;
+    this.entrainement = data.entrainement;
   }
 
   create(): void {
@@ -99,7 +104,12 @@ export class Atelier extends Phaser.Scene {
             'Corrige au moins un sort avant de partir.',
           ]);
         }
-        if (!this.run) return this.scene.start('Sandbox', { grimoire: this.grimoire });
+        if (!this.run) {
+          return this.scene.start('Sandbox', {
+            grimoire: this.grimoire,
+            entrainement: this.entrainement,
+          });
+        }
         const run = { ...this.run, grimoire: this.grimoire.map((s) => [...s]) };
         if (boss) this.scene.start('Boss', { run: allerAuBoss(run) });
         else this.scene.start('Siege', { run: { ...run, etape: 'siege' } });
@@ -175,7 +185,14 @@ export class Atelier extends Phaser.Scene {
     emplacement = this.emplacement,
     page = this.page,
   ): void {
-    this.scene.restart({ grimoire, emplacement, selection, run: this.run, page } satisfies Donnees);
+    this.scene.restart({
+      grimoire,
+      emplacement,
+      selection,
+      run: this.run,
+      page,
+      entrainement: this.entrainement,
+    } satisfies Donnees);
   }
 
   private dessinerOnglets(): void {
