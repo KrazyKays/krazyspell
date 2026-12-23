@@ -2,6 +2,7 @@
 // parmi 3 après chaque victoire. Pur : état → nouvel état.
 import { BOSS, COMBAT, ECOLES, type Ecole, KIT_DEPART, META, RUN, SPECIAUX } from '../config';
 import type { Deblocable } from './meta';
+import { defiReussi } from './defis';
 import {
   type Combat,
   type Element,
@@ -275,6 +276,9 @@ export function demarrerCombat(run: Run): Run {
   }
   const combat = creerCombat(placements, gabarit);
   combat.mage.pv = run.pvMage;
+  if (groupe?.defi) {
+    combat.defi = { nom: groupe.defi, pv: run.pvMage, reactions: 0, enchainements: 0 };
+  }
   if (run.reliques) combat.reliques = run.reliques;
   combat.mage.mana = manaDepart(run.reliques);
   // Les ennemis gardent l'ordre du groupe : le champion de l'élite est au même index.
@@ -311,6 +315,7 @@ export function finirCombat(run: Run): Run {
   const h = creerHasard(run.hasard);
   const groupe = groupeEnCours(run);
   const elite = groupe?.nature === 'elite';
+  const defi = defiReussi(combat);
   const force = (groupe?.ennemis ?? []).reduce((t, [type]) => t + RUN.couts[type], 0);
   const or = run.or + (SPECIAUX.orBase + force) * (elite ? 2 : 1);
   const siege = avancer(
@@ -328,8 +333,11 @@ export function finirCombat(run: Run): Run {
     siege,
     or,
     draft,
-    eclats: eclats(META.gains.defense + (elite ? META.gains.elite : 0)),
+    eclats: eclats(
+      META.gains.defense + (elite ? META.gains.elite : 0) + (defi ? SPECIAUX.defis.eclats : 0),
+    ),
     ...(elite && { choix: SPECIAUX.choixElite }),
+    ...(defi && { choix: SPECIAUX.defis.choix }),
     etape: 'draft',
   };
 }

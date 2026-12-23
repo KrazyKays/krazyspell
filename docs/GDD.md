@@ -158,7 +158,7 @@ Plus tard : bouclier, invocateur. Visuels : monstres de fantasy (gobelins, slime
 - **Tirage** (grilling du 2026-12-21) : les 3 offres viennent d'une réserve commune (chaque maillon, une amélioration par sorte de maillon possédée non améliorée, chaque relique pas encore possédée), avec **au plus 1 relique** ; même tirage pour l'élite, l'autel et l'étal du marchand.
 - **Amélioration** : un exemplaire devient « + » (un seul niveau). Élément+ : 3 dégâts de base au lieu de 2 ; tout autre maillon+ coûte 1 mana de moins (*Trait+* 1, les autres 0).
 - **Reliques** (une fois chacune par run) : *Réservoir* (8 mana au départ du combat, plafond 15), *Grand œuvre* (sorts de 5 maillons ou plus : puissance +0,5), *Écho* (le premier sort du tour coûte 1 de moins), *Concision* (sorts de 3 maillons ou moins : +1 dégât par élément), *Catalyseur* (réactions +2 dégâts), *Chausse-trappe* (3 pièges actifs). Listées dans l'Atelier (appui = fiche). Le sandbox n'en a pas.
-- **Défis de combat** optionnels avant un combat (« gagne en 3 tours », « déclenche 2 réactions »…), contre une meilleure récompense.
+- **Défis de combat** (grilling du 2026-12-23) : un combat ordinaire sur 2 en porte un, annoncé sur le siège (« ⚑ 3 réactions ») ; jamais une élite ni le boss. Rien à accepter : il est toujours actif. *Éclair* (gagner en 3 tours), *Alchimiste* (3 réactions), *Intact* (aucun PV perdu), *Virtuose* (1 Enchaînement). Réussi sur une victoire : +1 éclat et 2 choix au draft. Suivi sous les PV du mage (« ⚑ Alchimiste 1/3 », ✔ ou ✘), puis rappelé sur l'écran de victoire.
 - Monnaie du run : **or** (10 à 20 par victoire selon la force du groupe, le double pour une élite), dépensé chez le marchand, perdu en fin de run.
 
 ## 8. Boss
@@ -227,7 +227,7 @@ Mode libre avec le kit de départ, des ennemis d'entraînement et l'éditeur de 
 
 5. **Grammaire des sorts** (grilling du 2026-12-21, passe avant 3c-2 et 3d) : (a) effets des états et paliers ✔, (b) *Rebond*, *Éclat*, *Attirer* ✔, (c) *Amplifier*, *Élargir*, *Piège* ✔. Puis rythme du tour (chaque sort une fois par tour) ✔ et Enchaînement ✔.
 
-**Prévu au GDD mais dans aucun jalon** : le carnet des réactions (§5), les défis de combat (§7), le sanctuaire.
+**Prévu au GDD mais dans aucun jalon** : le carnet des réactions (§5), le sanctuaire. Fait hors jalon : les défis de combat (§7) ✔.
 
 ## 13. À revoir plus tard
 - Chemins élémentaires : chaque chemin prend l'élément avec lequel on l'a défendu, ce qui change sa façon d'avancer (si le siège paraît trop plat).
@@ -307,6 +307,7 @@ Chaque paire réagit dans les deux ordres, consomme l'état, et ne déclenche pa
 - Draft : 3 récompenses distinctes, au plus 1 relique (§7) : maillons, améliorations (élément+ : 3 dégâts de base ; autre maillon+ : 1 mana de moins), reliques (Réservoir, Grand œuvre, Écho, Concision, Catalyseur, Chausse-trappe).
 - Éclats : 1 par défense gagnée, +2 pour une élite, +10 pour la Dévoreuse, crédités à la fin du run. Verrouillés au départ (hors draft et marchand, pas hors sandbox) : Éclat, Attirer, Élargir, Piège (8 éclats), Grand œuvre, Concision, Chausse-trappe (12). Les verrous sont figés au départ du run : un déblocage vaut pour le run suivant.
 - Écoles : Apprenti (Impact → Flamme, Trait → Givre, Impact → Repousser, Impact → Sève), Tempête (Impact → Foudre, Trait → Givre, Impact → Givre → Rebond → Foudre), Ronces (Impact → Sève, Trait → Flamme, Impact → Attirer → Sève → Flamme), 9 mana en tout chacune ; 15 éclats. Options du sandbox (adversaire au choix, mana toujours plein) : 6 éclats.
+- Défis : un combat ordinaire sur 2 (tiré à l'apparition du groupe). Éclair : victoire avant la fin du 3e tour ennemi. Alchimiste : 3 réactions (celles du tour ennemi comptent, pas l'Enchaînement). Intact : PV du mage jamais sous ceux du début du combat. Virtuose : 1 Enchaînement. Réussi : +1 éclat, 2 choix au draft.
 - Hasard à graine sauvegardé ; sauvegarde après chaque action dans `krazyspell.run` (version 2), options dans `krazyspell.options` (version 1), éclats et déblocages dans `krazyspell.meta` (version 1).
 
 ### La Dévoreuse

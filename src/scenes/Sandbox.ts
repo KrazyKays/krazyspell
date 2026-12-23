@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import {
   ANIMATION,
   RUN,
+  SPECIAUX,
   COLONNES,
   COULEURS,
   ADVERSAIRES_SANDBOX,
@@ -39,6 +40,7 @@ import {
   finirCombat,
 } from '../systems/run';
 import { toursAvantAvancee } from '../systems/siege';
+import { defiReussi, suivreDefi } from '../systems/defis';
 import { ecrireRun, effacerRun } from '../systems/sauvegarde';
 import type { Reglages } from './Entrainement';
 import { crediter, ecrireMeta, lireMeta } from '../systems/meta';
@@ -54,6 +56,7 @@ import {
   descriptionEnnemi,
   ficheDevoreuse,
   nomMaillon,
+  DEFIS_TEXTE,
 } from './ui';
 
 const GAUCHE_GRILLE = (LARGEUR_JEU - COLONNES * TAILLE_CASE) / 2;
@@ -516,7 +519,15 @@ export class Sandbox extends Phaser.Scene {
 
   private synchroniser(): void {
     const { mage, ennemis } = this.combat;
-    this.infosMage.setText(`Mage   PV ${mage.pv}   Mana ${mage.mana}`);
+    const defi = suivreDefi(this.combat);
+    if (defi && this.combat.defi) {
+      // Le statut est dit par un symbole, pas seulement par une couleur (AGENTS.md §6).
+      const symbole = { 'en cours': '', reussi: ' ✔', rate: ' ✘' }[defi.statut];
+      const nom = DEFIS_TEXTE[this.combat.defi.nom][0];
+      this.infosMage
+        .setFontSize(28)
+        .setText(`PV ${mage.pv}   Mana ${mage.mana}   ⚑ ${nom} ${defi.progres}${symbole}`);
+    } else this.infosMage.setText(`Mage   PV ${mage.pv}   Mana ${mage.mana}`);
     if (this.run && enRouteVersBoss(this.run))
       this.infoRun?.setText(
         this.run.pvBoss !== undefined && this.run.etape === 'combat'
@@ -653,6 +664,16 @@ export class Sandbox extends Phaser.Scene {
       .text(panneau.x, 440, titre, { fontFamily: M.police, fontSize: 64, color: COULEURS.texte })
       .setOrigin(0.5)
       .setDepth(21);
+    if (run && defiReussi(this.combat)) {
+      this.add
+        .text(panneau.x, 488, `⚑ Défi réussi : +${SPECIAUX.defis.eclats} éclat, 2e choix`, {
+          fontFamily: M.police,
+          fontSize: 26,
+          color: COULEURS.texte,
+        })
+        .setOrigin(0.5)
+        .setDepth(21);
+    }
     const fini = run?.etape === 'gagne' || run?.etape === 'perdu';
     if (fini) {
       const n = run.eclats ?? 0;

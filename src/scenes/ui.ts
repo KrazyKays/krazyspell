@@ -12,6 +12,7 @@ import {
 import type {
   CaseTerrain,
   Decor,
+  Defi,
   Direction,
   Element,
   Ennemi,
@@ -350,4 +351,12 @@ export const OPTIONS_SANDBOX: Record<'adversaire' | 'manaPlein', [string, string
     'Sandbox : Fonceurs, Tireurs, Volants, Élémentaires ou la Dévoreuse',
   ],
   manaPlein: ['Mana toujours plein', 'Sandbox : le mana remonte au plafond après chaque sort'],
+};
+
+/** Défis de combat (GDD §7) : nom, et objectif court (il tient à côté de la gemme, sur le siège). */
+export const DEFIS_TEXTE: Record<Defi, [string, string]> = {
+  eclair: ['Éclair', `en ${SPECIAUX.defis.toursEclair} tours`],
+  alchimiste: ['Alchimiste', `${SPECIAUX.defis.reactionsAlchimiste} réactions`],
+  intact: ['Intact', '0 PV perdu'],
+  virtuose: ['Virtuose', 'Enchaînement'],
 };

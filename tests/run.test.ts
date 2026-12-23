@@ -102,7 +102,20 @@ describe('run', () => {
   });
 
   it('choisir une récompense l’ajoute à l’inventaire et passe au combat suivant', () => {
-    const run = finirCombat(gagner(demarrerCombat(defendre(nouveauRun(5), 0))));
+    // Sans défi : réussi, il donnerait un 2e choix.
+    const depart = nouveauRun(5);
+    const sansDefi = {
+      ...depart,
+      siege: {
+        ...depart.siege,
+        chemins: depart.siege.chemins.map((g) => ({ ...g, defi: undefined })),
+      },
+    };
+    // Draft fixé : une relique ou une amélioration tirée n'ajouterait rien à l'inventaire.
+    const run = {
+      ...finirCombat(gagner(demarrerCombat(defendre(sansDefi, 0)))),
+      draft: [{ type: 'trait' as const }, { type: 'impact' as const }, { type: 'rebond' as const }],
+    };
     const choisi = run.draft?.[1];
     const apres = choisirRecompense(run, 1);
     expect(apres.inventaire).toEqual([...run.inventaire, choisi]);
