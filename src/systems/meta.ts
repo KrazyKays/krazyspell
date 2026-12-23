@@ -13,7 +13,11 @@ export interface Meta {
   debloques: Deblocable[];
   /** Noms des réactions du carnet déjà déclenchées (GDD §5) ; absent = aucune. */
   reactions?: string[];
+  /** Apparence portée, parmi les skins débloqués ; absent = le mage de base. */
+  skin?: Skin;
 }
+
+export type Skin = Verrouilles['skins'][number];
 
 export const META_VIDE: Meta = { eclats: 0, debloques: [] };
 
@@ -22,9 +26,10 @@ export const DEBLOCABLES: readonly Deblocable[] = Object.values(META.verrouilles
 const dans = (liste: readonly string[], d: Deblocable) => liste.includes(d);
 
 export function prixDeblocage(d: Deblocable): number {
-  const { maillons, reliques, ecoles } = META.verrouilles;
+  const { maillons, reliques, ecoles, skins } = META.verrouilles;
   if (dans(maillons, d)) return META.prix.maillon;
   if (dans(reliques, d)) return META.prix.relique;
+  if (dans(skins, d)) return META.prix.skin;
   return dans(ecoles, d) ? META.prix.ecole : META.prix.option;
 }
 
@@ -43,6 +48,14 @@ export function ecoles(meta: Meta): Ecole[] {
 export function debloquer(meta: Meta, d: Deblocable): Meta {
   if (meta.debloques.includes(d) || meta.eclats < prixDeblocage(d)) return meta;
   return { ...meta, eclats: meta.eclats - prixDeblocage(d), debloques: [...meta.debloques, d] };
+}
+
+/** Porte un skin débloqué, ou le mage de base (`undefined`) ; un skin pas débloqué ne change rien. */
+export function porter(meta: Meta, skin: Skin | undefined): Meta {
+  if (skin && !meta.debloques.includes(skin)) return meta;
+  const porte = { ...meta, skin };
+  if (!skin) delete porte.skin;
+  return porte;
 }
 
 const NOMS_REACTIONS = REACTIONS_CARNET.map((r) => r.nom);
@@ -83,10 +96,13 @@ export function lireMeta(stockage: Pick<Storage, 'getItem'> | undefined): Meta {
       const reactions = Array.isArray(data.reactions)
         ? data.reactions.filter((n) => NOMS_REACTIONS.includes(n))
         : undefined;
+      const debloques = data.debloques.filter((d) => DEBLOCABLES.includes(d));
+      const skin = data.skin && debloques.includes(data.skin) ? data.skin : undefined;
       return {
         eclats: data.eclats,
-        debloques: data.debloques.filter((d) => DEBLOCABLES.includes(d)),
+        debloques,
         ...(reactions && { reactions }),
+        ...(skin && { skin }),
       };
     }
   } catch {

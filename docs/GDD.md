@@ -186,7 +186,7 @@ Plus tard : bouclier, invocateur. Visuels : monstres de fantasy (gobelins, slime
 - Au premier run, le tirage (draft, marchand) n'a que 9 maillons et 3 reliques ; Éclat, Attirer, Élargir, Piège (8 éclats chacun) et Grand œuvre, Concision, Chausse-trappe (12 chacune) s'achètent dans l'écran « Éclats » de l'écran titre. Le sandbox garde tout, pour essayer avant d'acheter.
 - Écoles (tranche 3d-2) : un autre grimoire de départ, de même coût total, dont le kit est le contenu. **Apprenti** (gratuite, l'actuelle), **Tempête** (Foudre, Givre, *Rebond*) et **Ronces** (Sève, Flamme, *Attirer*) à 15 éclats chacune. Un écran « Ton école » suit « Nouveau run » dès qu'une autre école est débloquée.
 - Options du sandbox, 6 éclats chacune : **Adversaire au choix** (mélange, Fonceurs, Tireurs, Volants, Élémentaires, la Dévoreuse) et **Mana toujours plein** (remonte au plafond après chaque sort et chaque tour). Une option débloquée fait passer « Sandbox » par un écran de réglages.
-- Skins : reportés jusqu'à de vraies variantes du mage (une teinte du sprite actuel rendrait mal).
+- Skins (grilling du 2026-12-23) : 3 robes (orage, ronces, érudit) à 5 éclats chacune, l'apprenti reste gratuit. Choisis dans l'onglet « Apparence » de l'écran Éclats, indépendants de l'école, portés partout (run et sandbox).
 
 ## 10. Sandbox
 Mode libre avec le kit de départ, des ennemis d'entraînement et l'éditeur de sorts. Il sert à la fois de **tutoriel**, de **banc d'essai** des mécaniques et de **premier jalon jouable**. Des options s'y débloquent avec les éclats.
@@ -222,8 +222,8 @@ Mode libre avec le kit de départ, des ennemis d'entraînement et l'éditeur de 
 ## 12. Jalons
 1. **Squelette technique** : Vite + Phaser, version affichée, `?debug=1`, CI et déploiement Pages, smoke test Playwright (cf. AUDIT).
 2. **Sandbox** : grille, kit de départ, éditeur de sorts, réactions, ennemis d'entraînement. Tranches : (a) combat jouable avec un grimoire fixe ✔, (b) éditeur de sorts ✔, (c) autres éléments et réactions ✔, puis décor et états du terrain ✔, (d) ennemis variés ✔, puis animation des sorts ✔.
-3. **Run complet** : siège, draft, méta-progression, sauvegarde. Tranches : (a) run linéaire avec draft et sauvegarde ✔, (b) siège de la tour et gemmes ✔, (jalon 4 fait entre les deux), (c) marchand, élite, événement et or ✔, (c-2) améliorations et reliques ✔, (d) méta-progression : éclats et déblocages du tirage ✔, (d-2) écoles de mage et options du sandbox ✔ ; skins quand le propriétaire aura généré des variantes du mage.
-4. **Boss** : un premier boss à mécaniques et ses variantes par gemme, puis le pool. Tranches : (a) la Dévoreuse en phase 1, variante et indices ✔, (b) répit, phase 2 et Élémentaires régurgités ✔.
+3. **Run complet** : siège, draft, méta-progression, sauvegarde. Tranches : (a) run linéaire avec draft et sauvegarde ✔, (b) siège de la tour et gemmes ✔, (jalon 4 fait entre les deux), (c) marchand, élite, événement et or ✔, (c-2) améliorations et reliques ✔, (d) méta-progression : éclats et déblocages du tirage ✔, (d-2) écoles de mage et options du sandbox ✔, skins ✔.
+4. **Boss** : un premier boss à mécaniques et ses variantes par gemme, puis le pool. Tranches : (a) la Dévoreuse en phase 1, variante et indices ✔, (b) répit, phase 2 et Élémentaires régurgités ✔, (c) le Gardien (décidé le 2026-12-23 : 2 gardes qui le rendent Insensible, tiré au hasard avec la Dévoreuse et annoncé au siège ; socles en phase 2) : images prêtes, détails à griller.
 
 5. **Grammaire des sorts** (grilling du 2026-12-21, passe avant 3c-2 et 3d) : (a) effets des états et paliers ✔, (b) *Rebond*, *Éclat*, *Attirer* ✔, (c) *Amplifier*, *Élargir*, *Piège* ✔. Puis rythme du tour (chaque sort une fois par tour) ✔ et Enchaînement ✔.
 
@@ -308,7 +308,7 @@ Chaque paire réagit dans les deux ordres, consomme l'état, et ne déclenche pa
 - Éclats : 1 par défense gagnée, +2 pour une élite, +10 pour la Dévoreuse, crédités à la fin du run. Verrouillés au départ (hors draft et marchand, pas hors sandbox) : Éclat, Attirer, Élargir, Piège (8 éclats), Grand œuvre, Concision, Chausse-trappe (12). Les verrous sont figés au départ du run : un déblocage vaut pour le run suivant.
 - Écoles : Apprenti (Impact → Flamme, Trait → Givre, Impact → Repousser, Impact → Sève), Tempête (Impact → Foudre, Trait → Givre, Impact → Givre → Rebond → Foudre), Ronces (Impact → Sève, Trait → Flamme, Impact → Attirer → Sève → Flamme), 9 mana en tout chacune ; 15 éclats. Options du sandbox (adversaire au choix, mana toujours plein) : 6 éclats.
 - Défis : un combat ordinaire sur 2 (tiré à l'apparition du groupe). Éclair : victoire avant la fin du 3e tour ennemi. Alchimiste : 3 réactions (celles du tour ennemi comptent, pas l'Enchaînement). Intact : PV du mage jamais sous ceux du début du combat. Virtuose : 1 Enchaînement. Réussi : +1 éclat, 2 choix au draft.
-- Hasard à graine sauvegardé ; sauvegarde après chaque action dans `krazyspell.run` (version 2), options dans `krazyspell.options` (version 1), éclats, déblocages et carnet des réactions dans `krazyspell.meta` (version 1). Carnet : +1 éclat par réaction déclenchée pour la première fois (run ou sandbox).
+- Hasard à graine sauvegardé ; sauvegarde après chaque action dans `krazyspell.run` (version 2), options dans `krazyspell.options` (version 1), éclats, déblocages, carnet des réactions et skin porté dans `krazyspell.meta` (version 1). Carnet : +1 éclat par réaction déclenchée pour la première fois (run ou sandbox).
 
 ### La Dévoreuse
 - 100 PV, 3 dégâts au contact, 2×2, part en (1, 0) ; descend d'une rangée tous les 2 tours ennemis, n'attend que pour un ennemi dessous ; écrase rochers et herbes, un baril explose sur elle.

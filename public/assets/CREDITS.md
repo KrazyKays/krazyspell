@@ -5,3 +5,9 @@
 - **Traitement** : découpe par case, fond blanc retiré par remplissage depuis les bords, recadrage carré, WebP 256 px (512 px pour la Dévoreuse).
 - **Conditions d'usage** : selon les conditions d'utilisation de Google pour les contenus générés par Gemini, qui laissent l'usage du contenu généré à l'utilisateur ; à revérifier avant toute exploitation commerciale du jeu.
 - Le cristal du ventre de la Dévoreuse, la flaque, le ravin, la brume, les états et tous les effets sont dessinés par le code.
+
+## `sprites/` (2026-12-23) : skins du mage et le Gardien
+- **Provenance** : même filière (Gemini, version gratuite, propriétaire du dépôt), 2 planches à partir des prompts de la bible de style, avec `mage.webp` joint comme référence de style.
+- **Fichiers** : `mage-orage`, `mage-ronces`, `mage-erudit` (skins) ; `gardien` (512 px), `gardiennet`, `socle`, `socle-rocher` (2e boss, pas encore utilisés en jeu).
+- **Traitement** : comme le premier lot, plus le retrait des poches de fond blanc fermées de plus de 1 000 px (entre un bras et le corps), qui garde les petits reflets blancs (serrure du Gardien, yeux).
+- **Conditions d'usage** : identiques au premier lot.

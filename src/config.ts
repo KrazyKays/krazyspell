@@ -433,8 +433,9 @@ export const META = {
     reliques: ['grandOeuvre', 'concision', 'chaussetrappe'],
     ecoles: ['tempete', 'ronces'],
     options: ['adversaire', 'manaPlein'],
+    skins: ['mageOrage', 'mageRonces', 'mageErudit'],
   },
-  prix: { maillon: 8, relique: 12, ecole: 15, option: 6 },
+  prix: { maillon: 8, relique: 12, ecole: 15, option: 6, skin: 5 },
   /** Par défense gagnée, en plus pour une élite, pour la Dévoreuse vaincue, par réaction découverte. */
   gains: { defense: 1, elite: 2, boss: 10, reaction: 1 },
 } as const;
