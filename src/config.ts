@@ -299,6 +299,15 @@ export const SPECIAUX = {
   /** Une visite sans combat fait avancer les autres chemins comme un combat de 3 tours. */
   etapesVisite: 1,
   source: { pv: 3, or: 15 },
+  /** Défis de combat (GDD §7) : un combat ordinaire sur N en porte un ; réussi, il rapporte. */
+  defis: {
+    uneChanceSur: 2,
+    toursEclair: 3,
+    reactionsAlchimiste: 3,
+    enchainementsVirtuose: 1,
+    eclats: 1,
+    choix: 2,
+  },
   autel: { pv: 2 },
   eboulement: { or: 20 },
 } as const;

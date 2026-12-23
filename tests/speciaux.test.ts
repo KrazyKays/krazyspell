@@ -150,6 +150,8 @@ describe('or et élite', () => {
     let r = finirCombat(
       gagner(demarrerCombat(defendre(run([elite, FONCEUR, FONCEUR, FONCEUR]), 0))),
     );
+    // Draft fixé : une relique ou une amélioration tirée n'ajouterait rien à l'inventaire.
+    r = { ...r, draft: [{ type: 'trait' }, { type: 'impact' }, { type: 'rebond' }] };
     const inventaire = r.inventaire.length;
     r = choisirRecompense(r, 0);
     expect(r).toMatchObject({ etape: 'draft', numero: 3 });

@@ -99,6 +99,30 @@ export interface Combat {
   sortEnCours?: number;
   /** Par id d'ennemi : numéro du sort de ce tour qui a posé son état (Enchaînement). */
   poses?: Record<number, number>;
+  /** Défi du combat (GDD §7) et ce qu'il faut compter pour le suivre ; absent = aucun. */
+  defi?: SuiviDefi;
+}
+
+export type Defi = 'eclair' | 'alchimiste' | 'intact' | 'virtuose';
+
+export interface SuiviDefi {
+  nom: Defi;
+  /** PV du mage au début du combat (Intact). */
+  pv: number;
+  reactions: number;
+  enchainements: number;
+}
+
+export const ENCHAINEMENT = 'Enchaînement !';
+
+/** Réactions et Enchaînements d'une action, comptés pour le défi du combat. */
+function compterDefi(etat: Combat, ev: readonly Evenement[]): void {
+  if (!etat.defi) return;
+  for (const e of ev) {
+    if (e.type !== 'reaction') continue;
+    if (e.nom === ENCHAINEMENT) etat.defi.enchainements++;
+    else etat.defi.reactions++;
+  }
 }
 
 /** Suite d'un sort en attente sur une case, déclenchée par le premier ennemi qui y entre. */
@@ -484,7 +508,7 @@ function appliquer(
   reagir(combat, c, cible, reaction.effet, ev);
   const enchaine = posePar !== undefined && posePar !== combat.sortEnCours;
   if (cible && enchaine && combat.sortEnCours !== undefined && cible.pv > 0) {
-    ev.push({ type: 'reaction', lieu: lieu(c), nom: 'Enchaînement !' });
+    ev.push({ type: 'reaction', lieu: lieu(c), nom: ENCHAINEMENT });
     blesser(cible, COMBAT.degatsEnchainement, ev);
   }
 }
@@ -679,6 +703,7 @@ export function lancerSort(
 
   enterrer(etat, ev);
   delete etat.sortEnCours;
+  compterDefi(etat, ev);
   return { combat: etat, evenements: ev, trajet: lancer.trajet };
 }
 
@@ -1128,6 +1153,7 @@ export function finDuTour(combat: Combat): Resultat {
   delete etat.poses;
   // À la fin : l'intention affichée pendant le tour du joueur est celle qui s'exécute.
   etat.tour += 1;
+  compterDefi(etat, ev);
   return { combat: etat, evenements: ev };
 }
 

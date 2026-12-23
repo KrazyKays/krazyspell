@@ -7,7 +7,7 @@ import { ELEMENTS, type Groupe, indexChampion } from '../systems/siege';
 import { creerCorps, dessinerCouronne } from './ennemis';
 import { stockage } from './stockage';
 import { dessinerEtat } from './terrain';
-import { TEXTES_EVENEMENTS, nomRecompense } from './ui';
+import { DEFIS_TEXTE, TEXTES_EVENEMENTS, nomRecompense } from './ui';
 import { applicable, prix } from '../systems/recompenses';
 
 const VERS = ['le nord', "l'est", 'le sud', "l'ouest"] as const;
@@ -334,8 +334,11 @@ export class Siege extends Phaser.Scene {
         const texte = TEXTES_EVENEMENTS[groupe.evenement ?? 'source'];
         return `Événement ${A[i]} · ${etapes}\n${texte.titre} : ${texte.resume}`;
       }
-      default:
-        return `Défendre ${VERS[i]} · ${etapes}\nGemme : ${gemme}`;
+      default: {
+        // Le défi tient sur la 2e ligne, à côté de la gemme : le symbole ⚑ le distingue.
+        const defi = groupe.defi && ` · ⚑ ${DEFIS_TEXTE[groupe.defi][1]}`;
+        return `Défendre ${VERS[i]} · ${etapes}\nGemme : ${gemme}${defi ?? ''}`;
+      }
     }
   }
 }

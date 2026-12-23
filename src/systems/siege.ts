@@ -1,7 +1,8 @@
 // Siège de la tour (GDD §7) : 4 chemins vers les gemmes ; ce qui arrive à la tour vole une gemme
 // pour le boss. Pur : état → nouvel état ; le hasard est passé par l'appelant.
 import { RUN, SIEGE, SPECIAUX } from '../config';
-import type { Combat, Element, TypeEnnemi } from './combat';
+import type { Combat, Defi, Element, TypeEnnemi } from './combat';
+import { tirerDefi } from './defis';
 import { type Hasard, tirer } from './hasard';
 import { type Recompense, reserve, tirerRecompenses } from './recompenses';
 
@@ -27,6 +28,15 @@ export interface Groupe {
   evenement?: NomEvenement;
   /** Le soin du marchand a déjà été acheté pendant sa visite. */
   soigne?: boolean;
+  /** Défi d'un combat ordinaire (GDD §7) ; absent = aucun. */
+  defi?: Defi;
+}
+
+/** Groupe ordinaire, avec un défi une fois sur N. */
+function ordinaire(h: Hasard, numero: number, distance?: number): Groupe {
+  const groupe = tirerGroupe(h, numero, distance);
+  const defi = tirerDefi(h);
+  return defi ? { ...groupe, defi } : groupe;
 }
 
 export interface Siege {
@@ -88,7 +98,7 @@ function remplacant(
   autres: readonly Groupe[],
   tirerEtal: TirerEtal,
 ): Groupe {
-  if (tirer(h, SPECIAUX.uneChanceSur) !== 0) return tirerGroupe(h, numero);
+  if (tirer(h, SPECIAUX.uneChanceSur) !== 0) return ordinaire(h, numero);
   const libres = NATURES.filter((n) => !autres.some((g) => g.nature === n));
   const nature = libres[tirer(h, libres.length)];
   if (nature === 'elite') return { ...tirerGroupe(h, numero), nature };
@@ -99,7 +109,7 @@ function remplacant(
     const evenement = EVENEMENTS[tirer(h, EVENEMENTS.length)] ?? 'source';
     return { distance: SIEGE.etapes, ennemis: [], nature, evenement };
   }
-  return tirerGroupe(h, numero);
+  return ordinaire(h, numero);
 }
 
 function gemme(h: Hasard): Element {
@@ -110,7 +120,7 @@ export function creerSiege(h: Hasard, numero: number): Siege {
   const distances = [...SIEGE.distancesDepart];
   return {
     chemins: SIEGE.distancesDepart.map(() =>
-      tirerGroupe(h, numero, distances.splice(tirer(h, distances.length), 1)[0]),
+      ordinaire(h, numero, distances.splice(tirer(h, distances.length), 1)[0]),
     ),
     gemmes: SIEGE.distancesDepart.map(() => gemme(h)),
     butin: [],

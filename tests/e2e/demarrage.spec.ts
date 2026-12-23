@@ -301,13 +301,15 @@ test('un run : siège, combat sauvegardé et repris, victoire, draft, atelier, s
   await attendreSandbox(page);
   expect(await lireCombat(page)).toEqual(debut);
 
-  // Victoire préparée : un seul mannequin à 1 PV en (2, 0), achevé par Impact → Flamme.
+  // Victoire préparée : un seul mannequin à 1 PV en (2, 0), achevé par Impact → Flamme. Sans
+  // défi : réussi au hasard, il donnerait un 2e choix au draft.
   await page.evaluate(() => {
     const scene = (window as Fenetre).jeu?.scene.getScene('Sandbox');
     if (scene) {
       scene.combat = {
         ...scene.combat,
         ennemis: [{ id: 99, type: 'mannequin', colonne: 2, rangee: 0, pv: 1, pvMax: 6 }],
+        defi: undefined,
       };
     }
   });
@@ -623,6 +625,39 @@ test('sandbox avec options : la Dévoreuse, mana toujours plein', async ({ page 
   await page.screenshot({
     path: `test-results/captures/${testInfo.project.name}-sandbox-boss.png`,
   });
+  expect(erreurs).toEqual([]);
+});
+
+test('un défi : annoncé sur le siège, suivi pendant le combat', async ({ page }, testInfo) => {
+  const erreurs: string[] = [];
+  page.on('pageerror', (e) => erreurs.push(e.message));
+  await page.goto('./');
+  await attendreScene(page, 'Titre');
+  await toucher(page, 360, 560); // Nouveau run
+  await attendreScene(page, 'Siege');
+  await page.evaluate(() => {
+    const save = JSON.parse(localStorage.getItem('krazyspell.run') ?? '{}');
+    for (const g of save.data.siege.chemins) g.defi = 'alchimiste';
+    localStorage.setItem('krazyspell.run', JSON.stringify(save));
+  });
+  await page.reload();
+  await attendreScene(page, 'Titre');
+  await toucher(page, 360, 560); // Continuer le run
+  await attendreScene(page, 'Siege');
+  await page.screenshot({ path: `test-results/captures/${testInfo.project.name}-siege-defi.png` });
+  await toucher(page, 360, 900); // 1er chemin
+  await attendreScene(page, 'Sandbox');
+  expect((await lireCombat(page)).defi).toMatchObject({ nom: 'alchimiste', reactions: 0 });
+  const ligne = await page.evaluate(
+    () =>
+      (
+        (window as Fenetre).jeu?.scene.getScene('Sandbox') as unknown as {
+          infosMage: { text: string };
+        }
+      ).infosMage.text,
+  );
+  expect(ligne).toContain('⚑ Alchimiste 0/3');
+  await page.screenshot({ path: `test-results/captures/${testInfo.project.name}-combat-defi.png` });
   expect(erreurs).toEqual([]);
 });
 
