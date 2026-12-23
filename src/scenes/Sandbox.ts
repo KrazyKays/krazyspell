@@ -4,11 +4,10 @@ import {
   RUN,
   COLONNES,
   COULEURS,
-  GABARIT_SANDBOX,
+  ADVERSAIRES_SANDBOX,
   GRIMOIRE_DEPART,
   LARGEUR_JEU,
   MISE_EN_PAGE as M,
-  ENNEMIS_SANDBOX,
   RANGEES,
   TAILLE_CASE,
 } from '../config';
@@ -16,6 +15,7 @@ import {
   type Case,
   type Combat,
   type Element,
+  manaMax,
   type Ennemi,
   type Evenement,
   type Sort,
@@ -40,6 +40,7 @@ import {
 } from '../systems/run';
 import { toursAvantAvancee } from '../systems/siege';
 import { ecrireRun, effacerRun } from '../systems/sauvegarde';
+import type { Reglages } from './Entrainement';
 import { crediter, ecrireMeta, lireMeta } from '../systems/meta';
 import { anneau, creerEmetteurs, deplacerProjectile, eclater } from './effets';
 import { stockage } from './stockage';
@@ -118,18 +119,22 @@ export class Sandbox extends Phaser.Scene {
   private options: Options = lireOptions(stockage());
   /** Run en cours ; absent dans le sandbox. */
   private run: Run | undefined;
+  /** Sandbox : adversaire et mana toujours plein, débloqués avec les éclats. */
+  private entrainement: Reglages | undefined;
 
   constructor() {
     super('Sandbox');
   }
 
-  init(data: { grimoire?: Grimoire; run?: Run }): void {
+  init(data: { grimoire?: Grimoire; run?: Run; entrainement?: Reglages }): void {
     this.run = data.run && demarrerCombat(data.run);
+    this.entrainement = data.entrainement;
     this.grimoire = this.run?.grimoire ?? data.grimoire ?? GRIMOIRE_DEPART;
   }
 
   create(): void {
-    this.combat = this.run?.combat ?? creerCombat(ENNEMIS_SANDBOX, GABARIT_SANDBOX);
+    const { ennemis, gabarit } = ADVERSAIRES_SANDBOX[this.entrainement?.adversaire ?? 'melange'];
+    this.combat = this.run?.combat ?? creerCombat(ennemis, gabarit);
     this.sauver();
     this.sortChoisi = undefined;
     this.occupe = false;
@@ -197,7 +202,9 @@ export class Sandbox extends Phaser.Scene {
     } else {
       creerBouton(this, M.marge + g / 2, M.hautGrille / 2, g, 80, 'Grimoire', () => {
         const fini = issue(this.combat) !== 'en cours';
-        if (!this.occupe || fini) this.scene.start('Atelier', { grimoire: this.grimoire });
+        if (!this.occupe || fini) {
+          this.scene.start('Atelier', { grimoire: this.grimoire, entrainement: this.entrainement });
+        }
       });
     }
     // Vitesse des animations (GDD §11) ; elle s'applique au prochain sort ou tour.
@@ -280,7 +287,7 @@ export class Sandbox extends Phaser.Scene {
     }
     const avant = this.combat;
     const resultat = lancerSort(avant, sort, { colonne, rangee }, this.sortChoisi);
-    this.combat = resultat.combat;
+    this.combat = this.remplir(resultat.combat);
     // Sauver avant l'animation : fermer le jeu pendant qu'elle joue n'annule pas l'action.
     this.sauver();
     // Un sort ne sert qu'une fois par tour : la main est libérée pour le suivant.
@@ -289,12 +296,18 @@ export class Sandbox extends Phaser.Scene {
     this.jouer(resultat.evenements, avant, { sort, arrivee });
   }
 
+  /** Option « Mana toujours plein » du sandbox. */
+  private remplir(combat: Combat): Combat {
+    if (!this.entrainement?.manaPlein) return combat;
+    return { ...combat, mage: { ...combat.mage, mana: manaMax(combat) } };
+  }
+
   private terminerTour(): void {
     if (this.occupe || issue(this.combat) !== 'en cours') return;
     this.sortChoisi = undefined;
     const avant = this.combat;
     const resultat = finDuTour(avant);
-    this.combat = resultat.combat;
+    this.combat = this.remplir(resultat.combat);
     this.sauver();
     this.jouer(resultat.evenements, avant);
   }

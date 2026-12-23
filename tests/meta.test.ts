@@ -1,6 +1,7 @@
 // Méta-progression (GDD §9, tranche 3d) : éclats gagnés en run, déblocages entre les runs.
 import { describe, expect, it } from 'vitest';
-import { META, RUN } from '../src/config';
+import { ECOLES, GRIMOIRE_DEPART, KIT_DEPART, META, RUN } from '../src/config';
+import { type Sort, coutSort } from '../src/systems/combat';
 import {
   DEBLOCABLES,
   META_VIDE,
@@ -8,6 +9,7 @@ import {
   debloquer,
   lireMeta,
   ecrireMeta,
+  ecoles,
   verrous,
 } from '../src/systems/meta';
 import { reserve } from '../src/systems/recompenses';
@@ -99,7 +101,23 @@ describe('déblocages', () => {
     expect(debloquer({ ...META_VIDE, eclats: META.prix.relique - 1 }, 'concision').eclats).toBe(
       META.prix.relique - 1,
     );
-    expect(verrous(apres)).toEqual(DEBLOCABLES.filter((d) => d !== 'piege'));
+    expect(verrous(apres)).toEqual([
+      ...META.verrouilles.maillons.filter((d) => d !== 'piege'),
+      ...META.verrouilles.reliques,
+    ]);
+  });
+
+  it('une école et une option du sandbox ont leur prix, et ne verrouillent pas le tirage', () => {
+    const riche = { ...META_VIDE, eclats: 30 };
+    expect(debloquer(riche, 'tempete').eclats).toBe(30 - META.prix.ecole);
+    expect(debloquer(riche, 'manaPlein').eclats).toBe(30 - META.prix.option);
+    expect(verrous(META_VIDE)).not.toContain('tempete');
+    expect(DEBLOCABLES).toContain('ronces');
+  });
+
+  it('les écoles proposées : l’Apprenti, puis celles débloquées', () => {
+    expect(ecoles(META_VIDE)).toEqual(['apprenti']);
+    expect(ecoles({ eclats: 0, debloques: ['ronces', 'piege'] })).toEqual(['apprenti', 'ronces']);
   });
 
   it('la méta survit à la sauvegarde ; corrompue, on repart de zéro', () => {
@@ -109,5 +127,19 @@ describe('déblocages', () => {
     s.setItem('krazyspell.meta', '{pas du json');
     expect(lireMeta(s)).toEqual(META_VIDE);
     expect(lireMeta(undefined)).toEqual(META_VIDE);
+  });
+});
+
+describe('écoles de mage', () => {
+  it('un run part avec le grimoire de son école, et le kit en est le contenu', () => {
+    const run = nouveauRun(1, [], 'tempete');
+    expect(run.grimoire).toEqual(ECOLES.tempete);
+    expect(run.inventaire).toEqual(ECOLES.tempete.flat());
+    expect(nouveauRun(1).inventaire).toEqual(KIT_DEPART);
+  });
+
+  it('le kit de chaque école est aussi cher à lancer que celui de l’Apprenti', () => {
+    const cout = (sorts: readonly Sort[]) => sorts.reduce((t, s) => t + coutSort(s), 0);
+    for (const ecole of Object.values(ECOLES)) expect(cout(ecole)).toBe(cout(GRIMOIRE_DEPART));
   });
 });

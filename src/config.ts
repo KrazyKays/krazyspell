@@ -337,6 +337,84 @@ export const GRIMOIRE_DEPART: readonly Sort[] = [
 ];
 
 /**
+ * Écoles de mage (GDD §9, tranche 3d-2) : un autre kit de départ, pas plus fort. Le kit est
+ * exactement le contenu du grimoire de départ, comme pour l'Apprenti.
+ */
+export type Ecole = 'apprenti' | 'tempete' | 'ronces';
+
+export const ECOLES: Record<Ecole, readonly Sort[]> = {
+  apprenti: GRIMOIRE_DEPART,
+  tempete: [
+    [{ type: 'impact' }, { type: 'element', element: 'foudre' }],
+    [{ type: 'trait' }, { type: 'element', element: 'givre' }],
+    [
+      { type: 'impact' },
+      { type: 'element', element: 'givre' },
+      { type: 'rebond' },
+      { type: 'element', element: 'foudre' },
+    ],
+  ],
+  ronces: [
+    [{ type: 'impact' }, { type: 'element', element: 'seve' }],
+    [{ type: 'trait' }, { type: 'element', element: 'flamme' }],
+    [
+      { type: 'impact' },
+      { type: 'attirer' },
+      { type: 'element', element: 'seve' },
+      { type: 'element', element: 'flamme' },
+    ],
+  ],
+};
+
+/**
+ * Adversaires du sandbox (option « Adversaire au choix ») : un groupe et sa grille. Le mélange est
+ * le combat d'entraînement par défaut.
+ */
+export type Adversaire =
+  'melange' | 'fonceurs' | 'tireurs' | 'volants' | 'elementaires' | 'devoreuse';
+
+export const ADVERSAIRES_SANDBOX: Record<
+  Adversaire,
+  { ennemis: readonly Placement[]; gabarit: readonly string[] }
+> = {
+  melange: { ennemis: ENNEMIS_SANDBOX, gabarit: GABARIT_SANDBOX },
+  fonceurs: {
+    ennemis: [
+      [0, 0, 'fonceur'],
+      [2, 0, 'fonceur'],
+      [4, 0, 'fonceur'],
+    ],
+    gabarit: GABARIT_SANDBOX,
+  },
+  tireurs: {
+    ennemis: [
+      [0, 0, 'tireur'],
+      [2, 0, 'tireur'],
+      [4, 0, 'tireur'],
+    ],
+    gabarit: GABARIT_SANDBOX,
+  },
+  volants: {
+    ennemis: [
+      [0, 0, 'volant'],
+      [2, 0, 'volant'],
+      [4, 0, 'volant'],
+    ],
+    gabarit: GABARIT_SANDBOX,
+  },
+  elementaires: {
+    ennemis: [
+      [0, 0, 'elementaire', 'flamme'],
+      [2, 0, 'elementaire', 'givre'],
+      [4, 0, 'elementaire', 'seve'],
+      [2, 2, 'elementaire', 'foudre'],
+    ],
+    gabarit: GABARIT_SANDBOX,
+  },
+  devoreuse: { ennemis: [[BOSS.depart[0], BOSS.depart[1], 'devoreuse']], gabarit: BOSS.arene },
+};
+
+/**
  * Méta-progression (GDD §9) : éclats gagnés à chaque run, gardés d'un run à l'autre, pour débloquer
  * des maillons et des reliques du tirage (de la variété, jamais de puissance).
  */
@@ -344,8 +422,10 @@ export const META = {
   verrouilles: {
     maillons: ['eclat', 'attirer', 'elargir', 'piege'],
     reliques: ['grandOeuvre', 'concision', 'chaussetrappe'],
+    ecoles: ['tempete', 'ronces'],
+    options: ['adversaire', 'manaPlein'],
   },
-  prix: { maillon: 8, relique: 12 },
+  prix: { maillon: 8, relique: 12, ecole: 15, option: 6 },
   /** Par défense gagnée, en plus pour une élite, et pour la Dévoreuse vaincue. */
   gains: { defense: 1, elite: 2, boss: 10 },
 } as const;

@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { COULEURS, HAUTEUR_JEU, LARGEUR_JEU, MISE_EN_PAGE as M, RUN } from '../config';
 import { type Run, enRouteVersBoss, nouveauRun } from '../systems/run';
-import { crediter, ecrireMeta, lireMeta, verrous } from '../systems/meta';
+import { crediter, ecoles, ecrireMeta, lireMeta, verrous } from '../systems/meta';
 import { ecrireRun, lireRun } from '../systems/sauvegarde';
 import { SPRITES } from './ennemis';
 import { stockage } from './stockage';
@@ -63,6 +63,7 @@ export class Titre extends Phaser.Scene {
         // Un run abandonné garde les éclats déjà gagnés (GDD §9 : gagnés à chaque run).
         const meta = reprenable ? crediter(lireMeta(stockage()), enCours) : lireMeta(stockage());
         ecrireMeta(stockage(), meta);
+        if (ecoles(meta).length > 1) return this.scene.start('Ecole', { meta });
         const run = nouveauRun(Date.now(), verrous(meta));
         ecrireRun(stockage(), run);
         reprendre(this, run);
@@ -70,8 +71,19 @@ export class Titre extends Phaser.Scene {
       34,
     );
     // Données explicites : sans elles, Phaser reprendrait celles du dernier start (un run fini).
-    creerBouton(this, x, 730, 480, 120, 'Sandbox', () => this.scene.start('Sandbox', {}), 34);
-    const { eclats } = lireMeta(stockage());
+    const { eclats, debloques } = lireMeta(stockage());
+    // Une option débloquée passe par ses réglages ; sinon, le sandbox tout de suite.
+    const options = debloques.some((d) => d === 'adversaire' || d === 'manaPlein');
+    creerBouton(
+      this,
+      x,
+      730,
+      480,
+      120,
+      'Sandbox',
+      () => (options ? this.scene.start('Entrainement') : this.scene.start('Sandbox', {})),
+      34,
+    );
     creerBouton(
       this,
       x,
