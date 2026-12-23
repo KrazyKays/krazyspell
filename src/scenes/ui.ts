@@ -24,6 +24,7 @@ import type {
   Sort,
   TypeEnnemi,
 } from '../systems/combat';
+import type { Skin } from '../systems/meta';
 import type { Recompense } from '../systems/recompenses';
 import type { NomEvenement } from '../systems/siege';
 
@@ -378,4 +379,17 @@ export const EFFETS_REACTIONS: Record<string, string> = {
 /** Un état dans une paire du carnet : l'élément, ou « Mouillé » (la flaque). */
 export function nomEtat(etat: Etat): string {
   return etat === 'mouille' ? 'Mouillé' : NOMS_ELEMENTS[etat];
+}
+
+/** Skins du mage (GDD §11) : nom, et clé de l'image (`undefined` = le mage de base). */
+export const SKINS: readonly { skin: Skin | undefined; nom: string; image: string }[] = [
+  { skin: undefined, nom: 'Apprenti', image: 'mage' },
+  { skin: 'mageOrage', nom: 'Robe d’orage', image: 'mage-orage' },
+  { skin: 'mageRonces', nom: 'Robe de ronces', image: 'mage-ronces' },
+  { skin: 'mageErudit', nom: 'Robe d’érudit', image: 'mage-erudit' },
+];
+
+/** L'image du mage selon le skin porté. */
+export function imageMage(skin: Skin | undefined): string {
+  return SKINS.find((s) => s.skin === skin)?.image ?? 'mage';
 }

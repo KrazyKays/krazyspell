@@ -562,6 +562,44 @@ test('les éclats : débloquer le Piège depuis l’écran titre', async ({ page
   expect(erreurs).toEqual([]);
 });
 
+test('apparence : acheter puis porter un skin, qui habille le mage en combat', async ({
+  page,
+}, testInfo) => {
+  const erreurs: string[] = [];
+  page.on('pageerror', (e) => erreurs.push(e.message));
+  await page.addInitScript(() => {
+    if (!localStorage.getItem('krazyspell.meta'))
+      localStorage.setItem(
+        'krazyspell.meta',
+        JSON.stringify({ version: 1, data: { eclats: 7, debloques: [] } }),
+      );
+  });
+  await page.goto('./');
+  await attendreScene(page, 'Titre');
+  await toucher(page, 238, 900); // Éclats
+  await attendreScene(page, 'Eclats');
+  await toucher(page, 576, 215); // onglet Apparence
+  await toucher(page, 420, 550); // 2e ligne : Robe d'orage, 5 éclats
+  await page.screenshot({ path: `test-results/captures/${testInfo.project.name}-apparence.png` });
+  const meta = await page.evaluate(() => localStorage.getItem('krazyspell.meta'));
+  expect(JSON.parse(meta ?? '{}').data).toEqual({
+    eclats: 2,
+    debloques: ['mageOrage'],
+    skin: 'mageOrage',
+  });
+  await toucher(page, 360, 1200); // Retour
+  await ouvrirSandbox(page, false);
+  const portee = await page.evaluate(() =>
+    (window as Fenetre).jeu?.scene
+      .getScene('Sandbox')
+      .children.list.some(
+        (o) => (o as { texture?: { key: string } }).texture?.key === 'mage-orage',
+      ),
+  );
+  expect(portee).toBe(true);
+  expect(erreurs).toEqual([]);
+});
+
 test('une école débloquée : choisie au nouveau run, son grimoire part avec', async ({ page }) => {
   await page.addInitScript(() =>
     localStorage.setItem(

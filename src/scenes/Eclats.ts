@@ -1,24 +1,39 @@
 import Phaser from 'phaser';
 import { COULEURS, ECOLES, type Ecole, LARGEUR_JEU, META, MISE_EN_PAGE as M } from '../config';
 import type { Relique } from '../systems/combat';
-import { type Deblocable, debloquer, ecrireMeta, lireMeta, prixDeblocage } from '../systems/meta';
+import {
+  type Deblocable,
+  type Meta,
+  debloquer,
+  ecrireMeta,
+  lireMeta,
+  porter,
+  prixDeblocage,
+} from '../systems/meta';
 import type { Recompense } from '../systems/recompenses';
 import { stockage } from './stockage';
 import {
   NOMS_ECOLES,
   OPTIONS_SANDBOX,
+  SKINS,
   creerBouton,
   descriptionRecompense,
   nomRecompense,
   texteSort,
 } from './ui';
 
-type Onglet = 'tirage' | 'ecoles';
+type Onglet = 'tirage' | 'ecoles' | 'apparence';
 
 const { maillons, reliques, ecoles, options } = META.verrouilles;
 const ONGLETS: Record<Onglet, readonly Deblocable[]> = {
   tirage: [...maillons, ...reliques],
   ecoles: [...ecoles, ...options],
+  apparence: [],
+};
+const TITRES: Record<Onglet, string> = {
+  tirage: 'Tirage',
+  ecoles: 'Écoles, sandbox',
+  apparence: 'Apparence',
 };
 
 const dans = (liste: readonly string[], d: Deblocable) => liste.includes(d);
@@ -62,20 +77,20 @@ export class Eclats extends Phaser.Scene {
         fontSize: 28,
       })
       .setOrigin(0.5);
-    (['tirage', 'ecoles'] as const).forEach((onglet, i) => {
-      const titre = onglet === 'tirage' ? 'Tirage' : 'Écoles et sandbox';
+    (['tirage', 'ecoles', 'apparence'] as const).forEach((onglet, i) => {
       const bouton = creerBouton(
         this,
-        x + (i - 0.5) * 320,
+        x + (i - 1) * 216,
         215,
-        310,
+        208,
         80,
-        titre,
+        TITRES[onglet],
         () => this.scene.restart({ onglet }),
-        28,
+        24,
       );
       if (onglet === this.onglet) bouton.fond.setFillStyle(COULEURS.boutonChoisi);
     });
+    if (this.onglet === 'apparence') this.apparence(meta);
     ONGLETS[this.onglet].forEach((d, i) => {
       const [nom, effet] = libelle(d);
       const acquis = meta.debloques.includes(d);
@@ -99,5 +114,33 @@ export class Eclats extends Phaser.Scene {
       else if (meta.eclats < prixDeblocage(d)) bouton.fond.setAlpha(0.5);
     });
     creerBouton(this, x, 1200, 480, 100, 'Retour', () => this.scene.start('Titre'), 34);
+  }
+
+  /** Skins (GDD §11) : un appui achète un skin verrouillé, ou porte un skin acquis. */
+  private apparence(meta: Meta): void {
+    SKINS.forEach(({ skin, nom, image }, i) => {
+      const acquis = !skin || meta.debloques.includes(skin);
+      const porte = meta.skin === skin;
+      const etat = porte ? 'Porté' : acquis ? 'Toucher pour porter' : `${META.prix.skin} éclats`;
+      const y = 370 + i * 180;
+      const bouton = creerBouton(
+        this,
+        LARGEUR_JEU / 2 + 60,
+        y,
+        520,
+        160,
+        `${nom}\n${etat}`,
+        () => {
+          const apres = acquis ? porter(meta, skin) : porter(debloquer(meta, skin), skin);
+          if (apres === meta) return;
+          ecrireMeta(stockage(), apres);
+          this.scene.restart({ onglet: 'apparence' });
+        },
+        28,
+      );
+      if (porte) bouton.fond.setFillStyle(COULEURS.boutonChoisi);
+      else if (!acquis && meta.eclats < META.prix.skin) bouton.fond.setAlpha(0.5);
+      this.add.image(130, y, image).setDisplaySize(150, 150);
+    });
   }
 }

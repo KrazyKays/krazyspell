@@ -11,6 +11,7 @@ import {
   ecrireMeta,
   decouvrir,
   ecoles,
+  porter,
   verrous,
 } from '../src/systems/meta';
 import { reserve } from '../src/systems/recompenses';
@@ -162,5 +163,25 @@ describe('carnet des réactions', () => {
     ecrireMeta(s, debloquer(riche, 'piege'));
     expect(lireMeta(s).reactions).toEqual(['Gel']);
     expect(REACTIONS_CARNET).toHaveLength(10);
+  });
+});
+
+describe('skins', () => {
+  it('un skin s’achète comme un déblocage, puis se porte ; le mage de base est toujours portable', () => {
+    const riche = { ...META_VIDE, eclats: 10 };
+    expect(debloquer(riche, 'mageOrage').eclats).toBe(10 - META.prix.skin);
+    const achete = debloquer(riche, 'mageOrage');
+    expect(porter(achete, 'mageOrage').skin).toBe('mageOrage');
+    expect(porter(achete, 'mageRonces')).toBe(achete);
+    expect(porter({ ...achete, skin: 'mageOrage' }, undefined).skin).toBeUndefined();
+    expect(verrous(META_VIDE)).not.toContain('mageOrage');
+  });
+
+  it('le skin porté survit à la sauvegarde ; inconnu ou pas débloqué, il est ignoré', () => {
+    const s = memoire();
+    ecrireMeta(s, { eclats: 0, debloques: ['mageErudit'], skin: 'mageErudit' });
+    expect(lireMeta(s).skin).toBe('mageErudit');
+    ecrireMeta(s, { eclats: 0, debloques: [], skin: 'mageErudit' });
+    expect(lireMeta(s).skin).toBeUndefined();
   });
 });

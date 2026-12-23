@@ -9,6 +9,9 @@ const v = (x: number, y: number) => new Phaser.Math.Vector2(x, y);
 /** Textures à charger (scène Titre), clé = nom du fichier. */
 export const SPRITES = [
   'mage',
+  'mage-orage',
+  'mage-ronces',
+  'mage-erudit',
   'mannequin',
   'fonceur',
   'tireur',

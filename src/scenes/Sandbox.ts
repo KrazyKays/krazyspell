@@ -57,6 +57,7 @@ import {
   ficheDevoreuse,
   nomMaillon,
   DEFIS_TEXTE,
+  imageMage,
 } from './ui';
 
 const GAUCHE_GRILLE = (LARGEUR_JEU - COLONNES * TAILLE_CASE) / 2;
@@ -191,7 +192,9 @@ export class Sandbox extends Phaser.Scene {
     this.infosMage = this.add
       .text(LARGEUR_JEU / 2, M.yMage, '', { ...style, fontSize: 34 })
       .setOrigin(0.5);
-    this.add.image(M.marge + 46, M.yMage - 6, 'mage').setDisplaySize(72, 72);
+    this.add
+      .image(M.marge + 46, M.yMage - 6, imageMage(lireMeta(stockage()).skin))
+      .setDisplaySize(72, 72);
 
     this.grimoire.forEach((_, i) => {
       this.boutonsSorts.push(this.creerBoutonBas(i, '', () => this.choisirSort(i)));
