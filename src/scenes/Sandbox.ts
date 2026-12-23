@@ -43,7 +43,7 @@ import { toursAvantAvancee } from '../systems/siege';
 import { defiReussi, suivreDefi } from '../systems/defis';
 import { ecrireRun, effacerRun } from '../systems/sauvegarde';
 import type { Reglages } from './Entrainement';
-import { crediter, ecrireMeta, lireMeta } from '../systems/meta';
+import { crediter, decouvrir, ecrireMeta, lireMeta } from '../systems/meta';
 import { anneau, creerEmetteurs, deplacerProjectile, eclater } from './effets';
 import { stockage } from './stockage';
 import { creerCorps, dessinerIntention } from './ennemis';
@@ -122,6 +122,8 @@ export class Sandbox extends Phaser.Scene {
   private options: Options = lireOptions(stockage());
   /** Run en cours ; absent dans le sandbox. */
   private run: Run | undefined;
+  /** Réactions découvertes par l'action en cours, pas encore annoncées. */
+  private nouvelles = new Set<string>();
   /** Sandbox : adversaire et mana toujours plein, débloqués avec les éclats. */
   private entrainement: Reglages | undefined;
 
@@ -291,12 +293,25 @@ export class Sandbox extends Phaser.Scene {
     const avant = this.combat;
     const resultat = lancerSort(avant, sort, { colonne, rangee }, this.sortChoisi);
     this.combat = this.remplir(resultat.combat);
+    this.noterReactions(resultat.evenements);
     // Sauver avant l'animation : fermer le jeu pendant qu'elle joue n'annule pas l'action.
     this.sauver();
     // Un sort ne sert qu'une fois par tour : la main est libérée pour le suivant.
     this.sortChoisi = undefined;
     const arrivee = resultat.trajet[0] ?? { colonne, rangee };
     this.jouer(resultat.evenements, avant, { sort, arrivee });
+  }
+
+  /**
+   * Carnet (GDD §5) : les réactions jamais vues sont notées tout de suite (avant l'animation,
+   * comme la sauvegarde), et annoncées quand leur animation passe.
+   */
+  private noterReactions(evenements: readonly Evenement[]): void {
+    const noms = evenements.flatMap((e) => (e.type === 'reaction' ? [e.nom] : []));
+    const { meta, nouvelles } = decouvrir(lireMeta(stockage()), noms);
+    if (nouvelles.length === 0) return;
+    ecrireMeta(stockage(), meta);
+    for (const n of nouvelles) this.nouvelles.add(n);
   }
 
   /** Option « Mana toujours plein » du sandbox. */
@@ -311,6 +326,7 @@ export class Sandbox extends Phaser.Scene {
     const avant = this.combat;
     const resultat = finDuTour(avant);
     this.combat = this.remplir(resultat.combat);
+    this.noterReactions(resultat.evenements);
     this.sauver();
     this.jouer(resultat.evenements, avant);
   }
@@ -428,6 +444,11 @@ export class Sandbox extends Phaser.Scene {
           etape(ev.type === 'reaction' ? ANIMATION.reaction : ANIMATION.terrain, () => {
             eclater(this.emetteurs, effet, lieu);
             this.texteFlottant(lieu.x, lieu.y - 90, ev.nom, COULEURS.trait);
+            // Juste sous le nom (ramené sous l'en-tête en haut de grille, comme lui).
+            if (this.nouvelles.delete(ev.nom)) {
+              const y = Math.max(lieu.y - 90, M.hautGrille + 40) + 40;
+              this.texteFlottant(lieu.x, y, 'Nouvelle réaction !', COULEURS.trait);
+            }
           });
           break;
         }

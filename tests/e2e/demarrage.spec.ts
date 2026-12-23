@@ -548,7 +548,7 @@ test('les éclats : débloquer le Piège depuis l’écran titre', async ({ page
   );
   await page.goto('./');
   await attendreScene(page, 'Titre');
-  await toucher(page, 360, 900); // Éclats : 20
+  await toucher(page, 238, 900); // Éclats : 20
   await attendreScene(page, 'Eclats');
   await toucher(page, 360, 702); // 4e ligne : Piège, 8 éclats
   await page.screenshot({ path: `test-results/captures/${testInfo.project.name}-eclats.png` });
@@ -658,6 +658,36 @@ test('un défi : annoncé sur le siège, suivi pendant le combat', async ({ page
   );
   expect(ligne).toContain('⚑ Alchimiste 0/3');
   await page.screenshot({ path: `test-results/captures/${testInfo.project.name}-combat-defi.png` });
+  expect(erreurs).toEqual([]);
+});
+
+test('carnet : une réaction découverte est notée, puis lisible depuis le titre', async ({
+  page,
+}, testInfo) => {
+  const erreurs: string[] = [];
+  page.on('pageerror', (e) => erreurs.push(e.message));
+  await ouvrirSandbox(page);
+  // Le Fonceur en (1, 0) est déjà gelé : Impact → Flamme déclenche un Choc thermique.
+  await page.evaluate(() => {
+    const scene = (window as Fenetre).jeu?.scene.getScene('Sandbox');
+    if (scene) {
+      const [fonceur, ...autres] = scene.combat.ennemis;
+      if (fonceur) fonceur.etat = { element: 'givre', tours: 2 };
+      scene.combat = { ...scene.combat, ennemis: fonceur ? [fonceur, ...autres] : autres };
+    }
+  });
+  await toucher(page, 78, 1170); // 1er sort : Impact → Flamme
+  await toucher(page, 232, 184); // case (1, 0)
+  const meta = await page.evaluate(() => localStorage.getItem('krazyspell.meta'));
+  expect(JSON.parse(meta ?? '{}').data).toMatchObject({ eclats: 1, reactions: ['Choc thermique'] });
+  await attendreAnimation(page);
+  await page.goto('./');
+  await attendreScene(page, 'Titre');
+  await toucher(page, 482, 900); // Carnet
+  await attendreScene(page, 'Carnet');
+  await page.screenshot({ path: `test-results/captures/${testInfo.project.name}-carnet.png` });
+  await toucher(page, 360, 1210); // Retour
+  await attendreScene(page, 'Titre');
   expect(erreurs).toEqual([]);
 });
 

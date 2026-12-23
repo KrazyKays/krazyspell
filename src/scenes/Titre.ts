@@ -94,16 +94,19 @@ export class Titre extends Phaser.Scene {
       () => (options ? this.scene.start('Entrainement') : this.scene.start('Sandbox', {})),
       34,
     );
+    // Éclats et carnet côte à côte : la dernière ligne garde la place de la version en bas.
+    const yMeta = reprenable ? 1070 : 900;
     creerBouton(
       this,
-      x,
-      reprenable ? 1070 : 900,
-      480,
+      x - 122,
+      yMeta,
+      236,
       120,
       `Éclats : ${eclats}`,
       () => this.scene.start('Eclats'),
-      34,
+      30,
     );
+    creerBouton(this, x + 122, yMeta, 236, 120, 'Carnet', () => this.scene.start('Carnet'), 30);
 
     // Version visible sans mode debug (AGENTS.md §7) : à donner avec un retour de test.
     this.add

@@ -3,6 +3,7 @@ import { suivreFps } from './debug';
 import Phaser from 'phaser';
 import { COULEURS, HAUTEUR_JEU, LARGEUR_JEU } from './config';
 import { Atelier } from './scenes/Atelier';
+import { Carnet } from './scenes/Carnet';
 import { Boss } from './scenes/Boss';
 import { Draft } from './scenes/Draft';
 import { Eclats } from './scenes/Eclats';
@@ -42,6 +43,7 @@ const jeu = new Phaser.Game({
     Eclats,
     Ecole,
     Entrainement,
+    Carnet,
   ],
 });
 

@@ -198,6 +198,11 @@ const REACTIONS: Record<string, { nom: string; effet: Reaction }> = {
   'mouille+seve': { nom: 'Enlisement', effet: 'enlisement' },
 };
 
+/** Les réactions du carnet (GDD §5) : paire et nom, dans l'ordre du tableau des règles. */
+export const REACTIONS_CARNET: readonly { paire: [Etat, Etat]; nom: string }[] = Object.entries(
+  REACTIONS,
+).map(([cle, { nom }]) => ({ paire: cle.split('+') as [Etat, Etat], nom }));
+
 function reactionEntre(a: Etat, b: Etat) {
   return REACTIONS[[a, b].sort().join('+')];
 }

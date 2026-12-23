@@ -360,3 +360,22 @@ export const DEFIS_TEXTE: Record<Defi, [string, string]> = {
   intact: ['Intact', '0 PV perdu'],
   virtuose: ['Virtuose', 'Enchaînement'],
 };
+
+/** Effet de chaque réaction, pour le carnet (GDD §5, tableau des règles en vigueur). */
+export const EFFETS_REACTIONS: Record<string, string> = {
+  'Choc thermique': '4 dégâts à la cible',
+  Embrasement: '2 dégâts, Brûlé aux 4 voisins',
+  Surcharge: '2 dégâts aux voisins, repoussés',
+  'Ronces gelées': 'la cible ne peut plus avancer 2 tours',
+  Éclats: '2 dégâts aux voisins',
+  Prolifération: 'Sève posée sur les voisins',
+  Brume: 'brume 2 tours : arrête Traits et tirs',
+  Conduction: '2 dégâts aux autres ennemis de la flaque',
+  Gel: 'Gelé directement',
+  Enlisement: 'Entravé directement',
+};
+
+/** Un état dans une paire du carnet : l'élément, ou « Mouillé » (la flaque). */
+export function nomEtat(etat: Etat): string {
+  return etat === 'mouille' ? 'Mouillé' : NOMS_ELEMENTS[etat];
+}

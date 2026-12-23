@@ -1,5 +1,6 @@
 // Méta-progression (GDD §9) : éclats et déblocages conservés entre les runs, en localStorage versionné.
 import { type Ecole, META } from '../config';
+import { REACTIONS_CARNET } from './combat';
 import type { Run } from './run';
 
 type Stockage = Pick<Storage, 'getItem' | 'setItem'>;
@@ -10,6 +11,8 @@ export type Deblocable = Verrouilles[keyof Verrouilles][number];
 export interface Meta {
   eclats: number;
   debloques: Deblocable[];
+  /** Noms des réactions du carnet déjà déclenchées (GDD §5) ; absent = aucune. */
+  reactions?: string[];
 }
 
 export const META_VIDE: Meta = { eclats: 0, debloques: [] };
@@ -39,7 +42,26 @@ export function ecoles(meta: Meta): Ecole[] {
 /** Débloque si les éclats suffisent ; sinon (ou déjà débloqué) la méta est rendue telle quelle. */
 export function debloquer(meta: Meta, d: Deblocable): Meta {
   if (meta.debloques.includes(d) || meta.eclats < prixDeblocage(d)) return meta;
-  return { eclats: meta.eclats - prixDeblocage(d), debloques: [...meta.debloques, d] };
+  return { ...meta, eclats: meta.eclats - prixDeblocage(d), debloques: [...meta.debloques, d] };
+}
+
+const NOMS_REACTIONS = REACTIONS_CARNET.map((r) => r.nom);
+
+/**
+ * Note au carnet les réactions déclenchées qu'il n'a pas encore (+1 éclat chacune). `noms` peut
+ * contenir autre chose (décor, Enchaînement) : ignoré. Rien de nouveau = la méta telle quelle.
+ */
+export function decouvrir(
+  meta: Meta,
+  noms: readonly string[],
+): { meta: Meta; nouvelles: string[] } {
+  const connues = meta.reactions ?? [];
+  const nouvelles = [...new Set(noms)].filter(
+    (n) => NOMS_REACTIONS.includes(n) && !connues.includes(n),
+  );
+  if (nouvelles.length === 0) return { meta, nouvelles };
+  const eclats = meta.eclats + nouvelles.length * META.gains.reaction;
+  return { meta: { ...meta, eclats, reactions: [...connues, ...nouvelles] }, nouvelles };
 }
 
 /** À la fin d'un run, gagné ou perdu. */
@@ -58,9 +80,13 @@ export function lireMeta(stockage: Pick<Storage, 'getItem'> | undefined): Meta {
     } | null;
     const data = save?.version === VERSION ? save.data : undefined;
     if (typeof data?.eclats === 'number' && Array.isArray(data.debloques)) {
+      const reactions = Array.isArray(data.reactions)
+        ? data.reactions.filter((n) => NOMS_REACTIONS.includes(n))
+        : undefined;
       return {
         eclats: data.eclats,
         debloques: data.debloques.filter((d) => DEBLOCABLES.includes(d)),
+        ...(reactions && { reactions }),
       };
     }
   } catch {
