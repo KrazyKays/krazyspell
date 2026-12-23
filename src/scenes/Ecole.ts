@@ -1,29 +1,29 @@
 import Phaser from 'phaser';
 import { COULEURS, ECOLES, LARGEUR_JEU, MISE_EN_PAGE as M } from '../config';
-import { type Meta, ecoles, verrous } from '../systems/meta';
-import { nouveauRun } from '../systems/run';
-import { ecrireRun } from '../systems/sauvegarde';
+import { ecoles, lireMeta } from '../systems/meta';
+import type { Run } from '../systems/run';
 import { stockage } from './stockage';
-import { reprendre } from './Titre';
+import { lancerRun } from './Titre';
 import { NOMS_ECOLES, creerBouton, texteSort } from './ui';
 
 /** Choix de l'école d'un nouveau run (GDD §9), dès qu'une autre que l'Apprenti est débloquée. */
 export class Ecole extends Phaser.Scene {
-  private meta!: Meta;
+  /** Run sauvegardé que le nouveau remplacera : il n'est écrasé (et crédité) qu'au choix. */
+  private remplace: Run | undefined;
 
   constructor() {
     super('Ecole');
   }
 
-  init(data: { meta: Meta }): void {
-    this.meta = data.meta;
+  init(data: { remplace?: Run }): void {
+    this.remplace = data.remplace;
   }
 
   create(): void {
     const x = LARGEUR_JEU / 2;
     const style = { fontFamily: M.police, color: COULEURS.texte, align: 'center' };
     this.add.text(x, 100, 'Ton école', { ...style, fontSize: 60 }).setOrigin(0.5);
-    ecoles(this.meta).forEach((ecole, i) => {
+    ecoles(lireMeta(stockage())).forEach((ecole, i) => {
       creerBouton(
         this,
         x,
@@ -31,11 +31,7 @@ export class Ecole extends Phaser.Scene {
         640,
         230,
         [NOMS_ECOLES[ecole], ...ECOLES[ecole].map(texteSort)].join('\n'),
-        () => {
-          const run = nouveauRun(Date.now(), verrous(this.meta), ecole);
-          ecrireRun(stockage(), run);
-          reprendre(this, run);
-        },
+        () => lancerRun(this, ecole, this.remplace),
         28,
       );
     });

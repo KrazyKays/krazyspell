@@ -578,6 +578,24 @@ test('une école débloquée : choisie au nouveau run, son grimoire part avec', 
     { type: 'impact' },
     { type: 'element', element: 'foudre' },
   ]);
+  // Run en cours avec 3 éclats : Retour depuis le choix d'école ne les crédite pas ; le remplacer, une fois.
+  await page.evaluate(() => {
+    const save = JSON.parse(localStorage.getItem('krazyspell.run') ?? '{}');
+    save.data.eclats = 3;
+    localStorage.setItem('krazyspell.run', JSON.stringify(save));
+  });
+  await page.reload();
+  await attendreScene(page, 'Titre');
+  await toucher(page, 360, 900); // Nouveau run (remplace le run en cours)
+  await attendreScene(page, 'Ecole');
+  await toucher(page, 360, 1200); // Retour
+  await attendreScene(page, 'Titre');
+  await toucher(page, 360, 900);
+  await attendreScene(page, 'Ecole');
+  await toucher(page, 360, 320); // Apprenti
+  await attendreScene(page, 'Siege');
+  const meta = await page.evaluate(() => localStorage.getItem('krazyspell.meta'));
+  expect(JSON.parse(meta ?? '{}').data.eclats).toBe(3);
 });
 
 test('sandbox avec options : la Dévoreuse, mana toujours plein', async ({ page }, testInfo) => {
