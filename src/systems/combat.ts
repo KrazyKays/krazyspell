@@ -185,6 +185,8 @@ export type Intention =
   | 'attendre'
   | 'frapper'
   | 'tirer'
+  /** Dévoreuse éveillée : elle crache, puis descend. */
+  | 'avancerTirer'
   | 'retenu'
   /** Gelé : ni déplacement ni attaque ce tour-ci. */
   | 'gele';
@@ -1151,21 +1153,21 @@ export function intention(combat: Combat, ennemi: Ennemi): Intention {
 }
 
 /**
- * Lente : une rangée tous les N tours ; elle n'attend que pour un ennemi dessous. Si elle descend à
- * chaque tour (niveau 5), elle crache quand elle est bloquée.
+ * Lente : une rangée tous les N tours, sauf si un ennemi est dessous. Elle crache un tour sur deux :
+ * d'habitude ceux où elle ne descend pas ; éveillée (niveau 5), elle fait les deux le même tour.
  */
 function intentionDevoreuse(combat: Combat, ennemi: Ennemi): Intention {
   if (ennemi.rangee + taille(ennemi) >= RANGEES) return 'frapper';
-  const { toursParRangee } = regles(combat.niveau);
-  const cracher = () => (crachatLibre(combat, ennemi) ? 'tirer' : 'attendre');
-  if ((combat.tour + 1) % toursParRangee !== 0) return cracher();
+  const crache = combat.tour % BOSS.toursParCrachat === 0 && crachatLibre(combat, ennemi);
+  const surPlace = crache ? 'tirer' : 'attendre';
+  if ((combat.tour + 1) % regles(combat.niveau).toursParRangee !== 0) return surPlace;
   if (ennemi.ronces) return 'retenu';
   const dessous = [0, 1].map((dc) => ({
     colonne: ennemi.colonne + dc,
     rangee: ennemi.rangee + taille(ennemi),
   }));
-  if (!dessous.some((c) => ennemiEn(combat, c))) return 'avancer';
-  return toursParRangee === 1 ? cracher() : 'attendre';
+  if (dessous.some((c) => ennemiEn(combat, c))) return surPlace;
+  return crache ? 'avancerTirer' : 'avancer';
 }
 
 /** Le crachat passe au-dessus du décor ; une brume sous elle, sur l'une de ses colonnes, l'arrête. */
@@ -1207,18 +1209,19 @@ export function finDuTour(combat: Combat): Resultat {
     // Le terrain (réaction en entrant sur une case) peut tuer un ennemi avant qu'il agisse.
     if (ennemi.pv <= 0) continue;
     const choix = intention(etat, ennemi);
-    if (choix === 'frapper' || choix === 'tirer') {
-      const crachat = ennemi.type === 'devoreuse' && choix === 'tirer';
+    if (choix === 'frapper' || choix === 'tirer' || choix === 'avancerTirer') {
+      const crachat = ennemi.type === 'devoreuse' && choix !== 'frapper';
       const degats = crachat
         ? BOSS.crachat
         : ENNEMIS[ennemi.type].degats + (ennemi.champion ? SPECIAUX.champion.degats : 0);
       etat.mage.pv = Math.max(0, etat.mage.pv - degats);
       ev.push({ type: 'frappe', id: ennemi.id, degats });
-    } else if (choix === 'retenu') {
-      blesser(ennemi, COMBAT.degatsRonces, ev);
-    } else if (choix === 'avancer' && ennemi.type === 'devoreuse') {
+    }
+    if (ennemi.type === 'devoreuse' && (choix === 'avancer' || choix === 'avancerTirer')) {
       ecraser(etat, ennemi, ev);
       if (ennemi.pv > 0) deplacer(etat, ennemi, devant(ennemi), ev);
+    } else if (choix === 'retenu') {
+      blesser(ennemi, COMBAT.degatsRonces, ev);
     } else if (choix === 'avancer' || choix === 'foncer') {
       // Revérifié à chaque pas : la case traversée peut avoir déplacé ou tué quelqu'un.
       for (let pas = choix === 'foncer' ? 2 : 1; pas > 0; pas--) {

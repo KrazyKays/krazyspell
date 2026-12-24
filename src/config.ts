@@ -238,8 +238,10 @@ export const GARDIEN = {
 export const BOSS = {
   /** Elle descend d'une rangée tous les N tours ennemis. */
   toursParRangee: 2,
-  /** Les autres tours, elle crache sur le mage (arrêté par la brume, ou si elle est Gelée). */
+  /** Dégâts de son crachat sur le mage (arrêté par la brume, ou si elle est Gelée). */
   crachat: 1,
+  /** Elle crache un tour sur N, dès le premier : ceux où elle ne descend pas, sauf éveillée. */
+  toursParCrachat: 2,
   /** PV rendus au mage pendant le répit. */
   soinRepit: 3,
   /** Case en haut à gauche de ses 2×2 cases au départ. */

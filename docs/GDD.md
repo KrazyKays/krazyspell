@@ -168,7 +168,7 @@ Plus tard : bouclier, invocateur. Visuels : monstres de fantasy (gobelins, slime
   2. *Champions* : une élite est sur un chemin dès le départ, et l'élite compte double dans le tirage des groupes spéciaux.
   3. *Sources taries* : sanctuaire +3 PV ; source, soin du marchand et répit du boss +1 PV.
   4. *Bandes* : un ennemi de plus dans chaque groupe ordinaire (6 au maximum).
-  5. *Boss éveillé* : la Dévoreuse descend à chaque tour et ne crache que si un ennemi lui barre la route ; le Gardien relève ses gardes un tour plus tôt (2 tours, puis 1 en phase 2 : ses socles deviennent la meilleure ouverture).
+  5. *Boss éveillé* : la Dévoreuse descend à chaque tour et crache toujours un tour sur deux (visée et flèche affichées ensemble) ; le Gardien relève ses gardes un tour plus tôt (2 tours, puis 1 en phase 2 : ses socles deviennent la meilleure ouverture).
   Battre le boss au niveau N ouvre le niveau N+1, le même pour toutes les écoles ; l'écran « Ton école » montre le meilleur niveau gagné avec chacune et propose le dernier joué, ou celui qui vient de s'ouvrir. Le boss vaincu rapporte +2 éclats par niveau, aucun bonus de puissance. Au siège, « Niveau N › » rappelle les règles actives.
 
 ## 8. Boss

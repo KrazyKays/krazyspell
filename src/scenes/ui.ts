@@ -143,7 +143,7 @@ export function ficheDevoreuse(
     toursParRangee === 1
       ? 'Éveillée : elle descend d’une rangée à chaque tour, écrase le décor, et rien ne la pousse.'
       : `Lente mais lourde : elle descend d’une rangée tous les ${toursParRangee} tours, écrase le décor, et rien ne la pousse.`,
-    `${toursParRangee === 1 ? 'Si un ennemi lui barre la route' : 'Entre deux pas'}, elle crache sur toi (${BOSS.crachat} PV) : ${variante === 'givre' ? 'fais monter une brume sous elle' : 'gèle-la, ou fais monter une brume sous elle'}.`,
+    `${toursParRangee === 1 ? 'En plus, un tour sur deux' : 'Entre deux pas'}, elle crache sur toi (${BOSS.crachat} PV) : ${variante === 'givre' ? 'fais monter une brume sous elle' : 'gèle-la, ou fais monter une brume sous elle'}.`,
     regurgites ? ventre(regurgites) : 'Elle cache autre chose dans son ventre…',
   ];
 }
@@ -237,7 +237,7 @@ export const REGLES_NIVEAUX: readonly string[] = [
   'Champions : une élite dès le départ, et elles reviennent plus souvent.',
   `Sources taries : sanctuaire +${NIVEAUX.soins.sanctuaire} PV ; source, marchand et répit +${NIVEAUX.soins.source} PV.`,
   'Bandes : un ennemi de plus dans chaque groupe ordinaire.',
-  'Boss éveillé : la Dévoreuse descend à chaque tour, le Gardien relève ses gardes plus tôt.',
+  'Boss éveillé : la Dévoreuse descend à chaque tour sans cesser de cracher, le Gardien relève ses gardes plus tôt.',
 ];
 
 const FLECHES: Record<Direction, string> = { haut: '↑', droite: '→', bas: '↓', gauche: '←' };
