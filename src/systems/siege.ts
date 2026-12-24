@@ -12,15 +12,17 @@ export const ELEMENTS: readonly Element[] = ['flamme', 'givre', 'seve', 'foudre'
 export type Composant = readonly [TypeEnnemi, Element?];
 
 /** Groupe spécial (GDD §7) ; absent = monstres ordinaires. */
-export type Nature = 'elite' | 'marchand' | 'evenement';
+export type Nature = 'elite' | 'marchand' | 'evenement' | 'sanctuaire';
 export type NomEvenement = 'source' | 'autel' | 'eboulement';
-const NATURES: readonly Nature[] = ['elite', 'marchand', 'evenement'];
+const NATURES: readonly Nature[] = ['elite', 'marchand', 'evenement', 'sanctuaire'];
+/** Ni l'événement ni le sanctuaire ne menacent la tour : arrivés, ils se dissipent sans voler. */
+const paisible = (g: Groupe) => g.nature === 'evenement' || g.nature === 'sanctuaire';
 const EVENEMENTS: readonly NomEvenement[] = ['source', 'autel', 'eboulement'];
 
 export interface Groupe {
   /** Étapes avant la tour (1 = arrive à la prochaine avancée). */
   distance: number;
-  /** Vide pour un marchand ou un événement. */
+  /** Vide pour un marchand, un événement ou le sanctuaire. */
   ennemis: Composant[];
   nature?: Nature;
   /** Ce que vend le marchand, tiré à son apparition pour être montré sur la carte. */
@@ -50,6 +52,10 @@ export interface Siege {
   vols: { chemin: number; element: Element }[];
   /** Chemins dont l'événement a atteint la tour et s'est dissipé (absent avant la 3c). */
   dissipes?: number[];
+  /** Un sanctuaire est déjà apparu dans ce run : au plus un (GDD §7). */
+  sanctuaire?: true;
+  /** Chemin dont le sanctuaire ignoré vient de se dissiper, pour l'annoncer. */
+  sanctuaireDissipe?: number;
   avancee: number;
 }
 
@@ -97,9 +103,12 @@ function remplacant(
   numero: number,
   autres: readonly Groupe[],
   tirerEtal: TirerEtal,
+  sanctuaireVu: boolean,
 ): Groupe {
   if (tirer(h, SPECIAUX.uneChanceSur) !== 0) return ordinaire(h, numero);
-  const libres = NATURES.filter((n) => !autres.some((g) => g.nature === n));
+  const libres = NATURES.filter(
+    (n) => !autres.some((g) => g.nature === n) && !(n === 'sanctuaire' && sanctuaireVu),
+  );
   const nature = libres[tirer(h, libres.length)];
   if (nature === 'elite') return { ...tirerGroupe(h, numero), nature };
   if (nature === 'marchand') {
@@ -109,6 +118,7 @@ function remplacant(
     const evenement = EVENEMENTS[tirer(h, EVENEMENTS.length)] ?? 'source';
     return { distance: SIEGE.etapes, ennemis: [], nature, evenement };
   }
+  if (nature === 'sanctuaire') return { distance: SIEGE.etapes, ennemis: [], nature };
   return ordinaire(h, numero);
 }
 
@@ -158,6 +168,7 @@ export function avancer(
     chemins: [...siege.chemins],
     vols: [],
     dissipes: [],
+    sanctuaireDissipe: undefined,
     avancee: etapes,
   };
   siege.chemins.forEach((groupe, chemin) => {
@@ -168,12 +179,14 @@ export function avancer(
         suite.chemins[chemin] = { ...groupe, distance };
         return;
       }
-      if (groupe.nature === 'evenement') suite.dissipes?.push(chemin);
-      const vols =
-        groupe.nature === 'elite' ? SPECIAUX.volsElite : groupe.nature === 'evenement' ? 0 : 1;
+      if (paisible(groupe)) suite.dissipes?.push(chemin);
+      if (groupe.nature === 'sanctuaire') suite.sanctuaireDissipe = chemin;
+      const vols = groupe.nature === 'elite' ? SPECIAUX.volsElite : paisible(groupe) ? 0 : 1;
       for (let v = 0; v < vols; v++) suite = volerGemme(suite, h, chemin);
     }
-    suite.chemins[chemin] = remplacant(h, numero, autres(), tirerEtal);
+    const nouveau = remplacant(h, numero, autres(), tirerEtal, Boolean(suite.sanctuaire));
+    if (nouveau.nature === 'sanctuaire') suite.sanctuaire = true;
+    suite.chemins[chemin] = nouveau;
   });
   return suite;
 }
@@ -195,7 +208,7 @@ export function volerGemme(siege: Siege, h: Hasard, chemin: number): Siege {
 export function eboulement(siege: Siege, exclu: number): Siege {
   const menaces = siege.chemins
     .map((g, i) => ({ g, i }))
-    .filter(({ g, i }) => i !== exclu && g.nature !== 'evenement');
+    .filter(({ g, i }) => i !== exclu && !paisible(g));
   const proche = menaces.reduce<(typeof menaces)[number] | undefined>(
     (best, m) => (!best || m.g.distance < best.g.distance ? m : best),
     undefined,

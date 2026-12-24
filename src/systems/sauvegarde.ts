@@ -12,6 +12,7 @@ const ETAPES: readonly Run['etape'][] = [
   'boss',
   'marchand',
   'evenement',
+  'sanctuaire',
   'combat',
   'draft',
   'atelier',

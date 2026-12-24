@@ -12,6 +12,7 @@ import { Entrainement } from './scenes/Entrainement';
 import { Evenement } from './scenes/Evenement';
 import { Marchand } from './scenes/Marchand';
 import { Sandbox } from './scenes/Sandbox';
+import { Sanctuaire } from './scenes/Sanctuaire';
 import { Siege } from './scenes/Siege';
 import { Titre } from './scenes/Titre';
 
@@ -54,6 +55,7 @@ const jeu = new Phaser.Game({
     Boss,
     Marchand,
     Evenement,
+    Sanctuaire,
     Eclats,
     Ecole,
     Entrainement,

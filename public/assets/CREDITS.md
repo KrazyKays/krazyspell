@@ -23,6 +23,6 @@
 
 ## `sprites/` (2026-12-24) : sanctuaire
 - **Provenance** : même filière (Gemini, version gratuite, propriétaire du dépôt), 3 images à partir des prompts de la conversation, avec `mage.webp` joint comme référence de style.
-- **Fichiers** : `sanctuaire` (512 px), `ermite` (256 px), `clairiere` (720×1280, fond d'écran) ; pas encore utilisés en jeu (règles du sanctuaire en cours de grilling).
+- **Fichiers** : `sanctuaire` (512 px, aussi jeton du siège), `ermite` (256 px), `clairiere` (720×1280, fond de l’écran du sanctuaire).
 - **Traitement** : comme le lot du Gardien (fond blanc retiré depuis les bords et dans les poches fermées, recadrage centré) ; `clairiere` seulement redimensionnée.
 - **Conditions d'usage** : identiques au premier lot.

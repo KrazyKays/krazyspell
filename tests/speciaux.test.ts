@@ -69,7 +69,9 @@ describe('apparition des groupes spéciaux', () => {
     const speciaux = natures.filter(Boolean).length;
     expect(speciaux).toBeGreaterThan(30);
     expect(speciaux).toBeLessThan(75);
-    expect(new Set(natures)).toEqual(new Set([undefined, 'elite', 'marchand', 'evenement']));
+    expect(new Set(natures)).toEqual(
+      new Set([undefined, 'elite', 'marchand', 'evenement', 'sanctuaire']),
+    );
   });
 
   it('un marchand apparaît avec un étal de 3 maillons distincts ; un événement, avec son nom', () => {
