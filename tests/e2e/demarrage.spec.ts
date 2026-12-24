@@ -1039,3 +1039,79 @@ test('?debug=1 affiche la version, les FPS et le bouton de rapport', async ({ pa
   await expect(panneau).toContainText(/v\w+ · \d+ FPS/);
   await expect(panneau.getByRole('button', { name: 'Copier le rapport' })).toBeVisible();
 });
+
+test('niveaux : battre le boss ouvre le niveau 1, choisi au run suivant, rappelé au siège', async ({
+  page,
+}, testInfo) => {
+  const erreurs: string[] = [];
+  page.on('pageerror', (e) => erreurs.push(e.message));
+  const capture = (nom: string) =>
+    page.screenshot({ path: `test-results/captures/${testInfo.project.name}-niveau-${nom}.png` });
+  const textes = (cle: string) =>
+    page.evaluate(
+      (k) =>
+        (window as Fenetre).jeu?.scene
+          .getScene(k)
+          .children.list.map((o) => o.text ?? '')
+          .join('\n'),
+      cle,
+    );
+  await page.goto('./');
+  await attendreScene(page, 'Titre');
+  await toucher(page, 360, 884); // Nouveau run : rien à choisir encore, le siège tout de suite
+  await attendreScene(page, 'Siege');
+  expect(await textes('Siege')).not.toContain('Niveau');
+  await page.evaluate(() => {
+    const jeu = (window as Fenetre).jeu as unknown as {
+      scene: {
+        getScene(k: string): {
+          run: object;
+          scene: { start(k: string, d: object): void };
+        };
+      };
+    };
+    const { run, scene } = jeu.scene.getScene('Siege');
+    const boss = { numero: 8, variante: null, pvBoss: 1, etape: 'boss', boss: undefined };
+    scene.start('Boss', { run: { ...run, ...boss } });
+  });
+  await attendreScene(page, 'Boss');
+  await toucher(page, 360, 1170); // Affronter
+  await attendreSandbox(page);
+  await page.evaluate(() => {
+    const jeu = (window as Fenetre).jeu as unknown as {
+      scene: { getScene(k: string): { combat: Combat } };
+    };
+    const boss = jeu.scene.getScene('Sandbox').combat.ennemis[0];
+    if (boss) Object.assign(boss, { etat: { element: 'seve', tours: 2 } });
+  });
+  await toucher(page, 78, 1170); // 1er sort : Impact → Flamme
+  await toucher(page, 232, 184);
+  await expect.poll(() => textes('Sandbox')).toContain('Niveau 1 ouvert !');
+  await capture('ouvert');
+  await toucher(page, 360, 620); // Menu
+  await attendreScene(page, 'Titre');
+  await toucher(page, 360, 884); // Nouveau run
+  await attendreScene(page, 'Ecole');
+  expect(await textes('Ecole')).toContain('Menace pressée'); // le niveau ouvert est proposé
+  await capture('choix');
+  await toucher(page, 130, 180); // −
+  expect(await textes('Ecole')).toContain('Niveau de base');
+  await toucher(page, 590, 180); // +
+  await toucher(page, 590, 180); // + : le niveau 2 n'est pas ouvert
+  expect(await textes('Ecole')).toContain('Menace pressée');
+  await toucher(page, 360, 460); // Apprenti
+  await attendreScene(page, 'Siege');
+  expect(await textes('Siege')).toContain('tous les 2 tours');
+  await toucher(page, 360, 100); // en-tête : les règles du niveau
+  expect(await textes('Siege')).toContain('1. Menace pressée');
+  await capture('siege');
+  const meta = await page.evaluate(() => localStorage.getItem('krazyspell.meta'));
+  expect(JSON.parse(meta ?? '{}').data).toMatchObject({
+    niveauOuvert: 1,
+    niveau: 1,
+    victoires: { apprenti: 0 },
+  });
+  const run = await page.evaluate(() => localStorage.getItem('krazyspell.run'));
+  expect(JSON.parse(run ?? '{}').data.niveau).toBe(1);
+  expect(erreurs).toEqual([]);
+});

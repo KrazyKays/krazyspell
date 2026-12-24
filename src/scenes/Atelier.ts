@@ -139,8 +139,8 @@ export class Atelier extends Phaser.Scene {
             this,
             nomBoss(this.run ?? {}),
             gardien
-              ? ficheGardien(variante, this.run?.pvBoss !== undefined)
-              : ficheDevoreuse(variante, regurgites),
+              ? ficheGardien(variante, this.run?.pvBoss !== undefined, this.run?.niveau)
+              : ficheDevoreuse(variante, regurgites, this.run?.niveau),
           ),
         22,
       );

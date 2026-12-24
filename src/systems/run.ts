@@ -8,6 +8,7 @@ import {
   GARDIEN,
   KIT_DEPART,
   META,
+  NIVEAUX,
   RUN,
   SPECIAUX,
 } from '../config';
@@ -34,6 +35,7 @@ import {
   tirerRecompenses,
 } from './recompenses';
 import { type Hasard, creerHasard, tirer } from './hasard';
+import { regles } from './niveaux';
 import {
   ELEMENTS,
   type Groupe,
@@ -93,15 +95,20 @@ export interface Run {
   verrous?: Deblocable[];
   /** Éclats gagnés pendant ce run, crédités à la méta à sa fin. */
   eclats?: number;
+  /** Niveau de difficulté, figé au départ ; absent = niveau de base (et runs d'avant les niveaux). */
+  niveau?: number;
+  /** École du départ, pour noter la victoire ; absent = run d'avant les niveaux. */
+  ecole?: Ecole;
 }
 
 export function nouveauRun(
   graine: number,
   verrous?: readonly Deblocable[],
   ecole: Ecole = 'apprenti',
+  niveau = 0,
 ): Run {
   const h = creerHasard(graine);
-  const siege = creerSiege(h, 0);
+  const siege = creerSiege(h, 0, niveau);
   // Tirage à part : le reste du run (siège, combats) ne dépend pas du boss.
   const gardien = tirer(creerHasard(graine ^ 0x5bd1e995), 2) === 1;
   return {
@@ -115,6 +122,8 @@ export function nouveauRun(
     inventaire: ecole === 'apprenti' ? [...KIT_DEPART] : ECOLES[ecole].flat(),
     grimoire: ECOLES[ecole].map((s) => [...s]),
     etape: 'siege',
+    ecole,
+    ...(niveau > 0 && { niveau }),
     ...(verrous && { verrous: [...verrous] }),
   };
 }
@@ -147,6 +156,7 @@ function apresVisite(run: Run, h: Hasard, siege: Siege = run.siege): Run {
     SPECIAUX.etapesVisite,
     run.numero + 1,
     tirerEtal(run),
+    run.niveau,
   );
   return { ...run, hasard: h.etat, siege: avance, chemin: undefined, achete: undefined };
 }
@@ -162,7 +172,7 @@ export function acheter(run: Run, quoi: number | 'soin'): Run {
     return {
       ...run,
       or: run.or - SPECIAUX.prixSoin,
-      pvMage: Math.min(COMBAT.pvMage, run.pvMage + SPECIAUX.soin),
+      pvMage: Math.min(COMBAT.pvMage, run.pvMage + regles(run.niveau).soins.marchand),
       siege: { ...run.siege, chemins },
       achete: true,
     };
@@ -200,7 +210,10 @@ export function resoudreEvenement(run: Run, choix: 0 | 1): Run {
   switch (groupe.evenement) {
     case 'source':
       return choix === 0
-        ? fin({ ...run, pvMage: Math.min(COMBAT.pvMage, run.pvMage + SPECIAUX.source.pv) })
+        ? fin({
+            ...run,
+            pvMage: Math.min(COMBAT.pvMage, run.pvMage + regles(run.niveau).soins.source),
+          })
         : fin({ ...run, or: run.or + SPECIAUX.source.or });
     case 'autel': {
       if (choix === 1) return fin(run);
@@ -235,7 +248,7 @@ export function resoudreSanctuaire(run: Run, choix: 'repos' | 'meditation'): Run
   if (choix === 'meditation' && !meditationPossible(run)) return run;
   const h = creerHasard(run.hasard);
   if (choix === 'repos') {
-    const pvMage = Math.min(COMBAT.pvMage, run.pvMage + SPECIAUX.sanctuaire.pv);
+    const pvMage = Math.min(COMBAT.pvMage, run.pvMage + regles(run.niveau).soins.sanctuaire);
     return { ...apresVisite({ ...run, pvMage }, h), numero: run.numero + 1, etape: 'atelier' };
   }
   const draft = tirerRecompenses(h, ameliorations(run), RUN.choixDraft);
@@ -284,9 +297,16 @@ export function elementairesBoss(run: Run): Element[] | undefined {
   return run.pvBoss === undefined ? undefined : regurgites(run.siege.butin, run.variante ?? null);
 }
 
-/** Génère le combat du chemin défendu : gabarit fait main, ennemis du groupe placés au hasard. */
+/** Génère le combat du chemin défendu, aux règles du niveau du run. */
 export function demarrerCombat(run: Run): Run {
   if (run.combat) return { ...run, etape: 'combat' };
+  const pret = genererCombat(run);
+  if (run.niveau && pret.combat) pret.combat.niveau = run.niveau;
+  return pret;
+}
+
+/** Gabarit fait main, ennemis du groupe placés au hasard ; ou l'arène du boss. */
+function genererCombat(run: Run): Run {
   if (enRouteVersBoss(run) && run.boss === 'gardien') {
     const variante = run.variante ?? undefined;
     const avec = (p: readonly [number, number], type: 'gardien' | 'garde'): Placement =>
@@ -373,13 +393,17 @@ export function finirCombat(run: Run): Run {
   // Répit à la moitié de ses PV (GDD §8) ; achevée d'un coup en phase 1, elle garde 1 PV.
   if (enRouteVersBoss(run) && run.pvBoss === undefined) {
     const boss = combat.ennemis.find((e) => taille(e) > 1);
-    const repit = { ...base, pvMage: Math.min(COMBAT.pvMage, base.pvMage + BOSS.soinRepit) };
+    const soin = regles(run.niveau).soins.repit;
+    const repit = { ...base, pvMage: Math.min(COMBAT.pvMage, base.pvMage + soin) };
     if (!boss) return { ...repit, pvBoss: 1, etape: 'boss' };
     if (boss.pv <= boss.pvMax / 2) return { ...repit, pvBoss: boss.pv, etape: 'boss' };
   }
   if (fin === 'en cours') return run;
   const eclats = (gain: number) => (run.eclats ?? 0) + gain;
-  if (enRouteVersBoss(run)) return { ...base, eclats: eclats(META.gains.boss), etape: 'gagne' };
+  if (enRouteVersBoss(run)) {
+    const gain = META.gains.boss + NIVEAUX.eclats * (run.niveau ?? 0);
+    return { ...base, eclats: eclats(gain), etape: 'gagne' };
+  }
   const h = creerHasard(run.hasard);
   const groupe = groupeEnCours(run);
   const elite = groupe?.nature === 'elite';
@@ -393,6 +417,7 @@ export function finirCombat(run: Run): Run {
     avanceeMenace(combat),
     run.numero + 1,
     tirerEtal(run),
+    run.niveau,
   );
   const draft = tirage(run, h);
   return {

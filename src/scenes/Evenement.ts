@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { COMBAT, COULEURS, LARGEUR_JEU, MISE_EN_PAGE as M } from '../config';
+import { regles } from '../systems/niveaux';
 import { type Run, resoudreEvenement } from '../systems/run';
 import { ecrireRun } from '../systems/sauvegarde';
 import { stockage } from './stockage';
@@ -38,7 +39,7 @@ export class Evenement extends Phaser.Scene {
         wordWrap: { width: LARGEUR_JEU - 100 },
       })
       .setOrigin(0.5);
-    texte.choix.forEach((libelle, i) => {
+    texte.choix(regles(this.run.niveau).soins.source).forEach((libelle, i) => {
       creerBouton(
         this,
         x,

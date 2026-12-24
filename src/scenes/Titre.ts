@@ -27,10 +27,19 @@ export function reprendre(scene: Phaser.Scene, run: Run): void {
  * Commence un run. Le run remplacé garde ses éclats (GDD §9 : gagnés à chaque run) : crédités ici,
  * au moment où il est vraiment écrasé, pour ne jamais les compter deux fois.
  */
-export function lancerRun(scene: Phaser.Scene, ecole: Ecole, remplace?: Run): void {
-  const meta = remplace ? crediter(lireMeta(stockage()), remplace) : lireMeta(stockage());
+export function lancerRun(
+  scene: Phaser.Scene,
+  ecole: Ecole,
+  remplace?: Run,
+  niveau?: number,
+): void {
+  const avant = lireMeta(stockage());
+  const meta = {
+    ...(remplace ? crediter(avant, remplace) : avant),
+    ...(niveau !== undefined && { niveau }),
+  };
   ecrireMeta(stockage(), meta);
-  const run = nouveauRun(Date.now(), verrous(meta), ecole);
+  const run = nouveauRun(Date.now(), verrous(meta), ecole, niveau);
   ecrireRun(stockage(), run);
   reprendre(scene, run);
 }
@@ -88,7 +97,8 @@ export class Titre extends Phaser.Scene {
       reprenable ? 'Nouveau run\n(remplace le run en cours)' : 'Nouveau run',
       () => {
         const remplace = reprenable ? enCours : undefined;
-        if (ecoles(lireMeta(stockage())).length > 1) {
+        const meta = lireMeta(stockage());
+        if (ecoles(meta).length > 1 || meta.niveauOuvert) {
           return this.scene.start('Ecole', { remplace });
         }
         lancerRun(this, 'apprenti', remplace);

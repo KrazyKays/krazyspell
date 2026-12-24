@@ -148,6 +148,7 @@ export class Sandbox extends Phaser.Scene {
   }
 
   create(): void {
+    this.niveauOuvert = undefined;
     const { ennemis, gabarit } = ADVERSAIRES_SANDBOX[this.entrainement?.adversaire ?? 'melange'];
     this.combat = this.run?.combat ?? creerCombat(ennemis, gabarit);
     this.sauver();
@@ -306,13 +307,17 @@ export class Sandbox extends Phaser.Scene {
       const ennemi = this.combat.ennemis.find((e) => occupe(e, { colonne, rangee }));
       if (ennemi?.type === 'devoreuse') {
         const regurgites = this.run && elementairesBoss(this.run);
-        afficherFiche(this, 'La Dévoreuse', ficheDevoreuse(ennemi.element ?? null, regurgites));
+        afficherFiche(
+          this,
+          'La Dévoreuse',
+          ficheDevoreuse(ennemi.element ?? null, regurgites, this.run?.niveau),
+        );
         return;
       }
       if (ennemi?.type === 'gardien') {
         afficherFiche(this, 'Le Gardien', [
           serrureGardien(ennemi),
-          ...ficheGardien(ennemi.escorte ?? null, ennemi.phase2),
+          ...ficheGardien(ennemi.escorte ?? null, ennemi.phase2, this.run?.niveau),
         ]);
         return;
       }
@@ -561,13 +566,19 @@ export class Sandbox extends Phaser.Scene {
     });
   }
 
+  /** Niveau de difficulté que ce run vient d'ouvrir, à annoncer. */
+  private niveauOuvert: number | undefined;
+
   /** En run : sauvegarde le combat tel quel, ou la suite du run s'il est fini. */
   private sauver(): void {
     // Run déjà fini : ses éclats sont crédités, le refinir les compterait deux fois.
     if (!this.run || this.run.etape === 'gagne' || this.run.etape === 'perdu') return;
     this.run = finirCombat({ ...this.run, combat: this.combat });
     if (this.run.etape === 'gagne' || this.run.etape === 'perdu') {
-      ecrireMeta(stockage(), crediter(lireMeta(stockage()), this.run));
+      const avant = lireMeta(stockage());
+      const apres = crediter(avant, this.run);
+      if (apres.niveauOuvert !== avant.niveauOuvert) this.niveauOuvert = apres.niveauOuvert;
+      ecrireMeta(stockage(), apres);
       effacerRun(stockage());
     } else ecrireRun(stockage(), this.run);
   }
@@ -777,11 +788,12 @@ export class Sandbox extends Phaser.Scene {
     if (fini) {
       const n = run.eclats ?? 0;
       this.add
-        .text(panneau.x, 520, `+${n} éclat${n > 1 ? 's' : ''}`, {
-          fontFamily: M.police,
-          fontSize: 36,
-          color: COULEURS.texte,
-        })
+        .text(
+          panneau.x,
+          520,
+          `+${n} éclat${n > 1 ? 's' : ''}${this.niveauOuvert ? `\nNiveau ${this.niveauOuvert} ouvert !` : ''}`,
+          { fontFamily: M.police, fontSize: 36, color: COULEURS.texte, align: 'center' },
+        )
         .setOrigin(0.5)
         .setDepth(21);
     }
@@ -793,7 +805,7 @@ export class Sandbox extends Phaser.Scene {
     if (!run) actions.push(['Recommencer', () => this.scene.restart()]);
     actions.push(['Menu', () => this.scene.start('Titre')]);
     actions.forEach(([libelle, action], k) => {
-      const y = (fini ? 620 : 560) + k * 130;
+      const y = (this.niveauOuvert ? 645 : fini ? 620 : 560) + k * 130;
       const bouton = creerBouton(this, panneau.x, y, 360, 110, libelle, () => {}, 40);
       bouton.fond.setDepth(21).off(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN);
       bouton.cadre.setDepth(21);
