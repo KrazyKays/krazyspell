@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { COMBAT, COULEURS, LARGEUR_JEU, MISE_EN_PAGE as M, RUN } from '../config';
 import { type Run, choisirRecompense } from '../systems/run';
 import { ecrireRun } from '../systems/sauvegarde';
+import { jouerSon } from './sons';
 import { stockage } from './stockage';
 import { creerBouton, descriptionRecompense, nomRecompense } from './ui';
 
@@ -55,6 +56,7 @@ export class Draft extends Phaser.Scene {
         () => {
           const run = choisirRecompense(this.run, i);
           ecrireRun(stockage(), run);
+          jouerSon(this, 'recompense');
           // Après une élite, un 2e choix parmi ce qui reste.
           if (run.etape === 'draft') this.scene.restart({ run, titre: this.titre });
           else this.scene.start('Atelier', { run, grimoire: run.grimoire });

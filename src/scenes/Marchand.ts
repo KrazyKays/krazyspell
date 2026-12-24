@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { COMBAT, COULEURS, LARGEUR_JEU, MISE_EN_PAGE as M, SPECIAUX } from '../config';
 import { type Run, acheter, quitterMarchand } from '../systems/run';
 import { ecrireRun } from '../systems/sauvegarde';
+import { jouerSon } from './sons';
 import { stockage } from './stockage';
 import { applicable, prix } from '../systems/recompenses';
 import { creerBouton, descriptionRecompense, nomRecompense } from './ui';
@@ -38,7 +39,9 @@ export class Marchand extends Phaser.Scene {
 
     const acheterPuis = (quoi: number | 'soin') => {
       const run = acheter(this.run, quoi);
-      if (run !== this.run) this.scene.restart({ run });
+      if (run === this.run) return;
+      jouerSon(this, 'achat');
+      this.scene.restart({ run });
     };
     (groupe?.etal ?? []).forEach((offre, i) => {
       const utile = applicable(this.run, offre);
