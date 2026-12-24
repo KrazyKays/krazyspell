@@ -1,6 +1,16 @@
 // Run (GDD §2, §7) : le siège choisit le combat, PV du mage persistants, un maillon à choisir
 // parmi 3 après chaque victoire. Pur : état → nouvel état.
-import { BOSS, COMBAT, ECOLES, type Ecole, KIT_DEPART, META, RUN, SPECIAUX } from '../config';
+import {
+  BOSS,
+  COMBAT,
+  ECOLES,
+  type Ecole,
+  GARDIEN,
+  KIT_DEPART,
+  META,
+  RUN,
+  SPECIAUX,
+} from '../config';
 import type { Deblocable } from './meta';
 import { defiReussi } from './defis';
 import {
@@ -48,6 +58,8 @@ export interface Run {
   siege: Siege;
   /** Chemin défendu par le combat en cours. */
   chemin?: number;
+  /** Boss du sommet, tiré au départ du run ; absent = la Dévoreuse (et runs d'avant le pool). */
+  boss?: 'gardien';
   /** Variante du boss, tirée une fois en arrivant devant lui ; null = forme de base. */
   variante?: Element | null;
   /** PV de la Dévoreuse gardés au répit ; présent = phase 2 (GDD §8). */
@@ -80,8 +92,11 @@ export function nouveauRun(
 ): Run {
   const h = creerHasard(graine);
   const siege = creerSiege(h, 0);
+  // Tirage à part : le reste du run (siège, combats) ne dépend pas du boss.
+  const gardien = tirer(creerHasard(graine ^ 0x5bd1e995), 2) === 1;
   return {
     hasard: h.etat,
+    ...(gardien && { boss: 'gardien' as const }),
     numero: 0,
     siege,
     pvMage: COMBAT.pvMage,
@@ -235,6 +250,19 @@ export function elementairesBoss(run: Run): Element[] | undefined {
 /** Génère le combat du chemin défendu : gabarit fait main, ennemis du groupe placés au hasard. */
 export function demarrerCombat(run: Run): Run {
   if (run.combat) return { ...run, etape: 'combat' };
+  if (enRouteVersBoss(run) && run.boss === 'gardien') {
+    const variante = run.variante ?? undefined;
+    const avec = (p: readonly [number, number], type: 'gardien' | 'garde'): Placement =>
+      variante ? [p[0], p[1], type, variante] : [p[0], p[1], type];
+    const combat = creerCombat(
+      [avec(GARDIEN.depart, 'gardien'), ...GARDIEN.gardes.map((p) => avec(p, 'garde'))],
+      GARDIEN.arene,
+    );
+    combat.mage.pv = run.pvMage;
+    if (run.reliques) combat.reliques = run.reliques;
+    combat.mage.mana = manaDepart(run.reliques);
+    return { ...run, combat, etape: 'combat' };
+  }
   if (enRouteVersBoss(run)) {
     const [colonne, rangee] = BOSS.depart;
     const variante = run.variante ?? null;
@@ -303,7 +331,7 @@ export function finirCombat(run: Run): Run {
   const base = { ...run, combat: undefined, chemin: undefined, pvMage: combat.mage.pv };
   if (fin === 'defaite') return { ...base, etape: 'perdu' };
   // Répit à la moitié de ses PV (GDD §8) ; achevée d'un coup en phase 1, elle garde 1 PV.
-  if (enRouteVersBoss(run) && run.pvBoss === undefined) {
+  if (enRouteVersBoss(run) && run.boss !== 'gardien' && run.pvBoss === undefined) {
     const boss = combat.ennemis.find((e) => e.type === 'devoreuse');
     const repit = { ...base, pvMage: Math.min(COMBAT.pvMage, base.pvMage + BOSS.soinRepit) };
     if (!boss) return { ...repit, pvBoss: 1, etape: 'boss' };

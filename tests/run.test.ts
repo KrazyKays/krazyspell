@@ -1,5 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { BOSS, COLONNES, COMBAT, ENNEMIS, KIT_DEPART, RANGEES, RUN, SIEGE } from '../src/config';
+import {
+  BOSS,
+  COLONNES,
+  COMBAT,
+  ENNEMIS,
+  GARDIEN,
+  KIT_DEPART,
+  META,
+  RANGEES,
+  RUN,
+  SIEGE,
+} from '../src/config';
 import { creerHasard, tirer } from '../src/systems/hasard';
 import {
   type Run,
@@ -168,7 +179,12 @@ describe('run', () => {
   });
 
   it('la variante est tirée une seule fois et le boss la porte', () => {
-    const base = { ...nouveauRun(4), numero: RUN.combats, etape: 'atelier' as const };
+    const base = {
+      ...nouveauRun(4),
+      boss: undefined,
+      numero: RUN.combats,
+      etape: 'atelier' as const,
+    };
     const run = allerAuBoss({ ...base, siege: { ...base.siege, butin: ['foudre'] } });
     expect(run.variante).toBe('foudre');
     expect(allerAuBoss({ ...run, hasard: 123 }).variante).toBe('foudre');
@@ -179,7 +195,12 @@ describe('run', () => {
 describe('la Dévoreuse en deux phases (GDD §8)', () => {
   /** Combat de boss en phase 1, la Dévoreuse réglée à `pv`. */
   function auBoss(butin: Run['siege']['butin'], pv: number): Run {
-    const base = { ...nouveauRun(4), numero: RUN.combats, etape: 'atelier' as const };
+    const base = {
+      ...nouveauRun(4),
+      boss: undefined,
+      numero: RUN.combats,
+      etape: 'atelier' as const,
+    };
     const run = demarrerCombat(
       affronterBoss(allerAuBoss({ ...base, siege: { ...base.siege, butin } })),
     );
@@ -233,6 +254,40 @@ describe('la Dévoreuse en deux phases (GDD §8)', () => {
     ]);
     expect(regurgites(['seve', 'foudre'], 'foudre')).toEqual(['foudre', 'seve']);
     expect(regurgites([], null)).toEqual([]);
+  });
+});
+
+describe('le pool de boss (GDD §8)', () => {
+  const auSommet = (run: Run): Run => ({ ...run, numero: RUN.combats, etape: 'atelier' });
+
+  it('chaque run tire son boss une fois pour toutes : la Dévoreuse ou le Gardien', () => {
+    const tirages = Array.from({ length: 20 }, (_, g) => nouveauRun(g).boss ?? 'devoreuse');
+    expect(new Set(tirages)).toEqual(new Set(['devoreuse', 'gardien']));
+    expect(nouveauRun(3).boss).toBe(nouveauRun(3).boss);
+  });
+
+  it('le Gardien arrive avec ses 2 gardes, qui portent la variante', () => {
+    const base = auSommet({ ...nouveauRun(4), boss: 'gardien' });
+    const run = allerAuBoss({ ...base, siege: { ...base.siege, butin: ['seve'] } });
+    const combat = demarrerCombat(affronterBoss(run)).combat;
+    expect(combat?.ennemis.map((e) => [e.type, e.colonne, e.rangee, e.element])).toEqual([
+      ['gardien', ...GARDIEN.depart, undefined],
+      ...GARDIEN.gardes.map(([c, r]) => ['garde', c, r, 'seve']),
+    ]);
+    expect(combat?.ennemis[0]?.escorte).toBe('seve');
+    expect(combat?.terrain[3]?.[0]?.decor).toBe('rocher');
+  });
+
+  it('pas de répit pour le Gardien (phase 1) : sous la moitié, le combat continue ; vaincu, run gagné', () => {
+    const run = demarrerCombat(
+      affronterBoss(allerAuBoss(auSommet({ ...nouveauRun(4), boss: 'gardien' }))),
+    );
+    if (!run.combat) throw new Error('pas de combat');
+    const [chef] = run.combat.ennemis;
+    if (!chef) throw new Error('pas de boss');
+    const blesse = { ...run, combat: { ...run.combat, ennemis: [{ ...chef, pv: 1 }] } };
+    expect(finirCombat(blesse).etape).toBe('combat');
+    expect(finirCombat(gagner(run))).toMatchObject({ etape: 'gagne', eclats: META.gains.boss });
   });
 });
 

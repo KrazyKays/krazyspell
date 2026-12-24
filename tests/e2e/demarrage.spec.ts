@@ -483,6 +483,7 @@ test('après la 8e défense : la Dévoreuse, sa fiche, son combat, le répit et 
     const siege = jeu.scene.getScene('Siege');
     const run = {
       ...siege.run,
+      boss: undefined,
       numero: 8,
       etape: 'atelier',
       siege: { ...siege.run.siege, butin: ['givre'] },
@@ -534,6 +535,92 @@ test('après la 8e défense : la Dévoreuse, sa fiche, son combat, le répit et 
     { type: 'elementaire', element: 'givre', colonne: 0, rangee: 1 },
   ]);
   expect(phase2.ennemis[0]?.pv).toBeLessThanOrEqual(20);
+  expect(erreurs).toEqual([]);
+});
+
+test('le Gardien : annoncé au siège, ses gardes, puis sa serrure ouverte', async ({
+  page,
+}, testInfo) => {
+  const erreurs: string[] = [];
+  page.on('pageerror', (e) => erreurs.push(e.message));
+  await page.goto('./');
+  await attendreScene(page, 'Titre');
+  await toucher(page, 360, 560); // Nouveau run
+  await attendreScene(page, 'Siege');
+  await page.evaluate(() => {
+    const jeu = (window as Fenetre).jeu as unknown as {
+      scene: {
+        getScene(k: string): {
+          run: Record<string, unknown> & { siege: object; grimoire: unknown };
+          scene: { start(k: string, d: object): void };
+        };
+      };
+    };
+    const siege = jeu.scene.getScene('Siege');
+    const run = { ...siege.run, boss: 'gardien' };
+    siege.scene.start('Siege', { run });
+  });
+  await page.waitForTimeout(300);
+  await page.screenshot({
+    path: `test-results/captures/${testInfo.project.name}-siege-gardien.png`,
+  });
+  await page.evaluate(() => {
+    const jeu = (window as Fenetre).jeu as unknown as {
+      scene: {
+        getScene(k: string): {
+          run: Record<string, unknown> & { siege: object; grimoire: unknown };
+          scene: { start(k: string, d: object): void };
+        };
+      };
+    };
+    const siege = jeu.scene.getScene('Siege');
+    const run = {
+      ...siege.run,
+      numero: 8,
+      etape: 'atelier',
+      siege: { ...siege.run.siege, butin: ['seve'] },
+    };
+    siege.scene.start('Atelier', { run, grimoire: run.grimoire });
+  });
+  await attendreScene(page, 'Atelier');
+  await toucher(page, 610, 60); // Le boss
+  await attendreScene(page, 'Boss');
+  await page.screenshot({
+    path: `test-results/captures/${testInfo.project.name}-boss-gardien.png`,
+  });
+  await toucher(page, 360, 1170); // Affronter
+  await attendreSandbox(page);
+  expect((await lireCombat(page)).ennemis).toMatchObject([
+    { type: 'gardien', escorte: 'seve', colonne: 1, rangee: 0 },
+    { type: 'garde', element: 'seve', colonne: 1, rangee: 2 },
+    { type: 'garde', element: 'seve', colonne: 2, rangee: 2 },
+  ]);
+  await page.screenshot({ path: `test-results/captures/${testInfo.project.name}-gardien.png` });
+  // Un seul garde, à 1 PV : Impact → Flamme l'abat et ouvre la serrure.
+  await page.evaluate(() => {
+    const jeu = (window as Fenetre).jeu as unknown as {
+      scene: { getScene(k: string): { combat: Combat } };
+    };
+    const scene = jeu.scene.getScene('Sandbox');
+    const [chef, garde] = scene.combat.ennemis;
+    if (chef && garde) scene.combat = { ...scene.combat, ennemis: [chef, { ...garde, pv: 1 }] };
+  });
+  await toucher(page, 78, 1170); // 1er sort : Impact → Flamme
+  await toucher(page, 232, 440); // case (1, 2) : le garde
+  expect((await lireCombat(page)).ennemis).toMatchObject([{ type: 'gardien', serrure: 3 }]);
+  await attendreAnimation(page);
+  await page.screenshot({
+    path: `test-results/captures/${testInfo.project.name}-gardien-ouvert.png`,
+  });
+  await toucher(page, 232, 184); // le Gardien, sans sort choisi : sa fiche, serrure comprise
+  await page.waitForFunction(() =>
+    (window as Fenetre).jeu?.scene
+      .getScene('Sandbox')
+      .children.list.some((o) => (o as { text?: string }).text?.includes('Serrure ouverte')),
+  );
+  await page.screenshot({
+    path: `test-results/captures/${testInfo.project.name}-gardien-fiche.png`,
+  });
   expect(erreurs).toEqual([]);
 });
 
@@ -653,7 +740,7 @@ test('sandbox avec options : la Dévoreuse, mana toujours plein', async ({ page 
   await attendreScene(page, 'Entrainement');
   await toucher(page, 360, 210); // Mana toujours plein : oui
   await page.waitForTimeout(200);
-  await toucher(page, 360, 360 + 5 * 130); // La Dévoreuse
+  await toucher(page, 360, 350 + 5 * 115); // La Dévoreuse
   await attendreScene(page, 'Sandbox');
   expect((await lireCombat(page)).ennemis.map((e) => e.type)).toEqual(['devoreuse']);
   await toucher(page, 78, 1170); // 1er sort : Impact → Flamme

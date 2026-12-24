@@ -5,6 +5,8 @@ import {
   COMBAT,
   COULEURS,
   type Ecole,
+  ENNEMIS as ENNEMIS_STATS,
+  GARDIEN,
   MISE_EN_PAGE as M,
   RELIQUES as EFFETS,
   SPECIAUX,
@@ -82,6 +84,8 @@ const ENNEMIS: Record<TypeEnnemi, string> = {
   volant: 'Volant : survole ravins et flaques',
   elementaire: 'Élémentaire',
   devoreuse: 'La Dévoreuse : touche-la pour sa fiche',
+  gardien: 'Le Gardien : touche-le pour sa fiche',
+  garde: 'Garde : charge comme un Fonceur ; tant qu’il vit, le Gardien est Insensible',
 };
 
 const AVEC_ARTICLE: Record<Element, string> = {
@@ -135,6 +139,30 @@ export function ficheDevoreuse(
   ];
 }
 
+/** Bandeau de rappel (Atelier) du Gardien. */
+export function resumeGardien(variante: Element | null | undefined): string {
+  const glisse = variante ? `, ${AVEC_ARTICLE[variante]} glisse sur ses gardes` : '';
+  return `Le Gardien : abats ses 2 gardes, puis frappe${glisse}. Fiche ›`;
+}
+
+/** État de la serrure, en tête de la fiche ouverte en combat : le temps qu'il reste pour frapper. */
+export function serrureGardien(e: Ennemi): string {
+  if (e.serrure === undefined) return 'Serrure fermée : il est Insensible.';
+  return `Serrure ouverte : frappe ! Ses gardes reviennent dans ${e.serrure} tour${e.serrure > 1 ? 's' : ''}.`;
+}
+
+/** Fiche du Gardien (GDD §8), en clair comme celle de la Dévoreuse. */
+export function ficheGardien(variante: Element | null | undefined): string[] {
+  return [
+    'Tant qu’un de ses 2 gardes vit, sa serrure reste fermée : rien ne l’entame, pas même une réaction.',
+    `Ses gardes tombés, la serrure s’ouvre ${GARDIEN.toursOuverte} tours ; puis il les relève à ses côtés.`,
+    variante
+      ? `Il a pris ${PARTITIF[variante]} : ses gardes y sont insensibles, prends un autre élément pour eux.`
+      : 'Il n’a pris aucune gemme : ses gardes n’ont aucune protection.',
+    `Immobile, il frappe le sol tous les ${GARDIEN.cadence} tours (${ENNEMIS_STATS.gardien.degats} PV) : gèle-le ou entrave-le juste avant pour l’en empêcher.`,
+  ];
+}
+
 export function descriptionEnnemi(e: Ennemi): string {
   const champion = e.champion
     ? `\nChampion : PV ×${SPECIAUX.champion.pv}, +${SPECIAUX.champion.degats} dégât`
@@ -143,6 +171,8 @@ export function descriptionEnnemi(e: Ennemi): string {
   // L'Élémentaire porte son propre état sans en souffrir : déjà dit par sa ligne, on ne le répète pas.
   const [nomEtat, effet] = e.etat && e.etat.element !== e.element ? etat(e.etat) : [];
   const ligneEtat = nomEtat ? `\n${nomEtat} : ${effet}` : '';
+  if (e.type === 'garde' && e.element)
+    return `${ENNEMIS.garde}\nInsensible à ${NOMS_ELEMENTS[e.element]}${ligneEtat}`;
   if (e.type === 'devoreuse' || !e.element) return ENNEMIS[e.type] + champion + ligneEtat;
   const nom = NOMS_ELEMENTS[e.element];
   return `Élémentaire de ${nom} : insensible à ${nom}, en laisse sur son passage${champion}${ligneEtat}`;
@@ -349,7 +379,7 @@ export function texteSort(sort: Sort): string {
 export const OPTIONS_SANDBOX: Record<'adversaire' | 'manaPlein', [string, string]> = {
   adversaire: [
     'Adversaire au choix',
-    'Sandbox : Fonceurs, Tireurs, Volants, Élémentaires ou la Dévoreuse',
+    'Sandbox : Fonceurs, Tireurs, Volants, Élémentaires, la Dévoreuse ou le Gardien',
   ],
   manaPlein: ['Mana toujours plein', 'Sandbox : le mana remonte au plafond après chaque sort'],
 };
@@ -392,4 +422,9 @@ export const SKINS: readonly { skin: Skin | undefined; nom: string; image: strin
 /** L'image du mage selon le skin porté. */
 export function imageMage(skin: Skin | undefined): string {
   return SKINS.find((s) => s.skin === skin)?.image ?? 'mage';
+}
+
+/** Nom du boss du run, avec son article (siège, titre, présentation). */
+export function nomBoss(run: { boss?: 'gardien' }): string {
+  return run.boss === 'gardien' ? 'Le Gardien' : 'La Dévoreuse';
 }

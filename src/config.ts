@@ -154,8 +154,37 @@ export const ENNEMIS: Record<TypeEnnemi, { pv: number; degats: number }> = {
   tireur: { pv: 12, degats: 1 },
   volant: { pv: 12, degats: 2 },
   elementaire: { pv: 24, degats: 2 },
-  /** Boss (GDD §8), provisoire. */
+  /** Boss (GDD §8), provisoires ; le garde du Gardien frappe comme un Fonceur. */
   devoreuse: { pv: 100, degats: 3 },
+  gardien: { pv: 70, degats: 2 },
+  garde: { pv: 8, degats: 2 },
+};
+
+/** Le Gardien (GDD §8, 2e boss) : immobile, Insensible tant qu'un de ses gardes vit. */
+export const GARDIEN = {
+  /** Tours ennemis entre la chute du dernier garde et leur relève. */
+  toursOuverte: 3,
+  /** Il frappe le sol tous les N tours ennemis (annulé s'il est Gelé ou Entravé). */
+  cadence: 3,
+  /** Case en haut à gauche de ses 2×2 cases, et ses 2 gardes au départ, devant lui. */
+  depart: [1, 0] as const,
+  gardes: [
+    [1, 2],
+    [2, 2],
+  ] as readonly (readonly [number, number])[],
+  /** Relève : les 2 premières cases libres, dans cet ordre, autour de lui. */
+  releve: [
+    [1, 2],
+    [2, 2],
+    [0, 2],
+    [3, 2],
+    [0, 1],
+    [3, 1],
+    [0, 0],
+    [3, 0],
+  ] as readonly (readonly [number, number])[],
+  /** Arène : deux rochers pour s'abriter des gardes, une flaque pour les mouiller. */
+  arene: ['.....', '.....', '.....', 'R...R', '..~..', '.....', '.....'] as readonly string[],
 };
 
 /** La Dévoreuse (GDD §8, jalon 4). */
@@ -225,6 +254,8 @@ export const RUN = {
     volant: 2,
     elementaire: 3,
     devoreuse: 0,
+    gardien: 0,
+    garde: 0,
   } satisfies Record<TypeEnnemi, number>,
   choixDraft: 3,
   /** Réserve du draft : un exemplaire de chaque maillon (améliorations et reliques : tranche 3c). */
@@ -380,7 +411,7 @@ export const ECOLES: Record<Ecole, readonly Sort[]> = {
  * le combat d'entraînement par défaut.
  */
 export type Adversaire =
-  'melange' | 'fonceurs' | 'tireurs' | 'volants' | 'elementaires' | 'devoreuse';
+  'melange' | 'fonceurs' | 'tireurs' | 'volants' | 'elementaires' | 'devoreuse' | 'gardien';
 
 export const ADVERSAIRES_SANDBOX: Record<
   Adversaire,
@@ -421,6 +452,13 @@ export const ADVERSAIRES_SANDBOX: Record<
     gabarit: GABARIT_SANDBOX,
   },
   devoreuse: { ennemis: [[BOSS.depart[0], BOSS.depart[1], 'devoreuse']], gabarit: BOSS.arene },
+  gardien: {
+    ennemis: [
+      [GARDIEN.depart[0], GARDIEN.depart[1], 'gardien'],
+      ...GARDIEN.gardes.map(([c, r]): Placement => [c, r, 'garde']),
+    ],
+    gabarit: GARDIEN.arene,
+  },
 };
 
 /**

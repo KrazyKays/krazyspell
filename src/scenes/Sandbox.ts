@@ -46,7 +46,7 @@ import type { Reglages } from './Entrainement';
 import { crediter, decouvrir, ecrireMeta, lireMeta } from '../systems/meta';
 import { anneau, creerEmetteurs, deplacerProjectile, eclater } from './effets';
 import { stockage } from './stockage';
-import { creerCorps, dessinerIntention } from './ennemis';
+import { SERRURE, creerCorps, dessinerCadenas, dessinerIntention } from './ennemis';
 import { IMAGES_DECOR, dessinerCase, dessinerEtat, dessinerPiege } from './terrain';
 import {
   type Bouton,
@@ -55,6 +55,8 @@ import {
   descriptionCase,
   descriptionEnnemi,
   ficheDevoreuse,
+  ficheGardien,
+  serrureGardien,
   nomMaillon,
   DEFIS_TEXTE,
   imageMage,
@@ -97,6 +99,8 @@ interface VueEnnemi {
   pv: Phaser.GameObjects.Text;
   etat: Phaser.GameObjects.Graphics;
   intention: Phaser.GameObjects.Graphics;
+  /** Cadenas du Gardien, à part : l'icône d'état se redessine sans l'effacer. */
+  cadenas: Phaser.GameObjects.Graphics;
 }
 
 /**
@@ -285,6 +289,13 @@ export class Sandbox extends Phaser.Scene {
         afficherFiche(this, 'La Dévoreuse', ficheDevoreuse(ennemi.element ?? null, regurgites));
         return;
       }
+      if (ennemi?.type === 'gardien') {
+        afficherFiche(this, 'Le Gardien', [
+          serrureGardien(ennemi),
+          ...ficheGardien(ennemi.escorte ?? null),
+        ]);
+        return;
+      }
       const t = this.combat.terrain[rangee]?.[colonne];
       const piege = this.combat.pieges?.find(
         (p) => p.lieu.colonne === colonne && p.lieu.rangee === rangee,
@@ -444,7 +455,12 @@ export class Sandbox extends Phaser.Scene {
         case 'terrain': {
           const lieu = position(ev.lieu);
           const effet = EFFETS_ANNONCES[ev.nom] ?? 'neutre';
+          // La serrure du Gardien change au moment où on l'annonce, pas à la fin de l'animation.
+          const gardien = avant.ennemis.find((e) => e.type === 'gardien');
+          const serrure = gardien && this.vues.get(gardien.id);
           etape(ev.type === 'reaction' ? ANIMATION.reaction : ANIMATION.terrain, () => {
+            if (serrure && ev.nom === 'Serrure ouverte') this.dessinerCadenas(serrure, false);
+            if (serrure && ev.nom === 'Gardes relevés') this.dessinerCadenas(serrure, true);
             eclater(this.emetteurs, effet, lieu);
             this.texteFlottant(lieu.x, lieu.y - 90, ev.nom, COULEURS.trait);
             // Juste sous le nom (ramené sous l'en-tête en haut de grille, comme lui).
@@ -554,9 +570,11 @@ export class Sandbox extends Phaser.Scene {
     } else this.infosMage.setText(`Mage   PV ${mage.pv}   Mana ${mage.mana}`);
     if (this.run && enRouteVersBoss(this.run))
       this.infoRun?.setText(
-        this.run.pvBoss !== undefined && this.run.etape === 'combat'
-          ? 'Dévoreuse\nphase 2'
-          : 'La\nDévoreuse',
+        this.run.boss === 'gardien'
+          ? 'Le\nGardien'
+          : this.run.pvBoss !== undefined && this.run.etape === 'combat'
+            ? 'Dévoreuse\nphase 2'
+            : 'La\nDévoreuse',
       );
     else if (this.run) {
       const x = toursAvantAvancee(this.combat);
@@ -643,8 +661,9 @@ export class Sandbox extends Phaser.Scene {
         .setOrigin(0.5);
       const etat = this.add.graphics({ x: bord, y: -bord });
       const intentionG = this.add.graphics({ y: bord });
-      const conteneur = this.add.container(x, y, [corps, pv, etat, intentionG]);
-      vue = { conteneur, pv, etat, intention: intentionG };
+      const cadenas = this.add.graphics();
+      const conteneur = this.add.container(x, y, [corps, pv, etat, intentionG, cadenas]);
+      vue = { conteneur, pv, etat, intention: intentionG, cadenas };
       this.vues.set(ennemi.id, vue);
     } else {
       this.tweens.add({
@@ -666,7 +685,15 @@ export class Sandbox extends Phaser.Scene {
         18,
         ennemi.etat.fort,
       );
+    this.dessinerCadenas(vue, ennemi.type === 'gardien' && ennemi.serrure === undefined);
     dessinerIntention(vue.intention, intention(this.combat, ennemi));
+  }
+
+  /** Serrure fermée : cadenas sur la poitrine du Gardien. */
+  private dessinerCadenas(vue: VueEnnemi, ferme: boolean): void {
+    vue.cadenas.clear();
+    if (ferme)
+      dessinerCadenas(vue.cadenas, SERRURE.x * 2 * TAILLE_CASE, SERRURE.y * 2 * TAILLE_CASE);
   }
 
   private afficherIssue(): void {

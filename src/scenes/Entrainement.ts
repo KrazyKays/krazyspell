@@ -23,6 +23,7 @@ const NOMS: Record<Adversaire, string> = {
   volants: 'Volants',
   elementaires: 'Élémentaires',
   devoreuse: 'La Dévoreuse',
+  gardien: 'Le Gardien',
 };
 
 /** Avant le sandbox, quand une option est débloquée : choisir l'adversaire, le mana toujours plein. */
@@ -63,9 +64,9 @@ export class Entrainement extends Phaser.Scene {
       creerBouton(
         this,
         x,
-        360 + i * 130,
+        350 + i * 115,
         480,
-        110,
+        100,
         NOMS[adversaire],
         () => this.scene.start('Sandbox', { entrainement }),
         34,

@@ -81,7 +81,13 @@ describe('éclats gagnés pendant le run', () => {
   });
 
   it('vaincre la Dévoreuse rapporte le bonus du boss', () => {
-    const base = { ...nouveauRun(4), numero: RUN.combats, etape: 'atelier' as const, eclats: 5 };
+    const base = {
+      ...nouveauRun(4),
+      boss: undefined,
+      numero: RUN.combats,
+      etape: 'atelier' as const,
+      eclats: 5,
+    };
     const repit = finirCombat(gagner(demarrerCombat(affronterBoss(allerAuBoss(base)))));
     expect(repit.eclats).toBe(5);
     const fin = finirCombat(gagner(demarrerCombat(affronterBoss(repit))));

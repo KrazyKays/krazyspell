@@ -1,7 +1,7 @@
 // Ennemis (images de public/assets/sprites, bible de style GDD §11) et leurs intentions.
 import Phaser from 'phaser';
 import { COULEURS, TAILLE_CASE } from '../config';
-import type { Ennemi, Intention, TypeEnnemi } from '../systems/combat';
+import { type Ennemi, type Intention, type TypeEnnemi, taille } from '../systems/combat';
 import { dessinerEtat } from './terrain';
 
 const v = (x: number, y: number) => new Phaser.Math.Vector2(x, y);
@@ -21,6 +21,8 @@ export const SPRITES = [
   'elementaire-seve',
   'elementaire-foudre',
   'devoreuse',
+  'gardien',
+  'garde',
   'rocher',
   'baril',
   'herbes',
@@ -43,7 +45,7 @@ export function creerCorps(
   y = 0,
 ): Phaser.GameObjects.Container {
   const boss = ennemi.type === 'devoreuse';
-  const cote = boss ? 2 * TAILLE_CASE : TAILLE_CASE * 0.9;
+  const cote = taille(ennemi) > 1 ? 2 * TAILLE_CASE : TAILLE_CASE * 0.9;
   const image = scene.add.image(0, 0, texture(ennemi)).setDisplaySize(cote, cote);
   const corps = scene.add.container(x, y, [image]);
   if (ennemi.champion) {
@@ -59,6 +61,16 @@ export function creerCorps(
     corps.add(cristal);
   }
   return corps;
+}
+
+/** Serrure du Gardien, en fraction de son image (mesurée sur gardien.webp). */
+export const SERRURE = { x: 0.066, y: -0.05 };
+
+/** Cadenas fermé du Gardien (Insensible), centré en (x, y) : une forme, pas seulement une couleur. */
+export function dessinerCadenas(g: Phaser.GameObjects.Graphics, x: number, y: number): void {
+  g.lineStyle(5, COULEURS.trait).strokeCircle(x, y - 12, 10);
+  g.fillStyle(COULEURS.boutonChoisi).fillRect(x - 16, y - 8, 32, 26);
+  g.lineStyle(4, COULEURS.trait).strokeRect(x - 16, y - 8, 32, 26);
 }
 
 /** Couronne du champion d'une élite (GDD §7), centrée en (x, y), de largeur `l`. */
