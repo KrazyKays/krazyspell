@@ -4,10 +4,10 @@ import { type Run, affronterBoss, elementairesBoss } from '../systems/run';
 import { ecrireRun } from '../systems/sauvegarde';
 import { creerCorps } from './ennemis';
 import { stockage } from './stockage';
-import { creerBouton, ficheDevoreuse } from './ui';
+import { creerBouton, ficheDevoreuse, ficheGardien, nomBoss } from './ui';
 
 /**
- * Présentation de la Dévoreuse (GDD §8) : sa fiche en clair avant le combat, pour adapter ses
+ * Présentation du boss du run (GDD §8) : sa fiche en clair avant le combat, pour adapter ses
  * sorts à l'Atelier plutôt que de l'affronter à l'aveugle.
  */
 export class Boss extends Phaser.Scene {
@@ -25,12 +25,13 @@ export class Boss extends Phaser.Scene {
     ecrireRun(stockage(), this.run);
     const x = LARGEUR_JEU / 2;
     const style = { fontFamily: M.police, color: COULEURS.texte, align: 'center' };
-    this.add.text(x, 80, 'La Dévoreuse', { ...style, fontSize: 60 }).setOrigin(0.5);
+    const gardien = this.run.boss === 'gardien';
+    this.add.text(x, 80, nomBoss(this.run), { ...style, fontSize: 60 }).setOrigin(0.5);
     creerCorps(
       this,
       {
         id: 0,
-        type: 'devoreuse',
+        type: gardien ? 'gardien' : 'devoreuse',
         colonne: 0,
         rangee: 0,
         pv: 1,
@@ -42,12 +43,15 @@ export class Boss extends Phaser.Scene {
     );
     const mage = `Mage : PV ${this.run.pvMage}/${COMBAT.pvMage}`;
     // Au répit, elle remonte en haut de la grille avec les PV qu'il lui reste (GDD §8).
-    const situation =
-      this.run.pvBoss === undefined
+    const situation = gardien
+      ? `Il garde le sommet de la tour · ${mage}`
+      : this.run.pvBoss === undefined
         ? `Elle t’attend au pied de la tour · ${mage}`
         : `Phase 2 · Elle : PV ${this.run.pvBoss}/${ENNEMIS.devoreuse.pv} · ${mage} (répit : +${BOSS.soinRepit})`;
     this.add.text(x, 430, situation, { ...style, fontSize: 26 }).setOrigin(0.5);
-    const fiche = ficheDevoreuse(this.run.variante, elementairesBoss(this.run));
+    const fiche = gardien
+      ? ficheGardien(this.run.variante)
+      : ficheDevoreuse(this.run.variante, elementairesBoss(this.run));
     this.add
       .text(x, 490, fiche.join('\n\n'), {
         ...style,

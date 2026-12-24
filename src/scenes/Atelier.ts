@@ -37,7 +37,10 @@ import {
   ficheDevoreuse,
   nomMaillon,
   nomRelique,
+  ficheGardien,
+  nomBoss,
   resumeDevoreuse,
+  resumeGardien,
 } from './ui';
 import { dessinerPiege } from './terrain';
 import type { Reglages } from './Entrainement';
@@ -119,6 +122,7 @@ export class Atelier extends Phaser.Scene {
       // À la place du titre : rappel de la fiche pendant qu'on réécrit ses sorts (GDD §8).
       const variante = allerAuBoss(this.run).variante;
       const regurgites = elementairesBoss(this.run);
+      const gardien = this.run.boss === 'gardien';
       const largeur = LARGEUR_JEU - 188 - 3 * M.marge;
       const bandeau = creerBouton(
         this,
@@ -126,8 +130,13 @@ export class Atelier extends Phaser.Scene {
         60,
         largeur,
         84,
-        resumeDevoreuse(variante, regurgites),
-        () => afficherFiche(this, 'La Dévoreuse', ficheDevoreuse(variante, regurgites)),
+        gardien ? resumeGardien(variante) : resumeDevoreuse(variante, regurgites),
+        () =>
+          afficherFiche(
+            this,
+            nomBoss(this.run ?? {}),
+            gardien ? ficheGardien(variante) : ficheDevoreuse(variante, regurgites),
+          ),
         22,
       );
       bandeau.fond.setFillStyle(COULEURS.caseCiblable);

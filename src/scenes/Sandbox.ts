@@ -46,7 +46,7 @@ import type { Reglages } from './Entrainement';
 import { crediter, decouvrir, ecrireMeta, lireMeta } from '../systems/meta';
 import { anneau, creerEmetteurs, deplacerProjectile, eclater } from './effets';
 import { stockage } from './stockage';
-import { creerCorps, dessinerIntention } from './ennemis';
+import { SERRURE, creerCorps, dessinerCadenas, dessinerIntention } from './ennemis';
 import { IMAGES_DECOR, dessinerCase, dessinerEtat, dessinerPiege } from './terrain';
 import {
   type Bouton,
@@ -55,6 +55,7 @@ import {
   descriptionCase,
   descriptionEnnemi,
   ficheDevoreuse,
+  ficheGardien,
   nomMaillon,
   DEFIS_TEXTE,
   imageMage,
@@ -283,6 +284,10 @@ export class Sandbox extends Phaser.Scene {
       if (ennemi?.type === 'devoreuse') {
         const regurgites = this.run && elementairesBoss(this.run);
         afficherFiche(this, 'La Dévoreuse', ficheDevoreuse(ennemi.element ?? null, regurgites));
+        return;
+      }
+      if (ennemi?.type === 'gardien') {
+        afficherFiche(this, 'Le Gardien', ficheGardien(ennemi.escorte ?? null));
         return;
       }
       const t = this.combat.terrain[rangee]?.[colonne];
@@ -554,9 +559,11 @@ export class Sandbox extends Phaser.Scene {
     } else this.infosMage.setText(`Mage   PV ${mage.pv}   Mana ${mage.mana}`);
     if (this.run && enRouteVersBoss(this.run))
       this.infoRun?.setText(
-        this.run.pvBoss !== undefined && this.run.etape === 'combat'
-          ? 'Dévoreuse\nphase 2'
-          : 'La\nDévoreuse',
+        this.run.boss === 'gardien'
+          ? 'Le\nGardien'
+          : this.run.pvBoss !== undefined && this.run.etape === 'combat'
+            ? 'Dévoreuse\nphase 2'
+            : 'La\nDévoreuse',
       );
     else if (this.run) {
       const x = toursAvantAvancee(this.combat);
@@ -666,6 +673,11 @@ export class Sandbox extends Phaser.Scene {
         18,
         ennemi.etat.fort,
       );
+    // Serrure fermée : cadenas sur la poitrine du Gardien (le graphique d'état est en (bord, -bord)).
+    if (ennemi.type === 'gardien' && ennemi.serrure === undefined) {
+      const cote = 2 * TAILLE_CASE;
+      dessinerCadenas(vue.etat, SERRURE.x * cote - bord, SERRURE.y * cote + bord);
+    }
     dessinerIntention(vue.intention, intention(this.combat, ennemi));
   }
 

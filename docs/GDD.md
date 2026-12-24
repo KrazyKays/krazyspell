@@ -166,7 +166,7 @@ Plus tard : bouclier, invocateur. Visuels : monstres de fantasy (gobelins, slime
 - **Fiche consultable** (appui sur le boss) qui explique ses règles en 2-3 lignes ; **phases annoncées** à l'écran.
 - 2 ou 3 phases, avec un **répit entre les phases** pour réécrire son grimoire.
 - **Variantes** : chaque boss a une variante par élément (résistances, alliés…) donnée par les **gemmes volées** pendant le siège (§7) : l'élément le plus volé l'emporte, égalité tirée au hasard parmi les ex æquo ; aucun vol = forme de base. Le nombre de vols compte aussi en phase 2 (Élémentaires régurgités). La variante et ses particularités sont **affichées ouvertement** ; la **cause** reste implicite (le joueur peut la deviner avec l'expérience, le jeu ne la dit jamais).
-- Premier jalon boss : un seul boss, **la Dévoreuse** (ci-dessous).
+- Pool (grilling du 2026-12-23) : **la Dévoreuse** et **le Gardien** (ci-dessous), tirés au hasard au départ du run ; le siège annonce lequel attend au sommet. Chacun rapporte +10 éclats.
 
 ### La Dévoreuse (jalon 4)
 - Après les 8 défenses du siège, au pied de la tour ; PV du mage conservés ; la battre gagne le run, perdre le perd.
@@ -178,14 +178,22 @@ Plus tard : bouclier, invocateur. Visuels : monstres de fantasy (gobelins, slime
 - **Répit à la moitié des PV** : fiche de la phase 2 en clair (« elle régurgite 2 Élémentaires : Flamme, Givre »), Atelier, puis grille remise à neuf (elle revient en haut ; PV gardés, mana de départ : un mana plein permettait de l'achever en un tour ; le mage récupère 3 PV). Achevée d'un coup en phase 1, elle a quand même son répit, avec 1 PV.
 - **Phase 2** : un Élémentaire par gemme volée, de l'élément de cette gemme, 3 au plus en commençant par les plus volées (la variante d'abord en cas d'égalité), placés autour d'elle ; aucun vol = pas d'Élémentaire. Quand elle tombe, ses Élémentaires tombent avec elle : la battre suffit.
 
+### Le Gardien (jalon 4, tranche c)
+- **Corps** : 2×2 cases, en haut au centre, **immobile** ; ne peut pas être poussé ; arrête les Traits comme la Dévoreuse.
+- **Ses 2 gardes** (devant lui) chargent comme des Fonceurs et frappent le mage arrivés en bas. Tant qu'un garde vit, sa **serrure** est fermée (cadenas sur la poitrine) : il est **Insensible** à tout, réactions et explosions comprises. Les états prennent quand même.
+- Le dernier garde tombé, la serrure s'**ouvre 3 tours** ennemis ; puis il **relève 2 gardes** à ses côtés et elle se referme. Quand il tombe, ses gardes tombent avec lui.
+- **Attaque** : tous les 3 tours ennemis, il frappe le sol (intention affichée) ; Gelé ou Entravé à ce moment-là, il ne frappe pas.
+- **Variante** : ses gardes (et ceux qu'il relève) sont insensibles à l'élément de la gemme la plus volée et n'en prennent pas l'état.
+- Phase 2 (prochaine livraison) : répit à la moitié de ses PV ; 2 socles et 2 rochers ; un rocher poussé ou attiré sur un socle l'assomme 2 tours (blessable même gardé, ne frappe pas) ; gardes relevés après 2 tours.
+
 ## 9. Méta-progression
 - Monnaie conservée : **éclats**.
 - Ils débloquent dans le pool du draft de nouveaux maillons, reliques et kits de départ (« écoles » de mage). Ils achètent aussi des **skins** et des **options du sandbox**.
 - **Aucun bonus de puissance permanent** (ni PV, ni mana).
-- Gain (tranche 3d) : à la fin de chaque run, gagné ou perdu, 1 éclat par défense réussie, +2 par élite battue, +10 pour la Dévoreuse vaincue.
+- Gain (tranche 3d) : à la fin de chaque run, gagné ou perdu, 1 éclat par défense réussie, +2 par élite battue, +10 pour le boss vaincu.
 - Au premier run, le tirage (draft, marchand) n'a que 9 maillons et 3 reliques ; Éclat, Attirer, Élargir, Piège (8 éclats chacun) et Grand œuvre, Concision, Chausse-trappe (12 chacune) s'achètent dans l'écran « Éclats » de l'écran titre. Le sandbox garde tout, pour essayer avant d'acheter.
 - Écoles (tranche 3d-2) : un autre grimoire de départ, de même coût total, dont le kit est le contenu. **Apprenti** (gratuite, l'actuelle), **Tempête** (Foudre, Givre, *Rebond*) et **Ronces** (Sève, Flamme, *Attirer*) à 15 éclats chacune. Un écran « Ton école » suit « Nouveau run » dès qu'une autre école est débloquée.
-- Options du sandbox, 6 éclats chacune : **Adversaire au choix** (mélange, Fonceurs, Tireurs, Volants, Élémentaires, la Dévoreuse) et **Mana toujours plein** (remonte au plafond après chaque sort et chaque tour). Une option débloquée fait passer « Sandbox » par un écran de réglages.
+- Options du sandbox, 6 éclats chacune : **Adversaire au choix** (mélange, Fonceurs, Tireurs, Volants, Élémentaires, la Dévoreuse, le Gardien) et **Mana toujours plein** (remonte au plafond après chaque sort et chaque tour). Une option débloquée fait passer « Sandbox » par un écran de réglages.
 - Skins (grilling du 2026-12-23) : 3 robes (orage, ronces, érudit) à 5 éclats chacune, l'apprenti reste gratuit. Choisis dans l'onglet « Apparence » de l'écran Éclats, indépendants de l'école, portés partout (run et sandbox).
 
 ## 10. Sandbox
@@ -223,7 +231,7 @@ Mode libre avec le kit de départ, des ennemis d'entraînement et l'éditeur de 
 1. **Squelette technique** : Vite + Phaser, version affichée, `?debug=1`, CI et déploiement Pages, smoke test Playwright (cf. AUDIT).
 2. **Sandbox** : grille, kit de départ, éditeur de sorts, réactions, ennemis d'entraînement. Tranches : (a) combat jouable avec un grimoire fixe ✔, (b) éditeur de sorts ✔, (c) autres éléments et réactions ✔, puis décor et états du terrain ✔, (d) ennemis variés ✔, puis animation des sorts ✔.
 3. **Run complet** : siège, draft, méta-progression, sauvegarde. Tranches : (a) run linéaire avec draft et sauvegarde ✔, (b) siège de la tour et gemmes ✔, (jalon 4 fait entre les deux), (c) marchand, élite, événement et or ✔, (c-2) améliorations et reliques ✔, (d) méta-progression : éclats et déblocages du tirage ✔, (d-2) écoles de mage et options du sandbox ✔, skins ✔.
-4. **Boss** : un premier boss à mécaniques et ses variantes par gemme, puis le pool. Tranches : (a) la Dévoreuse en phase 1, variante et indices ✔, (b) répit, phase 2 et Élémentaires régurgités ✔, (c) le Gardien (décidé le 2026-12-23 : 2 gardes qui le rendent Insensible, tiré au hasard avec la Dévoreuse et annoncé au siège ; socles en phase 2) : images prêtes, détails à griller.
+4. **Boss** : un premier boss à mécaniques et ses variantes par gemme, puis le pool. Tranches : (a) la Dévoreuse en phase 1, variante et indices ✔, (b) répit, phase 2 et Élémentaires régurgités ✔, (c) le Gardien en phase 1 et le pool ✔, (d) son répit et ses socles.
 
 5. **Grammaire des sorts** (grilling du 2026-12-21, passe avant 3c-2 et 3d) : (a) effets des états et paliers ✔, (b) *Rebond*, *Éclat*, *Attirer* ✔, (c) *Amplifier*, *Élargir*, *Piège* ✔. Puis rythme du tour (chaque sort une fois par tour) ✔ et Enchaînement ✔.
 
@@ -298,14 +306,14 @@ Chaque paire réagit dans les deux ordres, consomme l'état, et ne déclenche pa
 - En dernière rangée, un ennemi reste et frappe le mage à chaque tour. L'intention affichée est recalculée après chaque sort et c'est elle qui s'exécute.
 
 ### Run et siège
-- 8 défenses, puis la Dévoreuse. Un groupe est acheté avec un budget de 5 + 1,5 × numéro de défense (Fonceur, Tireur, Volant : 2 ; Élémentaire : 3, élément au hasard ; 6 ennemis max), au moment où il apparaît.
+- 8 défenses, puis le boss du run (Dévoreuse ou Gardien, 1 chance sur 2, tiré au départ). Un groupe est acheté avec un budget de 5 + 1,5 × numéro de défense (Fonceur, Tireur, Volant : 2 ; Élémentaire : 3, élément au hasard ; 6 ennemis max), au moment où il apparaît.
 - Combat : un des 4 gabarits faits main, ennemis placés au hasard dans les 3 premières rangées, hors décor.
 - Siège : 4 chemins de 3 étapes, distances de départ 2, 2, 3, 3 mélangées. Les autres chemins avancent d'une étape tous les 3 tours de combat (une visite sans combat : 1 étape).
 - Groupe qui réapparaît : spécial 1 fois sur 4 (élite, marchand, événement ; jamais deux de même nature).
 - Or d'une victoire : 5 + coût des ennemis du groupe, ×2 pour une élite. Champion d'élite : PV ×2, +1 dégât ; une élite qui atteint la tour vole 2 gemmes, battue elle donne 2 choix au draft.
 - Marchand : 3 offres (maillon 30 or, amélioration 40, relique 60 ; une offre devenue inutile est grisée), soin +3 PV à 20 or (une fois). Événements : Source claire (+3 PV ou +15 or), Autel fêlé (−2 PV, minimum 1, contre un draft), Éboulement (le groupe menaçant le plus proche recule d'une étape, ou +20 or).
 - Draft : 3 récompenses distinctes, au plus 1 relique (§7) : maillons, améliorations (élément+ : 3 dégâts de base ; autre maillon+ : 1 mana de moins), reliques (Réservoir, Grand œuvre, Écho, Concision, Catalyseur, Chausse-trappe).
-- Éclats : 1 par défense gagnée, +2 pour une élite, +10 pour la Dévoreuse, crédités à la fin du run. Verrouillés au départ (hors draft et marchand, pas hors sandbox) : Éclat, Attirer, Élargir, Piège (8 éclats), Grand œuvre, Concision, Chausse-trappe (12). Les verrous sont figés au départ du run : un déblocage vaut pour le run suivant.
+- Éclats : 1 par défense gagnée, +2 pour une élite, +10 pour le boss, crédités à la fin du run. Verrouillés au départ (hors draft et marchand, pas hors sandbox) : Éclat, Attirer, Élargir, Piège (8 éclats), Grand œuvre, Concision, Chausse-trappe (12). Les verrous sont figés au départ du run : un déblocage vaut pour le run suivant.
 - Écoles : Apprenti (Impact → Flamme, Trait → Givre, Impact → Repousser, Impact → Sève), Tempête (Impact → Foudre, Trait → Givre, Impact → Givre → Rebond → Foudre), Ronces (Impact → Sève, Trait → Flamme, Impact → Attirer → Sève → Flamme), 9 mana en tout chacune ; 15 éclats. Options du sandbox (adversaire au choix, mana toujours plein) : 6 éclats.
 - Défis : un combat ordinaire sur 2 (tiré à l'apparition du groupe). Éclair : victoire avant la fin du 3e tour ennemi. Alchimiste : 3 réactions (celles du tour ennemi comptent, pas l'Enchaînement). Intact : PV du mage jamais sous ceux du début du combat. Virtuose : 1 Enchaînement. Réussi : +1 éclat, 2 choix au draft.
 - Hasard à graine sauvegardé ; sauvegarde après chaque action dans `krazyspell.run` (version 2), options dans `krazyspell.options` (version 1), éclats, déblocages, carnet des réactions et skin porté dans `krazyspell.meta` (version 1). Carnet : +1 éclat par réaction déclenchée pour la première fois (run ou sandbox).
@@ -314,3 +322,8 @@ Chaque paire réagit dans les deux ordres, consomme l'état, et ne déclenche pa
 - 100 PV, 3 dégâts au contact, 2×2, part en (1, 0) ; descend d'une rangée tous les 2 tours ennemis, n'attend que pour un ennemi dessous ; écrase rochers et herbes, un baril explose sur elle.
 - Crachat les autres tours (dès le premier tour ennemi) : 1 dégât au mage, quelle que soit sa rangée. Passe au-dessus du décor ; une brume sous elle, sur l'une de ses 2 colonnes, l'arrête ; Gelée, elle n'agit pas. En bas de la grille, elle frappe au contact au lieu de cracher.
 - Répit dès qu'elle est à la moitié de ses PV ou moins (ou 1 PV si achevée d'un coup en phase 1). Phase 2 : PV gardés, mana de départ, +3 PV au mage (sans dépasser 10), jusqu'à 3 Élémentaires régurgités en (0, 1), (4, 1), (3, 0).
+
+### Le Gardien
+- 70 PV, 2×2, part en (1, 0), immobile ; frappe le sol tous les 3 tours ennemis (3e, 6e…) : 2 dégâts au mage, annulés s'il est Gelé ou Entravé.
+- 2 gardes (8 PV, 2 dégâts, chargent comme des Fonceurs) en (1, 2) et (2, 2). Serrure fermée tant qu'un garde vit : aucun dégât, de rien. Dernier garde tombé : serrure ouverte, puis 3 tours ennemis plus tard, 2 gardes relevés sur les premières cases libres parmi (1, 2), (2, 2), (0, 2), (3, 2), (0, 1), (3, 1), (0, 0), (3, 0).
+- Variante : gardes insensibles à l'élément, sans en prendre l'état ni en laisser derrière eux. Arène : rochers en (0, 3) et (4, 3), flaque en (2, 4). Pas de répit pour l'instant.

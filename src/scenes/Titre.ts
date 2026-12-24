@@ -5,7 +5,7 @@ import { crediter, ecoles, ecrireMeta, lireMeta, verrous } from '../systems/meta
 import { ecrireRun, lireRun } from '../systems/sauvegarde';
 import { SPRITES } from './ennemis';
 import { stockage } from './stockage';
-import { creerBouton } from './ui';
+import { creerBouton, nomBoss } from './ui';
 
 /** Reprend un run là où il a été sauvegardé. */
 export function reprendre(scene: Phaser.Scene, run: Run): void {
@@ -58,7 +58,7 @@ export class Titre extends Phaser.Scene {
         560,
         480,
         120,
-        `Continuer le run\n${enRouteVersBoss(enCours) ? 'La Dévoreuse' : `Défense ${enCours.numero + 1}/${RUN.combats}`} · PV ${enCours.combat?.mage.pv ?? enCours.pvMage}`,
+        `Continuer le run\n${enRouteVersBoss(enCours) ? nomBoss(enCours) : `Défense ${enCours.numero + 1}/${RUN.combats}`} · PV ${enCours.combat?.mage.pv ?? enCours.pvMage}`,
         () => reprendre(this, enCours),
         34,
       );

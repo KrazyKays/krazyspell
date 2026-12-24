@@ -85,9 +85,10 @@ export class Siege extends Phaser.Scene {
       })
       .setOrigin(0.5);
 
-    // Butin du boss : symbole + nombre par élément (jamais la couleur seule).
+    // Le boss du sommet, annoncé dès le départ (GDD §8), et son butin : symbole + nombre par élément.
     const g = this.add.graphics();
-    this.add.text(M.marge * 2, 160, 'Butin du boss', { ...style, fontSize: 26 }).setOrigin(0, 0.5);
+    const boss = this.run.boss === 'gardien' ? 'Gardien' : 'Dévoreuse';
+    this.add.text(M.marge * 2, 160, `Boss : ${boss}`, { ...style, fontSize: 26 }).setOrigin(0, 0.5);
     ELEMENTS.forEach((element, i) => {
       const bx = 300 + i * 105;
       dessinerEtat(g, element, bx, 160, 16);

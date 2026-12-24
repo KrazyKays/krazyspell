@@ -5,6 +5,7 @@ import {
   COLONNES,
   COMBAT,
   ENNEMIS,
+  GARDIEN,
   RANGEES,
   RELIQUES,
   SPECIAUX,
@@ -14,9 +15,12 @@ export type Element = 'flamme' | 'givre' | 'seve' | 'foudre';
 /** États posés sur les ennemis et les cases ; Mouillé vient des flaques (GDD §5). */
 export type Etat = Element | 'mouille';
 export type Decor = 'flaque' | 'ravin' | 'baril' | 'rocher' | 'herbes';
-/** Rôles d'ennemis (GDD §6) ; le mannequin d'entraînement avance d'une case ; la Dévoreuse est le boss (§8). */
+/**
+ * Rôles d'ennemis (GDD §6) ; le mannequin d'entraînement avance d'une case ; la Dévoreuse et le
+ * Gardien sont les boss, le garde escorte le Gardien (§8).
+ */
 export type TypeEnnemi =
-  'mannequin' | 'fonceur' | 'tireur' | 'volant' | 'elementaire' | 'devoreuse';
+  'mannequin' | 'fonceur' | 'tireur' | 'volant' | 'elementaire' | 'devoreuse' | 'gardien' | 'garde';
 /** [colonne, rangée, type (mannequin par défaut), élément d'un élémentaire]. */
 export type Placement = readonly [number, number, TypeEnnemi?, Element?];
 export type Direction = 'haut' | 'bas' | 'gauche' | 'droite';
@@ -70,6 +74,10 @@ export interface Ennemi extends Case {
   degel?: number;
   /** Le plus fort d'une élite (GDD §7) : PV doublés à la création, un dégât de plus. */
   champion?: boolean;
+  /** Gardien : tours ennemis avant la relève de ses gardes ; présent = serrure ouverte, blessable. */
+  serrure?: number;
+  /** Gardien : variante, l'élément auquel ses gardes (et ceux qu'il relève) sont insensibles. */
+  escorte?: Element;
 }
 
 /** Une case du terrain : son décor, l'état laissé par un élément (case vide), la brume. */
@@ -247,18 +255,32 @@ export function creerCombat(
     ),
     mage: { pv: COMBAT.pvMage, mana: COMBAT.manaDepart },
     tour: 0,
-    ennemis: placements.map(([colonne, rangee, type = 'mannequin', element], i) => ({
-      id: i + 1,
-      type,
-      colonne,
-      rangee,
-      pv: ENNEMIS[type].pv,
-      pvMax: ENNEMIS[type].pv,
-      ...(element && { element }),
-      // L'élémentaire porte son élément dès le départ ; la Dévoreuse, jamais (GDD §8).
-      ...(element && type !== 'devoreuse' && { etat: { element, tours: COMBAT.dureeEtat } }),
-    })),
+    ennemis: placements.map(([colonne, rangee, type = 'mannequin', element], i) =>
+      nouvelEnnemi(i + 1, colonne, rangee, type, element),
+    ),
   };
+}
+
+function nouvelEnnemi(
+  id: number,
+  colonne: number,
+  rangee: number,
+  type: TypeEnnemi,
+  element?: Element,
+): Ennemi {
+  const base = { id, type, colonne, rangee, pv: ENNEMIS[type].pv, pvMax: ENNEMIS[type].pv };
+  if (!element) return base;
+  // L'élément du Gardien est celui de ses gardes ; il n'y est pas insensible lui-même.
+  if (type === 'gardien') return { ...base, escorte: element };
+  // L'élémentaire porte son élément dès le départ ; la Dévoreuse et les gardes, jamais (GDD §8).
+  return blinde(base)
+    ? { ...base, element }
+    : { ...base, element, etat: { element, tours: COMBAT.dureeEtat } };
+}
+
+/** Insensible à son élément sans le porter : ne prend pas cet état (variantes des boss, GDD §8). */
+function blinde(e: { type: TypeEnnemi }): boolean {
+  return e.type === 'devoreuse' || e.type === 'garde';
 }
 
 export function coutSort(sort: Sort): number {
@@ -309,7 +331,7 @@ export function multiplicateur(sort: Sort): number {
 
 /** Côté du carré occupé : la Dévoreuse tient 2×2 cases, repérée par sa case en haut à gauche. */
 export function taille(e: { type: TypeEnnemi }): number {
-  return e.type === 'devoreuse' ? 2 : 1;
+  return e.type === 'devoreuse' || e.type === 'gardien' ? 2 : 1;
 }
 
 /** Cases occupées par l'ennemi. */
@@ -386,7 +408,7 @@ function massif(combat: Combat, depart: Case, decor: Decor): Case[] {
 /** Déplace d'une case ; contre le bord, un obstacle ou un autre ennemi : collision (dégâts, pas de déplacement). */
 function pousser(combat: Combat, ennemi: Ennemi, d: Case, ev: Evenement[]): boolean {
   // Trop lourde : rien ne la déplace ; un ennemi tué en cours de sort non plus.
-  if (ennemi.type === 'devoreuse' || ennemi.pv <= 0) return false;
+  if (taille(ennemi) > 1 || ennemi.pv <= 0) return false;
   const vers = { colonne: ennemi.colonne + d.colonne, rangee: ennemi.rangee + d.rangee };
   if (!dansGrille(vers) || ennemiEn(combat, vers) || obstacle(combat, vers)) {
     ev.push({ type: 'collision', id: ennemi.id });
@@ -402,7 +424,8 @@ function deplacer(combat: Combat, ennemi: Ennemi, vers: Case, ev: Evenement[]): 
   const avant = casesDe(ennemi);
   Object.assign(ennemi, vers);
   ev.push({ type: 'deplacement', id: ennemi.id, vers: lieu(vers) });
-  const element = ennemi.element;
+  // Le garde d'une variante ne sème pas son élément : seuls l'élémentaire et la Dévoreuse le font.
+  const element = ennemi.type === 'garde' ? undefined : ennemi.element;
   if (element) {
     for (const c of avant) if (!occupe(ennemi, c)) poser(combat, c, element, COMBAT.dureeEtat, ev);
   }
@@ -417,7 +440,7 @@ function entrer(combat: Combat, ennemi: Ennemi, ev: Evenement[], quittees: Case[
 
 /** États au sol, flaque et ravin de la case où l'ennemi arrive. */
 function entrerSol(combat: Combat, ennemi: Ennemi, ev: Evenement[]): void {
-  if (ennemi.type === 'devoreuse') {
+  if (taille(ennemi) > 1) {
     // Trop grosse pour tomber ; chacune de ses cases peut lui transmettre un état.
     for (const c of casesDe(ennemi)) {
       const t = terrainEn(combat, c);
@@ -460,8 +483,8 @@ function poser(
   fort = false,
 ): void {
   const occupant = ennemiEn(combat, c);
-  // La Dévoreuse ne prend jamais l'état de sa variante (GDD §8).
-  if (occupant?.type === 'devoreuse' && occupant.element === element) return;
+  // La Dévoreuse et les gardes ne prennent jamais l'état de leur variante (GDD §8).
+  if (occupant && blinde(occupant) && occupant.element === element) return;
   if (occupant) {
     // Un Élémentaire ne monte jamais de palier avec son propre élément ; pas de regel juste après
     // la fonte ; un palier 2 ne se prolonge pas (sinon un Givre par tour gèlerait en boucle).
@@ -494,7 +517,7 @@ function appliquer(
   ev: Evenement[],
   cible = ennemiEn(combat, c),
 ): void {
-  if (cible?.type === 'devoreuse' && cible.element === element) return;
+  if (cible && blinde(cible) && cible.element === element) return;
   const t = terrainEn(combat, c);
   const avant = cible
     ? cible.etat?.element
@@ -574,19 +597,48 @@ function reagir(
 }
 
 function blesser(ennemi: Ennemi, coup: number, ev: Evenement[]): void {
+  // Serrure fermée : rien n'entame le Gardien, réactions et explosions comprises (GDD §8).
+  if (ennemi.type === 'gardien' && ennemi.serrure === undefined) {
+    ev.push({ type: 'insensible', id: ennemi.id });
+    return;
+  }
   // Chargé : chaque coup reçu fait un dégât de plus (GDD §5).
   const montant = coup + (subit(ennemi, 'foudre') ? COMBAT.bonusCharge : 0);
   ennemi.pv = Math.max(0, ennemi.pv - montant);
   ev.push({ type: 'degats', id: ennemi.id, montant });
 }
 
-/** Retire les morts ; si la Dévoreuse tombe, ses Élémentaires régurgités tombent avec elle (GDD §8). */
+/**
+ * Retire les morts ; un boss qui tombe emporte ses Élémentaires ou ses gardes (GDD §8). Le dernier
+ * garde tombé, la serrure du Gardien s'ouvre.
+ */
 function enterrer(combat: Combat, ev: Evenement[]): void {
-  if (combat.ennemis.some((e) => e.type === 'devoreuse' && e.pv <= 0)) {
+  if (combat.ennemis.some((e) => taille(e) > 1 && e.pv <= 0)) {
     for (const e of combat.ennemis) e.pv = 0;
   }
   for (const e of combat.ennemis) if (e.pv <= 0) ev.push({ type: 'mort', id: e.id });
   combat.ennemis = combat.ennemis.filter((e) => e.pv > 0);
+  const gardien = combat.ennemis.find((e) => e.type === 'gardien');
+  if (gardien && gardien.serrure === undefined && !combat.ennemis.some((e) => e.type === 'garde')) {
+    gardien.serrure = GARDIEN.toursOuverte;
+    ev.push({ type: 'terrain', lieu: lieu(gardien), nom: 'Serrure ouverte' });
+  }
+}
+
+/** Fin du temps ouvert : la serrure se referme, et 2 gardes reviennent sur les premières places libres. */
+function relever(combat: Combat, gardien: Ennemi, ev: Evenement[]): void {
+  delete gardien.serrure;
+  ev.push({ type: 'terrain', lieu: lieu(gardien), nom: 'Gardes relevés' });
+  const libres = GARDIEN.releve
+    .map(([colonne, rangee]) => ({ colonne, rangee }))
+    .filter(
+      (c) =>
+        !ennemiEn(combat, c) && !obstacle(combat, c) && terrainEn(combat, c)?.decor !== 'ravin',
+    );
+  for (const c of libres.slice(0, GARDIEN.gardes.length)) {
+    const id = Math.max(0, ...combat.ennemis.map((e) => e.id)) + 1;
+    combat.ennemis.push(nouvelEnnemi(id, c.colonne, c.rangee, 'garde', gardien.escorte));
+  }
 }
 
 /** Baril touché par le feu : explosion en 3×3, qui fait sauter les barils de la zone. */
@@ -902,7 +954,7 @@ function colonneDuTrait(combat: Combat, colonne: number): Case[] {
     if (
       obstacle(combat, c) ||
       terrainEn(combat, c)?.brume ||
-      ennemiEn(combat, c)?.type === 'devoreuse'
+      taille(ennemiEn(combat, c) ?? { type: 'mannequin' }) > 1
     )
       break;
   }
@@ -1010,6 +1062,11 @@ const devant = (e: Case, pas = 1): Case => ({ colonne: e.colonne, rangee: e.rang
 export function intention(combat: Combat, ennemi: Ennemi): Intention {
   if (estGele(ennemi)) return 'gele';
   if (ennemi.type === 'devoreuse') return intentionDevoreuse(combat, ennemi);
+  // Immobile ; il frappe le sol à sa cadence, sauf Entravé (Gelé : vu juste au-dessus).
+  if (ennemi.type === 'gardien') {
+    const coup = (combat.tour + 1) % GARDIEN.cadence === 0 && !estEntrave(ennemi);
+    return coup ? 'frapper' : 'attendre';
+  }
   if (ennemi.rangee === RANGEES - 1) return 'frapper';
   if (ennemi.type === 'tireur') {
     if (tirLibre(combat, ennemi)) return 'tirer';
@@ -1031,9 +1088,8 @@ export function intention(combat: Combat, ennemi: Ennemi): Intention {
   const loin = devant(ennemi, 2);
   const enChemin =
     dist[loin.rangee]?.[loin.colonne] === (dist[ennemi.rangee]?.[ennemi.colonne] ?? 0) - 2;
-  return ennemi.type === 'fonceur' && enChemin && peutEntrer(combat, ennemi, loin)
-    ? 'foncer'
-    : 'avancer';
+  const charge = ennemi.type === 'fonceur' || ennemi.type === 'garde';
+  return charge && enChemin && peutEntrer(combat, ennemi, loin) ? 'foncer' : 'avancer';
 }
 
 /** Lente : une rangée tous les BOSS.toursParRangee tours ; elle n'attend que pour un ennemi dessous. */
@@ -1150,6 +1206,8 @@ export function finDuTour(combat: Combat): Resultat {
     if (t.etat && --t.etat.tours <= 0) delete t.etat;
     if (t.brume && --t.brume <= 0) delete t.brume;
   }
+  const gardien = etat.ennemis.find((e) => e.type === 'gardien' && e.pv > 0);
+  if (gardien?.serrure !== undefined && --gardien.serrure <= 0) relever(etat, gardien, ev);
   enterrer(etat, ev);
   etat.mage.mana = Math.min(manaMax(etat), etat.mage.mana + COMBAT.manaParTour);
   delete etat.lances;
