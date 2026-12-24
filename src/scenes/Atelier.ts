@@ -41,6 +41,7 @@ import {
   nomBoss,
   resumeDevoreuse,
   resumeGardien,
+  libeller,
 } from './ui';
 import { dessinerPiege } from './terrain';
 import type { Reglages } from './Entrainement';
@@ -151,7 +152,7 @@ export class Atelier extends Phaser.Scene {
     if (jouable(this.grimoire, this.manaMax())) combattre.fond.setFillStyle(COULEURS.boutonChoisi);
     else {
       combattre.fond.setFillStyle(COULEURS.boutonInactif);
-      combattre.texte.setText('Aucun sort\nlançable');
+      libeller(combattre, 'Aucun sort\nlançable');
     }
 
     this.dessinerOnglets();
@@ -219,7 +220,8 @@ export class Atelier extends Phaser.Scene {
       );
       // Onglet ouvert : couleur, trait épais et texte en gras (pas la couleur seule).
       const ouvert = i === this.emplacement;
-      onglet.texte.setText(`Sort ${i + 1}\n${etat}`).setFontStyle(ouvert ? 'bold' : '');
+      libeller(onglet, `Sort ${i + 1}\n${etat}`);
+      onglet.texte.setFontStyle(ouvert ? 'bold' : '');
       if (ouvert) onglet.fond.setFillStyle(COULEURS.boutonChoisi).setStrokeStyle(8, COULEURS.trait);
     });
   }

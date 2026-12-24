@@ -26,10 +26,13 @@ const NOMS: Record<Element, string> = {
   seve: 'Sève',
   foudre: 'Foudre',
 };
-const CENTRE = { x: LARGEUR_JEU / 2, y: 560 };
-/** Distance au centre de la gemme, puis pas entre deux étapes d'un chemin. */
-const RAYON_GEMME = 95;
-const PAS = 55;
+const CENTRE = { x: LARGEUR_JEU / 2, y: 556 };
+/** Côté de l'illustration de la carte, distance au centre de la gemme (au pied de la tour
+ * dessinée), puis pas entre deux étapes d'un chemin. */
+const COTE_CARTE = 580;
+const RAYON_GEMME = 126;
+// Au moins 48 : un groupe à une étape ne doit pas cacher la gemme qu'il vise (rayons 26 + 22).
+const PAS = 49;
 /** Durée d'un départ avec une gemme volée (ms). */
 const DUREE_VOL = 900;
 
@@ -52,6 +55,7 @@ export class Siege extends Phaser.Scene {
   /** Chemin sélectionné sur la carte : le toucher à nouveau, ou sa ligne, confirme. */
   private choisi: number | undefined;
   private lignes: Phaser.GameObjects.Rectangle[] = [];
+  private textesLignes: Phaser.GameObjects.Text[] = [];
   private surbrillance!: Phaser.GameObjects.Graphics;
   private recit!: Phaser.GameObjects.Text;
 
@@ -68,6 +72,7 @@ export class Siege extends Phaser.Scene {
     this.appuiCarte = undefined;
     this.choisi = undefined;
     this.lignes = [];
+    this.textesLignes = [];
     ecrireRun(stockage(), this.run);
     const siege = this.run.siege;
     const style = { fontFamily: M.police, color: COULEURS.texte, align: 'center' };
@@ -148,12 +153,13 @@ export class Siege extends Phaser.Scene {
       .clear()
       .lineStyle(44, COULEURS.boutonChoisi)
       .lineBetween(CENTRE.x, CENTRE.y, bout.x, bout.y);
-    // Pas la couleur seule : la ligne choisie a aussi un contour épais.
+    // Pas la couleur seule : la ligne choisie a aussi un contour épais et son texte en gras.
     this.lignes.forEach((ligne, k) =>
       ligne
         .setFillStyle(k === i ? COULEURS.boutonChoisi : COULEURS.bouton)
         .setStrokeStyle(k === i ? 8 : 4, COULEURS.trait),
     );
+    this.textesLignes.forEach((t, k) => t.setFontStyle(k === i ? 'bold' : ''));
     this.recit.setText(`Touche encore ce chemin, ou sa ligne, pour y aller`);
   }
 
@@ -168,10 +174,9 @@ export class Siege extends Phaser.Scene {
 
   private dessinerCarte(g: Phaser.GameObjects.Graphics): void {
     const siege = this.run.siege;
-    const fin = RAYON_GEMME + SIEGE.etapes * PAS;
+    // Sous la surbrillance du chemin choisi : la tour et ses 4 chemins sont dessinés.
+    this.add.image(CENTRE.x, CENTRE.y, 'carte').setDisplaySize(COTE_CARTE, COTE_CARTE).setDepth(-2);
     SENS.forEach((_, i) => {
-      const bout = point(i, fin);
-      g.lineStyle(14, COULEURS.case).lineBetween(CENTRE.x, CENTRE.y, bout.x, bout.y);
       for (let d = 1; d <= SIEGE.etapes; d++) {
         const p = point(i, RAYON_GEMME + d * PAS);
         g.fillStyle(COULEURS.case).fillCircle(p.x, p.y, 10);
@@ -181,16 +186,6 @@ export class Siege extends Phaser.Scene {
       const pied = point(i, RAYON_GEMME);
       if (gemme) dessinerEtat(g, gemme, pied.x, pied.y, 22);
     });
-    // La tour du mage.
-    g.fillStyle(COULEURS.rocher).fillCircle(CENTRE.x, CENTRE.y, 58);
-    g.lineStyle(5, COULEURS.trait).strokeCircle(CENTRE.x, CENTRE.y, 58);
-    this.add
-      .text(CENTRE.x, CENTRE.y, 'Tour', {
-        fontFamily: M.police,
-        fontSize: 26,
-        color: COULEURS.texte,
-      })
-      .setOrigin(0.5);
 
     // Ce qui est arrivé à la tour pendant le dernier tour repart (vol) ou s'efface (événement),
     // puis le nouveau groupe apparaît au bout de son chemin (GDD §7).
@@ -290,13 +285,28 @@ export class Siege extends Phaser.Scene {
         if (this.appui === i) this.partir(i);
       });
       this.lignes.push(fond);
-      this.add
-        .text(M.marge * 3, y, this.ligne(groupe, i), {
-          fontFamily: M.police,
-          fontSize: 24,
-          color: COULEURS.texte,
-        })
-        .setOrigin(0, 0.5);
+      const coin = M.coinPanneau;
+      this.add.nineslice(
+        fond.x,
+        y,
+        'panneau',
+        undefined,
+        fond.width,
+        hauteur,
+        coin,
+        coin,
+        coin,
+        coin,
+      );
+      this.textesLignes.push(
+        this.add
+          .text(M.marge * 3, y, this.ligne(groupe, i), {
+            fontFamily: M.police,
+            fontSize: 24,
+            color: COULEURS.texte,
+          })
+          .setOrigin(0, 0.5),
+      );
       const champion = groupe.nature === 'elite' ? indexChampion(groupe.ennemis) : -1;
       groupe.ennemis.forEach(([type, element], k) => {
         const ennemi: Ennemi = {

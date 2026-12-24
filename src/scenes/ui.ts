@@ -281,7 +281,18 @@ function descriptionBase(m: Maillon): string {
 
 export interface Bouton {
   fond: Phaser.GameObjects.Rectangle;
+  /** Cadre de bois par-dessus le fond, dont la couleur (état du bouton) reste visible au centre. */
+  cadre: Phaser.GameObjects.NineSlice;
   texte: Phaser.GameObjects.Text;
+  taillePolice: number;
+}
+
+/** Change le libellé ; trop long (sort de 4 maillons), il rapetisse plutôt que de déborder du cadre. */
+export function libeller(bouton: Bouton, libelle: string): void {
+  const { fond, texte } = bouton;
+  texte.setText(libelle).setFontSize(bouton.taillePolice);
+  for (let t = bouton.taillePolice; texte.height > fond.height - 2 * M.bordPanneau && t > 14;)
+    texte.setFontSize(--t);
 }
 
 /** Bouton rectangulaire centré en (x, y) ; l'action part à l'appui (Pointer Events : doigt ou souris). */
@@ -299,17 +310,33 @@ export function creerBouton(
     .rectangle(x, y, largeur, hauteur, COULEURS.bouton)
     .setStrokeStyle(4, COULEURS.trait)
     .setInteractive();
+  const coin = M.coinPanneau;
+  const cadre = scene.add.nineslice(
+    x,
+    y,
+    'panneau',
+    undefined,
+    largeur,
+    hauteur,
+    coin,
+    coin,
+    coin,
+    coin,
+  );
+  fond.once(Phaser.GameObjects.Events.DESTROY, () => cadre.destroy());
   const texte = scene.add
     .text(x, y, libelle, {
       fontFamily: M.police,
       fontSize: taillePolice,
       color: COULEURS.texte,
       align: 'center',
-      wordWrap: { width: largeur - 12 },
+      wordWrap: { width: largeur - 2 * M.bordPanneau },
     })
     .setOrigin(0.5);
   fond.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, action);
-  return { fond, texte };
+  const bouton = { fond, cadre, texte, taillePolice };
+  libeller(bouton, libelle);
+  return bouton;
 }
 
 /**
@@ -342,6 +369,7 @@ export function afficherFiche(scene: Phaser.Scene, titre: string, lignes: string
     .setDepth(32);
   const bouton = creerBouton(scene, width / 2, height / 2 + 300, 300, 100, 'Fermer', fermer, 34);
   bouton.fond.setDepth(32);
+  bouton.cadre.setDepth(32);
   bouton.texte.setDepth(33);
   objets.push(voile, panneau, texte, bouton.fond, bouton.texte);
 }
