@@ -26,6 +26,13 @@ export function preparerSons(jeu: Phaser.Game): void {
   sound.masterVolumeNode.disconnect();
   sound.masterVolumeNode.connect(limiteur).connect(sound.context.destination);
   sound.setVolume(SON.volumes[volumes.volume]);
+  // Phaser ne suspend l'audio qu'à la perte du focus : écran verrouillé, la musique continuerait.
+  // Sans `gameLostFocus`, il le relancerait dès l'image suivante ; au retour, il le reprend lui-même.
+  jeu.events.on(Phaser.Core.Events.HIDDEN, () => {
+    sound.gameLostFocus = true;
+    void sound.context.suspend();
+  });
+  jeu.events.on(Phaser.Core.Events.VISIBLE, () => (sound.gameLostFocus = false));
   preparerMusique(sound.context, limiteur, volumes.musique);
   jouerMusique('calme');
 }

@@ -366,6 +366,26 @@ test('la musique : thème calme, puis combat, retour au calme, et son propre vol
   await toucher(page, 96, 60); // Grimoire
   await boucles().toEqual([calme, combat, calme]);
 
+  // Écran verrouillé (page cachée, sans perte de focus) : silence, puis reprise au retour.
+  const cacher = (hidden: boolean) =>
+    page.evaluate((h) => {
+      Object.defineProperty(document, 'hidden', { value: h, configurable: true });
+      document.dispatchEvent(new Event('visibilitychange'));
+    }, hidden);
+  const etat = () =>
+    expect.poll(() =>
+      page.evaluate(
+        () =>
+          (window as unknown as { jeu: { sound: { context: AudioContext } } }).jeu.sound.context
+            .state,
+      ),
+    );
+  await etat().toBe('running');
+  await cacher(true);
+  await etat().toBe('suspended');
+  await cacher(false);
+  await etat().toBe('running');
+
   await page.reload();
   await ouvrirSandbox(page, false);
   await toucher(page, 66, 1062);
