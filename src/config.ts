@@ -51,8 +51,10 @@ export const MISE_EN_PAGE = {
   /** Opacité des cases sur le sol du combat : au repos, puis quand un sort est prêt à viser. */
   opaciteCase: 0.25,
   opaciteCible: 0.6,
-  /** Coins du cadre des boutons (pixels de l'image panneau, ni étirés ni déformés). */
-  coinPanneau: 24,
+  /** Coins du cadre des boutons (pixels de l'image panneau, ni étirés ni déformés), puis
+   * épaisseur visible du bois, que le texte ne doit pas recouvrir. */
+  coinPanneau: 18,
+  bordPanneau: 10,
   /** Écran titre : les lignes de boutons, sous la tour et le mage de l'illustration. */
   titre: { lignes: [884, 988, 1092, 1196] as const, hauteur: 96 },
   yMage: 1050,

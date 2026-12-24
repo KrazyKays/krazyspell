@@ -60,6 +60,7 @@ import {
   nomMaillon,
   DEFIS_TEXTE,
   imageMage,
+  libeller,
 } from './ui';
 
 const GAUCHE_GRILLE = (LARGEUR_JEU - COLONNES * TAILLE_CASE) / 2;
@@ -627,10 +628,11 @@ export class Sandbox extends Phaser.Scene {
             ? COULEURS.bouton
             : COULEURS.boutonInactif;
       b.fond.setFillStyle(couleur);
-      if (s.length === 0) b.texte.setText('Vide');
-      else if (!sortValide(s)) b.texte.setText(estForme(s[0]) ? 'Piège\nmal placé' : 'Sans forme');
+      if (s.length === 0) libeller(b, 'Vide');
+      else if (!sortValide(s)) libeller(b, estForme(s[0]) ? 'Piège\nmal placé' : 'Sans forme');
       else
-        b.texte.setText(
+        libeller(
+          b,
           `${s.map(nomMaillon).join('\n')}\n${lance ? 'Lancé' : `${coutLancer(this.combat, s)} mana`}`,
         );
     });

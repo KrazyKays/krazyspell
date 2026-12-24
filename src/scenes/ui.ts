@@ -284,6 +284,15 @@ export interface Bouton {
   /** Cadre de bois par-dessus le fond, dont la couleur (état du bouton) reste visible au centre. */
   cadre: Phaser.GameObjects.NineSlice;
   texte: Phaser.GameObjects.Text;
+  taillePolice: number;
+}
+
+/** Change le libellé ; trop long (sort de 4 maillons), il rapetisse plutôt que de déborder du cadre. */
+export function libeller(bouton: Bouton, libelle: string): void {
+  const { fond, texte } = bouton;
+  texte.setText(libelle).setFontSize(bouton.taillePolice);
+  for (let t = bouton.taillePolice; texte.height > fond.height - 2 * M.bordPanneau && t > 14;)
+    texte.setFontSize(--t);
 }
 
 /** Bouton rectangulaire centré en (x, y) ; l'action part à l'appui (Pointer Events : doigt ou souris). */
@@ -321,11 +330,13 @@ export function creerBouton(
       fontSize: taillePolice,
       color: COULEURS.texte,
       align: 'center',
-      wordWrap: { width: largeur - 2 * M.coinPanneau },
+      wordWrap: { width: largeur - 2 * M.bordPanneau },
     })
     .setOrigin(0.5);
   fond.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, action);
-  return { fond, cadre, texte };
+  const bouton = { fond, cadre, texte, taillePolice };
+  libeller(bouton, libelle);
+  return bouton;
 }
 
 /**
