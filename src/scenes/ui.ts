@@ -319,7 +319,11 @@ export function libeller(bouton: Bouton, libelle: string): void {
     texte.setFontSize(--t);
 }
 
-/** Bouton rectangulaire centré en (x, y) ; l'action part à l'appui (Pointer Events : doigt ou souris). */
+/**
+ * Bouton rectangulaire centré en (x, y) (Pointer Events : doigt ou souris). L'action part au
+ * relâchement, si l'appui a commencé sur ce bouton et ne l'a pas quitté : glisser à côté annule, et
+ * l'appui qui a ouvert un écran n'y déclenche rien.
+ */
 export function creerBouton(
   scene: Phaser.Scene,
   x: number,
@@ -357,7 +361,12 @@ export function creerBouton(
       wordWrap: { width: largeur - 2 * M.bordPanneau },
     })
     .setOrigin(0.5);
-  fond.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => {
+  let appuye = false;
+  fond.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => (appuye = true));
+  fond.on(Phaser.Input.Events.GAMEOBJECT_POINTER_OUT, () => (appuye = false));
+  fond.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => {
+    if (!appuye) return;
+    appuye = false;
     jouerSon(scene, 'bouton');
     action();
   });

@@ -635,14 +635,19 @@ test('remplacer un run arrive sur le siège, sans défendre le chemin sous le do
   });
   await page.reload();
   await attendreScene(page, 'Titre');
-  // « Nouveau run (remplace le run en cours) », à la hauteur d'une ligne du siège : le doigt s'y lève.
+  // « Nouveau run (remplace le run en cours) », à la hauteur d'une ligne du siège.
   const boite = await page.locator('#jeu canvas').boundingBox();
   if (!boite) throw new Error('canvas absent');
   const echelle = boite.width / 720;
+  // Se raviser en glissant à côté du bouton ne remplace rien.
   await page.mouse.move(boite.x + 360 * echelle, boite.y + 1092 * echelle);
   await page.mouse.down();
-  await attendreScene(page, 'Siege');
+  await page.mouse.move(boite.x + 40 * echelle, boite.y + 1092 * echelle, { steps: 5 });
   await page.mouse.up();
+  await page.waitForTimeout(300);
+  expect(await page.evaluate(() => (window as Fenetre).jeu?.scene.isActive('Titre'))).toBe(true);
+  await toucher(page, 360, 1092);
+  await attendreScene(page, 'Siege');
   await page.waitForTimeout(300);
   expect(await page.evaluate(() => (window as Fenetre).jeu?.scene.isActive('Siege'))).toBe(true);
   const meta = await page.evaluate(() => localStorage.getItem('krazyspell.meta'));
@@ -823,15 +828,26 @@ test('les éclats : débloquer le Piège depuis l’écran titre', async ({ page
   );
   await page.goto('./');
   await attendreScene(page, 'Titre');
+  const meta = async () =>
+    JSON.parse((await page.evaluate(() => localStorage.getItem('krazyspell.meta'))) ?? '{}').data;
+  const rienAchete = { eclats: 20, debloques: [] };
   await toucher(page, 238, 1092); // Éclats : 20
   await attendreScene(page, 'Eclats');
-  await toucher(page, 360, 702); // 4e ligne : Piège, 8 éclats
+  await toucher(page, 238, 1092); // double appui : rien sous le doigt
+  await toucher(page, 360, 580); // 4e ligne : Piège, 8 éclats
   await page.screenshot({ path: `test-results/captures/${testInfo.project.name}-eclats.png` });
-  const meta = await page.evaluate(() => localStorage.getItem('krazyspell.meta'));
-  expect(JSON.parse(meta ?? '{}')).toEqual({
-    version: 1,
-    data: { eclats: 12, debloques: ['piege'] },
-  });
+  expect(await meta()).toEqual(rienAchete);
+  // Rouvert, l'écran a oublié la ligne choisie : toujours rien sous un double appui.
+  await toucher(page, 360, 1200); // Retour
+  await attendreScene(page, 'Titre');
+  await toucher(page, 238, 1092);
+  await attendreScene(page, 'Eclats');
+  await toucher(page, 238, 1092);
+  expect(await meta()).toEqual(rienAchete);
+  await toucher(page, 360, 580);
+  await toucher(page, 360, 1078); // Débloquer
+  await toucher(page, 360, 1078); // le bouton a disparu
+  expect(await meta()).toEqual({ eclats: 12, debloques: ['piege'] });
   await toucher(page, 360, 1200); // Retour
   await attendreScene(page, 'Titre');
   expect(erreurs).toEqual([]);
@@ -854,7 +870,8 @@ test('apparence : acheter puis porter un skin, qui habille le mage en combat', a
   await toucher(page, 238, 1092); // Éclats
   await attendreScene(page, 'Eclats');
   await toucher(page, 576, 215); // onglet Apparence
-  await toucher(page, 420, 550); // 2e ligne : Robe d'orage, 5 éclats
+  await toucher(page, 420, 503); // 2e ligne : Robe d'orage, 5 éclats
+  await toucher(page, 360, 1078); // Débloquer
   await page.screenshot({ path: `test-results/captures/${testInfo.project.name}-apparence.png` });
   const meta = await page.evaluate(() => localStorage.getItem('krazyspell.meta'));
   expect(JSON.parse(meta ?? '{}').data).toEqual({

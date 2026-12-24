@@ -128,7 +128,7 @@ export class Titre extends Phaser.Scene {
       236,
       M.titre.hauteur,
       `Éclats : ${eclats}`,
-      () => this.scene.start('Eclats'),
+      () => this.scene.start('Eclats', {}),
       30,
     );
     creerBouton(

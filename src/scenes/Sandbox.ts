@@ -808,16 +808,11 @@ export class Sandbox extends Phaser.Scene {
     actions.push(['Menu', () => this.scene.start('Titre')]);
     actions.forEach(([libelle, action], k) => {
       const y = (this.niveauOuvert ? 645 : fini ? 620 : 560) + k * 130;
-      const bouton = creerBouton(this, panneau.x, y, 360, 110, libelle, () => {}, 40);
-      bouton.fond.setDepth(21).off(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN);
+      const bouton = creerBouton(this, panneau.x, y, 360, 110, libelle, action, 40);
+      bouton.fond.setDepth(21);
       bouton.cadre.setDepth(21);
       bouton.texte.setDepth(22);
       if (k === 0) bouton.fond.setFillStyle(COULEURS.boutonChoisi);
-      // Au relâchement : l'appui qui a fini le combat ne doit pas déclencher le bouton.
-      bouton.fond.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => {
-        jouerSon(this, 'bouton');
-        action();
-      });
     });
   }
 }
