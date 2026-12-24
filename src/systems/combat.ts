@@ -1213,7 +1213,7 @@ export function finDuTour(combat: Combat): Resultat {
     if (choix === 'frapper' || choix === 'tirer' || choix === 'avancerTirer') {
       const crachat = ennemi.type === 'devoreuse' && choix !== 'frapper';
       const degats = crachat
-        ? BOSS.crachat
+        ? regles(etat.niveau).crachat
         : ENNEMIS[ennemi.type].degats + (ennemi.champion ? regles(etat.niveau).degatsChampion : 0);
       etat.mage.pv = Math.max(0, etat.mage.pv - degats);
       ev.push({ type: 'frappe', id: ennemi.id, degats });

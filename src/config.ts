@@ -356,8 +356,8 @@ export const NIVEAUX = {
   soins: { sanctuaire: 3, source: 1, marchand: 1, repit: 1 },
   /** Niveau 4 : dans chaque groupe ordinaire (RUN.maxEnnemis reste le plafond). */
   ennemisEnPlus: 2,
-  /** Niveau 5 : la Dévoreuse descend plus vite, le Gardien relève ses gardes plus tôt en phase 1. */
-  boss: { toursParRangee: 1, toursOuverte: 2 },
+  /** Niveau 5 : la Dévoreuse descend plus vite et crache plus fort, le Gardien relève ses gardes plus tôt en phase 1. */
+  boss: { toursParRangee: 1, crachat: 2, toursOuverte: 2 },
   /** Éclats en plus par niveau, pour un boss vaincu. */
   eclats: 2,
 } as const;
