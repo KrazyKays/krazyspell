@@ -17,3 +17,6 @@
 - **Fichiers** : `sol` (640×896, sol du combat), `titre` (720×1280, écran titre), `carte` (600×600, carte du siège), `panneau` (260×134, cadre des boutons).
 - **Traitement** : redimensionnement en WebP ; pour `panneau`, recadrage au cadre, fond blanc extérieur et centre en parchemin rendus transparents (remplissage depuis les bords et depuis le centre).
 - **Conditions d'usage** : identiques au premier lot.
+
+## Polices (2026-12-24)
+- **Macondo** (John Vargas Beltrán) et **Alegreya** (Huerta Tipográfica) : SIL Open Font License 1.1, via les paquets npm `@fontsource/macondo` et `@fontsource/alegreya` (sous-ensemble latin), embarquées dans le build.

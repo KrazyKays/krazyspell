@@ -359,7 +359,7 @@ export function afficherFiche(scene: Phaser.Scene, titre: string, lignes: string
     .setInteractive();
   const texte = scene.add
     .text(width / 2, height / 2 - 340, [titre, '', ...lignes.flatMap((l) => [l, ''])].join('\n'), {
-      fontFamily: M.police,
+      fontFamily: M.policeTexte,
       fontSize: 28,
       color: COULEURS.texte,
       align: 'center',

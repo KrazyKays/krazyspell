@@ -33,6 +33,7 @@ export class Evenement extends Phaser.Scene {
     this.add
       .text(x, 400, texte.recit, {
         ...style,
+        fontFamily: M.policeTexte,
         fontSize: 34,
         wordWrap: { width: LARGEUR_JEU - 100 },
       })

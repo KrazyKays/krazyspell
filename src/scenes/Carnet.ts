@@ -37,6 +37,7 @@ export class Carnet extends Phaser.Scene {
       this.add
         .text(x, y, vue ? `${titre}\n${EFFETS_REACTIONS[nom] ?? ''}` : titre, {
           ...style,
+          fontFamily: M.policeTexte,
           fontSize: 24,
           wordWrap: { width: fond.width - 20 },
         })
