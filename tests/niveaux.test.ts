@@ -80,8 +80,9 @@ describe('règles des niveaux', () => {
   });
 
   it('niveau 5 : le Gardien relève ses gardes un tour plus tôt', () => {
-    const ouvert = (niveau: number) => {
+    const ouvert = (niveau: number, phase2?: true) => {
       const combat = { ...creerCombat([[1, 0, 'gardien']]), niveau };
+      if (phase2) for (const e of combat.ennemis) e.phase2 = phase2;
       let etat = finDuTour(combat).combat;
       let tours = 0;
       while (etat.ennemis.length === 1 && tours < 9) {
@@ -92,6 +93,8 @@ describe('règles des niveaux', () => {
     };
     expect(ouvert(4)).toBe(GARDIEN.toursOuverte);
     expect(ouvert(5)).toBe(GARDIEN.toursOuverte - 1);
+    expect(ouvert(4, true)).toBe(GARDIEN.toursOuvertePhase2);
+    expect(ouvert(5, true)).toBe(GARDIEN.toursOuvertePhase2 - 1);
   });
 });
 

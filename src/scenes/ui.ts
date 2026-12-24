@@ -169,10 +169,11 @@ export function ficheGardien(
   phase2 = false,
   niveau?: number,
 ): string[] {
-  const ouverte = phase2 ? GARDIEN.toursOuvertePhase2 : regles(niveau).toursOuverte;
+  const { toursOuverte, toursOuvertePhase2 } = regles(niveau);
+  const ouverte = phase2 ? toursOuvertePhase2 : toursOuverte;
   return [
     'Tant qu’un de ses 2 gardes vit, sa serrure reste fermée : rien ne l’entame, pas même une réaction.',
-    `Ses gardes tombés, la serrure s’ouvre ${ouverte} tours ; puis il les relève à ses côtés.`,
+    `Ses gardes tombés, la serrure s’ouvre ${ouverte} tour${ouverte > 1 ? 's' : ''} ; puis il les relève à ses côtés.`,
     variante
       ? `Il a pris ${PARTITIF[variante]} : ses gardes y sont insensibles, prends un autre élément pour eux.`
       : 'Il n’a pris aucune gemme : ses gardes n’ont aucune protection.',

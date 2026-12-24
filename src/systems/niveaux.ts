@@ -18,5 +18,6 @@ export function regles(niveau = 0) {
     ennemisEnPlus: niveau >= 4 ? NIVEAUX.ennemisEnPlus : 0,
     toursParRangee: niveau >= 5 ? NIVEAUX.boss.toursParRangee : BOSS.toursParRangee,
     toursOuverte: niveau >= 5 ? NIVEAUX.boss.toursOuverte : GARDIEN.toursOuverte,
+    toursOuvertePhase2: niveau >= 5 ? NIVEAUX.boss.toursOuvertePhase2 : GARDIEN.toursOuvertePhase2,
   };
 }

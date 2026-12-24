@@ -163,6 +163,13 @@ Plus tard : bouclier, invocateur. Visuels : monstres de fantasy (gobelins, slime
 - **Reliques** (une fois chacune par run) : *Réservoir* (8 mana au départ du combat, plafond 15), *Grand œuvre* (sorts de 5 maillons ou plus : puissance +0,5), *Écho* (le premier sort du tour coûte 1 de moins), *Concision* (sorts de 3 maillons ou moins : +1 dégât par élément), *Catalyseur* (réactions +2 dégâts), *Chausse-trappe* (3 pièges actifs). Listées dans l'Atelier (appui = fiche). Le sandbox n'en a pas.
 - **Défis de combat** (grilling du 2026-12-23) : un combat ordinaire sur 2 en porte un, annoncé sur le siège (« ⚑ 3 réactions ») ; jamais une élite ni le boss. Rien à accepter : il est toujours actif. *Éclair* (gagner en 3 tours), *Alchimiste* (3 réactions), *Intact* (aucun PV perdu), *Virtuose* (1 Enchaînement). Réussi sur une victoire : +1 éclat et 2 choix au draft. Suivi sous les PV du mage (« ⚑ Alchimiste 1/3 », ✔ ou ✘), puis rappelé sur l'écran de victoire.
 - Monnaie du run : **or** (10 à 20 par victoire selon la force du groupe, le double pour une élite), dépensé chez le marchand, perdu en fin de run.
+- **Niveaux de difficulté** (grilling du 2026-12-24) : le niveau de base (l'équilibrage d'origine), puis 5 niveaux. Chacun **ajoute une règle** à celles d'avant : la difficulté vient des situations, pas de PV gonflés.
+  1. *Menace pressée* : la menace avance tous les 2 tours de combat au lieu de 3.
+  2. *Champions* : une élite est sur un chemin dès le départ, et l'élite compte double dans le tirage des groupes spéciaux.
+  3. *Sources taries* : sanctuaire +3 PV ; source, soin du marchand et répit du boss +1 PV.
+  4. *Bandes* : un ennemi de plus dans chaque groupe ordinaire (6 au maximum).
+  5. *Boss éveillé* : la Dévoreuse descend à chaque tour et ne crache que si un ennemi lui barre la route ; le Gardien relève ses gardes un tour plus tôt (2 tours, puis 1 en phase 2 : ses socles deviennent la meilleure ouverture).
+  Battre le boss au niveau N ouvre le niveau N+1, le même pour toutes les écoles ; l'écran « Ton école » montre le meilleur niveau gagné avec chacune et propose le dernier joué, ou celui qui vient de s'ouvrir. Le boss vaincu rapporte +2 éclats par niveau, aucun bonus de puissance. Au siège, « Niveau N › » rappelle les règles actives.
 
 ## 8. Boss
 - **Pool de boss**, un par run. Un boss = un combat scénarisé à mécaniques : gros ennemi (plusieurs cases, ex. 2×2) et règles propres (gardes du corps à tuer pour le rendre vulnérable, rochers à placer sur des socles…). Pensé pour **récompenser un build optimisé**, pas pour le contrer.
@@ -246,7 +253,7 @@ Mode libre avec le kit de départ, des ennemis d'entraînement et l'éditeur de 
 
 5. **Grammaire des sorts** (grilling du 2026-12-21, passe avant 3c-2 et 3d) : (a) effets des états et paliers ✔, (b) *Rebond*, *Éclat*, *Attirer* ✔, (c) *Amplifier*, *Élargir*, *Piège* ✔. Puis rythme du tour (chaque sort une fois par tour) ✔ et Enchaînement ✔.
 
-Fait hors jalon : les défis de combat (§7) ✔, le carnet des réactions (§5) ✔, le sanctuaire (§7) ✔, les effets sonores et la musique (§11) ✔. Plus rien de prévu au GDD hors jalon.
+Fait hors jalon : les défis de combat (§7) ✔, le carnet des réactions (§5) ✔, le sanctuaire (§7) ✔, les effets sonores et la musique (§11) ✔, les niveaux de difficulté (§7) ✔. Plus rien de prévu au GDD hors jalon.
 
 ## 13. À revoir plus tard
 - Chemins élémentaires : chaque chemin prend l'élément avec lequel on l'a défendu, ce qui change sa façon d'avancer (si le siège paraît trop plat).
@@ -329,6 +336,7 @@ Chaque paire réagit dans les deux ordres, consomme l'état, et ne déclenche pa
 - Écoles : Apprenti (Impact → Flamme, Trait → Givre, Impact → Repousser, Impact → Sève), Tempête (Impact → Foudre, Trait → Givre, Impact → Givre → Rebond → Foudre), Ronces (Impact → Sève, Trait → Flamme, Impact → Attirer → Sève → Flamme), 9 mana en tout chacune ; 15 éclats. Options du sandbox (adversaire au choix, mana toujours plein) : 6 éclats.
 - Défis : un combat ordinaire sur 2 (tiré à l'apparition du groupe). Éclair : victoire avant la fin du 3e tour ennemi. Alchimiste : 3 réactions (celles du tour ennemi comptent, pas l'Enchaînement). Intact : PV du mage jamais sous ceux du début du combat. Virtuose : 1 Enchaînement. Réussi : +1 éclat, 2 choix au draft.
 - Hasard à graine sauvegardé ; sauvegarde après chaque action dans `krazyspell.run` (version 2), options dans `krazyspell.options` (version 1), éclats, déblocages, carnet des réactions et skin porté dans `krazyspell.meta` (version 1). Carnet : +1 éclat par réaction déclenchée pour la première fois (run ou sandbox).
+- Niveaux 1 à 5 (§7), cumulés : menace tous les 2 tours ; élite au départ et tirée 2 fois plus ; soins 3 / 1 / 1 / 1 (sanctuaire, source, marchand, répit) ; +1 ennemi par groupe ordinaire ; boss éveillé. +2 éclats par niveau au boss vaincu.
 
 ### La Dévoreuse
 - 100 PV, 3 dégâts au contact, 2×2, part en (1, 0) ; descend d'une rangée tous les 2 tours ennemis, n'attend que pour un ennemi dessous ; écrase rochers et herbes, un baril explose sur elle.

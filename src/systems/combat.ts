@@ -656,9 +656,8 @@ function enterrer(combat: Combat, ev: Evenement[]): void {
   combat.ennemis = combat.ennemis.filter((e) => e.pv > 0);
   const gardien = combat.ennemis.find((e) => e.type === 'gardien');
   if (gardien && gardien.serrure === undefined && !combat.ennemis.some((e) => e.type === 'garde')) {
-    gardien.serrure = gardien.phase2
-      ? GARDIEN.toursOuvertePhase2
-      : regles(combat.niveau).toursOuverte;
+    const { toursOuverte, toursOuvertePhase2 } = regles(combat.niveau);
+    gardien.serrure = gardien.phase2 ? toursOuvertePhase2 : toursOuverte;
     ev.push({ type: 'terrain', lieu: lieu(gardien), nom: 'Serrure ouverte' });
   }
 }
