@@ -4,6 +4,7 @@ import { type Run, enRouteVersBoss, nouveauRun } from '../systems/run';
 import { crediter, ecoles, ecrireMeta, lireMeta, verrous } from '../systems/meta';
 import { ecrireRun, lireRun } from '../systems/sauvegarde';
 import { SPRITES } from './ennemis';
+import { creerBoutonVolume } from './sons';
 import { stockage } from './stockage';
 import { creerBouton, nomBoss } from './ui';
 
@@ -130,6 +131,9 @@ export class Titre extends Phaser.Scene {
       () => this.scene.start('Carnet'),
       30,
     );
+
+    const { largeur, hauteur } = M.boutonVolume;
+    creerBoutonVolume(this, M.marge + largeur / 2, M.marge + hauteur / 2);
 
     // Version visible sans mode debug (AGENTS.md §7) : à donner avec un retour de test.
     this.add

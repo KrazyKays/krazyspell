@@ -57,11 +57,14 @@ export const MISE_EN_PAGE = {
   bordPanneau: 10,
   /** Écran titre : les lignes de boutons, sous la tour et le mage de l'illustration. */
   titre: { lignes: [884, 988, 1092, 1196] as const, hauteur: 96 },
-  yMage: 1050,
-  ySorts: 1170,
+  /** Ligne du mage et du haut-parleur, entre la grille (1016) et les sorts (1109). */
+  yMage: 1062,
+  ySorts: 1184,
   hauteurBouton: 150,
   largeurBoutonGrimoire: 160,
   largeurBoutonVitesse: 100,
+  /** Haut-parleur, à gauche en combat (loin de « Fin du tour ») et en haut à gauche de l'écran titre. */
+  boutonVolume: { largeur: 100, hauteur: 80 },
   marge: 16,
   /** Macondo (titres, boutons, chiffres) et Alegreya (textes longs), chargées avant le jeu (main.ts). */
   police: 'Macondo, Georgia, serif',
@@ -92,6 +95,20 @@ export const ANIMATION = {
   mort: 250,
   frappe: 350,
   insensible: 350,
+} as const;
+
+/** Effets sonores (GDD §11), synthétisés dans systems/sons.ts. */
+export const SON = {
+  /** Échantillons par seconde. */
+  frequence: 44100,
+  /** Muet, Faible, Moyen, Fort. */
+  volumes: [0, 0.25, 0.55, 1],
+  /** Demi-tons ajoutés au fil des éléments d'un sort (pentatonique : toujours juste). */
+  gamme: [0, 2, 4, 7, 9, 12],
+  /** Le même son n'est pas rejoué avant ce délai (ms). */
+  ecartMin: 60,
+  /** Retard du coup reçu sur le tir qui le cause (s, à la vitesse ×1). */
+  retardTir: 0.12,
 } as const;
 
 /** Mise en page de l'éditeur de sorts (scène Atelier). */

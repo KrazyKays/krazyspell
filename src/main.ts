@@ -15,6 +15,7 @@ import { Sandbox } from './scenes/Sandbox';
 import { Sanctuaire } from './scenes/Sanctuaire';
 import { Siege } from './scenes/Siege';
 import { Titre } from './scenes/Titre';
+import { preparerSons } from './scenes/sons';
 
 import '@fontsource/macondo/latin-400.css';
 import '@fontsource/alegreya/latin-400.css';
@@ -63,6 +64,7 @@ const jeu = new Phaser.Game({
   ],
 });
 
+jeu.events.once(Phaser.Core.Events.READY, () => preparerSons(jeu));
 suivreFps(() => jeu.loop.actualFps);
 // Accès pour les tests Playwright (vérifier que la scène tourne).
 (window as unknown as { jeu: Phaser.Game }).jeu = jeu;

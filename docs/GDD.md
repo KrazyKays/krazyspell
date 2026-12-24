@@ -225,6 +225,7 @@ Mode libre avec le kit de départ, des ennemis d'entraînement et l'éditeur de 
   - premier lot (2026-12-19) : mage, ennemis, Élémentaires, Dévoreuse, rocher, baril et herbes en images ; le reste (flaque, ravin, brume, états, tour du siège) reste en formes simples dessinées par le code ; le développement n'attend pas l'art ;
   - interface (2026-12-24) : peu d'images, grandes et vues partout. Ce sont le sol de la cour sous la grille du combat (cases translucides), l'illustration de l'écran titre (boutons sur le sol, sous la tour et le mage), la carte du siège (tour et 4 chemins, gemmes au pied de la tour) et un cadre de bois étiré sans déformer ses coins (9-slice) autour de chaque bouton et ligne du siège. Le centre du cadre reste transparent : la couleur d'état du bouton (choisi, inactif) reste visible. Icônes, états, intentions et PV restent dessinés par le code, pour rester nets.
 - **Polices** (choisies en captures le 2026-12-24) : **Macondo** pour les titres, les boutons et les chiffres (PV, mana), **Alegreya** pour les textes longs (fiches, récits, lignes du siège, carnet). Libres (OFL), installées par npm et embarquées : le jeu les attend au plus 3 s avant de démarrer, sinon Georgia.
+- **Son** (grilling du 2026-12-24) : effets **cartoon et organiques** (bois, cloches, bulles), synthétisés par le code, sans fichier. Chaque élément a son timbre ; dans un sort, chaque élément qui touche sonne **une note plus haut** que le précédent (la montée plafonne à l'octave), les réactions ont un accent et l'Enchaînement un accord. Tout est accordé sur la même gamme. Un bouton haut-parleur (Fort, Moyen, Faible, Muet) sur l'écran titre et en combat ; Moyen au départ. Aucune information n'est donnée par le son seul. Musique : plus tard, à cadrer. Pas de vibrations (absentes de Safari sur iPhone).
 
 ### Bible de style v1 (à affiner avec le premier lot d'images)
 - **Vue** : de dessus en 3/4 léger (on voit le dessus de la tête et un peu la face), toutes les entités sous le même angle et le même éclairage (lumière venant d'en haut à gauche).
@@ -243,10 +244,11 @@ Mode libre avec le kit de départ, des ennemis d'entraînement et l'éditeur de 
 
 5. **Grammaire des sorts** (grilling du 2026-12-21, passe avant 3c-2 et 3d) : (a) effets des états et paliers ✔, (b) *Rebond*, *Éclat*, *Attirer* ✔, (c) *Amplifier*, *Élargir*, *Piège* ✔. Puis rythme du tour (chaque sort une fois par tour) ✔ et Enchaînement ✔.
 
-Fait hors jalon : les défis de combat (§7) ✔, le carnet des réactions (§5) ✔, le sanctuaire (§7) ✔. Plus rien de prévu au GDD hors jalon.
+Fait hors jalon : les défis de combat (§7) ✔, le carnet des réactions (§5) ✔, le sanctuaire (§7) ✔, les effets sonores (§11) ✔. Plus rien de prévu au GDD hors jalon.
 
 ## 13. À revoir plus tard
 - Chemins élémentaires : chaque chemin prend l'élément avec lequel on l'a défendu, ce qui change sa façon d'avancer (si le siège paraît trop plat).
+- Musique, avec un volume séparé de celui des effets.
 - Actes supplémentaires.
 - Boss qui reprend les sorts du joueur.
 - Forme *Onde*.

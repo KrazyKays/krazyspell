@@ -10,6 +10,7 @@ import {
   LARGEUR_JEU,
   MISE_EN_PAGE as M,
   RANGEES,
+  SON,
   TAILLE_CASE,
 } from '../config';
 import {
@@ -40,11 +41,13 @@ import {
   finirCombat,
 } from '../systems/run';
 import { toursAvantAvancee } from '../systems/siege';
+import { hauteur, sonAnnonce } from '../systems/sons';
 import { defiReussi, suivreDefi } from '../systems/defis';
 import { ecrireRun, effacerRun } from '../systems/sauvegarde';
 import type { Reglages } from './Entrainement';
 import { crediter, decouvrir, ecrireMeta, lireMeta } from '../systems/meta';
 import { anneau, creerEmetteurs, deplacerProjectile, eclater } from './effets';
+import { creerBoutonVolume, jouerSon } from './sons';
 import { stockage } from './stockage';
 import { SERRURE, creerCorps, dessinerCadenas, dessinerIntention } from './ennemis';
 import { IMAGES_DECOR, dessinerCase, dessinerEtat, dessinerPiege } from './terrain';
@@ -203,7 +206,7 @@ export class Sandbox extends Phaser.Scene {
       .text(LARGEUR_JEU / 2, M.yMage, '', { ...style, fontSize: 34 })
       .setOrigin(0.5);
     this.add
-      .image(M.marge + 46, M.yMage - 6, imageMage(lireMeta(stockage()).skin))
+      .image(LARGEUR_JEU - M.marge - 46, M.yMage - 6, imageMage(lireMeta(stockage()).skin))
       .setDisplaySize(72, 72);
 
     this.grimoire.forEach((_, i) => {
@@ -235,12 +238,18 @@ export class Sandbox extends Phaser.Scene {
       80,
       '',
       () => {
-        this.options = { ...this.options, vitesse: vitesseSuivante(this.options.vitesse) };
+        // Relues : le volume a pu changer depuis.
+        this.options = {
+          ...lireOptions(stockage()),
+          vitesse: vitesseSuivante(this.options.vitesse),
+        };
         ecrireOptions(stockage(), this.options);
         vitesse.texte.setText(`×${this.options.vitesse}`);
       },
     );
     vitesse.texte.setText(`×${this.options.vitesse}`);
+
+    creerBoutonVolume(this, M.marge + M.boutonVolume.largeur / 2, M.yMage);
 
     this.input.keyboard?.on(Phaser.Input.Keyboard.Events.ANY_KEY_DOWN, (e: KeyboardEvent) => {
       // Une touche maintenue se répète : sans ce filtre, Espace enchaînerait plusieurs tours.
@@ -374,6 +383,8 @@ export class Sandbox extends Phaser.Scene {
     let projectile: Phaser.GameObjects.Arc | undefined;
     let element: Element | undefined;
     let ici: Case | undefined;
+    /** Éléments déjà libérés par ce sort : chacun sonne plus haut que le précédent. */
+    let note = 0;
     // Le Trait touche chaque case de sa colonne : animation accélérée, sans annoncer chaque élément.
     const trait = lancement?.sort[0]?.type === 'trait';
     if (lancement) {
@@ -428,9 +439,11 @@ export class Sandbox extends Phaser.Scene {
           }
           element = ev.element;
           const touche = ev.element;
+          const detune = hauteur(note++);
           etape(trait ? ANIMATION.caseTrait : ANIMATION.impact, (d) => {
             p.setFillStyle(COULEURS[touche]).setAlpha(1);
             eclater(this.emetteurs, touche, vers);
+            jouerSon(this, touche, { detune });
             // Une fois l'élément libéré, il s'efface pour laisser lire les PV de la cible.
             this.tweens.add({ targets: p, alpha: 0.25, duration: d });
           });
@@ -439,6 +452,7 @@ export class Sandbox extends Phaser.Scene {
         case 'degats':
           etape(ANIMATION.degats, () => {
             if (!vue) return;
+            jouerSon(this, 'degats');
             const reste = Math.max(0, (pv.get(ev.id) ?? 0) - ev.montant);
             pv.set(ev.id, reste);
             vue.pv.setText(String(reste));
@@ -461,6 +475,9 @@ export class Sandbox extends Phaser.Scene {
         case 'terrain': {
           const lieu = position(ev.lieu);
           const effet = EFFETS_ANNONCES[ev.nom] ?? 'neutre';
+          const son = sonAnnonce(ev.type, ev.nom);
+          // La réaction reprend la note de l'élément qui la provoque ; les autres ont la leur.
+          const detune = son === 'reaction' ? hauteur(Math.max(0, note - 1)) : 0;
           // La serrure du Gardien change au moment où on l'annonce, pas à la fin de l'animation.
           const gardien = avant.ennemis.find((e) => e.type === 'gardien');
           const serrure = gardien && this.vues.get(gardien.id);
@@ -469,6 +486,7 @@ export class Sandbox extends Phaser.Scene {
               this.dessinerCadenas(serrure, false);
             if (serrure && ev.nom === 'Gardes relevés') this.dessinerCadenas(serrure, true);
             eclater(this.emetteurs, effet, lieu);
+            jouerSon(this, son, { detune });
             this.texteFlottant(lieu.x, lieu.y - 90, ev.nom, COULEURS.trait);
             // Juste sous le nom (ramené sous l'en-tête en haut de grille, comme lui).
             if (this.nouvelles.delete(ev.nom)) {
@@ -489,6 +507,7 @@ export class Sandbox extends Phaser.Scene {
         case 'collision':
           etape(ANIMATION.collision, (d) => {
             if (!vue) return;
+            jouerSon(this, 'collision');
             this.tweens.add({
               targets: vue.conteneur,
               angle: 12,
@@ -500,17 +519,24 @@ export class Sandbox extends Phaser.Scene {
           break;
         case 'mort':
           etape(ANIMATION.mort, () => {
+            jouerSon(this, 'mort');
             if (vue) this.retirerVue(ev.id, vue);
           });
           break;
-        case 'frappe':
+        case 'frappe': {
+          const qui = avant.ennemis.find((e) => e.id === ev.id);
+          const tir = qui && intention(avant, qui) === 'tirer';
           etape(ANIMATION.frappe, (d) => {
+            if (tir) jouerSon(this, 'tir');
+            jouerSon(this, 'coup', { delay: tir ? SON.retardTir / vitesse : 0 });
             this.texteFlottant(LARGEUR_JEU - 90, M.yMage, `-${ev.degats} PV`, COULEURS.frappe);
             this.cameras.main.shake(d, 0.004);
           });
           break;
+        }
         case 'insensible':
           etape(ANIMATION.insensible, () => {
+            jouerSon(this, 'metal');
             if (vue)
               this.texteFlottant(
                 vue.conteneur.x,
@@ -718,6 +744,7 @@ export class Sandbox extends Phaser.Scene {
     const repit = run?.etape === 'boss';
     if (fin === 'en cours' && !repit) return;
     this.occupe = true;
+    jouerSon(this, fin === 'defaite' ? 'defaite' : 'victoire');
     let titre = fin === 'victoire' ? 'Victoire !' : 'Défaite…';
     if (repit) titre = 'Répit !';
     if (run?.etape === 'gagne') titre = 'Run gagné !';
@@ -767,7 +794,10 @@ export class Sandbox extends Phaser.Scene {
       bouton.texte.setDepth(22);
       if (k === 0) bouton.fond.setFillStyle(COULEURS.boutonChoisi);
       // Au relâchement : l'appui qui a fini le combat ne doit pas déclencher le bouton.
-      bouton.fond.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, action);
+      bouton.fond.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => {
+        jouerSon(this, 'bouton');
+        action();
+      });
     });
   }
 }

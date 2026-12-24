@@ -1,6 +1,6 @@
 import { type Page, expect, test } from '@playwright/test';
 import type { Combat } from '../../src/systems/combat';
-import { COMBAT, ENNEMIS, SPECIAUX } from '../../src/config';
+import { COMBAT, ENNEMIS, SON, SPECIAUX } from '../../src/config';
 
 interface Fenetre {
   jeu?: {
@@ -63,12 +63,14 @@ function lireCombat(page: Page): Promise<Combat> {
 // Animations à ×4 : les tests attendent la fin de chaque animation, la CI est lente.
 test.beforeEach(async ({ page }, testInfo) => {
   if (testInfo.title.includes('vitesse')) return;
-  await page.addInitScript(() =>
+  await page.addInitScript(() => {
+    // Rejoué à chaque chargement : ne pas écraser ce que le test a réglé avant un rechargement.
+    if (localStorage.getItem('krazyspell.options')) return;
     localStorage.setItem(
       'krazyspell.options',
       JSON.stringify({ version: 1, data: { vitesse: 4 } }),
-    ),
-  );
+    );
+  });
 });
 
 test('le jeu se charge sans erreur console', async ({ page }, testInfo) => {
@@ -265,13 +267,61 @@ test('la vitesse des animations se règle et reste après rechargement', async (
   await toucher(page, 242, 60); // bouton ×1 → ×2
   await toucher(page, 242, 60); // ×2 → ×4
   const sauve = await page.evaluate(() => localStorage.getItem('krazyspell.options'));
-  expect(JSON.parse(sauve ?? 'null')).toEqual({ version: 1, data: { vitesse: 4 } });
+  expect(JSON.parse(sauve ?? 'null')).toEqual({ version: 1, data: { vitesse: 4, volume: 2 } });
   await page.reload();
   await ouvrirSandbox(page, false);
   const vitesse = await page.evaluate(
     () => (window as Fenetre).jeu?.scene.getScene('Sandbox').options.vitesse,
   );
   expect(vitesse).toBe(4);
+});
+
+test('le son : un sort sonne, le volume se règle, se coupe et reste après rechargement', async ({
+  page,
+}) => {
+  type Son = { volume: number; play(son: string, config?: object): boolean };
+  // Avec attente, et seulement après un appui : avant, l'audio est suspendu et garde l'ancienne valeur.
+  const volume = () =>
+    expect.poll(() =>
+      page.evaluate(() => (window as unknown as { jeu: { sound: Son } }).jeu.sound.volume),
+    );
+  await page.goto('./');
+  await attendreScene(page, 'Titre');
+  await toucher(page, 66, 54); // Moyen → Faible
+  await volume().toBeCloseTo(SON.volumes[1]);
+  await page.evaluate(() => {
+    const w = window as unknown as { jeu: { sound: Son }; joues: string[] };
+    w.joues = [];
+    const jouer = w.jeu.sound.play.bind(w.jeu.sound);
+    w.jeu.sound.play = (son, config) => {
+      w.joues.push(son);
+      return jouer(son, config);
+    };
+  });
+  await ouvrirSandbox(page, false);
+  await toucher(page, 78, 1170); // Impact → Flamme
+  await toucher(page, 232, 184); // sur le Fonceur
+  await attendreAnimation(page);
+  await toucher(page, 642, 1170); // Fin du tour : le Tireur tire
+  await attendreAnimation(page);
+  const joues = await page.evaluate(() => (window as unknown as { joues: string[] }).joues);
+  expect(joues.filter((s) => s !== 'bouton')).toEqual([
+    'flamme',
+    'degats',
+    'degats',
+    'tir',
+    'coup',
+  ]);
+
+  await toucher(page, 66, 1062); // Faible → Muet
+  await volume().toBe(0);
+  // Régler la vitesse ensuite ne remet pas le volume d'avant.
+  await toucher(page, 242, 60);
+  await page.reload();
+  await ouvrirSandbox(page, false);
+  await volume().toBe(0);
+  await toucher(page, 66, 1062); // Muet → Fort
+  await volume().toBe(1);
 });
 
 test('un run : siège, combat sauvegardé et repris, victoire, draft, atelier, siège, combat suivant', async ({

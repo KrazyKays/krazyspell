@@ -11,6 +11,7 @@ import {
   prixDeblocage,
 } from '../systems/meta';
 import type { Recompense } from '../systems/recompenses';
+import { jouerSon } from './sons';
 import { stockage } from './stockage';
 import {
   NOMS_ECOLES,
@@ -106,6 +107,7 @@ export class Eclats extends Phaser.Scene {
           const apres = debloquer(meta, d);
           if (apres === meta) return;
           ecrireMeta(stockage(), apres);
+          jouerSon(this, 'achat');
           this.scene.restart({ onglet: this.onglet });
         },
         24,
@@ -134,6 +136,7 @@ export class Eclats extends Phaser.Scene {
           const apres = acquis ? porter(meta, skin) : porter(debloquer(meta, skin), skin);
           if (apres === meta) return;
           ecrireMeta(stockage(), apres);
+          if (!acquis) jouerSon(this, 'achat');
           this.scene.restart({ onglet: 'apparence' });
         },
         28,

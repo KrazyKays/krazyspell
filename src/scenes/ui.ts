@@ -29,6 +29,7 @@ import type {
 import type { Skin } from '../systems/meta';
 import type { Recompense } from '../systems/recompenses';
 import type { NomEvenement } from '../systems/siege';
+import { jouerSon } from './sons';
 
 const NOMS_ELEMENTS: Record<Element, string> = {
   flamme: 'Flamme',
@@ -333,7 +334,10 @@ export function creerBouton(
       wordWrap: { width: largeur - 2 * M.bordPanneau },
     })
     .setOrigin(0.5);
-  fond.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, action);
+  fond.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => {
+    jouerSon(scene, 'bouton');
+    action();
+  });
   const bouton = { fond, cadre, texte, taillePolice };
   libeller(bouton, libelle);
   return bouton;

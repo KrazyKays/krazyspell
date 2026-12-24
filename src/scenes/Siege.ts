@@ -5,6 +5,7 @@ import { type Run, defendre } from '../systems/run';
 import { ecrireRun } from '../systems/sauvegarde';
 import { ELEMENTS, type Groupe, indexChampion } from '../systems/siege';
 import { creerCorps, dessinerCouronne } from './ennemis';
+import { jouerSon } from './sons';
 import { stockage } from './stockage';
 import { dessinerEtat } from './terrain';
 import { DEFIS_TEXTE, TEXTES_EVENEMENTS, nomRecompense } from './ui';
@@ -156,6 +157,7 @@ export class Siege extends Phaser.Scene {
   }
 
   private choisir(i: number): void {
+    jouerSon(this, 'bouton');
     this.choisi = i;
     const bout = point(i, RAYON_GEMME + (SIEGE.etapes + 0.6) * PAS);
     this.surbrillance
@@ -174,6 +176,7 @@ export class Siege extends Phaser.Scene {
 
   /** Défendre le chemin, ou rendre visite à ce qui s'y trouve. */
   private partir(i: number): void {
+    jouerSon(this, 'bouton');
     const run = defendre(this.run, i);
     ecrireRun(stockage(), run);
     const scene =
@@ -225,6 +228,7 @@ export class Siege extends Phaser.Scene {
     const gemme = this.add.graphics();
     dessinerEtat(gemme, element, 0, -34, 14);
     voleur.add([corps, gemme]);
+    this.time.delayedCall(delai, () => jouerSon(this, 'gemme'));
     this.tweens.chain({
       targets: voleur,
       delay: delai,

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { lireOptions, ecrireOptions, vitesseSuivante } from '../src/systems/options';
+import { lireOptions, ecrireOptions, vitesseSuivante, volumeSuivant } from '../src/systems/options';
 
 function memoire(contenu?: string) {
   const m = new Map<string, string>();
@@ -11,18 +11,24 @@ function memoire(contenu?: string) {
 }
 
 describe('options', () => {
-  it('par défaut : vitesse ×1 (stockage vide, corrompu ou d’une autre version)', () => {
-    expect(lireOptions(memoire())).toEqual({ vitesse: 1 });
-    expect(lireOptions(memoire('{pas du json'))).toEqual({ vitesse: 1 });
-    expect(lireOptions(memoire('{"version":99,"data":{"vitesse":4}}'))).toEqual({ vitesse: 1 });
-    expect(lireOptions(memoire('{"version":1,"data":{"vitesse":3}}'))).toEqual({ vitesse: 1 });
-    expect(lireOptions(undefined)).toEqual({ vitesse: 1 });
+  it('par défaut : vitesse ×1, volume moyen (stockage vide, corrompu ou d’une autre version)', () => {
+    expect(lireOptions(memoire())).toEqual({ vitesse: 1, volume: 2 });
+    expect(lireOptions(memoire('{pas du json'))).toEqual({ vitesse: 1, volume: 2 });
+    expect(lireOptions(memoire('{"version":99,"data":{"vitesse":4}}'))).toEqual({
+      vitesse: 1,
+      volume: 2,
+    });
+    expect(lireOptions(memoire('{"version":1,"data":{"vitesse":3}}'))).toEqual({
+      vitesse: 1,
+      volume: 2,
+    });
+    expect(lireOptions(undefined)).toEqual({ vitesse: 1, volume: 2 });
   });
 
   it('relit ce qui a été écrit', () => {
     const stockage = memoire();
-    ecrireOptions(stockage, { vitesse: 4 });
-    expect(lireOptions(stockage)).toEqual({ vitesse: 4 });
+    ecrireOptions(stockage, { vitesse: 4, volume: 0 });
+    expect(lireOptions(stockage)).toEqual({ vitesse: 4, volume: 0 });
   });
 
   it('un stockage qui refuse l’écriture ne fait pas planter le jeu', () => {
@@ -32,10 +38,20 @@ describe('options', () => {
         throw new Error('QuotaExceededError');
       },
     };
-    expect(() => ecrireOptions(plein, { vitesse: 2 })).not.toThrow();
+    expect(() => ecrireOptions(plein, { vitesse: 2, volume: 2 })).not.toThrow();
   });
 
   it('la vitesse tourne ×1 → ×2 → ×4 → ×1', () => {
     expect([1, 2, 4].map((v) => vitesseSuivante(v as 1 | 2 | 4))).toEqual([2, 4, 1]);
+  });
+
+  it('des options d’avant le son gardent leur vitesse ; un volume invalide redevient moyen', () => {
+    const lire = (data: string) => lireOptions(memoire(`{"version":1,"data":${data}}`));
+    expect(lire('{"vitesse":4}')).toEqual({ vitesse: 4, volume: 2 });
+    expect(lire('{"vitesse":4,"volume":7}')).toEqual({ vitesse: 4, volume: 2 });
+  });
+
+  it('le volume tourne Fort → Moyen → Faible → Muet → Fort', () => {
+    expect(([3, 2, 1, 0] as const).map(volumeSuivant)).toEqual([2, 1, 0, 3]);
   });
 });
