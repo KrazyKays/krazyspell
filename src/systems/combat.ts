@@ -1161,7 +1161,8 @@ function intentionDevoreuse(combat: Combat, ennemi: Ennemi): Intention {
   const crache = combat.tour % BOSS.toursParCrachat === 0 && crachatLibre(combat, ennemi);
   const surPlace = crache ? 'tirer' : 'attendre';
   if ((combat.tour + 1) % regles(combat.niveau).toursParRangee !== 0) return surPlace;
-  if (ennemi.ronces) return 'retenu';
+  // Les Ronces gelées arrêtent sa descente, pas son crachat.
+  if (ennemi.ronces) return crache ? 'tirer' : 'retenu';
   const dessous = [0, 1].map((dc) => ({
     colonne: ennemi.colonne + dc,
     rangee: ennemi.rangee + taille(ennemi),

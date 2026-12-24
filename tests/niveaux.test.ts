@@ -81,6 +81,13 @@ describe('règles des niveaux', () => {
     ]);
   });
 
+  it('niveau 5 : les Ronces gelées arrêtent sa descente, pas son crachat', () => {
+    const combat = { ...creerCombat([[1, 0, 'devoreuse']]), niveau: 5 };
+    for (const e of combat.ennemis) e.ronces = 2;
+    const a = (tour: number) => combat.ennemis.map((e) => intention({ ...combat, tour }, e));
+    expect([a(0), a(1)]).toEqual([['tirer'], ['retenu']]);
+  });
+
   it('niveau 5 : une brume arrête son crachat, pas sa descente ; bloquée, elle crache sur place', () => {
     const combat = { ...creerCombat([[1, 0, 'devoreuse']]), niveau: 5 };
     const sous = combat.terrain[4]?.[2];
