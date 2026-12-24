@@ -1,6 +1,7 @@
 import { type Page, expect, test } from '@playwright/test';
 import type { Combat } from '../../src/systems/combat';
 import { COMBAT, ENNEMIS, SON, SPECIAUX } from '../../src/config';
+import { dureeTheme } from '../../src/systems/musique';
 
 interface Fenetre {
   jeu?: {
@@ -267,7 +268,10 @@ test('la vitesse des animations se règle et reste après rechargement', async (
   await toucher(page, 242, 60); // bouton ×1 → ×2
   await toucher(page, 242, 60); // ×2 → ×4
   const sauve = await page.evaluate(() => localStorage.getItem('krazyspell.options'));
-  expect(JSON.parse(sauve ?? 'null')).toEqual({ version: 1, data: { vitesse: 4, volume: 2 } });
+  expect(JSON.parse(sauve ?? 'null')).toEqual({
+    version: 1,
+    data: { vitesse: 4, volume: 2, musique: 2 },
+  });
   await page.reload();
   await ouvrirSandbox(page, false);
   const vitesse = await page.evaluate(
@@ -287,7 +291,9 @@ test('le son : un sort sonne, le volume se règle, se coupe et reste après rech
     );
   await page.goto('./');
   await attendreScene(page, 'Titre');
-  await toucher(page, 66, 54); // Moyen → Faible
+  await toucher(page, 66, 54); // haut-parleur : panneau des volumes
+  await toucher(page, 360, 640); // Effets : Moyen → Faible
+  await toucher(page, 360, 780); // Fermer
   await volume().toBeCloseTo(SON.volumes[1]);
   await page.evaluate(() => {
     const w = window as unknown as { jeu: { sound: Son }; joues: string[] };
@@ -313,15 +319,63 @@ test('le son : un sort sonne, le volume se règle, se coupe et reste après rech
     'coup',
   ]);
 
-  await toucher(page, 66, 1062); // Faible → Muet
+  await toucher(page, 66, 1062);
+  await toucher(page, 360, 640); // Effets : Faible → Muet
+  await toucher(page, 360, 780); // Fermer
   await volume().toBe(0);
   // Régler la vitesse ensuite ne remet pas le volume d'avant.
   await toucher(page, 242, 60);
   await page.reload();
   await ouvrirSandbox(page, false);
   await volume().toBe(0);
-  await toucher(page, 66, 1062); // Muet → Fort
+  await toucher(page, 66, 1062);
+  await toucher(page, 360, 640); // Effets : Muet → Fort
   await volume().toBe(1);
+});
+
+test('la musique : thème calme, puis combat, retour au calme, et son propre volume', async ({
+  page,
+}) => {
+  // Chaque thème a sa durée : elle dit lequel démarre.
+  await page.addInitScript(() => {
+    const w = window as unknown as { boucles: number[] };
+    w.boucles = [];
+    const demarrer = AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start = function (...args) {
+      if (this.loop) w.boucles.push(this.buffer?.duration ?? 0);
+      return demarrer.apply(this, args);
+    };
+  });
+  const boucles = () =>
+    expect.poll(() =>
+      page.evaluate(() =>
+        (window as unknown as { boucles: number[] }).boucles.map((d) => Math.round(d * 10)),
+      ),
+    );
+  const [calme, combat] = [dureeTheme('calme'), dureeTheme('combat')].map((d) =>
+    Math.round(d * 10),
+  );
+  await page.goto('./');
+  await attendreScene(page, 'Titre');
+  await boucles().toEqual([calme]);
+  await toucher(page, 238, 1092); // Éclats
+  await attendreScene(page, 'Eclats');
+  await toucher(page, 360, 1200); // Retour : le thème calme continue
+  await ouvrirSandbox(page, false);
+  await boucles().toEqual([calme, combat]);
+  await toucher(page, 96, 60); // Grimoire
+  await boucles().toEqual([calme, combat, calme]);
+
+  await page.reload();
+  await ouvrirSandbox(page, false);
+  await toucher(page, 66, 1062);
+  await toucher(page, 360, 500); // Musique : Moyen → Faible
+  await toucher(page, 360, 500); // Faible → Muet
+  const sauve = await page.evaluate(() => localStorage.getItem('krazyspell.options'));
+  expect(JSON.parse(sauve ?? 'null').data).toEqual({ vitesse: 4, volume: 2, musique: 0 });
+  // Un appui hors du panneau le ferme, sans toucher au combat.
+  await toucher(page, 642, 1184);
+  expect((await lireCombat(page)).tour).toBe(0);
 });
 
 test('un run : siège, combat sauvegardé et repris, victoire, draft, atelier, siège, combat suivant', async ({
