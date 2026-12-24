@@ -278,16 +278,25 @@ describe('le pool de boss (GDD §8)', () => {
     expect(combat?.terrain[3]?.[0]?.decor).toBe('rocher');
   });
 
-  it('pas de répit pour le Gardien (phase 1) : sous la moitié, le combat continue ; vaincu, run gagné', () => {
+  it('répit du Gardien à la moitié de ses PV, puis phase 2 : socles, PV gardés, run gagné', () => {
     const run = demarrerCombat(
       affronterBoss(allerAuBoss(auSommet({ ...nouveauRun(4), boss: 'gardien' }))),
     );
     if (!run.combat) throw new Error('pas de combat');
     const [chef] = run.combat.ennemis;
     if (!chef) throw new Error('pas de boss');
-    const blesse = { ...run, combat: { ...run.combat, ennemis: [{ ...chef, pv: 1 }] } };
-    expect(finirCombat(blesse).etape).toBe('combat');
-    expect(finirCombat(gagner(run))).toMatchObject({ etape: 'gagne', eclats: META.gains.boss });
+    const moitie = ENNEMIS.gardien.pv / 2;
+    const encore = { ...run, combat: { ...run.combat, ennemis: [{ ...chef, pv: moitie + 1 }] } };
+    expect(finirCombat(encore).etape).toBe('combat');
+    const blesse = { ...run, combat: { ...run.combat, ennemis: [{ ...chef, pv: moitie }] } };
+    const repit = finirCombat(blesse);
+    expect(repit).toMatchObject({ etape: 'boss', pvBoss: moitie });
+    const phase2 = demarrerCombat(affronterBoss(repit));
+    const [boss, ...autres] = phase2.combat?.ennemis ?? [];
+    expect(boss).toMatchObject({ type: 'gardien', pv: moitie, phase2: true });
+    expect(autres.map((e) => e.type)).toEqual(['garde', 'garde']);
+    expect(phase2.combat?.terrain[2]?.[0]?.decor).toBe('socle');
+    expect(finirCombat(gagner(phase2))).toMatchObject({ etape: 'gagne', eclats: META.gains.boss });
   });
 });
 

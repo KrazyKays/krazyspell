@@ -151,3 +151,77 @@ describe('le Gardien', () => {
     expect(intention(combat, combat.ennemis[0] as Ennemi)).toBe('foncer');
   });
 });
+
+// Phase 2 (GDD §8) : rochers que Repousser et Attirer déplacent, socles qui assomment le Gardien.
+const decor = (c: Combat, colonne: number, rangee: number) => c.terrain[rangee]?.[colonne]?.decor;
+const REPOUSSER_HAUT: Sort = [{ type: 'impact' }, { type: 'repousser', direction: 'haut' }];
+const ATTIRER: Sort = [{ type: 'impact' }, { type: 'attirer' }];
+
+describe('les rochers bougent', () => {
+  it('Repousser fait glisser le rocher visé d’une case ; bloqué, il ne bouge pas', () => {
+    const combat = avecMana(creerCombat([[2, 1, 'fonceur']], ['.....', '.....', '..R..', '..R..']));
+    const pousse = lancerSort(combat, REPOUSSER_HAUT, { colonne: 2, rangee: 3 }).combat;
+    // Le rocher du dessus bloque : rien ne bouge.
+    expect([decor(pousse, 2, 2), decor(pousse, 2, 3)]).toEqual(['rocher', 'rocher']);
+    const libre = lancerSort(combat, REPOUSSER_HAUT, { colonne: 2, rangee: 2 }).combat;
+    // Le Fonceur au-dessus bloque aussi, sans dégât de collision.
+    expect(decor(libre, 2, 2)).toBe('rocher');
+    expect(libre.ennemis[0]?.pv).toBe(ENNEMIS.fonceur.pv);
+    const seul = avecMana(creerCombat([], ['.....', '.....', '..R..']));
+    const glisse = lancerSort(seul, REPOUSSER_HAUT, { colonne: 2, rangee: 2 }).combat;
+    expect([decor(glisse, 2, 1), decor(glisse, 2, 2)]).toEqual(['rocher', undefined]);
+  });
+
+  it('Attirer tire d’une case les rochers de la ligne et de la colonne du point', () => {
+    const seul = avecMana(creerCombat([], ['.....', '.....', 'R...R', '.....', '..R..']));
+    const apres = lancerSort(seul, ATTIRER, { colonne: 2, rangee: 2 }).combat;
+    expect([decor(apres, 1, 2), decor(apres, 3, 2), decor(apres, 2, 3)]).toEqual([
+      'rocher',
+      'rocher',
+      'rocher',
+    ]);
+  });
+
+  it('un rocher poussé sur un socle s’y encastre et assomme le Gardien 2 tours', () => {
+    const combat = avecMana(creerCombat(AVEC_GARDES, GARDIEN.arene2));
+    expect(decor(combat, 0, 2)).toBe('socle');
+    const { combat: apres, evenements } = lancerSort(combat, REPOUSSER_HAUT, {
+      colonne: 0,
+      rangee: 3,
+    });
+    expect([decor(apres, 0, 2), decor(apres, 0, 3)]).toEqual(['encastre', undefined]);
+    expect(gardien(apres).assomme).toBe(GARDIEN.toursAssomme);
+    expect(evenements).toContainEqual({
+      type: 'terrain',
+      lieu: { colonne: 1, rangee: 0 },
+      nom: 'Assommé',
+    });
+    // Assommé : blessable malgré ses gardes, et il ne frappe pas.
+    const frappe = lancerSort(avecMana(apres), FLAMME, { colonne: 1, rangee: 0 }).combat;
+    expect(gardien(frappe).pv).toBeLessThan(ENNEMIS.gardien.pv);
+    expect(intention({ ...apres, tour: GARDIEN.cadence - 1 }, gardien(apres))).toBe('attendre');
+    // Un socle encastré bloque : un 2e rocher ne s'y encastre pas.
+    let etat = apres;
+    for (let t = 0; t < GARDIEN.toursAssomme; t++) etat = finDuTour(etat).combat;
+    expect(gardien(etat).assomme).toBeUndefined();
+  });
+
+  it('Attirer au-dessus du socle y tire le rocher', () => {
+    const combat = avecMana(creerCombat([[1, 0, 'gardien']], GARDIEN.arene2));
+    const apres = lancerSort(combat, ATTIRER, { colonne: 4, rangee: 1 }).combat;
+    expect(decor(apres, 4, 2)).toBe('encastre');
+    expect(gardien(apres).assomme).toBe(GARDIEN.toursAssomme);
+  });
+
+  it('phase 2 : il relève ses gardes après 2 tours au lieu de 3', () => {
+    const combat = creerCombat([[1, 0, 'gardien']], GARDIEN.arene2);
+    const chef = { ...gardien(combat), phase2: true as const };
+    let etat = lancerSort(avecMana({ ...combat, ennemis: [chef] }), FLAMME, {
+      colonne: 4,
+      rangee: 6,
+    }).combat;
+    expect(gardien(etat).serrure).toBe(GARDIEN.toursOuvertePhase2);
+    for (let t = 0; t < GARDIEN.toursOuvertePhase2; t++) etat = finDuTour(etat).combat;
+    expect(gardes(etat)).toHaveLength(2);
+  });
+});

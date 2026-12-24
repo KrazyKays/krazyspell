@@ -41,8 +41,10 @@ const DECORS: Record<Decor, string> = {
   flaque: 'Flaque : mouille qui y entre',
   ravin: 'Ravin : un ennemi poussé dedans tombe',
   baril: 'Baril : explose au feu (3×3)',
-  rocher: 'Rocher : bloque, choc si on y est poussé',
+  rocher: 'Rocher : bloque, choc si on y est poussé ; Repousser et Attirer le font glisser',
   herbes: 'Herbes : brûlent en bloc, la Sève les fait pousser',
+  socle: 'Socle : un rocher poussé dessus s’y encastre et assomme le Gardien',
+  encastre: 'Socle encastré : bloque, déjà utilisé',
 };
 
 // Nom et effet de chaque état, au palier 1 puis au palier 2 (GDD §5).
@@ -140,26 +142,33 @@ export function ficheDevoreuse(
 }
 
 /** Bandeau de rappel (Atelier) du Gardien. */
-export function resumeGardien(variante: Element | null | undefined): string {
+export function resumeGardien(variante: Element | null | undefined, phase2 = false): string {
   const glisse = variante ? `, ${AVEC_ARTICLE[variante]} glisse sur ses gardes` : '';
-  return `Le Gardien : abats ses 2 gardes, puis frappe${glisse}. Fiche ›`;
+  const socles = phase2 ? ', ou un rocher sur un socle' : '';
+  return `Le Gardien${phase2 ? ', phase 2' : ''} : abats ses 2 gardes${socles}, puis frappe${glisse}. Fiche ›`;
 }
 
 /** État de la serrure, en tête de la fiche ouverte en combat : le temps qu'il reste pour frapper. */
 export function serrureGardien(e: Ennemi): string {
+  if (e.assomme)
+    return `Assommé : frappe ! Il se reprend dans ${e.assomme} tour${e.assomme > 1 ? 's' : ''}.`;
   if (e.serrure === undefined) return 'Serrure fermée : il est Insensible.';
   return `Serrure ouverte : frappe ! Ses gardes reviennent dans ${e.serrure} tour${e.serrure > 1 ? 's' : ''}.`;
 }
 
 /** Fiche du Gardien (GDD §8), en clair comme celle de la Dévoreuse. */
-export function ficheGardien(variante: Element | null | undefined): string[] {
+export function ficheGardien(variante: Element | null | undefined, phase2 = false): string[] {
+  const ouverte = phase2 ? GARDIEN.toursOuvertePhase2 : GARDIEN.toursOuverte;
   return [
     'Tant qu’un de ses 2 gardes vit, sa serrure reste fermée : rien ne l’entame, pas même une réaction.',
-    `Ses gardes tombés, la serrure s’ouvre ${GARDIEN.toursOuverte} tours ; puis il les relève à ses côtés.`,
+    `Ses gardes tombés, la serrure s’ouvre ${ouverte} tours ; puis il les relève à ses côtés.`,
     variante
       ? `Il a pris ${PARTITIF[variante]} : ses gardes y sont insensibles, prends un autre élément pour eux.`
       : 'Il n’a pris aucune gemme : ses gardes n’ont aucune protection.',
     `Immobile, il frappe le sol tous les ${GARDIEN.cadence} tours (${ENNEMIS_STATS.gardien.degats} PV) : gèle-le ou entrave-le juste avant pour l’en empêcher.`,
+    phase2
+      ? `Phase 2 : pousse ou attire un rocher sur un socle, il l’assomme ${GARDIEN.toursAssomme} tours (blessable même gardé, il ne frappe pas). Chaque socle ne sert qu’une fois.`
+      : 'Il garde autre chose en réserve…',
   ];
 }
 

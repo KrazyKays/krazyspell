@@ -156,14 +156,17 @@ export const ENNEMIS: Record<TypeEnnemi, { pv: number; degats: number }> = {
   elementaire: { pv: 24, degats: 2 },
   /** Boss (GDD §8), provisoires ; le garde du Gardien frappe comme un Fonceur. */
   devoreuse: { pv: 100, degats: 3 },
-  gardien: { pv: 70, degats: 2 },
+  gardien: { pv: 100, degats: 3 },
   garde: { pv: 8, degats: 2 },
 };
 
 /** Le Gardien (GDD §8, 2e boss) : immobile, Insensible tant qu'un de ses gardes vit. */
 export const GARDIEN = {
-  /** Tours ennemis entre la chute du dernier garde et leur relève. */
+  /** Tours ennemis entre la chute du dernier garde et leur relève (plus court en phase 2). */
   toursOuverte: 3,
+  toursOuvertePhase2: 2,
+  /** Un rocher encastré dans un socle l'assomme N tours : blessable même gardé, ne frappe pas. */
+  toursAssomme: 2,
   /** Il frappe le sol tous les N tours ennemis (annulé s'il est Gelé ou Entravé). */
   cadence: 3,
   /** Case en haut à gauche de ses 2×2 cases, et ses 2 gardes au départ, devant lui. */
@@ -185,6 +188,8 @@ export const GARDIEN = {
   ] as readonly (readonly [number, number])[],
   /** Arène : deux rochers pour s'abriter des gardes, une flaque pour les mouiller. */
   arene: ['.....', '.....', '.....', 'R...R', '..~..', '.....', '.....'] as readonly string[],
+  /** Phase 2 : un socle de chaque côté, son rocher juste dessous (un Repousser ↑ ou un Attirer). */
+  arene2: ['.....', '.....', 'S...S', 'R...R', '..~..', '.....', '.....'] as readonly string[],
 };
 
 /** La Dévoreuse (GDD §8, jalon 4). */
@@ -457,7 +462,8 @@ export const ADVERSAIRES_SANDBOX: Record<
       [GARDIEN.depart[0], GARDIEN.depart[1], 'gardien'],
       ...GARDIEN.gardes.map(([c, r]): Placement => [c, r, 'garde']),
     ],
-    gabarit: GARDIEN.arene,
+    // L'arène de la phase 2 : on peut y essayer les socles.
+    gabarit: GARDIEN.arene2,
   },
 };
 

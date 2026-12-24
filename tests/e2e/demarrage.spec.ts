@@ -725,6 +725,35 @@ test('une école débloquée : choisie au nouveau run, son grimoire part avec', 
   expect(JSON.parse(meta ?? '{}').data.eclats).toBe(3);
 });
 
+test('le Gardien au sandbox : un rocher poussé sur un socle l’assomme', async ({
+  page,
+}, testInfo) => {
+  const erreurs: string[] = [];
+  page.on('pageerror', (e) => erreurs.push(e.message));
+  await page.addInitScript(() =>
+    localStorage.setItem(
+      'krazyspell.meta',
+      JSON.stringify({ version: 1, data: { eclats: 0, debloques: ['adversaire'] } }),
+    ),
+  );
+  await page.goto('./');
+  await attendreScene(page, 'Titre');
+  await toucher(page, 360, 730); // Sandbox
+  await attendreScene(page, 'Entrainement');
+  await toucher(page, 360, 350 + 6 * 115); // Le Gardien
+  await attendreScene(page, 'Sandbox');
+  await toucher(page, 360, 1170); // 3e sort : Impact → Repousser ↑
+  await toucher(page, 104, 568); // case (0, 3) : le rocher sous le socle
+  const combat = await lireCombat(page);
+  expect(combat.terrain[2]?.[0]?.decor).toBe('encastre');
+  expect(combat.ennemis[0]).toMatchObject({ type: 'gardien', assomme: 2 });
+  await attendreAnimation(page);
+  await page.screenshot({
+    path: `test-results/captures/${testInfo.project.name}-gardien-assomme.png`,
+  });
+  expect(erreurs).toEqual([]);
+});
+
 test('sandbox avec options : la Dévoreuse, mana toujours plein', async ({ page }, testInfo) => {
   const erreurs: string[] = [];
   page.on('pageerror', (e) => erreurs.push(e.message));

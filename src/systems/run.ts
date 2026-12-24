@@ -22,6 +22,7 @@ import {
   type Sort,
   creerCombat,
   issue,
+  taille,
   manaDepart,
 } from './combat';
 import {
@@ -254,13 +255,16 @@ export function demarrerCombat(run: Run): Run {
     const variante = run.variante ?? undefined;
     const avec = (p: readonly [number, number], type: 'gardien' | 'garde'): Placement =>
       variante ? [p[0], p[1], type, variante] : [p[0], p[1], type];
+    const phase2 = run.pvBoss !== undefined;
     const combat = creerCombat(
       [avec(GARDIEN.depart, 'gardien'), ...GARDIEN.gardes.map((p) => avec(p, 'garde'))],
-      GARDIEN.arene,
+      phase2 ? GARDIEN.arene2 : GARDIEN.arene,
     );
     combat.mage.pv = run.pvMage;
     if (run.reliques) combat.reliques = run.reliques;
     combat.mage.mana = manaDepart(run.reliques);
+    const [gardien] = combat.ennemis;
+    if (phase2 && gardien) Object.assign(gardien, { pv: run.pvBoss, phase2: true });
     return { ...run, combat, etape: 'combat' };
   }
   if (enRouteVersBoss(run)) {
@@ -331,8 +335,8 @@ export function finirCombat(run: Run): Run {
   const base = { ...run, combat: undefined, chemin: undefined, pvMage: combat.mage.pv };
   if (fin === 'defaite') return { ...base, etape: 'perdu' };
   // Répit à la moitié de ses PV (GDD §8) ; achevée d'un coup en phase 1, elle garde 1 PV.
-  if (enRouteVersBoss(run) && run.boss !== 'gardien' && run.pvBoss === undefined) {
-    const boss = combat.ennemis.find((e) => e.type === 'devoreuse');
+  if (enRouteVersBoss(run) && run.pvBoss === undefined) {
+    const boss = combat.ennemis.find((e) => taille(e) > 1);
     const repit = { ...base, pvMage: Math.min(COMBAT.pvMage, base.pvMage + BOSS.soinRepit) };
     if (!boss) return { ...repit, pvBoss: 1, etape: 'boss' };
     if (boss.pv <= boss.pvMax / 2) return { ...repit, pvBoss: boss.pv, etape: 'boss' };

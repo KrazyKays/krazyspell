@@ -292,7 +292,7 @@ export class Sandbox extends Phaser.Scene {
       if (ennemi?.type === 'gardien') {
         afficherFiche(this, 'Le Gardien', [
           serrureGardien(ennemi),
-          ...ficheGardien(ennemi.escorte ?? null),
+          ...ficheGardien(ennemi.escorte ?? null, ennemi.phase2),
         ]);
         return;
       }
@@ -459,7 +459,8 @@ export class Sandbox extends Phaser.Scene {
           const gardien = avant.ennemis.find((e) => e.type === 'gardien');
           const serrure = gardien && this.vues.get(gardien.id);
           etape(ev.type === 'reaction' ? ANIMATION.reaction : ANIMATION.terrain, () => {
-            if (serrure && ev.nom === 'Serrure ouverte') this.dessinerCadenas(serrure, false);
+            if (serrure && (ev.nom === 'Serrure ouverte' || ev.nom === 'Assommé'))
+              this.dessinerCadenas(serrure, false);
             if (serrure && ev.nom === 'Gardes relevés') this.dessinerCadenas(serrure, true);
             eclater(this.emetteurs, effet, lieu);
             this.texteFlottant(lieu.x, lieu.y - 90, ev.nom, COULEURS.trait);
@@ -571,7 +572,9 @@ export class Sandbox extends Phaser.Scene {
     if (this.run && enRouteVersBoss(this.run))
       this.infoRun?.setText(
         this.run.boss === 'gardien'
-          ? 'Le\nGardien'
+          ? this.run.pvBoss !== undefined && this.run.etape === 'combat'
+            ? 'Gardien\nphase 2'
+            : 'Le\nGardien'
           : this.run.pvBoss !== undefined && this.run.etape === 'combat'
             ? 'Dévoreuse\nphase 2'
             : 'La\nDévoreuse',
@@ -685,7 +688,8 @@ export class Sandbox extends Phaser.Scene {
         18,
         ennemi.etat.fort,
       );
-    this.dessinerCadenas(vue, ennemi.type === 'gardien' && ennemi.serrure === undefined);
+    const ferme = ennemi.serrure === undefined && !ennemi.assomme;
+    this.dessinerCadenas(vue, ennemi.type === 'gardien' && ferme);
     dessinerIntention(vue.intention, intention(this.combat, ennemi));
   }
 
@@ -699,7 +703,7 @@ export class Sandbox extends Phaser.Scene {
   private afficherIssue(): void {
     const fin = issue(this.combat);
     const run = this.run;
-    // Répit de la Dévoreuse : le combat s'arrête à la moitié de ses PV (GDD §8).
+    // Répit du boss : le combat s'arrête à la moitié de ses PV (GDD §8).
     const repit = run?.etape === 'boss';
     if (fin === 'en cours' && !repit) return;
     this.occupe = true;
@@ -738,7 +742,8 @@ export class Sandbox extends Phaser.Scene {
         .setDepth(21);
     }
     const actions: [string, () => void][] = [];
-    if (repit) actions.push(['Elle recule…', () => this.scene.start('Boss', { run })]);
+    const recule = run?.boss === 'gardien' ? 'Il recule…' : 'Elle recule…';
+    if (repit) actions.push([recule, () => this.scene.start('Boss', { run })]);
     if (run?.etape === 'draft')
       actions.push(['Récompense', () => this.scene.start('Draft', { run })]);
     if (!run) actions.push(['Recommencer', () => this.scene.restart()]);

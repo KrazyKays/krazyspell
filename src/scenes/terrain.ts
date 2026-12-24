@@ -66,6 +66,8 @@ export const IMAGES_DECOR: Partial<Record<Decor, string>> = {
   rocher: 'rocher',
   baril: 'baril',
   herbes: 'herbes',
+  socle: 'socle',
+  encastre: 'socle-rocher',
 };
 
 /** Flaque ou ravin, état au sol (coin bas gauche) et brume d'une case centrée en (x, y). */

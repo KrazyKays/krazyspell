@@ -185,7 +185,9 @@ Plus tard : bouclier, invocateur. Visuels : monstres de fantasy (gobelins, slime
 - **Attaque** : tous les 3 tours ennemis, il frappe le sol (intention affichée) ; Gelé ou Entravé à ce moment-là, il ne frappe pas. Les Ronces gelées ne le blessent pas : elles ne mordent qu'un ennemi qui essaie d'avancer.
 - **Fiche en combat** : l'état de sa serrure en tête (fermée, ou ouverte et le nombre de tours avant la relève).
 - **Variante** : ses gardes (et ceux qu'il relève) sont insensibles à l'élément de la gemme la plus volée et n'en prennent pas l'état.
-- Phase 2 (prochaine livraison) : répit à la moitié de ses PV ; 2 socles et 2 rochers ; un rocher poussé ou attiré sur un socle l'assomme 2 tours (blessable même gardé, ne frappe pas) ; gardes relevés après 2 tours.
+- **Répit à la moitié de ses PV**, comme la Dévoreuse (fiche de la phase 2, Atelier, grille neuve, +3 PV au mage, mana de départ).
+- **Phase 2** (grilling du 2026-12-24) : 2 socles en (0, 2) et (4, 2), un rocher sous chacun. Un rocher poussé ou attiré sur un socle s'y **encastre** (le socle ne sert qu'une fois) et **assomme** le Gardien 2 tours : blessable même gardé, il ne frappe pas. Ses gardes sont relevés après 2 tours au lieu de 3. Les socles sont un bonus : une école sans Repousser ni Attirer le bat par ses gardes.
+- **Rochers** (règle générale, tous combats) : Repousser fait glisser le rocher de sa case, Attirer ceux de sa ligne et de sa colonne, d'une case, si l'arrivée est libre (ni ennemi, ni décor, sauf un socle) ; sinon rien, sans choc.
 
 ## 9. Méta-progression
 - Monnaie conservée : **éclats**.
@@ -232,7 +234,7 @@ Mode libre avec le kit de départ, des ennemis d'entraînement et l'éditeur de 
 1. **Squelette technique** : Vite + Phaser, version affichée, `?debug=1`, CI et déploiement Pages, smoke test Playwright (cf. AUDIT).
 2. **Sandbox** : grille, kit de départ, éditeur de sorts, réactions, ennemis d'entraînement. Tranches : (a) combat jouable avec un grimoire fixe ✔, (b) éditeur de sorts ✔, (c) autres éléments et réactions ✔, puis décor et états du terrain ✔, (d) ennemis variés ✔, puis animation des sorts ✔.
 3. **Run complet** : siège, draft, méta-progression, sauvegarde. Tranches : (a) run linéaire avec draft et sauvegarde ✔, (b) siège de la tour et gemmes ✔, (jalon 4 fait entre les deux), (c) marchand, élite, événement et or ✔, (c-2) améliorations et reliques ✔, (d) méta-progression : éclats et déblocages du tirage ✔, (d-2) écoles de mage et options du sandbox ✔, skins ✔.
-4. **Boss** : un premier boss à mécaniques et ses variantes par gemme, puis le pool. Tranches : (a) la Dévoreuse en phase 1, variante et indices ✔, (b) répit, phase 2 et Élémentaires régurgités ✔, (c) le Gardien en phase 1 et le pool ✔, (d) son répit et ses socles.
+4. **Boss** : un premier boss à mécaniques et ses variantes par gemme, puis le pool. Tranches : (a) la Dévoreuse en phase 1, variante et indices ✔, (b) répit, phase 2 et Élémentaires régurgités ✔, (c) le Gardien en phase 1 et le pool ✔, (d) son répit et ses socles ✔.
 
 5. **Grammaire des sorts** (grilling du 2026-12-21, passe avant 3c-2 et 3d) : (a) effets des états et paliers ✔, (b) *Rebond*, *Éclat*, *Attirer* ✔, (c) *Amplifier*, *Élargir*, *Piège* ✔. Puis rythme du tour (chaque sort une fois par tour) ✔ et Enchaînement ✔.
 
@@ -253,7 +255,7 @@ Mode libre avec le kit de départ, des ennemis d'entraînement et l'éditeur de 
 - Coût d'un sort : 1 par maillon, 2 pour un *Trait*. Puissance : ×(1 + 0,5 par maillon au-delà du premier, sans compter *Amplifier*, *Élargir* ni *Piège*), appliquée aux dégâts d'élément (2 de base, arrondis à l'entier inférieur).
 - Maillons existants : *Impact*, *Trait*, Flamme, Givre, Sève, Foudre, *Repousser* (direction réglable), *Rebond*, *Éclat*, *Attirer*, *Amplifier*, *Élargir*, *Piège* (tous dans la réserve du draft et chez le marchand).
 - *Trait* : part du bas de la colonne et monte ; s'arrête sur la case d'un rocher, d'un baril, d'une brume ou de la Dévoreuse (incluse). La suite de la chaîne s'applique à chaque case, chaque ennemi n'est touché qu'une fois.
-- *Repousser* : pousse l'occupant d'une case ; le point d'effet le suit. Contre le bord, un obstacle ou un ennemi : collision, 1 dégât, pas de déplacement. La Dévoreuse ne bouge pas.
+- *Repousser* : pousse l'occupant d'une case ; le point d'effet le suit. Contre le bord, un obstacle ou un ennemi : collision, 1 dégât, pas de déplacement. La Dévoreuse et le Gardien ne bougent pas. Sans occupant, le rocher de la case glisse si l'arrivée est libre (ni ennemi, ni décor, sauf un socle, où il s'encastre) ; *Attirer* tire de même les rochers de sa ligne et de sa colonne.
 - Un même sort ne touche jamais deux fois le même ennemi (cible de départ, voisins d'un *Éclat*, cibles de *Rebond*).
 - *Rebond* : le point saute sur la case la plus proche (en cases, distance de Manhattan) d'un ennemi vivant pas encore touché, sans limite de portée ; à égalité, la plus basse, puis la plus à gauche. Aucun : la suite s'arrête.
 - *Éclat* : la suite entière (y compris un *Rebond* ou un autre *Éclat*) part de chacune des 4 cases voisines, dans l'ordre haut, bas, gauche, droite ; chaque case ne la reçoit qu'une fois par sort, même avec plusieurs *Éclat* (le centre non plus) ; une case vide reçoit l'élément au sol, un baril peut exploser.
@@ -325,6 +327,7 @@ Chaque paire réagit dans les deux ordres, consomme l'état, et ne déclenche pa
 - Répit dès qu'elle est à la moitié de ses PV ou moins (ou 1 PV si achevée d'un coup en phase 1). Phase 2 : PV gardés, mana de départ, +3 PV au mage (sans dépasser 10), jusqu'à 3 Élémentaires régurgités en (0, 1), (4, 1), (3, 0).
 
 ### Le Gardien
-- 70 PV, 2×2, part en (1, 0), immobile ; frappe le sol tous les 3 tours ennemis (3e, 6e…) : 2 dégâts au mage, annulés s'il est Gelé ou Entravé.
+- 100 PV, 2×2, part en (1, 0), immobile ; frappe le sol tous les 3 tours ennemis (3e, 6e…) : 3 dégâts au mage, annulés s'il est Gelé, Entravé ou assommé.
 - 2 gardes (8 PV, 2 dégâts, chargent comme des Fonceurs) en (1, 2) et (2, 2). Serrure fermée tant qu'un garde vit : aucun dégât, de rien. Dernier garde tombé : serrure ouverte, puis 3 tours ennemis plus tard, 2 gardes relevés (qui prennent ce qu'il y a sur leur case : état au sol, flaque, piège) sur les premières cases libres parmi (1, 2), (2, 2), (0, 2), (3, 2), (0, 1), (3, 1), (0, 0), (3, 0).
-- Variante : gardes insensibles à l'élément, sans en prendre l'état ni en laisser derrière eux. Arène : rochers en (0, 3) et (4, 3), flaque en (2, 4). Pas de répit pour l'instant.
+- Variante : gardes insensibles à l'élément, sans en prendre l'état ni en laisser derrière eux. Arène : rochers en (0, 3) et (4, 3), flaque en (2, 4) ; en phase 2, socles en plus en (0, 2) et (4, 2) (aussi au sandbox).
+- Répit à 50 PV ou moins (1 PV s'il est achevé d'un coup en phase 1). Phase 2 : PV gardés, serrure ouverte 2 tours, assommé 2 tours par un rocher encastré.
