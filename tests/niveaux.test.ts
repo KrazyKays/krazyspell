@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { COMBAT, GARDIEN, META, NIVEAUX, RUN, SPECIAUX } from '../src/config';
-import { creerCombat, finDuTour, intention } from '../src/systems/combat';
+import { BOSS, COMBAT, GARDIEN, META, NIVEAUX, RUN, SPECIAUX } from '../src/config';
+import { type Combat, creerCombat, finDuTour, intention } from '../src/systems/combat';
 import { creerHasard } from '../src/systems/hasard';
 import { META_VIDE, crediter, ecrireMeta, lireMeta } from '../src/systems/meta';
 import {
@@ -65,10 +65,34 @@ describe('règles des niveaux', () => {
     expect(Math.max(...effectif(4, 7))).toBe(RUN.maxEnnemis);
   });
 
-  it('niveau 5 : la Dévoreuse descend à chaque tour, et crache si on la bloque', () => {
-    const seule = { ...creerCombat([[1, 0, 'devoreuse']]), niveau: 5 };
-    for (const tour of [0, 1])
-      expect(seule.ennemis.map((e) => intention({ ...seule, tour }, e))).toEqual(['avancer']);
+  it('niveau 5 : la Dévoreuse descend à chaque tour, et crache en plus un tour sur deux', () => {
+    let combat: Combat = { ...creerCombat([[1, 0, 'devoreuse']]), niveau: 5 };
+    const vu: unknown[] = [];
+    for (let t = 0; t < 3; t++) {
+      const intentions = combat.ennemis.map((e) => intention(combat, e));
+      combat = finDuTour(combat).combat;
+      vu.push([...intentions, combat.ennemis[0]?.rangee, combat.mage.pv]);
+    }
+    const pv = COMBAT.pvMage;
+    expect(vu).toEqual([
+      ['avancerTirer', 1, pv - BOSS.crachat],
+      ['avancer', 2, pv - BOSS.crachat],
+      ['avancerTirer', 3, pv - 2 * BOSS.crachat],
+    ]);
+  });
+
+  it('niveau 5 : les Ronces gelées arrêtent sa descente, pas son crachat', () => {
+    const combat = { ...creerCombat([[1, 0, 'devoreuse']]), niveau: 5 };
+    for (const e of combat.ennemis) e.ronces = 2;
+    const a = (tour: number) => combat.ennemis.map((e) => intention({ ...combat, tour }, e));
+    expect([a(0), a(1)]).toEqual([['tirer'], ['retenu']]);
+  });
+
+  it('niveau 5 : une brume arrête son crachat, pas sa descente ; bloquée, elle crache sur place', () => {
+    const combat = { ...creerCombat([[1, 0, 'devoreuse']]), niveau: 5 };
+    const sous = combat.terrain[4]?.[2];
+    if (sous) sous.brume = 2;
+    expect(combat.ennemis.map((e) => intention(combat, e))).toEqual(['avancer']);
     const bloquee = {
       ...creerCombat([
         [1, 0, 'devoreuse'],

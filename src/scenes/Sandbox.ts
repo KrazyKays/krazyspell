@@ -535,7 +535,7 @@ export class Sandbox extends Phaser.Scene {
           break;
         case 'frappe': {
           const qui = avant.ennemis.find((e) => e.id === ev.id);
-          const tir = qui && intention(avant, qui) === 'tirer';
+          const tir = qui && ['tirer', 'avancerTirer'].includes(intention(avant, qui));
           etape(ANIMATION.frappe, (d) => {
             if (tir) jouerSon(this, 'tir');
             jouerSon(this, 'coup', { delay: tir ? SON.retardTir / vitesse : 0 });

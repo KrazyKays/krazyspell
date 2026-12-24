@@ -96,6 +96,17 @@ export function dessinerCouronne(
   g.fillPoints(points, true).strokePoints(points, true);
 }
 
+/** Visée : cet ennemi va toucher le mage à distance. */
+function dessinerVisee(g: Phaser.GameObjects.Graphics, x: number, y: number): void {
+  for (const [epaisseur, couleur] of [
+    [8, COULEURS.trait],
+    [4, COULEURS.frappe],
+  ] as const) {
+    g.lineStyle(epaisseur, couleur).strokeCircle(x, y, 12);
+    g.lineBetween(x - 20, y, x + 20, y).lineBetween(x, y - 20, x, y + 20);
+  }
+}
+
 /**
  * Intention sous l'ennemi : flèche vers le bas (avancer), double flèche (foncer de 2 cases),
  * flèche sur le côté (contourner le décor),
@@ -105,8 +116,10 @@ export function dessinerCouronne(
 export function dessinerIntention(g: Phaser.GameObjects.Graphics, choix: Intention): void {
   g.clear();
   const y = TAILLE_CASE * 0.42;
-  if (choix === 'avancer') {
-    g.fillStyle(COULEURS.trait).fillTriangle(-14, y - 8, 14, y - 8, 0, y + 8);
+  if (choix === 'avancer' || choix === 'avancerTirer') {
+    const x = choix === 'avancer' ? 0 : 26;
+    g.fillStyle(COULEURS.trait).fillTriangle(x - 14, y - 8, x + 14, y - 8, x, y + 8);
+    if (choix === 'avancerTirer') dessinerVisee(g, -26, y);
   } else if (choix === 'gauche' || choix === 'droite') {
     // Sur le flanc de l'ennemi, pointée vers la case visée.
     const s = choix === 'gauche' ? -1 : 1;
@@ -129,13 +142,7 @@ export function dessinerIntention(g: Phaser.GameObjects.Graphics, choix: Intenti
     g.fillStyle(COULEURS.frappe).lineStyle(3, COULEURS.trait);
     g.fillPoints(points, true).strokePoints(points, true);
   } else if (choix === 'tirer') {
-    for (const [epaisseur, couleur] of [
-      [8, COULEURS.trait],
-      [4, COULEURS.frappe],
-    ] as const) {
-      g.lineStyle(epaisseur, couleur).strokeCircle(0, y, 12);
-      g.lineBetween(-20, y, 20, y).lineBetween(0, y - 20, 0, y + 20);
-    }
+    dessinerVisee(g, 0, y);
   } else if (choix === 'gele') {
     for (const [epaisseur, couleur] of [
       [9, COULEURS.trait],
