@@ -432,6 +432,70 @@ test('le siège : marchand, événement puis élite sur les chemins', async ({ p
   expect(erreurs).toEqual([]);
 });
 
+test('le sanctuaire : annoncé sur le siège, repos puis méditation', async ({ page }, testInfo) => {
+  const erreurs: string[] = [];
+  page.on('pageerror', (e) => erreurs.push(e.message));
+  const capture = (nom: string) =>
+    page.screenshot({ path: `test-results/captures/${testInfo.project.name}-${nom}.png` });
+  // Sanctuaire au nord, mage blessé : le siège est préparé puis relancé.
+  const preparer = () =>
+    page.evaluate(() => {
+      const jeu = (window as Fenetre).jeu as unknown as {
+        scene: {
+          getScene(k: string): {
+            run: Record<string, unknown> & { siege: { chemins: unknown[] } };
+            scene: { restart(d: object): void };
+          };
+        };
+      };
+      const siege = jeu.scene.getScene('Siege');
+      const chemins = [...siege.run.siege.chemins];
+      chemins[0] = { distance: 2, ennemis: [], nature: 'sanctuaire' };
+      const run = {
+        ...siege.run,
+        pvMage: 3,
+        siege: { ...siege.run.siege, chemins, sanctuaire: true },
+      };
+      siege.scene.restart({ run });
+    });
+  const lireRun = (cle: string) =>
+    page.evaluate(
+      (k) =>
+        (window as Fenetre).jeu?.scene.getScene(k).run as unknown as {
+          pvMage: number;
+          draft?: { type: string }[];
+        },
+      cle,
+    );
+  await page.goto('./');
+  await attendreScene(page, 'Titre');
+  await toucher(page, 360, 884); // Nouveau run
+  await attendreScene(page, 'Siege');
+  await preparer();
+  await page.waitForTimeout(400);
+  await capture('siege-sanctuaire');
+  await toucher(page, 360, 900); // Sanctuaire au nord
+  await attendreScene(page, 'Sanctuaire');
+  await capture('sanctuaire');
+  await toucher(page, 360, 1050); // Se reposer
+  await attendreScene(page, 'Atelier');
+  expect((await lireRun('Atelier')).pvMage).toBe(3 + SPECIAUX.sanctuaire.pv);
+
+  await toucher(page, 610, 60); // Au siège
+  await attendreScene(page, 'Siege');
+  await preparer();
+  await page.waitForTimeout(400);
+  await toucher(page, 360, 900);
+  await attendreScene(page, 'Sanctuaire');
+  await toucher(page, 360, 1185); // Méditer
+  await attendreScene(page, 'Draft');
+  const draft = (await lireRun('Draft')).draft ?? [];
+  expect(draft.length).toBe(3);
+  expect(draft.every((r) => r.type === 'amelioration')).toBe(true);
+  await capture('meditation');
+  expect(erreurs).toEqual([]);
+});
+
 test('remplacer un run arrive sur le siège, sans défendre le chemin sous le doigt', async ({
   page,
 }) => {

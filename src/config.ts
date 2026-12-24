@@ -356,6 +356,8 @@ export const SPECIAUX = {
     choix: 2,
   },
   autel: { pv: 2 },
+  /** Sanctuaire (au plus un par run) : PV du repos. */
+  sanctuaire: { pv: 5 },
   eboulement: { or: 20 },
 } as const;
 

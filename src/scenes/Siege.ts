@@ -103,7 +103,11 @@ export class Siege extends Phaser.Scene {
     const dissipes = siege.dissipes ?? [];
     const recit = [
       ...siege.vols.map((v) => `Ce qui venait ${DU[v.chemin]} a volé la gemme ${NOMS[v.element]}`),
-      ...dissipes.map((c) => `L'événement ${DU[c]} s'est dissipé`),
+      ...dissipes.map((c) =>
+        c === siege.sanctuaireDissipe
+          ? `Le sanctuaire ${DU[c]} s'est effacé`
+          : `L'événement ${DU[c]} s'est dissipé`,
+      ),
     ];
     const texte = recit.length
       ? recit.join('\n')
@@ -173,7 +177,13 @@ export class Siege extends Phaser.Scene {
     const run = defendre(this.run, i);
     ecrireRun(stockage(), run);
     const scene =
-      run.etape === 'marchand' ? 'Marchand' : run.etape === 'evenement' ? 'Evenement' : 'Sandbox';
+      run.etape === 'marchand'
+        ? 'Marchand'
+        : run.etape === 'evenement'
+          ? 'Evenement'
+          : run.etape === 'sanctuaire'
+            ? 'Sanctuaire'
+            : 'Sandbox';
     this.scene.start(scene, { run });
   }
 
@@ -230,7 +240,8 @@ export class Siege extends Phaser.Scene {
   /** L'événement ignoré s'efface au pied de la tour. */
   private animerDissipation(chemin: number): void {
     const pied = point(chemin, RAYON_GEMME + PAS * 0.6);
-    const fantome = this.jeton(pied, { distance: 0, ennemis: [], nature: 'evenement' });
+    const nature = chemin === this.run.siege.sanctuaireDissipe ? 'sanctuaire' : 'evenement';
+    const fantome = this.jeton(pied, { distance: 0, ennemis: [], nature });
     this.tweens.add({
       targets: fantome,
       alpha: 0,
@@ -243,7 +254,7 @@ export class Siege extends Phaser.Scene {
 
   /**
    * Groupe sur son chemin : nombre d'ennemis (couronne pour une élite), « M » pour le marchand,
-   * « ? » pour un événement.
+   * « ? » pour un événement, l'image du sanctuaire.
    */
   private jeton(p: { x: number; y: number }, groupe: Groupe): Phaser.GameObjects.Container {
     const libelle =
@@ -251,7 +262,9 @@ export class Siege extends Phaser.Scene {
         ? 'M'
         : groupe.nature === 'evenement'
           ? '?'
-          : String(groupe.ennemis.length);
+          : groupe.nature === 'sanctuaire'
+            ? ''
+            : String(groupe.ennemis.length);
     const fond = groupe.nature === 'elite' || !groupe.nature ? COULEURS.jeton : COULEURS.bouton;
     const texte = groupe.nature === 'marchand' || groupe.nature === 'evenement';
     const jeton = this.add.container(p.x, p.y, [
@@ -265,6 +278,8 @@ export class Siege extends Phaser.Scene {
         })
         .setOrigin(0.5),
     ]);
+    if (groupe.nature === 'sanctuaire')
+      jeton.add(this.add.image(0, 0, 'sanctuaire').setDisplaySize(48, 48));
     if (groupe.nature === 'elite') {
       const couronne = this.add.graphics();
       dessinerCouronne(couronne, 0, -32, 30);
@@ -346,6 +361,8 @@ export class Siege extends Phaser.Scene {
         const etal = offres.map((o) => `${nomRecompense(o)} ${prix(o)}`).join(', ');
         return `Marchand ${A[i]} · ${etapes} · Or ${this.run.or}\n${etal} · Soin ${SPECIAUX.prixSoin}`;
       }
+      case 'sanctuaire':
+        return `Sanctuaire ${A[i]} · ${etapes}\nRepos +${SPECIAUX.sanctuaire.pv} PV, ou une amélioration`;
       case 'evenement': {
         const texte = TEXTES_EVENEMENTS[groupe.evenement ?? 'source'];
         return `Événement ${A[i]} · ${etapes}\n${texte.titre} : ${texte.resume}`;

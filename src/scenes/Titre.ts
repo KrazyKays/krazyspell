@@ -7,8 +7,8 @@ import { SPRITES } from './ennemis';
 import { stockage } from './stockage';
 import { creerBouton, nomBoss } from './ui';
 
-/** Illustrations de l'interface : sol du combat, écran titre, carte du siège, cadre des boutons. */
-const IMAGES_UI = ['sol', 'titre', 'carte', 'panneau'];
+/** Illustrations : sol du combat, écran titre, carte du siège, cadre des boutons, sanctuaire. */
+const IMAGES_UI = ['sol', 'titre', 'carte', 'panneau', 'clairiere', 'sanctuaire', 'ermite'];
 
 /** Reprend un run là où il a été sauvegardé. */
 export function reprendre(scene: Phaser.Scene, run: Run): void {
@@ -16,6 +16,7 @@ export function reprendre(scene: Phaser.Scene, run: Run): void {
   else if (run.etape === 'boss') scene.scene.start('Boss', { run });
   else if (run.etape === 'marchand') scene.scene.start('Marchand', { run });
   else if (run.etape === 'evenement') scene.scene.start('Evenement', { run });
+  else if (run.etape === 'sanctuaire') scene.scene.start('Sanctuaire', { run });
   else if (run.etape === 'draft') scene.scene.start('Draft', { run });
   else if (run.etape === 'atelier') scene.scene.start('Atelier', { run, grimoire: run.grimoire });
   else scene.scene.start('Sandbox', { run });

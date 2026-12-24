@@ -49,7 +49,16 @@ import {
 
 /** 'boss' : présentation de la Dévoreuse ; 'marchand', 'evenement' : visites sans combat (GDD §7-8). */
 export type EtapeRun =
-  'siege' | 'boss' | 'marchand' | 'evenement' | 'combat' | 'draft' | 'atelier' | 'gagne' | 'perdu';
+  | 'siege'
+  | 'boss'
+  | 'marchand'
+  | 'evenement'
+  | 'sanctuaire'
+  | 'combat'
+  | 'draft'
+  | 'atelier'
+  | 'gagne'
+  | 'perdu';
 
 export interface Run {
   /** État du hasard, sauvegardé avec le run. */
@@ -118,7 +127,9 @@ export function defendre(run: Run, chemin: number): Run {
   const groupe = run.siege.chemins[chemin];
   if (run.etape !== 'siege' || !groupe) return run;
   const etape =
-    groupe.nature === 'marchand' || groupe.nature === 'evenement' ? groupe.nature : 'combat';
+    groupe.nature === 'marchand' || groupe.nature === 'evenement' || groupe.nature === 'sanctuaire'
+      ? groupe.nature
+      : 'combat';
   return { ...run, chemin, etape };
 }
 
@@ -204,6 +215,31 @@ export function resoudreEvenement(run: Run, choix: 0 | 1): Run {
     default:
       return fin(run);
   }
+}
+
+/** Améliorations que l'ermite peut offrir : une par sorte de maillon possédée non améliorée. */
+function ameliorations(run: Run): Recompense[] {
+  return reserve(run.inventaire, [], run.verrous).filter((r) => r.type === 'amelioration');
+}
+
+export function meditationPossible(run: Run): boolean {
+  return ameliorations(run).length > 0;
+}
+
+/**
+ * Sanctuaire (GDD §7) : se reposer (+PV, puis l'Atelier) ou méditer (une amélioration gratuite au
+ * choix parmi 3, par un draft). Méditer sans rien à améliorer ne fait rien.
+ */
+export function resoudreSanctuaire(run: Run, choix: 'repos' | 'meditation'): Run {
+  if (run.etape !== 'sanctuaire' || !groupeEnCours(run)) return run;
+  if (choix === 'meditation' && !meditationPossible(run)) return run;
+  const h = creerHasard(run.hasard);
+  if (choix === 'repos') {
+    const pvMage = Math.min(COMBAT.pvMage, run.pvMage + SPECIAUX.sanctuaire.pv);
+    return { ...apresVisite({ ...run, pvMage }, h), numero: run.numero + 1, etape: 'atelier' };
+  }
+  const draft = tirerRecompenses(h, ameliorations(run), RUN.choixDraft);
+  return { ...apresVisite(run, h), draft, etape: 'draft' };
 }
 
 /** Après la 8e défense : le boss, dont la variante est fixée une fois pour toutes. */

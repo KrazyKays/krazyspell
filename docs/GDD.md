@@ -150,7 +150,10 @@ Plus tard : bouclier, invocateur. Visuels : monstres de fantasy (gobelins, slime
   - **Élite** : un groupe dont le monstre le plus fort est un **champion** (PV ×2, +1 dégât, couronne). La battre rapporte le double d'or et le draft laisse choisir 2 récompenses parmi 3. Ignorée, elle vole 2 gemmes en arrivant à la tour.
   - **Événement** : un texte et 2 choix. *Source claire* : +3 PV ou +15 or. *Autel fêlé* : −2 PV contre un maillon au choix parmi 3, ou passer son chemin. *Éboulement* : repousser d'une étape le groupe le plus proche de la tour, ou +20 or. Ignoré, il se dissipe sans voler.
   - **Animations** : un groupe qui vole repart avec la gemme vers le bout de son chemin avant de laisser place au suivant ; un événement ignoré s'efface en fondu avec un court message.
-- Sanctuaire : plus tard (sans règle pour l'instant).
+- **Sanctuaire** (grilling du 2026-12-24) : 4e groupe spécial, tiré avec le marchand, l'élite et l'événement (à parts égales), **au plus un par run**. Un ermite y propose un choix parmi 2 :
+  - *Se reposer* : +5 PV (plafonné aux PV max) ;
+  - *Méditer* : une amélioration de maillon gratuite, au choix parmi 3 (parmi les améliorations possibles ; sans aucune, seul le repos est proposé).
+  Gratuit : son prix est le tour sans combat (1 des 8 tours, les 3 autres chemins avancent d'une étape). Ignoré, il se dissipe sans voler ; l'Éboulement ne le repousse pas (ce n'est pas une menace). Écran : la clairière, l'ermite et ses 2 choix ; sur la carte, son jeton porte l'image du sanctuaire.
 - **Draft** après chaque combat : 1 récompense parmi 3, entre :
   - un nouvel exemplaire de maillon ;
   - une **amélioration** de maillon (*Flamme+*, *Rebond+*…) ;
@@ -240,7 +243,7 @@ Mode libre avec le kit de départ, des ennemis d'entraînement et l'éditeur de 
 
 5. **Grammaire des sorts** (grilling du 2026-12-21, passe avant 3c-2 et 3d) : (a) effets des états et paliers ✔, (b) *Rebond*, *Éclat*, *Attirer* ✔, (c) *Amplifier*, *Élargir*, *Piège* ✔. Puis rythme du tour (chaque sort une fois par tour) ✔ et Enchaînement ✔.
 
-**Prévu au GDD mais dans aucun jalon** : le sanctuaire. Fait hors jalon : les défis de combat (§7) ✔, le carnet des réactions (§5) ✔.
+Fait hors jalon : les défis de combat (§7) ✔, le carnet des réactions (§5) ✔, le sanctuaire (§7) ✔. Plus rien de prévu au GDD hors jalon.
 
 ## 13. À revoir plus tard
 - Chemins élémentaires : chaque chemin prend l'élément avec lequel on l'a défendu, ce qui change sa façon d'avancer (si le siège paraît trop plat).
@@ -314,7 +317,7 @@ Chaque paire réagit dans les deux ordres, consomme l'état, et ne déclenche pa
 - 8 défenses, puis le boss du run (Dévoreuse ou Gardien, 1 chance sur 2, tiré au départ). Un groupe est acheté avec un budget de 5 + 1,5 × numéro de défense (Fonceur, Tireur, Volant : 2 ; Élémentaire : 3, élément au hasard ; 6 ennemis max), au moment où il apparaît.
 - Combat : un des 4 gabarits faits main, ennemis placés au hasard dans les 3 premières rangées, hors décor.
 - Siège : 4 chemins de 3 étapes, distances de départ 2, 2, 3, 3 mélangées. Les autres chemins avancent d'une étape tous les 3 tours de combat (une visite sans combat : 1 étape).
-- Groupe qui réapparaît : spécial 1 fois sur 4 (élite, marchand, événement ; jamais deux de même nature).
+- Groupe qui réapparaît : spécial 1 fois sur 4 (élite, marchand, événement, sanctuaire, à parts égales ; jamais deux de même nature, au plus un sanctuaire par run). Sanctuaire : +5 PV ou un draft de 3 améliorations.
 - Or d'une victoire : 5 + coût des ennemis du groupe, ×2 pour une élite. Champion d'élite : PV ×2, +1 dégât ; une élite qui atteint la tour vole 2 gemmes, battue elle donne 2 choix au draft.
 - Marchand : 3 offres (maillon 30 or, amélioration 40, relique 60 ; une offre devenue inutile est grisée), soin +3 PV à 20 or (une fois). Événements : Source claire (+3 PV ou +15 or), Autel fêlé (−2 PV, minimum 1, contre un draft), Éboulement (le groupe menaçant le plus proche recule d'une étape, ou +20 or).
 - Draft : 3 récompenses distinctes, au plus 1 relique (§7) : maillons, améliorations (élément+ : 3 dégâts de base ; autre maillon+ : 1 mana de moins), reliques (Réservoir, Grand œuvre, Écho, Concision, Catalyseur, Chausse-trappe).
