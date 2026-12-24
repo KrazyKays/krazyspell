@@ -1,9 +1,12 @@
 import Phaser from 'phaser';
 import { COULEURS, MISE_EN_PAGE as M, SON } from '../config';
-import { ecrireOptions, lireOptions, volumeSuivant } from '../systems/options';
+import { type Volume, ecrireOptions, lireOptions, volumeSuivant } from '../systems/options';
 import { SONS, type Son, synthetiser } from '../systems/sons';
 import { stockage } from './stockage';
 import { creerBouton } from './ui';
+
+// En mémoire : si le stockage est refusé, le réglage vaut quand même pour la session.
+let volume: Volume = lireOptions(stockage()).volume;
 
 /** Synthétise les sons dans le cache de Phaser et applique le volume choisi. */
 export function preparerSons(jeu: Phaser.Game): void {
@@ -20,7 +23,7 @@ export function preparerSons(jeu: Phaser.Game): void {
   const limiteur = sound.context.createDynamicsCompressor();
   sound.masterVolumeNode.disconnect();
   sound.masterVolumeNode.connect(limiteur).connect(sound.context.destination);
-  sound.setVolume(SON.volumes[lireOptions(stockage()).volume]);
+  sound.setVolume(SON.volumes[volume]);
 }
 
 const derniers = new Map<Son, number>();
@@ -43,7 +46,6 @@ export function creerBoutonVolume(scene: Phaser.Scene, x: number, y: number): vo
   const { largeur, hauteur } = M.boutonVolume;
   const icone = scene.add.graphics({ x, y });
   const dessiner = () => {
-    const { volume } = lireOptions(stockage());
     icone
       .clear()
       .fillStyle(COULEURS.trait)
@@ -58,9 +60,8 @@ export function creerBoutonVolume(scene: Phaser.Scene, x: number, y: number): vo
         .strokePath();
   };
   creerBouton(scene, x, y, largeur, hauteur, '', () => {
-    const options = lireOptions(stockage());
-    const volume = volumeSuivant(options.volume);
-    ecrireOptions(stockage(), { ...options, volume });
+    volume = volumeSuivant(volume);
+    ecrireOptions(stockage(), { ...lireOptions(stockage()), volume });
     scene.sound.setVolume(SON.volumes[volume]);
     dessiner();
   });
