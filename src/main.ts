@@ -24,7 +24,7 @@ const TEMPS_MAX_POLICES = 3000;
 // (au plus 3 s, sinon repli sur Georgia) avant de créer le jeu.
 await Promise.race([
   Promise.all(
-    ['Macondo', 'Alegreya', 'bold Alegreya'].map((p) => document.fonts.load(`32px ${p}`)),
+    ['32px Macondo', '32px Alegreya', 'bold 32px Alegreya'].map((p) => document.fonts.load(p)),
   ),
   new Promise((fin) => setTimeout(fin, TEMPS_MAX_POLICES)),
 ]).catch(() => undefined);
