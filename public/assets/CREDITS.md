@@ -20,3 +20,9 @@
 
 ## Polices (2026-12-24)
 - **Macondo** (John Vargas Beltrán) et **Alegreya** (Huerta Tipográfica) : SIL Open Font License 1.1, via les paquets npm `@fontsource/macondo` et `@fontsource/alegreya` (sous-ensemble latin), embarquées dans le build.
+
+## `sprites/` (2026-12-24) : sanctuaire
+- **Provenance** : même filière (Gemini, version gratuite, propriétaire du dépôt), 3 images à partir des prompts de la conversation, avec `mage.webp` joint comme référence de style.
+- **Fichiers** : `sanctuaire` (512 px), `ermite` (256 px), `clairiere` (720×1280, fond d'écran) ; pas encore utilisés en jeu (règles du sanctuaire en cours de grilling).
+- **Traitement** : comme le lot du Gardien (fond blanc retiré depuis les bords et dans les poches fermées, recadrage centré) ; `clairiere` seulement redimensionnée.
+- **Conditions d'usage** : identiques au premier lot.
