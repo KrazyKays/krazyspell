@@ -63,7 +63,9 @@ export const MISE_EN_PAGE = {
   largeurBoutonGrimoire: 160,
   largeurBoutonVitesse: 100,
   marge: 16,
-  police: 'Georgia, "Times New Roman", serif',
+  /** Macondo (titres, boutons, chiffres) et Alegreya (textes longs), chargées avant le jeu (main.ts). */
+  police: 'Macondo, Georgia, serif',
+  policeTexte: 'Alegreya, Georgia, serif',
   /** Durée des déplacements et effets, en ms. */
   dureeAnimation: 250,
 } as const;

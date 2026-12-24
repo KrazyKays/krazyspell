@@ -15,6 +15,20 @@ import { Sandbox } from './scenes/Sandbox';
 import { Siege } from './scenes/Siege';
 import { Titre } from './scenes/Titre';
 
+import '@fontsource/macondo/latin-400.css';
+import '@fontsource/alegreya/latin-400.css';
+import '@fontsource/alegreya/latin-700.css';
+
+const TEMPS_MAX_POLICES = 3000;
+// Phaser dessine un texte une fois, avec la police alors disponible : on attend les polices
+// (au plus 3 s, sinon repli sur Georgia) avant de créer le jeu.
+await Promise.race([
+  Promise.all(
+    ['Macondo', 'Alegreya', 'bold Alegreya'].map((p) => document.fonts.load(`32px ${p}`)),
+  ),
+  new Promise((fin) => setTimeout(fin, TEMPS_MAX_POLICES)),
+]).catch(() => undefined);
+
 // Phaser met lui-même la boucle en pause quand la page est cachée (visibilitychange).
 const jeu = new Phaser.Game({
   type: Phaser.AUTO,

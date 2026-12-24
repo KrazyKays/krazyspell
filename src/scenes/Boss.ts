@@ -57,6 +57,7 @@ export class Boss extends Phaser.Scene {
     this.add
       .text(x, 490, fiche.join('\n\n'), {
         ...style,
+        fontFamily: M.policeTexte,
         fontSize: 28,
         wordWrap: { width: LARGEUR_JEU - 80 },
       })

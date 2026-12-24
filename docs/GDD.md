@@ -221,6 +221,7 @@ Mode libre avec le kit de départ, des ennemis d'entraînement et l'éditeur de 
   - provenance et conditions d'usage notées dans `public/assets/CREDITS.md` ;
   - premier lot (2026-12-19) : mage, ennemis, Élémentaires, Dévoreuse, rocher, baril et herbes en images ; le reste (flaque, ravin, brume, états, tour du siège) reste en formes simples dessinées par le code ; le développement n'attend pas l'art ;
   - interface (2026-12-24) : peu d'images, grandes et vues partout. Ce sont le sol de la cour sous la grille du combat (cases translucides), l'illustration de l'écran titre (boutons sur le sol, sous la tour et le mage), la carte du siège (tour et 4 chemins, gemmes au pied de la tour) et un cadre de bois étiré sans déformer ses coins (9-slice) autour de chaque bouton et ligne du siège. Le centre du cadre reste transparent : la couleur d'état du bouton (choisi, inactif) reste visible. Icônes, états, intentions et PV restent dessinés par le code, pour rester nets.
+- **Polices** (choisies en captures le 2026-12-24) : **Macondo** pour les titres, les boutons et les chiffres (PV, mana), **Alegreya** pour les textes longs (fiches, récits, lignes du siège, carnet). Libres (OFL), installées par npm et embarquées : le jeu les attend au plus 3 s avant de démarrer, sinon Georgia.
 
 ### Bible de style v1 (à affiner avec le premier lot d'images)
 - **Vue** : de dessus en 3/4 léger (on voit le dessus de la tête et un peu la face), toutes les entités sous le même angle et le même éclairage (lumière venant d'en haut à gauche).

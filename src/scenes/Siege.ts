@@ -111,7 +111,12 @@ export class Siege extends Phaser.Scene {
         ? `La menace a avancé de ${siege.avancee} étape${siege.avancee > 1 ? 's' : ''}`
         : `La menace avance d'une étape tous les ${SIEGE.toursParEtape} tours de combat`;
     this.recit = this.add
-      .text(x, 230, texte, { ...style, fontSize: 22, wordWrap: { width: LARGEUR_JEU - 40 } })
+      .text(x, 230, texte, {
+        ...style,
+        fontFamily: M.policeTexte,
+        fontSize: 24,
+        wordWrap: { width: LARGEUR_JEU - 40 },
+      })
       .setOrigin(0.5);
 
     // Sous la carte : le chemin sélectionné est surligné.
@@ -301,7 +306,7 @@ export class Siege extends Phaser.Scene {
       this.textesLignes.push(
         this.add
           .text(M.marge * 3, y, this.ligne(groupe, i), {
-            fontFamily: M.police,
+            fontFamily: M.policeTexte,
             fontSize: 24,
             color: COULEURS.texte,
           })
