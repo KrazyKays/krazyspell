@@ -111,6 +111,20 @@ export const SON = {
   retardTir: 0.12,
 } as const;
 
+/** Musique (GDD §11), composée dans systems/musique.ts. */
+export const MUSIQUE = {
+  /** Échantillons par seconde : moitié de ceux des effets, pour la mémoire et le temps de calcul. */
+  frequence: 22050,
+  /** Niveau moyen (RMS) de chaque thème, avant le volume : aucun ne sort plus fort qu'un autre. */
+  niveau: 0.1,
+  /** Muet, Faible, Moyen, Fort : nettement sous les effets. */
+  volumes: [0, 0.1, 0.2, 0.4],
+  /** Passage d'un thème à l'autre (s). */
+  fondu: 0.8,
+  /** Baisse sous la victoire et la défaite : niveau, puis durée (s) avant de remonter. */
+  baisse: { niveau: 0.2, duree: 1.5 },
+} as const;
+
 /** Mise en page de l'éditeur de sorts (scène Atelier). */
 export const MISE_EN_PAGE_ATELIER = {
   yOnglets: 180,

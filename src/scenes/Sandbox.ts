@@ -47,6 +47,7 @@ import { ecrireRun, effacerRun } from '../systems/sauvegarde';
 import type { Reglages } from './Entrainement';
 import { crediter, decouvrir, ecrireMeta, lireMeta } from '../systems/meta';
 import { anneau, creerEmetteurs, deplacerProjectile, eclater } from './effets';
+import { baisserMusique, jouerMusique } from './musique';
 import { creerBoutonVolume, jouerSon } from './sons';
 import { stockage } from './stockage';
 import { SERRURE, creerCorps, dessinerCadenas, dessinerIntention } from './ennemis';
@@ -150,6 +151,10 @@ export class Sandbox extends Phaser.Scene {
     const { ennemis, gabarit } = ADVERSAIRES_SANDBOX[this.entrainement?.adversaire ?? 'melange'];
     this.combat = this.run?.combat ?? creerCombat(ennemis, gabarit);
     this.sauver();
+    const boss = this.run && enRouteVersBoss(this.run);
+    jouerMusique(!boss ? 'combat' : this.run?.pvBoss === undefined ? 'boss' : 'boss2');
+    // Tous les autres écrans partagent le thème calme.
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => jouerMusique('calme'));
     this.sortChoisi = undefined;
     this.occupe = false;
     this.vues = new Map();
@@ -744,6 +749,7 @@ export class Sandbox extends Phaser.Scene {
     const repit = run?.etape === 'boss';
     if (fin === 'en cours' && !repit) return;
     this.occupe = true;
+    baisserMusique();
     jouerSon(this, fin === 'defaite' ? 'defaite' : 'victoire');
     let titre = fin === 'victoire' ? 'Victoire !' : 'Défaite…';
     if (repit) titre = 'Répit !';

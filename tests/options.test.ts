@@ -12,23 +12,25 @@ function memoire(contenu?: string) {
 
 describe('options', () => {
   it('par défaut : vitesse ×1, volume moyen (stockage vide, corrompu ou d’une autre version)', () => {
-    expect(lireOptions(memoire())).toEqual({ vitesse: 1, volume: 2 });
-    expect(lireOptions(memoire('{pas du json'))).toEqual({ vitesse: 1, volume: 2 });
+    expect(lireOptions(memoire())).toEqual({ vitesse: 1, volume: 2, musique: 2 });
+    expect(lireOptions(memoire('{pas du json'))).toEqual({ vitesse: 1, volume: 2, musique: 2 });
     expect(lireOptions(memoire('{"version":99,"data":{"vitesse":4}}'))).toEqual({
       vitesse: 1,
       volume: 2,
+      musique: 2,
     });
     expect(lireOptions(memoire('{"version":1,"data":{"vitesse":3}}'))).toEqual({
       vitesse: 1,
       volume: 2,
+      musique: 2,
     });
-    expect(lireOptions(undefined)).toEqual({ vitesse: 1, volume: 2 });
+    expect(lireOptions(undefined)).toEqual({ vitesse: 1, volume: 2, musique: 2 });
   });
 
   it('relit ce qui a été écrit', () => {
     const stockage = memoire();
-    ecrireOptions(stockage, { vitesse: 4, volume: 0 });
-    expect(lireOptions(stockage)).toEqual({ vitesse: 4, volume: 0 });
+    ecrireOptions(stockage, { vitesse: 4, volume: 0, musique: 1 });
+    expect(lireOptions(stockage)).toEqual({ vitesse: 4, volume: 0, musique: 1 });
   });
 
   it('un stockage qui refuse l’écriture ne fait pas planter le jeu', () => {
@@ -38,7 +40,7 @@ describe('options', () => {
         throw new Error('QuotaExceededError');
       },
     };
-    expect(() => ecrireOptions(plein, { vitesse: 2, volume: 2 })).not.toThrow();
+    expect(() => ecrireOptions(plein, { vitesse: 2, volume: 2, musique: 2 })).not.toThrow();
   });
 
   it('la vitesse tourne ×1 → ×2 → ×4 → ×1', () => {
@@ -47,8 +49,14 @@ describe('options', () => {
 
   it('des options d’avant le son gardent leur vitesse ; un volume invalide redevient moyen', () => {
     const lire = (data: string) => lireOptions(memoire(`{"version":1,"data":${data}}`));
-    expect(lire('{"vitesse":4}')).toEqual({ vitesse: 4, volume: 2 });
-    expect(lire('{"vitesse":4,"volume":7}')).toEqual({ vitesse: 4, volume: 2 });
+    expect(lire('{"vitesse":4}')).toEqual({ vitesse: 4, volume: 2, musique: 2 });
+    expect(lire('{"vitesse":4,"volume":7}')).toEqual({ vitesse: 4, volume: 2, musique: 2 });
+  });
+
+  it('le son coupé avant l’arrivée de la musique coupe aussi la musique, sauf réglage contraire', () => {
+    const lire = (data: string) => lireOptions(memoire(`{"version":1,"data":${data}}`));
+    expect(lire('{"vitesse":1,"volume":0}').musique).toBe(0);
+    expect(lire('{"vitesse":1,"volume":0,"musique":3}').musique).toBe(3);
   });
 
   it('le volume tourne Fort → Moyen → Faible → Muet → Fort', () => {
