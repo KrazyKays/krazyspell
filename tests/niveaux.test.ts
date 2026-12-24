@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BOSS, COMBAT, ENNEMIS, GARDIEN, META, NIVEAUX, RUN, SPECIAUX } from '../src/config';
+import { COMBAT, ENNEMIS, GARDIEN, META, NIVEAUX, RUN, SPECIAUX } from '../src/config';
 import { type Combat, creerCombat, finDuTour, intention } from '../src/systems/combat';
 import { creerHasard } from '../src/systems/hasard';
 import { META_VIDE, crediter, ecrireMeta, lireMeta } from '../src/systems/meta';
@@ -83,7 +83,7 @@ describe('règles des niveaux', () => {
     expect(Math.max(...effectif(4, 7))).toBe(RUN.maxEnnemis);
   });
 
-  it('niveau 5 : la Dévoreuse descend à chaque tour, et crache en plus un tour sur deux', () => {
+  it('niveau 5 : la Dévoreuse descend à chaque tour, et crache plus fort un tour sur deux', () => {
     let combat: Combat = { ...creerCombat([[1, 0, 'devoreuse']]), niveau: 5 };
     const vu: unknown[] = [];
     for (let t = 0; t < 3; t++) {
@@ -92,10 +92,11 @@ describe('règles des niveaux', () => {
       vu.push([...intentions, combat.ennemis[0]?.rangee, combat.mage.pv]);
     }
     const pv = COMBAT.pvMage;
+    const { crachat } = NIVEAUX.boss;
     expect(vu).toEqual([
-      ['avancerTirer', 1, pv - BOSS.crachat],
-      ['avancer', 2, pv - BOSS.crachat],
-      ['avancerTirer', 3, pv - 2 * BOSS.crachat],
+      ['avancerTirer', 1, pv - crachat],
+      ['avancer', 2, pv - crachat],
+      ['avancerTirer', 3, pv - 2 * crachat],
     ]);
   });
 

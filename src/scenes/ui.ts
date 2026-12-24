@@ -1,7 +1,6 @@
 // Éléments d'interface partagés par les scènes.
 import Phaser from 'phaser';
 import {
-  BOSS,
   COMBAT,
   COULEURS,
   type Ecole,
@@ -134,7 +133,7 @@ export function ficheDevoreuse(
   regurgites?: readonly Element[],
   niveau?: number,
 ): string[] {
-  const { toursParRangee } = regles(niveau);
+  const { toursParRangee, crachat } = regles(niveau);
   return [
     'Sa carapace de cristal ne cède que sous un état : pose-lui d’abord Brûlé, Givré, Enlacé, Chargé ou Mouillé, puis frappe.',
     variante
@@ -143,7 +142,7 @@ export function ficheDevoreuse(
     toursParRangee === 1
       ? 'Éveillée : elle descend d’une rangée à chaque tour, écrase le décor, et rien ne la pousse.'
       : `Lente mais lourde : elle descend d’une rangée tous les ${toursParRangee} tours, écrase le décor, et rien ne la pousse.`,
-    `${toursParRangee === 1 ? 'En plus, un tour sur deux' : 'Entre deux pas'}, elle crache sur toi (${BOSS.crachat} PV) : ${variante === 'givre' ? 'fais monter une brume sous elle' : 'gèle-la, ou fais monter une brume sous elle'}.`,
+    `${toursParRangee === 1 ? 'En plus, un tour sur deux' : 'Entre deux pas'}, elle crache sur toi (${crachat} PV) : ${variante === 'givre' ? 'fais monter une brume sous elle' : 'gèle-la, ou fais monter une brume sous elle'}.`,
     regurgites ? ventre(regurgites) : 'Elle cache autre chose dans son ventre…',
   ];
 }
@@ -237,7 +236,7 @@ export const REGLES_NIVEAUX: readonly string[] = [
   `Champions : +${NIVEAUX.degatsChampion} dégâts par coup, une élite dès le départ et plus souvent ensuite.`,
   `Sources taries : sanctuaire +${NIVEAUX.soins.sanctuaire} PV ; source, marchand et répit +${NIVEAUX.soins.source} PV.`,
   `Bandes : ${NIVEAUX.ennemisEnPlus} ennemis de plus dans chaque groupe ordinaire.`,
-  'Boss éveillé : la Dévoreuse descend à chaque tour, le Gardien relève ses gardes plus tôt.',
+  'Boss éveillé : Dévoreuse plus rapide et plus violente, gardes du Gardien relevés plus tôt.',
 ];
 
 const FLECHES: Record<Direction, string> = { haut: '↑', droite: '→', bas: '↓', gauche: '←' };

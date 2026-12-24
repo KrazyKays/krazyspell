@@ -18,6 +18,7 @@ export function regles(niveau = 0) {
           },
     ennemisEnPlus: niveau >= 4 ? NIVEAUX.ennemisEnPlus : 0,
     toursParRangee: niveau >= 5 ? NIVEAUX.boss.toursParRangee : BOSS.toursParRangee,
+    crachat: niveau >= 5 ? NIVEAUX.boss.crachat : BOSS.crachat,
     toursOuverte: niveau >= 5 ? NIVEAUX.boss.toursOuverte : GARDIEN.toursOuverte,
   };
 }
