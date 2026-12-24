@@ -169,8 +169,7 @@ export function ficheGardien(
   phase2 = false,
   niveau?: number,
 ): string[] {
-  const { toursOuverte, toursOuvertePhase2 } = regles(niveau);
-  const ouverte = phase2 ? toursOuvertePhase2 : toursOuverte;
+  const ouverte = phase2 ? GARDIEN.toursOuvertePhase2 : regles(niveau).toursOuverte;
   return [
     'Tant qu’un de ses 2 gardes vit, sa serrure reste fermée : rien ne l’entame, pas même une réaction.',
     `Ses gardes tombés, la serrure s’ouvre ${ouverte} tour${ouverte > 1 ? 's' : ''} ; puis il les relève à ses côtés.`,
@@ -184,9 +183,10 @@ export function ficheGardien(
   ];
 }
 
-export function descriptionEnnemi(e: Ennemi): string {
+export function descriptionEnnemi(e: Ennemi, niveau?: number): string {
+  const { degatsChampion } = regles(niveau);
   const champion = e.champion
-    ? `\nChampion : PV ×${SPECIAUX.champion.pv}, +${SPECIAUX.champion.degats} dégât`
+    ? `\nChampion : PV ×${SPECIAUX.champion.pv}, +${degatsChampion} dégât${degatsChampion > 1 ? 's' : ''}`
     : '';
   // Pas d'info au survol sur téléphone : l'effet de l'état s'affiche à l'appui.
   // L'Élémentaire porte son propre état sans en souffrir : déjà dit par sa ligne, on ne le répète pas.
@@ -234,10 +234,10 @@ export const TEXTES_EVENEMENTS: Record<
 /** Règle ajoutée par chaque niveau de difficulté (GDD §7), à partir du niveau 1. */
 export const REGLES_NIVEAUX: readonly string[] = [
   `Menace pressée : elle avance tous les ${NIVEAUX.toursParEtape} tours de combat.`,
-  'Champions : une élite dès le départ, et elles reviennent plus souvent.',
+  `Champions : +${NIVEAUX.degatsChampion} dégâts par coup, une élite dès le départ et plus souvent ensuite.`,
   `Sources taries : sanctuaire +${NIVEAUX.soins.sanctuaire} PV ; source, marchand et répit +${NIVEAUX.soins.source} PV.`,
-  'Bandes : un ennemi de plus dans chaque groupe ordinaire.',
-  'Boss éveillé : la Dévoreuse descend à chaque tour sans cesser de cracher, le Gardien relève ses gardes plus tôt.',
+  `Bandes : ${NIVEAUX.ennemisEnPlus} ennemis de plus dans chaque groupe ordinaire.`,
+  'Boss éveillé : la Dévoreuse descend à chaque tour sans cesser de cracher, le Gardien relève ses gardes plus tôt en phase 1.',
 ];
 
 const FLECHES: Record<Direction, string> = { haut: '↑', droite: '→', bas: '↓', gauche: '←' };

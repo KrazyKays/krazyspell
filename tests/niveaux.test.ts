@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BOSS, COMBAT, GARDIEN, META, NIVEAUX, RUN, SPECIAUX } from '../src/config';
+import { BOSS, COMBAT, ENNEMIS, GARDIEN, META, NIVEAUX, RUN, SPECIAUX } from '../src/config';
 import { type Combat, creerCombat, finDuTour, intention } from '../src/systems/combat';
 import { creerHasard } from '../src/systems/hasard';
 import { META_VIDE, crediter, ecrireMeta, lireMeta } from '../src/systems/meta';
@@ -44,6 +44,24 @@ describe('règles des niveaux', () => {
     expect(elites(2)).toBeGreaterThan(elites(1));
   });
 
+  it('niveau 2 : le champion d’une élite frappe plus fort', () => {
+    const champion = (niveau: number) => {
+      const run = nouveauRun(3, [], 'apprenti', niveau);
+      const [premier, ...autres] = run.siege.chemins;
+      if (!premier) throw new Error();
+      const elite = { ...premier, ennemis: [['fonceur'] as const], nature: 'elite' as const };
+      const siege = { ...run.siege, chemins: [elite, ...autres] };
+      const { combat } = demarrerCombat(defendre({ ...run, siege }, 0));
+      const [e] = combat?.ennemis ?? [];
+      if (!combat || !e) throw new Error();
+      e.rangee = 6; // au contact du mage
+      return COMBAT.pvMage - finDuTour(combat).combat.mage.pv;
+    };
+    const { degats } = ENNEMIS.fonceur;
+    expect(champion(1)).toBe(degats + SPECIAUX.champion.degats);
+    expect(champion(2)).toBe(degats + NIVEAUX.degatsChampion);
+  });
+
   it('niveau 3 : le repos rend moins de PV', () => {
     const repos = (niveau: number) => {
       const run: Run = { ...nouveauRun(7, [], 'apprenti', niveau), pvMage: 1, chemin: 0 };
@@ -61,7 +79,7 @@ describe('règles des niveaux', () => {
           .map((c) => c.ennemis.length),
       );
     const moyenne = (l: number[]) => l.reduce((t, n) => t + n, 0) / l.length;
-    expect(moyenne(effectif(4, 0)) - moyenne(effectif(3, 0))).toBeCloseTo(1, 0);
+    expect(moyenne(effectif(4, 0)) - moyenne(effectif(3, 0))).toBeCloseTo(NIVEAUX.ennemisEnPlus, 0);
     expect(Math.max(...effectif(4, 7))).toBe(RUN.maxEnnemis);
   });
 
@@ -103,7 +121,7 @@ describe('règles des niveaux', () => {
     expect(bloquee.ennemis.map((e) => intention(bloquee, e))[0]).toBe('tirer');
   });
 
-  it('niveau 5 : le Gardien relève ses gardes un tour plus tôt', () => {
+  it('niveau 5 : le Gardien relève ses gardes un tour plus tôt, en phase 1 seulement', () => {
     const ouvert = (niveau: number, phase2?: true) => {
       const combat = { ...creerCombat([[1, 0, 'gardien']]), niveau };
       if (phase2) for (const e of combat.ennemis) e.phase2 = phase2;
@@ -118,7 +136,7 @@ describe('règles des niveaux', () => {
     expect(ouvert(4)).toBe(GARDIEN.toursOuverte);
     expect(ouvert(5)).toBe(GARDIEN.toursOuverte - 1);
     expect(ouvert(4, true)).toBe(GARDIEN.toursOuvertePhase2);
-    expect(ouvert(5, true)).toBe(GARDIEN.toursOuvertePhase2 - 1);
+    expect(ouvert(5, true)).toBe(GARDIEN.toursOuvertePhase2);
   });
 });
 

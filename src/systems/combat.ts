@@ -8,7 +8,6 @@ import {
   GARDIEN,
   RANGEES,
   RELIQUES,
-  SPECIAUX,
 } from '../config';
 
 import { regles } from './niveaux';
@@ -658,8 +657,9 @@ function enterrer(combat: Combat, ev: Evenement[]): void {
   combat.ennemis = combat.ennemis.filter((e) => e.pv > 0);
   const gardien = combat.ennemis.find((e) => e.type === 'gardien');
   if (gardien && gardien.serrure === undefined && !combat.ennemis.some((e) => e.type === 'garde')) {
-    const { toursOuverte, toursOuvertePhase2 } = regles(combat.niveau);
-    gardien.serrure = gardien.phase2 ? toursOuvertePhase2 : toursOuverte;
+    gardien.serrure = gardien.phase2
+      ? GARDIEN.toursOuvertePhase2
+      : regles(combat.niveau).toursOuverte;
     ev.push({ type: 'terrain', lieu: lieu(gardien), nom: 'Serrure ouverte' });
   }
 }
@@ -1214,7 +1214,7 @@ export function finDuTour(combat: Combat): Resultat {
       const crachat = ennemi.type === 'devoreuse' && choix !== 'frapper';
       const degats = crachat
         ? BOSS.crachat
-        : ENNEMIS[ennemi.type].degats + (ennemi.champion ? SPECIAUX.champion.degats : 0);
+        : ENNEMIS[ennemi.type].degats + (ennemi.champion ? regles(etat.niveau).degatsChampion : 0);
       etat.mage.pv = Math.max(0, etat.mage.pv - degats);
       ev.push({ type: 'frappe', id: ennemi.id, degats });
     }
