@@ -7,6 +7,9 @@ import { SPRITES } from './ennemis';
 import { stockage } from './stockage';
 import { creerBouton, nomBoss } from './ui';
 
+/** Illustrations de l'interface : sol du combat, écran titre, carte du siège, cadre des boutons. */
+const IMAGES_UI = ['sol', 'titre', 'carte', 'panneau'];
+
 /** Reprend un run là où il a été sauvegardé. */
 export function reprendre(scene: Phaser.Scene, run: Run): void {
   if (run.etape === 'siege') scene.scene.start('Siege', { run });
@@ -39,13 +42,23 @@ export class Titre extends Phaser.Scene {
   /** Première scène lancée : charge les images pour toutes les autres (déjà en cache au retour). */
   preload(): void {
     this.load.setPath(`${import.meta.env.BASE_URL}assets/sprites/`);
-    for (const nom of SPRITES) this.load.image(nom, `${nom}.webp`);
+    for (const nom of [...SPRITES, ...IMAGES_UI]) this.load.image(nom, `${nom}.webp`);
   }
 
   create(): void {
     const x = LARGEUR_JEU / 2;
     const style = { fontFamily: M.police, color: COULEURS.texte, align: 'center' };
-    this.add.text(x, 260, 'KrazySpell', { ...style, fontSize: 96 }).setOrigin(0.5);
+    this.add.image(x, HAUTEUR_JEU / 2, 'titre').setDisplaySize(LARGEUR_JEU, HAUTEUR_JEU);
+    this.add
+      .text(x, 200, 'KrazySpell', {
+        ...style,
+        fontSize: 96,
+        stroke: COULEURS.texteClair,
+        strokeThickness: 10,
+      })
+      .setOrigin(0.5);
+    // Les boutons sur le sol, en bas de l'illustration : la tour et le mage restent visibles.
+    const [y1, y2, y3, y4] = M.titre.lignes;
 
     const enCours = lireRun(stockage());
     const reprenable = enCours && enCours.etape !== 'gagne' && enCours.etape !== 'perdu';
@@ -55,21 +68,21 @@ export class Titre extends Phaser.Scene {
       const continuer = creerBouton(
         this,
         x,
-        560,
+        y1,
         480,
-        120,
+        M.titre.hauteur,
         `Continuer le run\n${enRouteVersBoss(enCours) ? nomBoss(enCours) : `Défense ${enCours.numero + 1}/${RUN.combats}`} · PV ${enCours.combat?.mage.pv ?? enCours.pvMage}`,
         () => reprendre(this, enCours),
-        34,
+        30,
       );
       continuer.fond.setFillStyle(COULEURS.boutonChoisi);
     }
     creerBouton(
       this,
       x,
-      reprenable ? 900 : 560,
+      reprenable ? y3 : y1,
       480,
-      120,
+      M.titre.hauteur,
       reprenable ? 'Nouveau run\n(remplace le run en cours)' : 'Nouveau run',
       () => {
         const remplace = reprenable ? enCours : undefined;
@@ -78,7 +91,7 @@ export class Titre extends Phaser.Scene {
         }
         lancerRun(this, 'apprenti', remplace);
       },
-      34,
+      reprenable ? 30 : 34,
     );
     // Données explicites : sans elles, Phaser reprendrait celles du dernier start (un run fini).
     const { eclats, debloques } = lireMeta(stockage());
@@ -87,30 +100,39 @@ export class Titre extends Phaser.Scene {
     creerBouton(
       this,
       x,
-      730,
+      y2,
       480,
-      120,
+      M.titre.hauteur,
       'Sandbox',
       () => (options ? this.scene.start('Entrainement') : this.scene.start('Sandbox', {})),
       34,
     );
-    // Éclats et carnet côte à côte : la dernière ligne garde la place de la version en bas.
-    const yMeta = reprenable ? 1070 : 900;
+    // Éclats et carnet côte à côte, sur la dernière ligne.
+    const yMeta = reprenable ? y4 : y3;
     creerBouton(
       this,
       x - 122,
       yMeta,
       236,
-      120,
+      M.titre.hauteur,
       `Éclats : ${eclats}`,
       () => this.scene.start('Eclats'),
       30,
     );
-    creerBouton(this, x + 122, yMeta, 236, 120, 'Carnet', () => this.scene.start('Carnet'), 30);
+    creerBouton(
+      this,
+      x + 122,
+      yMeta,
+      236,
+      M.titre.hauteur,
+      'Carnet',
+      () => this.scene.start('Carnet'),
+      30,
+    );
 
     // Version visible sans mode debug (AGENTS.md §7) : à donner avec un retour de test.
     this.add
-      .text(x, HAUTEUR_JEU - 40, `v${__APP_VERSION__}`, { ...style, fontSize: 24 })
-      .setOrigin(0.5);
+      .text(LARGEUR_JEU - M.marge, M.marge, `v${__APP_VERSION__}`, { ...style, fontSize: 24 })
+      .setOrigin(1, 0);
   }
 }

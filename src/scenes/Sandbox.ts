@@ -166,12 +166,17 @@ export class Sandbox extends Phaser.Scene {
       })
       .setOrigin(0.5);
 
+    // Le sol de la cour, sous des cases translucides (GDD §11).
+    this.add
+      .image(LARGEUR_JEU / 2, M.hautGrille, 'sol')
+      .setOrigin(0.5, 0)
+      .setDisplaySize(COLONNES * TAILLE_CASE, RANGEES * TAILLE_CASE);
     for (let rangee = 0; rangee < RANGEES; rangee++) {
       for (let colonne = 0; colonne < COLONNES; colonne++) {
         const { x, y } = centreCase(colonne, rangee);
         const taille = TAILLE_CASE - M.ecartCase;
         const caseGrille = this.add
-          .rectangle(x, y, taille, taille, COULEURS.case)
+          .rectangle(x, y, taille, taille, COULEURS.case, M.opaciteCase)
           .setStrokeStyle(3, COULEURS.trait)
           .setInteractive();
         caseGrille.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () =>
@@ -590,7 +595,11 @@ export class Sandbox extends Phaser.Scene {
     if (!sort) this.ecrireConsigne('Choisis un sort');
     else if (sort[0]?.type === 'trait') this.ecrireConsigne('Touche une colonne');
     else this.ecrireConsigne('Touche une case');
-    for (const c of this.cases) c.setFillStyle(sort ? COULEURS.caseCiblable : COULEURS.case);
+    for (const c of this.cases)
+      c.setFillStyle(
+        sort ? COULEURS.caseCiblable : COULEURS.case,
+        sort ? M.opaciteCible : M.opaciteCase,
+      );
     this.terrain.clear();
     this.combat.terrain.forEach((ligne, rangee) =>
       ligne.forEach((t, colonne) => {
@@ -752,6 +761,7 @@ export class Sandbox extends Phaser.Scene {
       const y = (fini ? 620 : 560) + k * 130;
       const bouton = creerBouton(this, panneau.x, y, 360, 110, libelle, () => {}, 40);
       bouton.fond.setDepth(21).off(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN);
+      bouton.cadre.setDepth(21);
       bouton.texte.setDepth(22);
       if (k === 0) bouton.fond.setFillStyle(COULEURS.boutonChoisi);
       // Au relâchement : l'appui qui a fini le combat ne doit pas déclencher le bouton.

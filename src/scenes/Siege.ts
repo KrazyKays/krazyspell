@@ -27,9 +27,11 @@ const NOMS: Record<Element, string> = {
   foudre: 'Foudre',
 };
 const CENTRE = { x: LARGEUR_JEU / 2, y: 560 };
-/** Distance au centre de la gemme, puis pas entre deux étapes d'un chemin. */
-const RAYON_GEMME = 95;
-const PAS = 55;
+/** Côté de l'illustration de la carte, distance au centre de la gemme (au pied de la tour
+ * dessinée), puis pas entre deux étapes d'un chemin. */
+const COTE_CARTE = 580;
+const RAYON_GEMME = 130;
+const PAS = 42;
 /** Durée d'un départ avec une gemme volée (ms). */
 const DUREE_VOL = 900;
 
@@ -168,10 +170,9 @@ export class Siege extends Phaser.Scene {
 
   private dessinerCarte(g: Phaser.GameObjects.Graphics): void {
     const siege = this.run.siege;
-    const fin = RAYON_GEMME + SIEGE.etapes * PAS;
+    // Sous la surbrillance du chemin choisi : la tour et ses 4 chemins sont dessinés.
+    this.add.image(CENTRE.x, CENTRE.y, 'carte').setDisplaySize(COTE_CARTE, COTE_CARTE).setDepth(-2);
     SENS.forEach((_, i) => {
-      const bout = point(i, fin);
-      g.lineStyle(14, COULEURS.case).lineBetween(CENTRE.x, CENTRE.y, bout.x, bout.y);
       for (let d = 1; d <= SIEGE.etapes; d++) {
         const p = point(i, RAYON_GEMME + d * PAS);
         g.fillStyle(COULEURS.case).fillCircle(p.x, p.y, 10);
@@ -181,16 +182,6 @@ export class Siege extends Phaser.Scene {
       const pied = point(i, RAYON_GEMME);
       if (gemme) dessinerEtat(g, gemme, pied.x, pied.y, 22);
     });
-    // La tour du mage.
-    g.fillStyle(COULEURS.rocher).fillCircle(CENTRE.x, CENTRE.y, 58);
-    g.lineStyle(5, COULEURS.trait).strokeCircle(CENTRE.x, CENTRE.y, 58);
-    this.add
-      .text(CENTRE.x, CENTRE.y, 'Tour', {
-        fontFamily: M.police,
-        fontSize: 26,
-        color: COULEURS.texte,
-      })
-      .setOrigin(0.5);
 
     // Ce qui est arrivé à la tour pendant le dernier tour repart (vol) ou s'efface (événement),
     // puis le nouveau groupe apparaît au bout de son chemin (GDD §7).
@@ -290,6 +281,19 @@ export class Siege extends Phaser.Scene {
         if (this.appui === i) this.partir(i);
       });
       this.lignes.push(fond);
+      const coin = M.coinPanneau;
+      this.add.nineslice(
+        fond.x,
+        y,
+        'panneau',
+        undefined,
+        fond.width,
+        hauteur,
+        coin,
+        coin,
+        coin,
+        coin,
+      );
       this.add
         .text(M.marge * 3, y, this.ligne(groupe, i), {
           fontFamily: M.police,

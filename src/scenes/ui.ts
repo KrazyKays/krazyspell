@@ -281,6 +281,8 @@ function descriptionBase(m: Maillon): string {
 
 export interface Bouton {
   fond: Phaser.GameObjects.Rectangle;
+  /** Cadre de bois par-dessus le fond, dont la couleur (état du bouton) reste visible au centre. */
+  cadre: Phaser.GameObjects.NineSlice;
   texte: Phaser.GameObjects.Text;
 }
 
@@ -299,17 +301,31 @@ export function creerBouton(
     .rectangle(x, y, largeur, hauteur, COULEURS.bouton)
     .setStrokeStyle(4, COULEURS.trait)
     .setInteractive();
+  const coin = M.coinPanneau;
+  const cadre = scene.add.nineslice(
+    x,
+    y,
+    'panneau',
+    undefined,
+    largeur,
+    hauteur,
+    coin,
+    coin,
+    coin,
+    coin,
+  );
+  fond.once(Phaser.GameObjects.Events.DESTROY, () => cadre.destroy());
   const texte = scene.add
     .text(x, y, libelle, {
       fontFamily: M.police,
       fontSize: taillePolice,
       color: COULEURS.texte,
       align: 'center',
-      wordWrap: { width: largeur - 12 },
+      wordWrap: { width: largeur - 2 * M.coinPanneau },
     })
     .setOrigin(0.5);
   fond.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, action);
-  return { fond, texte };
+  return { fond, cadre, texte };
 }
 
 /**
@@ -342,6 +358,7 @@ export function afficherFiche(scene: Phaser.Scene, titre: string, lignes: string
     .setDepth(32);
   const bouton = creerBouton(scene, width / 2, height / 2 + 300, 300, 100, 'Fermer', fermer, 34);
   bouton.fond.setDepth(32);
+  bouton.cadre.setDepth(32);
   bouton.texte.setDepth(33);
   objets.push(voile, panneau, texte, bouton.fond, bouton.texte);
 }
