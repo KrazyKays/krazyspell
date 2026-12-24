@@ -325,7 +325,9 @@ export class Sandbox extends Phaser.Scene {
       const piege = this.combat.pieges?.find(
         (p) => p.lieu.colonne === colonne && p.lieu.rangee === rangee,
       );
-      const description = ennemi ? descriptionEnnemi(ennemi) : t && descriptionCase(t, piege);
+      const description = ennemi
+        ? descriptionEnnemi(ennemi, this.run?.niveau)
+        : t && descriptionCase(t, piege);
       this.ecrireConsigne(description || 'Choisis un sort');
       return;
     }

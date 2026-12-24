@@ -350,12 +350,14 @@ export const NIVEAUX = {
   max: 5,
   /** Niveau 1 : la menace avance plus vite. */
   toursParEtape: 2,
+  /** Niveau 2 : dégâts en plus du champion d'une élite. */
+  degatsChampion: 2,
   /** Niveau 3 : PV rendus par chaque soin du run. */
   soins: { sanctuaire: 3, source: 1, marchand: 1, repit: 1 },
   /** Niveau 4 : dans chaque groupe ordinaire (RUN.maxEnnemis reste le plafond). */
-  ennemisEnPlus: 1,
-  /** Niveau 5 : la Dévoreuse descend et le Gardien relève ses gardes plus vite. */
-  boss: { toursParRangee: 1, toursOuverte: 2, toursOuvertePhase2: 1 },
+  ennemisEnPlus: 2,
+  /** Niveau 5 : la Dévoreuse descend plus vite, le Gardien relève ses gardes plus tôt en phase 1. */
+  boss: { toursParRangee: 1, toursOuverte: 2 },
   /** Éclats en plus par niveau, pour un boss vaincu. */
   eclats: 2,
 } as const;

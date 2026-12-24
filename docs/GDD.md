@@ -165,10 +165,10 @@ Plus tard : bouclier, invocateur. Visuels : monstres de fantasy (gobelins, slime
 - Monnaie du run : **or** (10 à 20 par victoire selon la force du groupe, le double pour une élite), dépensé chez le marchand, perdu en fin de run.
 - **Niveaux de difficulté** (grilling du 2026-12-24) : le niveau de base (l'équilibrage d'origine), puis 5 niveaux. Chacun **ajoute une règle** à celles d'avant : la difficulté vient des situations, pas de PV gonflés.
   1. *Menace pressée* : la menace avance tous les 2 tours de combat au lieu de 3.
-  2. *Champions* : une élite est sur un chemin dès le départ, et l'élite compte double dans le tirage des groupes spéciaux.
+  2. *Champions* : une élite est sur un chemin dès le départ, l'élite compte double dans le tirage des groupes spéciaux, et son champion a +2 dégâts au lieu de +1.
   3. *Sources taries* : sanctuaire +3 PV ; source, soin du marchand et répit du boss +1 PV.
-  4. *Bandes* : un ennemi de plus dans chaque groupe ordinaire (6 au maximum).
-  5. *Boss éveillé* : la Dévoreuse descend à chaque tour et crache toujours un tour sur deux (visée et flèche affichées ensemble) ; le Gardien relève ses gardes un tour plus tôt (2 tours, puis 1 en phase 2 : ses socles deviennent la meilleure ouverture).
+  4. *Bandes* : 2 ennemis de plus dans chaque groupe ordinaire (6 au maximum).
+  5. *Boss éveillé* : la Dévoreuse descend à chaque tour et crache toujours un tour sur deux (visée et flèche affichées ensemble) ; le Gardien relève ses gardes un tour plus tôt en phase 1 (2 tours au lieu de 3 ; la phase 2 reste à 2).
   Battre le boss au niveau N ouvre le niveau N+1, le même pour toutes les écoles ; l'écran « Ton école » montre le meilleur niveau gagné avec chacune et propose le dernier joué, ou celui qui vient de s'ouvrir. Le boss vaincu rapporte +2 éclats par niveau, aucun bonus de puissance. Au siège, « Niveau N › » rappelle les règles actives.
 
 ## 8. Boss

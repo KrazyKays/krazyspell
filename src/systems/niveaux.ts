@@ -6,6 +6,7 @@ export function regles(niveau = 0) {
   return {
     toursParEtape: niveau >= 1 ? NIVEAUX.toursParEtape : SIEGE.toursParEtape,
     champions: niveau >= 2,
+    degatsChampion: niveau >= 2 ? NIVEAUX.degatsChampion : SPECIAUX.champion.degats,
     soins:
       niveau >= 3
         ? NIVEAUX.soins
@@ -18,6 +19,5 @@ export function regles(niveau = 0) {
     ennemisEnPlus: niveau >= 4 ? NIVEAUX.ennemisEnPlus : 0,
     toursParRangee: niveau >= 5 ? NIVEAUX.boss.toursParRangee : BOSS.toursParRangee,
     toursOuverte: niveau >= 5 ? NIVEAUX.boss.toursOuverte : GARDIEN.toursOuverte,
-    toursOuvertePhase2: niveau >= 5 ? NIVEAUX.boss.toursOuvertePhase2 : GARDIEN.toursOuvertePhase2,
   };
 }
