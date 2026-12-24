@@ -644,6 +644,13 @@ test('remplacer un run arrive sur le siège, sans défendre le chemin sous le do
   await page.mouse.down();
   await page.mouse.move(boite.x + 40 * echelle, boite.y + 1092 * echelle, { steps: 5 });
   await page.mouse.up();
+  // Un appui interrompu par le téléphone (geste système, notification) non plus.
+  const cdp = await page.context().newCDPSession(page);
+  const touche = (type: 'touchStart' | 'touchCancel', points: { x: number; y: number }[]) =>
+    cdp.send('Input.dispatchTouchEvent', { type, touchPoints: points });
+  await touche('touchStart', [{ x: boite.x + 360 * echelle, y: boite.y + 1092 * echelle }]);
+  await page.waitForTimeout(100);
+  await touche('touchCancel', []);
   await page.waitForTimeout(300);
   expect(await page.evaluate(() => (window as Fenetre).jeu?.scene.isActive('Titre'))).toBe(true);
   await toucher(page, 360, 1092);

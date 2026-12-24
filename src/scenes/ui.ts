@@ -364,9 +364,11 @@ export function creerBouton(
   let appuye = false;
   fond.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => (appuye = true));
   fond.on(Phaser.Input.Events.GAMEOBJECT_POINTER_OUT, () => (appuye = false));
-  fond.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => {
-    if (!appuye) return;
+  fond.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, (p: Phaser.Input.Pointer) => {
+    // Appui interrompu par le téléphone (geste système, notification) : Phaser le dit relâché.
+    const valide = appuye && !p.wasCanceled;
     appuye = false;
+    if (!valide) return;
     jouerSon(scene, 'bouton');
     action();
   });
