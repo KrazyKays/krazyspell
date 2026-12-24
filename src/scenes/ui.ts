@@ -237,7 +237,7 @@ export const REGLES_NIVEAUX: readonly string[] = [
   `Champions : +${NIVEAUX.degatsChampion} dégâts par coup, une élite dès le départ et plus souvent ensuite.`,
   `Sources taries : sanctuaire +${NIVEAUX.soins.sanctuaire} PV ; source, marchand et répit +${NIVEAUX.soins.source} PV.`,
   `Bandes : ${NIVEAUX.ennemisEnPlus} ennemis de plus dans chaque groupe ordinaire.`,
-  'Boss éveillé : la Dévoreuse descend à chaque tour sans cesser de cracher, le Gardien relève ses gardes plus tôt en phase 1.',
+  'Boss éveillé : la Dévoreuse descend à chaque tour, le Gardien relève ses gardes plus tôt.',
 ];
 
 const FLECHES: Record<Direction, string> = { haut: '↑', droite: '→', bas: '↓', gauche: '←' };
