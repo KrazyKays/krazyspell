@@ -1086,7 +1086,12 @@ test('niveaux : battre le boss ouvre le niveau 1, choisi au run suivant, rappelÃ
   });
   await toucher(page, 78, 1170); // 1er sort : Impact â†’ Flamme
   await toucher(page, 232, 184);
-  await expect.poll(() => textes('Sandbox')).toContain('Niveau 1 ouvert !');
+  // Sans limite courte : sur une machine de CI lente, l'animation du sort dure plus de 5 s.
+  await page.waitForFunction(() =>
+    (window as Fenetre).jeu?.scene
+      .getScene('Sandbox')
+      .children.list.some((o) => o.text?.includes('Niveau 1 ouvert !')),
+  );
   await capture('ouvert');
   await toucher(page, 360, 620); // Menu
   await attendreScene(page, 'Titre');
