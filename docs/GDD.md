@@ -182,7 +182,8 @@ Plus tard : bouclier, invocateur. Visuels : monstres de fantasy (gobelins, slime
 - **Corps** : 2×2 cases, en haut au centre, **immobile** ; ne peut pas être poussé ; arrête les Traits comme la Dévoreuse.
 - **Ses 2 gardes** (devant lui) chargent comme des Fonceurs et frappent le mage arrivés en bas. Tant qu'un garde vit, sa **serrure** est fermée (cadenas sur la poitrine) : il est **Insensible** à tout, réactions et explosions comprises. Les états prennent quand même.
 - Le dernier garde tombé, la serrure s'**ouvre 3 tours** ennemis ; puis il **relève 2 gardes** à ses côtés et elle se referme. Quand il tombe, ses gardes tombent avec lui.
-- **Attaque** : tous les 3 tours ennemis, il frappe le sol (intention affichée) ; Gelé ou Entravé à ce moment-là, il ne frappe pas.
+- **Attaque** : tous les 3 tours ennemis, il frappe le sol (intention affichée) ; Gelé ou Entravé à ce moment-là, il ne frappe pas. Les Ronces gelées ne le blessent pas : elles ne mordent qu'un ennemi qui essaie d'avancer.
+- **Fiche en combat** : l'état de sa serrure en tête (fermée, ou ouverte et le nombre de tours avant la relève).
 - **Variante** : ses gardes (et ceux qu'il relève) sont insensibles à l'élément de la gemme la plus volée et n'en prennent pas l'état.
 - Phase 2 (prochaine livraison) : répit à la moitié de ses PV ; 2 socles et 2 rochers ; un rocher poussé ou attiré sur un socle l'assomme 2 tours (blessable même gardé, ne frappe pas) ; gardes relevés après 2 tours.
 
@@ -325,5 +326,5 @@ Chaque paire réagit dans les deux ordres, consomme l'état, et ne déclenche pa
 
 ### Le Gardien
 - 70 PV, 2×2, part en (1, 0), immobile ; frappe le sol tous les 3 tours ennemis (3e, 6e…) : 2 dégâts au mage, annulés s'il est Gelé ou Entravé.
-- 2 gardes (8 PV, 2 dégâts, chargent comme des Fonceurs) en (1, 2) et (2, 2). Serrure fermée tant qu'un garde vit : aucun dégât, de rien. Dernier garde tombé : serrure ouverte, puis 3 tours ennemis plus tard, 2 gardes relevés sur les premières cases libres parmi (1, 2), (2, 2), (0, 2), (3, 2), (0, 1), (3, 1), (0, 0), (3, 0).
+- 2 gardes (8 PV, 2 dégâts, chargent comme des Fonceurs) en (1, 2) et (2, 2). Serrure fermée tant qu'un garde vit : aucun dégât, de rien. Dernier garde tombé : serrure ouverte, puis 3 tours ennemis plus tard, 2 gardes relevés (qui prennent ce qu'il y a sur leur case : état au sol, flaque, piège) sur les premières cases libres parmi (1, 2), (2, 2), (0, 2), (3, 2), (0, 1), (3, 1), (0, 0), (3, 0).
 - Variante : gardes insensibles à l'élément, sans en prendre l'état ni en laisser derrière eux. Arène : rochers en (0, 3) et (4, 3), flaque en (2, 4). Pas de répit pour l'instant.

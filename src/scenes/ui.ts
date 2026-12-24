@@ -145,6 +145,12 @@ export function resumeGardien(variante: Element | null | undefined): string {
   return `Le Gardien : abats ses 2 gardes, puis frappe${glisse}. Fiche ›`;
 }
 
+/** État de la serrure, en tête de la fiche ouverte en combat : le temps qu'il reste pour frapper. */
+export function serrureGardien(e: Ennemi): string {
+  if (e.serrure === undefined) return 'Serrure fermée : il est Insensible.';
+  return `Serrure ouverte : frappe ! Ses gardes reviennent dans ${e.serrure} tour${e.serrure > 1 ? 's' : ''}.`;
+}
+
 /** Fiche du Gardien (GDD §8), en clair comme celle de la Dévoreuse. */
 export function ficheGardien(variante: Element | null | undefined): string[] {
   return [
@@ -165,10 +171,6 @@ export function descriptionEnnemi(e: Ennemi): string {
   // L'Élémentaire porte son propre état sans en souffrir : déjà dit par sa ligne, on ne le répète pas.
   const [nomEtat, effet] = e.etat && e.etat.element !== e.element ? etat(e.etat) : [];
   const ligneEtat = nomEtat ? `\n${nomEtat} : ${effet}` : '';
-  if (e.type === 'gardien') {
-    const serrure = e.serrure === undefined ? 'fermée' : `ouverte (${e.serrure} tours)`;
-    return `${ENNEMIS[e.type]}\nSerrure ${serrure}${ligneEtat}`;
-  }
   if (e.type === 'garde' && e.element)
     return `${ENNEMIS.garde}\nInsensible à ${NOMS_ELEMENTS[e.element]}${ligneEtat}`;
   if (e.type === 'devoreuse' || !e.element) return ENNEMIS[e.type] + champion + ligneEtat;

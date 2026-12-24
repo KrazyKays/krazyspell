@@ -612,6 +612,15 @@ test('le Gardien : annoncé au siège, ses gardes, puis sa serrure ouverte', asy
   await page.screenshot({
     path: `test-results/captures/${testInfo.project.name}-gardien-ouvert.png`,
   });
+  await toucher(page, 232, 184); // le Gardien, sans sort choisi : sa fiche, serrure comprise
+  await page.waitForFunction(() =>
+    (window as Fenetre).jeu?.scene
+      .getScene('Sandbox')
+      .children.list.some((o) => (o as { text?: string }).text?.includes('Serrure ouverte')),
+  );
+  await page.screenshot({
+    path: `test-results/captures/${testInfo.project.name}-gardien-fiche.png`,
+  });
   expect(erreurs).toEqual([]);
 });
 

@@ -637,7 +637,10 @@ function relever(combat: Combat, gardien: Ennemi, ev: Evenement[]): void {
     );
   for (const c of libres.slice(0, GARDIEN.gardes.length)) {
     const id = Math.max(0, ...combat.ennemis.map((e) => e.id)) + 1;
-    combat.ennemis.push(nouvelEnnemi(id, c.colonne, c.rangee, 'garde', gardien.escorte));
+    const garde = nouvelEnnemi(id, c.colonne, c.rangee, 'garde', gardien.escorte);
+    combat.ennemis.push(garde);
+    // Apparaître sur une case, c'est y entrer : état au sol, flaque, piège.
+    entrer(combat, garde, ev, []);
   }
 }
 

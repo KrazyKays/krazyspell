@@ -73,6 +73,15 @@ describe('le Gardien', () => {
     });
   });
 
+  it('un garde relevé sur un sol en feu le prend, comme s’il y entrait', () => {
+    const seul = creerCombat([[1, 0, 'gardien']]);
+    const ligne = seul.terrain[2];
+    if (ligne?.[1]) ligne[1] = { etat: { element: 'flamme', tours: 3 } };
+    const chef = { ...gardien(seul), serrure: 1 };
+    const releve = finDuTour({ ...seul, ennemis: [chef] }).combat;
+    expect(gardes(releve)[0]).toMatchObject({ colonne: 1, rangee: 2, etat: { element: 'flamme' } });
+  });
+
   it('frappe le sol tous les 3 tours ; Gelé ou Entravé, il ne frappe pas', () => {
     const seul = creerCombat([[1, 0, 'gardien']]);
     const intentions: string[] = [];
