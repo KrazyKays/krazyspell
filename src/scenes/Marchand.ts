@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { COMBAT, COULEURS, LARGEUR_JEU, MISE_EN_PAGE as M, SPECIAUX } from '../config';
+import { regles } from '../systems/niveaux';
 import { type Run, acheter, quitterMarchand } from '../systems/run';
 import { ecrireRun } from '../systems/sauvegarde';
 import { jouerSon } from './sons';
@@ -65,7 +66,9 @@ export class Marchand extends Phaser.Scene {
       860,
       600,
       110,
-      soigne ? 'Soin acheté' : `Soin : +${SPECIAUX.soin} PV · ${SPECIAUX.prixSoin} or`,
+      soigne
+        ? 'Soin acheté'
+        : `Soin : +${regles(this.run.niveau).soins.marchand} PV · ${SPECIAUX.prixSoin} or`,
       () => acheterPuis('soin'),
       30,
     );

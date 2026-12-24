@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
-import { BOSS, COMBAT, COULEURS, ENNEMIS, LARGEUR_JEU, MISE_EN_PAGE as M } from '../config';
+import { COMBAT, COULEURS, ENNEMIS, LARGEUR_JEU, MISE_EN_PAGE as M } from '../config';
+import { regles } from '../systems/niveaux';
 import { type Run, affronterBoss, elementairesBoss } from '../systems/run';
 import { ecrireRun } from '../systems/sauvegarde';
 import { creerCorps } from './ennemis';
@@ -41,20 +42,21 @@ export class Boss extends Phaser.Scene {
       x,
       270,
     );
+    const soin = regles(this.run.niveau).soins.repit;
     const mage = `Mage : PV ${this.run.pvMage}/${COMBAT.pvMage}`;
     // Au répit, elle remonte en haut de la grille avec les PV qu'il lui reste (GDD §8).
     const situation = gardien
       ? this.run.pvBoss === undefined
         ? `Il garde le sommet de la tour · ${mage}`
-        : `Phase 2 · Lui : PV ${this.run.pvBoss}/${ENNEMIS.gardien.pv} · ${mage} (répit : +${BOSS.soinRepit})`
+        : `Phase 2 · Lui : PV ${this.run.pvBoss}/${ENNEMIS.gardien.pv} · ${mage} (répit : +${soin})`
       : this.run.pvBoss === undefined
         ? `Elle t’attend au pied de la tour · ${mage}`
-        : `Phase 2 · Elle : PV ${this.run.pvBoss}/${ENNEMIS.devoreuse.pv} · ${mage} (répit : +${BOSS.soinRepit})`;
+        : `Phase 2 · Elle : PV ${this.run.pvBoss}/${ENNEMIS.devoreuse.pv} · ${mage} (répit : +${soin})`;
     this.add.text(x, 430, situation, { ...style, fontSize: 26 }).setOrigin(0.5);
     const fiche = gardien
-      ? ficheGardien(this.run.variante, this.run.pvBoss !== undefined)
-      : ficheDevoreuse(this.run.variante, elementairesBoss(this.run));
-    this.add
+      ? ficheGardien(this.run.variante, this.run.pvBoss !== undefined, this.run.niveau)
+      : ficheDevoreuse(this.run.variante, elementairesBoss(this.run), this.run.niveau);
+    const texte = this.add
       .text(x, 490, fiche.join('\n\n'), {
         ...style,
         fontFamily: M.policeTexte,
@@ -62,6 +64,8 @@ export class Boss extends Phaser.Scene {
         wordWrap: { width: LARGEUR_JEU - 80 },
       })
       .setOrigin(0.5, 0);
+    // Une longue fiche (3 Élémentaires en phase 2) passerait sous le premier bouton.
+    for (let t = 28; texte.height > 470 && t > 20;) texte.setFontSize(--t);
     creerBouton(
       this,
       x,

@@ -11,6 +11,8 @@ import {
   SPECIAUX,
 } from '../config';
 
+import { regles } from './niveaux';
+
 export type Element = 'flamme' | 'givre' | 'seve' | 'foudre';
 /** États posés sur les ennemis et les cases ; Mouillé vient des flaques (GDD §5). */
 export type Etat = Element | 'mouille';
@@ -100,6 +102,8 @@ export interface Combat {
   terrain: CaseTerrain[][];
   /** Tours ennemis déjà joués : le siège avance selon la durée du combat (GDD §7). */
   tour: number;
+  /** Niveau de difficulté du run (rythme de la menace et du boss) ; absent = niveau de base. */
+  niveau?: number;
   /** Pièges actifs, du plus ancien au plus récent (absent dans les sauvegardes d'avant les pièges). */
   pieges?: Piege[];
   /** Reliques du run (absent au sandbox). */
@@ -652,7 +656,9 @@ function enterrer(combat: Combat, ev: Evenement[]): void {
   combat.ennemis = combat.ennemis.filter((e) => e.pv > 0);
   const gardien = combat.ennemis.find((e) => e.type === 'gardien');
   if (gardien && gardien.serrure === undefined && !combat.ennemis.some((e) => e.type === 'garde')) {
-    gardien.serrure = gardien.phase2 ? GARDIEN.toursOuvertePhase2 : GARDIEN.toursOuverte;
+    gardien.serrure = gardien.phase2
+      ? GARDIEN.toursOuvertePhase2
+      : regles(combat.niveau).toursOuverte;
     ev.push({ type: 'terrain', lieu: lieu(gardien), nom: 'Serrure ouverte' });
   }
 }
@@ -1145,18 +1151,22 @@ export function intention(combat: Combat, ennemi: Ennemi): Intention {
   return charge && enChemin && peutEntrer(combat, ennemi, loin) ? 'foncer' : 'avancer';
 }
 
-/** Lente : une rangée tous les BOSS.toursParRangee tours ; elle n'attend que pour un ennemi dessous. */
+/**
+ * Lente : une rangée tous les N tours ; elle n'attend que pour un ennemi dessous. Si elle descend à
+ * chaque tour (niveau 5), elle crache quand elle est bloquée.
+ */
 function intentionDevoreuse(combat: Combat, ennemi: Ennemi): Intention {
   if (ennemi.rangee + taille(ennemi) >= RANGEES) return 'frapper';
-  if ((combat.tour + 1) % BOSS.toursParRangee !== 0) {
-    return crachatLibre(combat, ennemi) ? 'tirer' : 'attendre';
-  }
+  const { toursParRangee } = regles(combat.niveau);
+  const cracher = () => (crachatLibre(combat, ennemi) ? 'tirer' : 'attendre');
+  if ((combat.tour + 1) % toursParRangee !== 0) return cracher();
   if (ennemi.ronces) return 'retenu';
   const dessous = [0, 1].map((dc) => ({
     colonne: ennemi.colonne + dc,
     rangee: ennemi.rangee + taille(ennemi),
   }));
-  return dessous.some((c) => ennemiEn(combat, c)) ? 'attendre' : 'avancer';
+  if (!dessous.some((c) => ennemiEn(combat, c))) return 'avancer';
+  return toursParRangee === 1 ? cracher() : 'attendre';
 }
 
 /** Le crachat passe au-dessus du décor ; une brume sous elle, sur l'une de ses colonnes, l'arrête. */

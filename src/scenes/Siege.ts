@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { COMBAT, COULEURS, LARGEUR_JEU, MISE_EN_PAGE as M, RUN, SIEGE, SPECIAUX } from '../config';
 import type { Element, Ennemi } from '../systems/combat';
+import { regles } from '../systems/niveaux';
 import { type Run, defendre } from '../systems/run';
 import { ecrireRun } from '../systems/sauvegarde';
 import { ELEMENTS, type Groupe, indexChampion } from '../systems/siege';
@@ -8,7 +9,7 @@ import { creerCorps, dessinerCouronne } from './ennemis';
 import { jouerSon } from './sons';
 import { stockage } from './stockage';
 import { dessinerEtat } from './terrain';
-import { DEFIS_TEXTE, TEXTES_EVENEMENTS, nomRecompense } from './ui';
+import { DEFIS_TEXTE, REGLES_NIVEAUX, TEXTES_EVENEMENTS, afficherFiche, nomRecompense } from './ui';
 import { applicable, prix } from '../systems/recompenses';
 
 const VERS = ['le nord', "l'est", 'le sud', "l'ouest"] as const;
@@ -84,8 +85,24 @@ export class Siege extends Phaser.Scene {
         fontSize: 40,
       })
       .setOrigin(0.5);
+    const { niveau = 0 } = this.run;
+    if (niveau > 0) {
+      // Tout l'en-tête est tactile : le texte seul serait trop petit pour le pouce.
+      this.add
+        .zone(x, 65, LARGEUR_JEU, 130)
+        .setInteractive()
+        .on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => {
+          jouerSon(this, 'bouton');
+          afficherFiche(
+            this,
+            `Niveau ${niveau}`,
+            REGLES_NIVEAUX.slice(0, niveau).map((r, i) => `${i + 1}. ${r}`),
+          );
+        });
+    }
+    const suffixe = niveau > 0 ? ` · Niveau ${niveau} ›` : '';
     this.add
-      .text(x, 100, `PV ${this.run.pvMage}/${COMBAT.pvMage} · Or ${this.run.or}`, {
+      .text(x, 100, `PV ${this.run.pvMage}/${COMBAT.pvMage} · Or ${this.run.or}${suffixe}`, {
         ...style,
         fontSize: 28,
       })
@@ -114,7 +131,7 @@ export class Siege extends Phaser.Scene {
       ? recit.join('\n')
       : siege.avancee > 0
         ? `La menace a avancé de ${siege.avancee} étape${siege.avancee > 1 ? 's' : ''}`
-        : `La menace avance d'une étape tous les ${SIEGE.toursParEtape} tours de combat`;
+        : `La menace avance d'une étape tous les ${regles(niveau).toursParEtape} tours de combat`;
     this.recit = this.add
       .text(x, 230, texte, {
         ...style,
@@ -366,7 +383,7 @@ export class Siege extends Phaser.Scene {
         return `Marchand ${A[i]} · ${etapes} · Or ${this.run.or}\n${etal} · Soin ${SPECIAUX.prixSoin}`;
       }
       case 'sanctuaire':
-        return `Sanctuaire ${A[i]} · ${etapes}\nRepos +${SPECIAUX.sanctuaire.pv} PV, ou une amélioration`;
+        return `Sanctuaire ${A[i]} · ${etapes}\nRepos +${regles(this.run.niveau).soins.sanctuaire} PV, ou une amélioration`;
       case 'evenement': {
         const texte = TEXTES_EVENEMENTS[groupe.evenement ?? 'source'];
         return `Événement ${A[i]} · ${etapes}\n${texte.titre} : ${texte.resume}`;

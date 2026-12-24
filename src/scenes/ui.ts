@@ -8,6 +8,7 @@ import {
   ENNEMIS as ENNEMIS_STATS,
   GARDIEN,
   MISE_EN_PAGE as M,
+  NIVEAUX,
   RELIQUES as EFFETS,
   SPECIAUX,
 } from '../config';
@@ -27,6 +28,7 @@ import type {
   TypeEnnemi,
 } from '../systems/combat';
 import type { Skin } from '../systems/meta';
+import { regles } from '../systems/niveaux';
 import type { Recompense } from '../systems/recompenses';
 import type { NomEvenement } from '../systems/siege';
 import { jouerSon } from './sons';
@@ -130,14 +132,18 @@ function ventre(regurgites: readonly Element[]): string {
 export function ficheDevoreuse(
   variante: Element | null | undefined,
   regurgites?: readonly Element[],
+  niveau?: number,
 ): string[] {
+  const { toursParRangee } = regles(niveau);
   return [
     'Sa carapace de cristal ne cède que sous un état : pose-lui d’abord Brûlé, Givré, Enlacé, Chargé ou Mouillé, puis frappe.',
     variante
       ? `Elle a mangé ${PARTITIF[variante]} : ${AVEC_ARTICLE[variante]} glisse sur elle, et elle en laisse derrière elle.`
       : 'Elle n’a mangé aucune gemme : rien ne lui résiste.',
-    `Lente mais lourde : elle descend d’une rangée tous les ${BOSS.toursParRangee} tours, écrase le décor, et rien ne la pousse.`,
-    `Entre deux pas, elle crache sur toi (${BOSS.crachat} PV) : ${variante === 'givre' ? 'fais monter une brume sous elle' : 'gèle-la, ou fais monter une brume sous elle'}.`,
+    toursParRangee === 1
+      ? 'Éveillée : elle descend d’une rangée à chaque tour, écrase le décor, et rien ne la pousse.'
+      : `Lente mais lourde : elle descend d’une rangée tous les ${toursParRangee} tours, écrase le décor, et rien ne la pousse.`,
+    `${toursParRangee === 1 ? 'Si un ennemi lui barre la route' : 'Entre deux pas'}, elle crache sur toi (${BOSS.crachat} PV) : ${variante === 'givre' ? 'fais monter une brume sous elle' : 'gèle-la, ou fais monter une brume sous elle'}.`,
     regurgites ? ventre(regurgites) : 'Elle cache autre chose dans son ventre…',
   ];
 }
@@ -158,8 +164,12 @@ export function serrureGardien(e: Ennemi): string {
 }
 
 /** Fiche du Gardien (GDD §8), en clair comme celle de la Dévoreuse. */
-export function ficheGardien(variante: Element | null | undefined, phase2 = false): string[] {
-  const ouverte = phase2 ? GARDIEN.toursOuvertePhase2 : GARDIEN.toursOuverte;
+export function ficheGardien(
+  variante: Element | null | undefined,
+  phase2 = false,
+  niveau?: number,
+): string[] {
+  const ouverte = phase2 ? GARDIEN.toursOuvertePhase2 : regles(niveau).toursOuverte;
   return [
     'Tant qu’un de ses 2 gardes vit, sa serrure reste fermée : rien ne l’entame, pas même une réaction.',
     `Ses gardes tombés, la serrure s’ouvre ${ouverte} tours ; puis il les relève à ses côtés.`,
@@ -191,30 +201,43 @@ export function descriptionEnnemi(e: Ennemi): string {
 /** Événements du siège (GDD §7) : titre, récit, résumé pour la carte, les 2 choix. */
 export const TEXTES_EVENEMENTS: Record<
   NomEvenement,
-  { titre: string; recit: string; resume: string; choix: [string, string] }
+  /** `choix` reçoit les PV rendus par la source, qui dépendent du niveau. */
+  { titre: string; recit: string; resume: string; choix: (pvSource: number) => [string, string] }
 > = {
   source: {
     titre: 'Source claire',
     recit: 'Une eau limpide jaillit entre les rochers du chemin.',
     resume: 'des PV ou de l’or',
-    choix: [`Boire : +${SPECIAUX.source.pv} PV`, `Y pêcher des pièces : +${SPECIAUX.source.or} or`],
+    choix: (pv) => [`Boire : +${pv} PV`, `Y pêcher des pièces : +${SPECIAUX.source.or} or`],
   },
   autel: {
     titre: 'Autel fêlé',
     recit: 'Un autel fendu murmure : un peu de ton sang contre un don.',
     resume: 'des PV contre un maillon',
-    choix: [`Offrir ${SPECIAUX.autel.pv} PV : un maillon au choix parmi 3`, 'Passer son chemin'],
+    choix: () => [
+      `Offrir ${SPECIAUX.autel.pv} PV : un maillon au choix parmi 3`,
+      'Passer son chemin',
+    ],
   },
   eboulement: {
     titre: 'Éboulement',
     recit: 'La falaise au-dessus du chemin menace de s’effondrer.',
     resume: 'freiner la menace ou de l’or',
-    choix: [
+    choix: () => [
       'Le provoquer : le groupe le plus proche de la tour recule d’une étape',
       `Fouiller les gravats : +${SPECIAUX.eboulement.or} or`,
     ],
   },
 };
+
+/** Règle ajoutée par chaque niveau de difficulté (GDD §7), à partir du niveau 1. */
+export const REGLES_NIVEAUX: readonly string[] = [
+  `Menace pressée : elle avance tous les ${NIVEAUX.toursParEtape} tours de combat.`,
+  'Champions : une élite dès le départ, et elles reviennent plus souvent.',
+  `Sources taries : sanctuaire +${NIVEAUX.soins.sanctuaire} PV ; source, marchand et répit +${NIVEAUX.soins.source} PV.`,
+  'Bandes : un ennemi de plus dans chaque groupe ordinaire.',
+  'Boss éveillé : la Dévoreuse descend à chaque tour, le Gardien relève ses gardes plus tôt.',
+];
 
 const FLECHES: Record<Direction, string> = { haut: '↑', droite: '→', bas: '↓', gauche: '←' };
 
@@ -371,6 +394,7 @@ export function afficherFiche(scene: Phaser.Scene, titre: string, lignes: string
     })
     .setOrigin(0.5, 0)
     .setDepth(32);
+  for (let t = 28; texte.height > 580 && t > 20;) texte.setFontSize(--t); // au-dessus de « Fermer »
   const bouton = creerBouton(scene, width / 2, height / 2 + 300, 300, 100, 'Fermer', fermer, 34);
   bouton.fond.setDepth(32);
   bouton.cadre.setDepth(32);

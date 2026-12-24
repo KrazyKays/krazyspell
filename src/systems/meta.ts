@@ -1,5 +1,5 @@
 // Méta-progression (GDD §9) : éclats et déblocages conservés entre les runs, en localStorage versionné.
-import { type Ecole, META } from '../config';
+import { ECOLES, type Ecole, META, NIVEAUX } from '../config';
 import { REACTIONS_CARNET } from './combat';
 import type { Run } from './run';
 
@@ -15,6 +15,12 @@ export interface Meta {
   reactions?: string[];
   /** Apparence portée, parmi les skins débloqués ; absent = le mage de base. */
   skin?: Skin;
+  /** Plus haut niveau de difficulté ouvert (gagner au niveau N ouvre N+1) ; absent = base seule. */
+  niveauOuvert?: number;
+  /** Niveau proposé au prochain run : le dernier joué, ou celui qui vient de s'ouvrir. */
+  niveau?: number;
+  /** Meilleur niveau gagné avec chaque école. */
+  victoires?: Partial<Record<Ecole, number>>;
 }
 
 export type Skin = Verrouilles['skins'][number];
@@ -77,10 +83,26 @@ export function decouvrir(
   return { meta: { ...meta, eclats, reactions: [...connues, ...nouvelles] }, nouvelles };
 }
 
-/** À la fin d'un run, gagné ou perdu. */
+/** À la fin d'un run, gagné ou perdu ; gagné, il note la victoire et peut ouvrir le niveau suivant. */
 export function crediter(meta: Meta, run: Run): Meta {
-  return { ...meta, eclats: meta.eclats + (run.eclats ?? 0) };
+  const credite = { ...meta, eclats: meta.eclats + (run.eclats ?? 0) };
+  if (run.etape !== 'gagne') return credite;
+  const niveau = run.niveau ?? 0;
+  if (run.ecole) {
+    const meilleur = Math.max(niveau, meta.victoires?.[run.ecole] ?? 0);
+    credite.victoires = { ...meta.victoires, [run.ecole]: meilleur };
+  }
+  const suivant = niveau + 1;
+  if (suivant <= NIVEAUX.max && suivant > (meta.niveauOuvert ?? 0)) {
+    credite.niveauOuvert = suivant;
+    credite.niveau = suivant;
+  }
+  return credite;
 }
+
+/** Entier de 0 à `max`, ou rien (sauvegarde abîmée). */
+const niveauValide = (n: unknown, max: number = NIVEAUX.max) =>
+  Number.isInteger(n) && (n as number) >= 0 && (n as number) <= max ? (n as number) : undefined;
 
 const CLE = 'krazyspell.meta';
 const VERSION = 1;
@@ -98,11 +120,21 @@ export function lireMeta(stockage: Pick<Storage, 'getItem'> | undefined): Meta {
         : undefined;
       const debloques = data.debloques.filter((d) => DEBLOCABLES.includes(d));
       const skin = data.skin && debloques.includes(data.skin) ? data.skin : undefined;
+      const niveauOuvert = niveauValide(data.niveauOuvert);
+      const niveau = niveauValide(data.niveau, niveauOuvert ?? 0);
+      const victoires = Object.fromEntries(
+        Object.entries(data.victoires ?? {}).filter(
+          ([e, n]) => e in ECOLES && niveauValide(n) !== undefined,
+        ),
+      );
       return {
         eclats: data.eclats,
         debloques,
         ...(reactions && { reactions }),
         ...(skin && { skin }),
+        ...(niveauOuvert !== undefined && { niveauOuvert }),
+        ...(niveau !== undefined && { niveau }),
+        ...(Object.keys(victoires).length > 0 && { victoires }),
       };
     }
   } catch {

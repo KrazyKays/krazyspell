@@ -343,6 +343,21 @@ export const SIEGE = {
   distancesDepart: [2, 2, 3, 3],
 } as const;
 
+/** Niveaux de difficulté (GDD §7) : le niveau N ajoute la N-ième règle à celles d'avant. */
+export const NIVEAUX = {
+  max: 5,
+  /** Niveau 1 : la menace avance plus vite. */
+  toursParEtape: 2,
+  /** Niveau 3 : PV rendus par chaque soin du run. */
+  soins: { sanctuaire: 3, source: 1, marchand: 1, repit: 1 },
+  /** Niveau 4 : dans chaque groupe ordinaire (RUN.maxEnnemis reste le plafond). */
+  ennemisEnPlus: 1,
+  /** Niveau 5 : la Dévoreuse descend plus vite ; le Gardien relève ses gardes dès la phase 1 comme en phase 2. */
+  boss: { toursParRangee: 1, toursOuverte: 2 },
+  /** Éclats en plus par niveau, pour un boss vaincu. */
+  eclats: 2,
+} as const;
+
 /** Maillon amélioré (« + », GDD §7) : un élément frappe plus fort, les autres coûtent moins. */
 export const AMELIORATION = { degatsElement: 1, reductionCout: 1 } as const;
 

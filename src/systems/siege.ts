@@ -4,6 +4,7 @@ import { RUN, SIEGE, SPECIAUX } from '../config';
 import type { Combat, Defi, Element, TypeEnnemi } from './combat';
 import { tirerDefi } from './defis';
 import { type Hasard, tirer } from './hasard';
+import { regles } from './niveaux';
 import { type Recompense, reserve, tirerRecompenses } from './recompenses';
 
 export const ELEMENTS: readonly Element[] = ['flamme', 'givre', 'seve', 'foudre'];
@@ -35,8 +36,10 @@ export interface Groupe {
 }
 
 /** Groupe ordinaire, avec un défi une fois sur N. */
-function ordinaire(h: Hasard, numero: number, distance?: number): Groupe {
+function ordinaire(h: Hasard, numero: number, niveau: number, distance?: number): Groupe {
   const groupe = tirerGroupe(h, numero, distance);
+  for (let n = regles(niveau).ennemisEnPlus; n > 0 && groupe.ennemis.length < RUN.maxEnnemis; n--)
+    groupe.ennemis.push(tirerEnnemi(h, Infinity) ?? ['fonceur']);
   const defi = tirerDefi(h);
   return defi ? { ...groupe, defi } : groupe;
 }
@@ -59,18 +62,24 @@ export interface Siege {
   avancee: number;
 }
 
+/** Un ennemi au hasard parmi ceux que le budget permet. */
+function tirerEnnemi(h: Hasard, budget: number): Composant | undefined {
+  const possibles = (Object.keys(RUN.couts) as TypeEnnemi[]).filter(
+    (t) => RUN.couts[t] > 0 && RUN.couts[t] <= budget,
+  );
+  const type = possibles[tirer(h, possibles.length)];
+  return type === 'elementaire' ? [type, gemme(h)] : type && [type];
+}
+
 /** Ennemis achetés avec le budget du numéro de défense (même règle que le run linéaire). */
 export function tirerGroupe(h: Hasard, numero: number, distance: number = SIEGE.etapes): Groupe {
   let budget = Math.floor(RUN.budgetDepart + RUN.budgetParCombat * numero);
   const ennemis: Composant[] = [];
   while (ennemis.length < RUN.maxEnnemis) {
-    const possibles = (Object.keys(RUN.couts) as TypeEnnemi[]).filter(
-      (t) => RUN.couts[t] > 0 && RUN.couts[t] <= budget,
-    );
-    if (possibles.length === 0) break;
-    const type = possibles[tirer(h, possibles.length)] ?? 'fonceur';
-    budget -= RUN.couts[type];
-    ennemis.push(type === 'elementaire' ? [type, gemme(h)] : [type]);
+    const ennemi = tirerEnnemi(h, budget);
+    if (!ennemi) break;
+    budget -= RUN.couts[ennemi[0]];
+    ennemis.push(ennemi);
   }
   return { distance, ennemis };
 }
@@ -104,11 +113,14 @@ function remplacant(
   autres: readonly Groupe[],
   tirerEtal: TirerEtal,
   sanctuaireVu: boolean,
+  niveau: number,
 ): Groupe {
-  if (tirer(h, SPECIAUX.uneChanceSur) !== 0) return ordinaire(h, numero);
+  if (tirer(h, SPECIAUX.uneChanceSur) !== 0) return ordinaire(h, numero, niveau);
   const libres = NATURES.filter(
     (n) => !autres.some((g) => g.nature === n) && !(n === 'sanctuaire' && sanctuaireVu),
   );
+  // Niveau 2 : l'élite compte double dans le tirage.
+  if (regles(niveau).champions && libres.includes('elite')) libres.push('elite');
   const nature = libres[tirer(h, libres.length)];
   if (nature === 'elite') return { ...tirerGroupe(h, numero), nature };
   if (nature === 'marchand') {
@@ -119,19 +131,26 @@ function remplacant(
     return { distance: SIEGE.etapes, ennemis: [], nature, evenement };
   }
   if (nature === 'sanctuaire') return { distance: SIEGE.etapes, ennemis: [], nature };
-  return ordinaire(h, numero);
+  return ordinaire(h, numero, niveau);
 }
 
 function gemme(h: Hasard): Element {
   return ELEMENTS[tirer(h, ELEMENTS.length)] ?? 'flamme';
 }
 
-export function creerSiege(h: Hasard, numero: number): Siege {
+export function creerSiege(h: Hasard, numero: number, niveau = 0): Siege {
   const distances = [...SIEGE.distancesDepart];
+  const chemins = SIEGE.distancesDepart.map(() =>
+    ordinaire(h, numero, niveau, distances.splice(tirer(h, distances.length), 1)[0]),
+  );
+  // Niveau 2 : une élite dès le départ.
+  if (regles(niveau).champions) {
+    const chemin = tirer(h, chemins.length);
+    const elite = tirerGroupe(h, numero, chemins[chemin]?.distance);
+    chemins[chemin] = { ...elite, nature: 'elite' };
+  }
   return {
-    chemins: SIEGE.distancesDepart.map(() =>
-      ordinaire(h, numero, distances.splice(tirer(h, distances.length), 1)[0]),
-    ),
+    chemins,
     gemmes: SIEGE.distancesDepart.map(() => gemme(h)),
     butin: [],
     vols: [],
@@ -141,12 +160,13 @@ export function creerSiege(h: Hasard, numero: number): Siege {
 
 /** Étapes gagnées par la menace si le combat s'arrête maintenant (le tour en cours compte). */
 export function avanceeMenace(combat: Combat): number {
-  return Math.floor((combat.tour + 1) / SIEGE.toursParEtape);
+  return Math.floor((combat.tour + 1) / regles(combat.niveau).toursParEtape);
 }
 
 /** Tours avant la prochaine étape de la menace, affichés pendant le combat. */
 export function toursAvantAvancee(combat: Combat): number {
-  return SIEGE.toursParEtape - ((combat.tour + 1) % SIEGE.toursParEtape);
+  const { toursParEtape } = regles(combat.niveau);
+  return toursParEtape - ((combat.tour + 1) % toursParEtape);
 }
 
 /**
@@ -162,6 +182,7 @@ export function avancer(
   etapes: number,
   numero: number,
   tirerEtal: TirerEtal = etalParDefaut,
+  niveau = 0,
 ): Siege {
   let suite: Siege = {
     ...siege,
@@ -184,7 +205,7 @@ export function avancer(
       const vols = groupe.nature === 'elite' ? SPECIAUX.volsElite : paisible(groupe) ? 0 : 1;
       for (let v = 0; v < vols; v++) suite = volerGemme(suite, h, chemin);
     }
-    const nouveau = remplacant(h, numero, autres(), tirerEtal, Boolean(suite.sanctuaire));
+    const nouveau = remplacant(h, numero, autres(), tirerEtal, Boolean(suite.sanctuaire), niveau);
     if (nouveau.nature === 'sanctuaire') suite.sanctuaire = true;
     suite.chemins[chemin] = nouveau;
   });

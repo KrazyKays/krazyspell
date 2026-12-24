@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
-import { COMBAT, COULEURS, HAUTEUR_JEU, LARGEUR_JEU, MISE_EN_PAGE as M, SPECIAUX } from '../config';
+import { COMBAT, COULEURS, HAUTEUR_JEU, LARGEUR_JEU, MISE_EN_PAGE as M } from '../config';
+import { regles } from '../systems/niveaux';
 import { type Run, meditationPossible, resoudreSanctuaire } from '../systems/run';
 import { ecrireRun } from '../systems/sauvegarde';
 import { stockage } from './stockage';
@@ -42,14 +43,15 @@ export class Sanctuaire extends Phaser.Scene {
       })
       .setOrigin(0.5);
 
-    const apres = Math.min(COMBAT.pvMage, pv + SPECIAUX.sanctuaire.pv);
+    const soin = regles(this.run.niveau).soins.sanctuaire;
+    const apres = Math.min(COMBAT.pvMage, pv + soin);
     creerBouton(
       this,
       x,
       1050,
       600,
       120,
-      `Se reposer\n+${SPECIAUX.sanctuaire.pv} PV (${pv} → ${apres})`,
+      `Se reposer\n+${soin} PV (${pv} → ${apres})`,
       () => this.choisir('repos'),
       30,
     );
