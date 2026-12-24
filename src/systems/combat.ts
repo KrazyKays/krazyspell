@@ -14,7 +14,8 @@ import {
 export type Element = 'flamme' | 'givre' | 'seve' | 'foudre';
 /** États posés sur les ennemis et les cases ; Mouillé vient des flaques (GDD §5). */
 export type Etat = Element | 'mouille';
-export type Decor = 'flaque' | 'ravin' | 'baril' | 'rocher' | 'herbes';
+/** `socle` : on y encastre un rocher (`encastre`, obstacle) pour assommer le Gardien (GDD §8). */
+export type Decor = 'flaque' | 'ravin' | 'baril' | 'rocher' | 'herbes' | 'socle' | 'encastre';
 /**
  * Rôles d'ennemis (GDD §6) ; le mannequin d'entraînement avance d'une case ; la Dévoreuse et le
  * Gardien sont les boss, le garde escorte le Gardien (§8).
@@ -78,6 +79,10 @@ export interface Ennemi extends Case {
   serrure?: number;
   /** Gardien : variante, l'élément auquel ses gardes (et ceux qu'il relève) sont insensibles. */
   escorte?: Element;
+  /** Gardien : tours restants assommé par un rocher encastré (blessable, ne frappe pas). */
+  assomme?: number;
+  /** Gardien en phase 2 : ses gardes reviennent plus vite. */
+  phase2?: true;
 }
 
 /** Une case du terrain : son décor, l'état laissé par un élément (case vide), la brume. */
@@ -239,6 +244,7 @@ const DECORS: Record<string, Decor> = {
   B: 'baril',
   R: 'rocher',
   H: 'herbes',
+  S: 'socle',
 };
 
 /** Le gabarit est une ligne de texte par rangée (voir GABARIT_SANDBOX), sans décor par défaut. */
@@ -372,7 +378,33 @@ export const memeCase = (a: Case, b: Case) => a.colonne === b.colonne && a.range
 /** Rocher et baril bloquent la marche, les poussées et les Traits. */
 function obstacle(combat: Combat, c: Case): boolean {
   const decor = terrainEn(combat, c)?.decor;
-  return decor === 'rocher' || decor === 'baril';
+  return decor === 'rocher' || decor === 'baril' || decor === 'encastre';
+}
+
+/**
+ * Le rocher de la case glisse d'une case (Repousser, Attirer) si l'arrivée est libre : ni ennemi,
+ * ni décor, sauf un socle, où il s'encastre et assomme le Gardien.
+ */
+function glisserRocher(combat: Combat, de: Case, d: Case, ev: Evenement[]): boolean {
+  const vers = { colonne: de.colonne + d.colonne, rangee: de.rangee + d.rangee };
+  const depart = terrainEn(combat, de);
+  const arrivee = terrainEn(combat, vers);
+  if (depart?.decor !== 'rocher' || !arrivee || ennemiEn(combat, vers)) return false;
+  if (arrivee.decor && arrivee.decor !== 'socle') return false;
+  delete depart.decor;
+  if (arrivee.decor === 'socle') {
+    arrivee.decor = 'encastre';
+    ev.push({ type: 'terrain', lieu: lieu(vers), nom: 'Encastré' });
+    const gardien = combat.ennemis.find((e) => e.type === 'gardien' && e.pv > 0);
+    if (gardien) {
+      gardien.assomme = GARDIEN.toursAssomme;
+      ev.push({ type: 'terrain', lieu: lieu(gardien), nom: 'Assommé' });
+    }
+  } else {
+    arrivee.decor = 'rocher';
+    ev.push({ type: 'terrain', lieu: lieu(vers), nom: 'Glisse' });
+  }
+  return true;
 }
 
 function adjacentes(c: Case): Case[] {
@@ -598,7 +630,7 @@ function reagir(
 
 function blesser(ennemi: Ennemi, coup: number, ev: Evenement[]): void {
   // Serrure fermée : rien n'entame le Gardien, réactions et explosions comprises (GDD §8).
-  if (ennemi.type === 'gardien' && ennemi.serrure === undefined) {
+  if (ennemi.type === 'gardien' && ennemi.serrure === undefined && !ennemi.assomme) {
     ev.push({ type: 'insensible', id: ennemi.id });
     return;
   }
@@ -620,7 +652,7 @@ function enterrer(combat: Combat, ev: Evenement[]): void {
   combat.ennemis = combat.ennemis.filter((e) => e.pv > 0);
   const gardien = combat.ennemis.find((e) => e.type === 'gardien');
   if (gardien && gardien.serrure === undefined && !combat.ennemis.some((e) => e.type === 'garde')) {
-    gardien.serrure = GARDIEN.toursOuverte;
+    gardien.serrure = gardien.phase2 ? GARDIEN.toursOuvertePhase2 : GARDIEN.toursOuverte;
     ev.push({ type: 'terrain', lieu: lieu(gardien), nom: 'Serrure ouverte' });
   }
 }
@@ -817,6 +849,11 @@ function derouler(etat: Combat, chaine: Sort, depart: Case, lancer: Lancer): voi
           lancer.trajet.push(point);
         }
       }
+      // Sans ennemi, le rocher de la case glisse ; le point d'effet le suit (GDD §8).
+      for (let k = 0; !centre && k < fois && glisserRocher(etat, point, d, ev); k++) {
+        point = { colonne: point.colonne + d.colonne, rangee: point.rangee + d.rangee };
+        lancer.trajet.push(point);
+      }
     } else if (maillon.type === 'rebond') {
       const saut = plusProche(etat, point, lancer.touches);
       if (!saut) return;
@@ -921,10 +958,13 @@ function plusProche(
   return meilleur && { ennemi: meilleur.ennemi, lieu: meilleur.lieu };
 }
 
-/** Les ennemis de la ligne et de la colonne du point glissent d'une case vers lui, le plus proche d'abord. */
+/**
+ * Les ennemis et les rochers de la ligne et de la colonne du point glissent d'une case vers lui,
+ * le plus proche d'abord.
+ */
 function attirer(combat: Combat, point: Case, ev: Evenement[]): void {
   const ici = ennemiEn(combat, point);
-  const alignes = combat.ennemis
+  const ennemis = combat.ennemis
     .filter((e) => e.pv > 0 && e !== ici)
     .flatMap((e) => {
       // Case de l'ennemi la plus proche du point, s'il est sur sa ligne ou sa colonne.
@@ -932,16 +972,25 @@ function attirer(combat: Combat, point: Case, ev: Evenement[]): void {
         (c) => c.colonne === point.colonne || c.rangee === point.rangee,
       );
       const proche = surLigne.sort((a, b) => distance(point, a) - distance(point, b))[0];
-      return proche ? [{ e, c: proche, d: distance(point, proche) }] : [];
-    })
-    .sort((a, b) => a.d - b.d);
+      return proche ? [{ e, c: proche }] : [];
+    });
+  const rochers = combat.terrain.flatMap((ligne, rangee) =>
+    ligne.flatMap((t, colonne) => {
+      const c = { colonne, rangee };
+      const aligne = colonne === point.colonne || rangee === point.rangee;
+      return t.decor === 'rocher' && aligne && !memeCase(c, point) ? [{ e: undefined, c }] : [];
+    }),
+  );
+  const alignes = [...ennemis, ...rochers].sort(
+    (a, b) => distance(point, a.c) - distance(point, b.c),
+  );
   for (const { e, c } of alignes) {
-    pousser(
-      combat,
-      e,
-      { colonne: Math.sign(point.colonne - c.colonne), rangee: Math.sign(point.rangee - c.rangee) },
-      ev,
-    );
+    const d = {
+      colonne: Math.sign(point.colonne - c.colonne),
+      rangee: Math.sign(point.rangee - c.rangee),
+    };
+    if (e) pousser(combat, e, d, ev);
+    else glisserRocher(combat, c, d, ev);
   }
 }
 
@@ -1067,7 +1116,8 @@ export function intention(combat: Combat, ennemi: Ennemi): Intention {
   if (ennemi.type === 'devoreuse') return intentionDevoreuse(combat, ennemi);
   // Immobile ; il frappe le sol à sa cadence, sauf Entravé (Gelé : vu juste au-dessus).
   if (ennemi.type === 'gardien') {
-    const coup = (combat.tour + 1) % GARDIEN.cadence === 0 && !estEntrave(ennemi);
+    const coup =
+      (combat.tour + 1) % GARDIEN.cadence === 0 && !estEntrave(ennemi) && !ennemi.assomme;
     return coup ? 'frapper' : 'attendre';
   }
   if (ennemi.rangee === RANGEES - 1) return 'frapper';
@@ -1211,6 +1261,7 @@ export function finDuTour(combat: Combat): Resultat {
   }
   const gardien = etat.ennemis.find((e) => e.type === 'gardien' && e.pv > 0);
   if (gardien?.serrure !== undefined && --gardien.serrure <= 0) relever(etat, gardien, ev);
+  if (gardien?.assomme && --gardien.assomme <= 0) delete gardien.assomme;
   enterrer(etat, ev);
   etat.mage.mana = Math.min(manaMax(etat), etat.mage.mana + COMBAT.manaParTour);
   delete etat.lances;

@@ -44,13 +44,15 @@ export class Boss extends Phaser.Scene {
     const mage = `Mage : PV ${this.run.pvMage}/${COMBAT.pvMage}`;
     // Au répit, elle remonte en haut de la grille avec les PV qu'il lui reste (GDD §8).
     const situation = gardien
-      ? `Il garde le sommet de la tour · ${mage}`
+      ? this.run.pvBoss === undefined
+        ? `Il garde le sommet de la tour · ${mage}`
+        : `Phase 2 · Lui : PV ${this.run.pvBoss}/${ENNEMIS.gardien.pv} · ${mage} (répit : +${BOSS.soinRepit})`
       : this.run.pvBoss === undefined
         ? `Elle t’attend au pied de la tour · ${mage}`
         : `Phase 2 · Elle : PV ${this.run.pvBoss}/${ENNEMIS.devoreuse.pv} · ${mage} (répit : +${BOSS.soinRepit})`;
     this.add.text(x, 430, situation, { ...style, fontSize: 26 }).setOrigin(0.5);
     const fiche = gardien
-      ? ficheGardien(this.run.variante)
+      ? ficheGardien(this.run.variante, this.run.pvBoss !== undefined)
       : ficheDevoreuse(this.run.variante, elementairesBoss(this.run));
     this.add
       .text(x, 490, fiche.join('\n\n'), {

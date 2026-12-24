@@ -26,6 +26,8 @@ export const SPRITES = [
   'rocher',
   'baril',
   'herbes',
+  'socle',
+  'socle-rocher',
 ] as const;
 
 const texture = (e: { type: TypeEnnemi; element?: Ennemi['element'] }) =>
