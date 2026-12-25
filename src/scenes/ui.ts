@@ -311,6 +311,12 @@ export interface Bouton {
   taillePolice: number;
 }
 
+/** Indisponible (trop cher, déjà pris) : fond et cadre estompés, le texte dit pourquoi. */
+export function estomper({ fond, cadre }: Bouton): void {
+  fond.setAlpha(0.5);
+  cadre.setAlpha(0.5);
+}
+
 /** Change le libellé ; trop long (sort de 4 maillons), il rapetisse plutôt que de déborder du cadre. */
 export function libeller(bouton: Bouton, libelle: string): void {
   const { fond, texte } = bouton;

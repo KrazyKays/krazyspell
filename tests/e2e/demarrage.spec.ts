@@ -854,6 +854,10 @@ test('les éclats : débloquer le Piège depuis l’écran titre', async ({ page
   await toucher(page, 360, 580);
   await toucher(page, 360, 1078); // Débloquer
   await toucher(page, 360, 1078); // le bouton a disparu
+  const textes = await page.evaluate(() =>
+    (window as Fenetre).jeu?.scene.getScene('Eclats').children.list.map((o) => o.text),
+  );
+  expect(textes).toEqual(expect.arrayContaining(['✔ Débloqué', '8 éclats', '12 éclats']));
   expect(await meta()).toEqual({ eclats: 12, debloques: ['piege'] });
   await toucher(page, 360, 1200); // Retour
   await attendreScene(page, 'Titre');

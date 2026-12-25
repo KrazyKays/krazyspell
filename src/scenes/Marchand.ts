@@ -6,7 +6,7 @@ import { ecrireRun } from '../systems/sauvegarde';
 import { jouerSon } from './sons';
 import { stockage } from './stockage';
 import { applicable, prix } from '../systems/recompenses';
-import { creerBouton, descriptionRecompense, nomRecompense } from './ui';
+import { creerBouton, descriptionRecompense, estomper, nomRecompense } from './ui';
 
 const NOMS_GEMMES = { flamme: 'Flamme', givre: 'Givre', seve: 'Sève', foudre: 'Foudre' } as const;
 
@@ -44,6 +44,8 @@ export class Marchand extends Phaser.Scene {
       jouerSon(this, 'achat');
       this.scene.restart({ run });
     };
+    const cout = (or: number) =>
+      `${or} or${this.run.or < or ? ` · manque ${or - this.run.or}` : ''}`;
     (groupe?.etal ?? []).forEach((offre, i) => {
       const utile = applicable(this.run, offre);
       const inutile = offre.type === 'relique' ? 'Déjà possédée' : 'Rien à améliorer';
@@ -53,11 +55,11 @@ export class Marchand extends Phaser.Scene {
         320 + i * 180,
         600,
         160,
-        `${nomRecompense(offre)} · ${prix(offre)} or\n${utile ? descriptionRecompense(offre) : inutile}`,
+        `${nomRecompense(offre)} · ${utile ? cout(prix(offre)) : `${prix(offre)} or`}\n${utile ? descriptionRecompense(offre) : inutile}`,
         () => acheterPuis(i),
         30,
       );
-      if (!utile || this.run.or < prix(offre)) bouton.fond.setAlpha(0.5);
+      if (!utile || this.run.or < prix(offre)) estomper(bouton);
     });
     const soigne = groupe?.soigne;
     const soin = creerBouton(
@@ -68,11 +70,11 @@ export class Marchand extends Phaser.Scene {
       110,
       soigne
         ? 'Soin acheté'
-        : `Soin : +${regles(this.run.niveau).soins.marchand} PV · ${SPECIAUX.prixSoin} or`,
+        : `Soin : +${regles(this.run.niveau).soins.marchand} PV · ${cout(SPECIAUX.prixSoin)}`,
       () => acheterPuis('soin'),
       30,
     );
-    if (soigne || this.run.or < SPECIAUX.prixSoin) soin.fond.setAlpha(0.5);
+    if (soigne || this.run.or < SPECIAUX.prixSoin) estomper(soin);
 
     if (!this.run.achete) {
       const gemme = NOMS_GEMMES[this.run.siege.gemmes[this.run.chemin ?? 0] ?? 'flamme'];
