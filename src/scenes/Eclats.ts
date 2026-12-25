@@ -49,7 +49,7 @@ function libelle(d: Deblocable): [string, string] {
   }
   if (dans(options, d)) return OPTIONS_SANDBOX[d as keyof typeof OPTIONS_SANDBOX];
   const robe = SKINS.find((s) => s.skin === d);
-  if (robe) return [robe.nom, 'Portée partout, en run et au sandbox'];
+  if (robe) return [robe.nom, 'Portée partout, en siège et au sandbox'];
   const r: Recompense = dans(reliques, d)
     ? { type: 'relique', relique: d as Relique }
     : ({ type: d } as Recompense);
@@ -81,7 +81,7 @@ export class Eclats extends Phaser.Scene {
     const style = { fontFamily: M.police, color: COULEURS.texte, align: 'center' };
     this.add.text(x, 70, 'Éclats', { ...style, fontSize: 60 }).setOrigin(0.5);
     this.add
-      .text(x, 135, `${nombre(meta.eclats)} · gagnés à chaque run`, { ...style, fontSize: 28 })
+      .text(x, 135, `${nombre(meta.eclats)} · gagnés à chaque siège`, { ...style, fontSize: 28 })
       .setOrigin(0.5);
     (['tirage', 'ecoles', 'apparence'] as const).forEach((onglet, i) => {
       const bouton = creerBouton(

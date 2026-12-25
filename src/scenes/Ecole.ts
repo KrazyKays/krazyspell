@@ -35,7 +35,7 @@ export class Ecole extends Phaser.Scene {
       const gagne = meta.victoires?.[ecole];
       const nom =
         NOMS_ECOLES[ecole] +
-        (gagne === undefined ? '' : gagne ? ` · niveau ${gagne} gagné` : ' · run gagné');
+        (gagne === undefined ? '' : gagne ? ` · niveau ${gagne} gagné` : ' · siège gagné');
       creerBouton(
         this,
         x,

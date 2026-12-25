@@ -320,7 +320,7 @@ export class Siege extends Phaser.Scene {
         .setStrokeStyle(4, COULEURS.trait)
         .setInteractive();
       // Appui puis relâchement sur la même ligne : le relâchement de l'appui qui a ouvert cet
-      // écran (« Nouveau run » est à la même hauteur) ne doit pas choisir un chemin.
+      // écran (« Nouveau siège » est à la même hauteur) ne doit pas choisir un chemin.
       fond.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => (this.appui = i));
       fond.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => {
         if (this.appui === i) this.partir(i);
