@@ -15,11 +15,13 @@ import type { Recompense } from '../systems/recompenses';
 import { jouerSon } from './sons';
 import { stockage } from './stockage';
 import {
+  type Bouton,
   NOMS_ECOLES,
   OPTIONS_SANDBOX,
   SKINS,
   creerBouton,
   descriptionRecompense,
+  estomper,
   nomRecompense,
   texteSort,
 } from './ui';
@@ -54,6 +56,13 @@ function libelle(d: Deblocable): [string, string] {
     ? { type: 'relique', relique: d as Relique }
     : ({ type: d } as Recompense);
   return [nomRecompense(r), descriptionRecompense(r)];
+}
+
+/** État d'une ligne en toutes lettres : acquise, à son prix, ou ce qu'il manque pour l'acheter. */
+function etat(meta: Meta, d: Deblocable): string {
+  if (meta.debloques.includes(d)) return '✔ Débloqué';
+  const prix = prixDeblocage(d);
+  return nombre(prix) + (meta.eclats < prix ? ` · manque ${prix - meta.eclats}` : '');
 }
 
 /**
@@ -98,22 +107,23 @@ export class Eclats extends Phaser.Scene {
     });
     if (this.onglet === 'apparence') this.apparence(meta);
     ONGLETS[this.onglet].forEach((d, i) => {
-      const acquis = meta.debloques.includes(d);
-      const bouton = creerBouton(
-        this,
-        x,
-        310 + i * 90,
-        640,
-        82,
-        `${libelle(d)[0]} · ${acquis ? 'Débloqué' : nombre(prixDeblocage(d))}`,
-        () => this.choisir(d),
-        28,
-      );
-      if (d === this.choisi) bouton.fond.setFillStyle(COULEURS.boutonChoisi);
-      if (!acquis && meta.eclats < prixDeblocage(d)) bouton.fond.setAlpha(0.5);
+      const y = 310 + i * 90;
+      const bouton = creerBouton(this, x, y, 640, 82, '', () => this.choisir(d));
+      this.colorer(bouton, meta, d);
+      const texte = { ...style, fontSize: 28 };
+      this.add.text(x - 296, y, libelle(d)[0], texte).setOrigin(0, 0.5);
+      this.add.text(x + 296, y, etat(meta, d), texte).setOrigin(1, 0.5);
     });
     this.detail(meta);
     creerBouton(this, x, 1200, 480, 100, 'Retour', () => this.scene.start('Titre'), 34);
+  }
+
+  /** Le fond dit l'état (toujours écrit aussi) : vert acquis, estompé trop cher, jaune choisi. */
+  private colorer(bouton: Bouton, meta: Meta, d: Deblocable | undefined): void {
+    const { fond } = bouton;
+    if (d && d === this.choisi) fond.setFillStyle(COULEURS.boutonChoisi);
+    else if (!d || meta.debloques.includes(d)) fond.setFillStyle(COULEURS.boutonAcquis);
+    else if (meta.eclats < prixDeblocage(d)) estomper(bouton);
   }
 
   private choisir(d: Deblocable): void {
@@ -136,7 +146,7 @@ export class Eclats extends Phaser.Scene {
           // Une robe se porte dès l'achat.
           ecrireMeta(stockage(), dans(skins, d) ? porter(apres, d as Skin) : apres);
           jouerSon(this, 'achat');
-          this.choisir(d);
+          this.scene.restart({ onglet: this.onglet }); // la ligne passe aussitôt au vert
         };
         const libelleAchat = `Débloquer · ${nombre(prixDeblocage(d))}`;
         const bouton = creerBouton(this, x, 1078, 480, 100, libelleAchat, acheter, 34);
@@ -159,7 +169,7 @@ export class Eclats extends Phaser.Scene {
     SKINS.forEach(({ skin, nom, image }, i) => {
       const acquis = !skin || meta.debloques.includes(skin);
       const porte = meta.skin === skin;
-      const etat = porte ? 'Porté' : acquis ? 'Toucher pour porter' : nombre(META.prix.skin);
+      const statut = porte ? '✔ Portée' : acquis ? 'Toucher pour porter' : etat(meta, skin);
       const y = 345 + i * 158;
       const bouton = creerBouton(
         this,
@@ -167,7 +177,7 @@ export class Eclats extends Phaser.Scene {
         y,
         520,
         146,
-        `${nom}\n${etat}`,
+        `${nom}\n${statut}`,
         () => {
           if (!acquis) return this.choisir(skin);
           ecrireMeta(stockage(), porter(meta, skin));
@@ -175,9 +185,8 @@ export class Eclats extends Phaser.Scene {
         },
         28,
       );
-      if (this.choisi ? this.choisi === skin : porte)
-        bouton.fond.setFillStyle(COULEURS.boutonChoisi);
-      if (!acquis && meta.eclats < META.prix.skin) bouton.fond.setAlpha(0.5);
+      this.colorer(bouton, meta, skin);
+      if (porte) bouton.fond.setStrokeStyle(8, COULEURS.trait);
       this.add.image(130, y, image).setDisplaySize(140, 140);
     });
   }

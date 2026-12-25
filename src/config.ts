@@ -39,6 +39,8 @@ export const COULEURS = {
   etincelle: 0xfff4d6,
   bouton: 0xd4c29c,
   boutonChoisi: 0xf2c46a,
+  /** Déjà débloqué (écran Éclats), doublé d'une coche. */
+  boutonAcquis: 0xb9c48a,
   /** Ventre de cristal de la Dévoreuse (la forme de sa variante y est posée). */
   cristal: 0xdff3f2,
   boutonInactif: 0xb8a988,
