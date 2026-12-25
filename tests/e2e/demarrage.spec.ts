@@ -405,7 +405,7 @@ test('un run : siège, combat sauvegardé et repris, victoire, draft, atelier, s
   page.on('pageerror', (e) => erreurs.push(e.message));
   await page.goto('./');
   await attendreScene(page, 'Titre');
-  await toucher(page, 360, 884); // Nouveau run
+  await toucher(page, 360, 884); // Nouveau siège
   await attendreScene(page, 'Siege');
   await page.screenshot({ path: `test-results/captures/${testInfo.project.name}-siege.png` });
   await toucher(page, 360, 996); // Défendre l'est
@@ -421,7 +421,7 @@ test('un run : siège, combat sauvegardé et repris, victoire, draft, atelier, s
   await page.reload();
   await attendreScene(page, 'Titre');
   await page.screenshot({ path: `test-results/captures/${testInfo.project.name}-titre.png` });
-  await toucher(page, 360, 884); // Continuer le run
+  await toucher(page, 360, 884); // Continuer le siège
   await attendreSandbox(page);
   expect(await lireCombat(page)).toEqual(debut);
 
@@ -485,7 +485,7 @@ test('le siège : marchand, événement puis élite sur les chemins', async ({ p
     );
   await page.goto('./');
   await attendreScene(page, 'Titre');
-  await toucher(page, 360, 884); // Nouveau run
+  await toucher(page, 360, 884); // Nouveau siège
   await attendreScene(page, 'Siege');
   // Siège préparé : marchand au nord, source à l'est, élite au sud ; un vol et une dissipation à animer.
   await page.evaluate(() => {
@@ -593,7 +593,7 @@ test('le sanctuaire : annoncé sur le siège, repos puis méditation', async ({ 
     );
   await page.goto('./');
   await attendreScene(page, 'Titre');
-  await toucher(page, 360, 884); // Nouveau run
+  await toucher(page, 360, 884); // Nouveau siège
   await attendreScene(page, 'Siege');
   await preparer();
   await page.waitForTimeout(400);
@@ -625,7 +625,7 @@ test('remplacer un run arrive sur le siège, sans défendre le chemin sous le do
 }) => {
   await page.goto('./');
   await attendreScene(page, 'Titre');
-  await toucher(page, 360, 884); // Nouveau run
+  await toucher(page, 360, 884); // Nouveau siège
   await attendreScene(page, 'Siege');
   // Le run remplacé avait gagné 3 éclats : ils sont gardés.
   await page.evaluate(() => {
@@ -635,7 +635,7 @@ test('remplacer un run arrive sur le siège, sans défendre le chemin sous le do
   });
   await page.reload();
   await attendreScene(page, 'Titre');
-  // « Nouveau run (remplace le run en cours) », à la hauteur d'une ligne du siège.
+  // « Nouveau siège (remplace le siège en cours) », à la hauteur d'une ligne du siège.
   const boite = await page.locator('#jeu canvas').boundingBox();
   if (!boite) throw new Error('canvas absent');
   const echelle = boite.width / 720;
@@ -668,7 +668,7 @@ test('après la 8e défense : la Dévoreuse, sa fiche, son combat, le répit et 
   page.on('pageerror', (e) => erreurs.push(e.message));
   await page.goto('./');
   await attendreScene(page, 'Titre');
-  await toucher(page, 360, 884); // Nouveau run
+  await toucher(page, 360, 884); // Nouveau siège
   await attendreScene(page, 'Siege');
   // Run amené juste après la 8e défense, une gemme de Givre volée.
   await page.evaluate(() => {
@@ -745,7 +745,7 @@ test('le Gardien : annoncé au siège, ses gardes, puis sa serrure ouverte', asy
   page.on('pageerror', (e) => erreurs.push(e.message));
   await page.goto('./');
   await attendreScene(page, 'Titre');
-  await toucher(page, 360, 884); // Nouveau run
+  await toucher(page, 360, 884); // Nouveau siège
   await attendreScene(page, 'Siege');
   await page.evaluate(() => {
     const jeu = (window as Fenetre).jeu as unknown as {
@@ -908,7 +908,7 @@ test('une école débloquée : choisie au nouveau run, son grimoire part avec', 
   );
   await page.goto('./');
   await attendreScene(page, 'Titre');
-  await toucher(page, 360, 884); // Nouveau run
+  await toucher(page, 360, 884); // Nouveau siège
   await attendreScene(page, 'Ecole');
   await toucher(page, 360, 580); // 2e école : Tempête
   await attendreScene(page, 'Siege');
@@ -925,7 +925,7 @@ test('une école débloquée : choisie au nouveau run, son grimoire part avec', 
   });
   await page.reload();
   await attendreScene(page, 'Titre');
-  await toucher(page, 360, 1092); // Nouveau run (remplace le run en cours)
+  await toucher(page, 360, 1092); // Nouveau siège (remplace le siège en cours)
   await attendreScene(page, 'Ecole');
   await toucher(page, 360, 1200); // Retour
   await attendreScene(page, 'Titre');
@@ -999,7 +999,7 @@ test('un défi : annoncé sur le siège, suivi pendant le combat', async ({ page
   page.on('pageerror', (e) => erreurs.push(e.message));
   await page.goto('./');
   await attendreScene(page, 'Titre');
-  await toucher(page, 360, 884); // Nouveau run
+  await toucher(page, 360, 884); // Nouveau siège
   await attendreScene(page, 'Siege');
   await page.evaluate(() => {
     const save = JSON.parse(localStorage.getItem('krazyspell.run') ?? '{}');
@@ -1008,7 +1008,7 @@ test('un défi : annoncé sur le siège, suivi pendant le combat', async ({ page
   });
   await page.reload();
   await attendreScene(page, 'Titre');
-  await toucher(page, 360, 884); // Continuer le run
+  await toucher(page, 360, 884); // Continuer le siège
   await attendreScene(page, 'Siege');
   await page.screenshot({ path: `test-results/captures/${testInfo.project.name}-siege-defi.png` });
   await toucher(page, 360, 900); // 1er chemin
@@ -1082,7 +1082,7 @@ test('niveaux : battre le boss ouvre le niveau 1, choisi au run suivant, rappel�
     );
   await page.goto('./');
   await attendreScene(page, 'Titre');
-  await toucher(page, 360, 884); // Nouveau run : rien à choisir encore, le siège tout de suite
+  await toucher(page, 360, 884); // Nouveau siège : rien à choisir encore, le siège tout de suite
   await attendreScene(page, 'Siege');
   expect(await textes('Siege')).not.toContain('Niveau');
   await page.evaluate(() => {
@@ -1119,7 +1119,7 @@ test('niveaux : battre le boss ouvre le niveau 1, choisi au run suivant, rappel�
   await capture('ouvert');
   await toucher(page, 360, 620); // Menu
   await attendreScene(page, 'Titre');
-  await toucher(page, 360, 884); // Nouveau run
+  await toucher(page, 360, 884); // Nouveau siège
   await attendreScene(page, 'Ecole');
   expect(await textes('Ecole')).toContain('Menace pressée'); // le niveau ouvert est proposé
   await capture('choix');

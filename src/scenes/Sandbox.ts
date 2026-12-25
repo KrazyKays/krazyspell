@@ -766,8 +766,8 @@ export class Sandbox extends Phaser.Scene {
     jouerSon(this, fin === 'defaite' ? 'defaite' : 'victoire');
     let titre = fin === 'victoire' ? 'Victoire !' : 'Défaite…';
     if (repit) titre = 'Répit !';
-    if (run?.etape === 'gagne') titre = 'Run gagné !';
-    if (run?.etape === 'perdu') titre = 'Run perdu…';
+    if (run?.etape === 'gagne') titre = 'Siège gagné !';
+    if (run?.etape === 'perdu') titre = 'Siège perdu…';
     const panneau = this.add
       .rectangle(LARGEUR_JEU / 2, 560, 560, 420, COULEURS.fond)
       .setStrokeStyle(6, COULEURS.trait)

@@ -73,7 +73,7 @@ export class Titre extends Phaser.Scene {
 
     const enCours = lireRun(stockage());
     const reprenable = enCours && enCours.etape !== 'gagne' && enCours.etape !== 'perdu';
-    // Sandbox toujours au même endroit, Nouveau run en dessous quand il remplacerait un run :
+    // Sandbox toujours au même endroit, « Nouveau siège » en dessous quand il remplacerait un run :
     // un tap par habitude ne doit jamais effacer la sauvegarde.
     if (reprenable) {
       const continuer = creerBouton(
@@ -82,7 +82,7 @@ export class Titre extends Phaser.Scene {
         y1,
         480,
         M.titre.hauteur,
-        `Continuer le run\n${enRouteVersBoss(enCours) ? nomBoss(enCours) : `Défense ${enCours.numero + 1}/${RUN.combats}`} · PV ${enCours.combat?.mage.pv ?? enCours.pvMage}`,
+        `Continuer le siège\n${enRouteVersBoss(enCours) ? nomBoss(enCours) : `Défense ${enCours.numero + 1}/${RUN.combats}`} · PV ${enCours.combat?.mage.pv ?? enCours.pvMage}`,
         () => reprendre(this, enCours),
         30,
       );
@@ -94,7 +94,7 @@ export class Titre extends Phaser.Scene {
       reprenable ? y3 : y1,
       480,
       M.titre.hauteur,
-      reprenable ? 'Nouveau run\n(remplace le run en cours)' : 'Nouveau run',
+      reprenable ? 'Nouveau siège\n(remplace le siège en cours)' : 'Nouveau siège',
       () => {
         const remplace = reprenable ? enCours : undefined;
         const meta = lireMeta(stockage());
