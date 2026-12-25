@@ -4,6 +4,7 @@ import type { Relique } from '../systems/combat';
 import {
   type Deblocable,
   type Meta,
+  type Skin,
   debloquer,
   ecrireMeta,
   lireMeta,
@@ -25,7 +26,7 @@ import {
 
 type Onglet = 'tirage' | 'ecoles' | 'apparence';
 
-const { maillons, reliques, ecoles, options } = META.verrouilles;
+const { maillons, reliques, ecoles, options, skins } = META.verrouilles;
 const ONGLETS: Record<Onglet, readonly Deblocable[]> = {
   tirage: [...maillons, ...reliques],
   ecoles: [...ecoles, ...options],
@@ -37,15 +38,18 @@ const TITRES: Record<Onglet, string> = {
   apparence: 'Apparence',
 };
 
+const nombre = (n: number) => `${n} éclat${n > 1 ? 's' : ''}`;
 const dans = (liste: readonly string[], d: Deblocable) => liste.includes(d);
 
-/** Nom et effet de ce qu'on débloque : une récompense comme au tirage, une école, une option. */
+/** Nom et effet de ce qu'on débloque : une récompense comme au tirage, une école, une option, une robe. */
 function libelle(d: Deblocable): [string, string] {
   if (dans(ecoles, d)) {
     const ecole = d as Ecole;
     return [`École : ${NOMS_ECOLES[ecole]}`, ECOLES[ecole].map(texteSort).join(' · ')];
   }
   if (dans(options, d)) return OPTIONS_SANDBOX[d as keyof typeof OPTIONS_SANDBOX];
+  const robe = SKINS.find((s) => s.skin === d);
+  if (robe) return [robe.nom, 'Portée partout, en run et au sandbox'];
   const r: Recompense = dans(reliques, d)
     ? { type: 'relique', relique: d as Relique }
     : ({ type: d } as Recompense);
@@ -53,18 +57,22 @@ function libelle(d: Deblocable): [string, string] {
 }
 
 /**
- * Méta-progression (GDD §9) : dépenser ses éclats pour le tirage (maillons, reliques), ou pour une
- * école de mage et les options du sandbox.
+ * Méta-progression (GDD §9) : dépenser ses éclats pour le tirage (maillons, reliques), une école de
+ * mage, les options du sandbox ou une robe. Toucher une ligne la choisit et montre son effet ; seul
+ * « Débloquer » achète.
  */
 export class Eclats extends Phaser.Scene {
   private onglet: Onglet = 'tirage';
+  /** Rien à l'ouverture : un double appui sur « Éclats » ne doit pas tomber sur « Débloquer ». */
+  private choisi: Deblocable | undefined;
 
   constructor() {
     super('Eclats');
   }
 
-  init(data: { onglet?: Onglet }): void {
+  init(data: { onglet?: Onglet; choisi?: Deblocable }): void {
     this.onglet = data.onglet ?? 'tirage';
+    this.choisi = data.choisi;
   }
 
   create(): void {
@@ -73,10 +81,7 @@ export class Eclats extends Phaser.Scene {
     const style = { fontFamily: M.police, color: COULEURS.texte, align: 'center' };
     this.add.text(x, 70, 'Éclats', { ...style, fontSize: 60 }).setOrigin(0.5);
     this.add
-      .text(x, 135, `${meta.eclats} éclat${meta.eclats > 1 ? 's' : ''} · gagnés à chaque run`, {
-        ...style,
-        fontSize: 28,
-      })
+      .text(x, 135, `${nombre(meta.eclats)} · gagnés à chaque run`, { ...style, fontSize: 28 })
       .setOrigin(0.5);
     (['tirage', 'ecoles', 'apparence'] as const).forEach((onglet, i) => {
       const bouton = creerBouton(
@@ -93,57 +98,87 @@ export class Eclats extends Phaser.Scene {
     });
     if (this.onglet === 'apparence') this.apparence(meta);
     ONGLETS[this.onglet].forEach((d, i) => {
-      const [nom, effet] = libelle(d);
       const acquis = meta.debloques.includes(d);
-      const etat = acquis ? 'Débloqué' : `${prixDeblocage(d)} éclats`;
       const bouton = creerBouton(
         this,
         x,
-        330 + i * 124,
+        310 + i * 90,
         640,
-        116,
-        `${nom} · ${etat}\n${effet}`,
-        () => {
-          const apres = debloquer(meta, d);
-          if (apres === meta) return;
-          ecrireMeta(stockage(), apres);
-          jouerSon(this, 'achat');
-          this.scene.restart({ onglet: this.onglet });
-        },
-        24,
+        82,
+        `${libelle(d)[0]} · ${acquis ? 'Débloqué' : nombre(prixDeblocage(d))}`,
+        () => this.choisir(d),
+        28,
       );
-      if (acquis) bouton.fond.setFillStyle(COULEURS.boutonChoisi);
-      else if (meta.eclats < prixDeblocage(d)) bouton.fond.setAlpha(0.5);
+      if (d === this.choisi) bouton.fond.setFillStyle(COULEURS.boutonChoisi);
+      if (!acquis && meta.eclats < prixDeblocage(d)) bouton.fond.setAlpha(0.5);
     });
+    this.detail(meta);
     creerBouton(this, x, 1200, 480, 100, 'Retour', () => this.scene.start('Titre'), 34);
   }
 
-  /** Skins (GDD §11) : un appui achète un skin verrouillé, ou porte un skin acquis. */
+  private choisir(d: Deblocable): void {
+    this.scene.restart({ onglet: this.onglet, choisi: d });
+  }
+
+  /** Sous la liste : l'effet de la ligne choisie, ce qu'il restera, et « Débloquer ». */
+  private detail(meta: Meta): void {
+    const x = LARGEUR_JEU / 2;
+    const d = this.choisi;
+    const lignes = ['Touche une ligne pour la choisir'];
+    if (d) {
+      const reste = meta.eclats - prixDeblocage(d);
+      const acquis = meta.debloques.includes(d);
+      const solde = reste < 0 ? `Il te manque ${nombre(-reste)}` : `Il te restera ${nombre(reste)}`;
+      lignes.splice(0, 1, libelle(d)[1], acquis ? 'Débloqué' : solde);
+      if (!acquis && reste >= 0) {
+        const acheter = () => {
+          const apres = debloquer(meta, d);
+          // Une robe se porte dès l'achat.
+          ecrireMeta(stockage(), dans(skins, d) ? porter(apres, d as Skin) : apres);
+          jouerSon(this, 'achat');
+          this.choisir(d);
+        };
+        const libelleAchat = `Débloquer · ${nombre(prixDeblocage(d))}`;
+        const bouton = creerBouton(this, x, 1078, 480, 100, libelleAchat, acheter, 34);
+        bouton.fond.setFillStyle(COULEURS.boutonChoisi);
+      }
+    }
+    this.add
+      .text(x, 965, lignes.join('\n'), {
+        fontFamily: M.policeTexte,
+        color: COULEURS.texte,
+        align: 'center',
+        fontSize: 28,
+        wordWrap: { width: 660 },
+      })
+      .setOrigin(0.5);
+  }
+
+  /** Skins (GDD §11) : un appui choisit une robe verrouillée, ou porte une robe acquise. */
   private apparence(meta: Meta): void {
     SKINS.forEach(({ skin, nom, image }, i) => {
       const acquis = !skin || meta.debloques.includes(skin);
       const porte = meta.skin === skin;
-      const etat = porte ? 'Porté' : acquis ? 'Toucher pour porter' : `${META.prix.skin} éclats`;
-      const y = 370 + i * 180;
+      const etat = porte ? 'Porté' : acquis ? 'Toucher pour porter' : nombre(META.prix.skin);
+      const y = 345 + i * 158;
       const bouton = creerBouton(
         this,
         LARGEUR_JEU / 2 + 60,
         y,
         520,
-        160,
+        146,
         `${nom}\n${etat}`,
         () => {
-          const apres = acquis ? porter(meta, skin) : porter(debloquer(meta, skin), skin);
-          if (apres === meta) return;
-          ecrireMeta(stockage(), apres);
-          if (!acquis) jouerSon(this, 'achat');
+          if (!acquis) return this.choisir(skin);
+          ecrireMeta(stockage(), porter(meta, skin));
           this.scene.restart({ onglet: 'apparence' });
         },
         28,
       );
-      if (porte) bouton.fond.setFillStyle(COULEURS.boutonChoisi);
-      else if (!acquis && meta.eclats < META.prix.skin) bouton.fond.setAlpha(0.5);
-      this.add.image(130, y, image).setDisplaySize(150, 150);
+      if (this.choisi ? this.choisi === skin : porte)
+        bouton.fond.setFillStyle(COULEURS.boutonChoisi);
+      if (!acquis && meta.eclats < META.prix.skin) bouton.fond.setAlpha(0.5);
+      this.add.image(130, y, image).setDisplaySize(140, 140);
     });
   }
 }
